@@ -8690,24 +8690,24 @@
     "zh": "你还缺少什么功能？"
   },
   "feature_wishes_tile_subtitle": {
-    "de": "Oder schau, was sich andere wünschen, und unterstütze ihre Ideen",
-    "en": "Or see what others wish for and support their ideas",
-    "ar": "أو شاهد ما يتمناه الآخرون وادعم أفكارهم",
-    "es": "O mira lo que desean otras personas y apoya sus ideas",
-    "fr": "Ou découvre ce que les autres souhaitent et soutiens leurs idées",
-    "ru": "Или посмотри, чего хотят другие, и поддержи их идеи",
-    "tr": "Ya da başkalarının neler istediğine bak ve fikirlerini destekle",
-    "zh": "或者看看别人的心愿，并支持他们的想法"
+    "de": "Wünsch dir was oder like die Ideen anderer",
+    "en": "Make a wish or like the ideas of others",
+    "ar": "اطلب ميزة أو أعجب بأفكار الآخرين",
+    "es": "Pide un deseo o dale like a las ideas de otras personas",
+    "fr": "Fais un souhait ou aime les idées des autres",
+    "ru": "Загадай желание или поставь лайк идеям других",
+    "tr": "Bir dilekte bulun ya da başkalarının fikirlerini beğen",
+    "zh": "许个愿，或者给别人的想法点赞"
   },
   "feature_wishes_list_hint": {
-    "de": "Hier siehst du, was sich andere wünschen. Like die Ideen, die dir gefallen. So sehen wir, was am meisten gebraucht wird.",
-    "en": "Here you can see what others wish for. Like the ideas that appeal to you. This shows us what is needed most.",
-    "ar": "هنا ترى ما يتمناه الآخرون. أعجب بالأفكار التي تعجبك. هكذا نعرف ما هو الأكثر حاجة.",
-    "es": "Aquí ves lo que desean otras personas. Dale like a las ideas que te gusten. Así sabemos qué es lo que más se necesita.",
-    "fr": "Ici, tu vois ce que les autres souhaitent. Aime les idées qui te plaisent. Ainsi, nous voyons ce qui est le plus demandé.",
-    "ru": "Здесь видно, чего хотят другие. Ставь лайки идеям, которые тебе нравятся. Так мы видим, что нужнее всего.",
-    "tr": "Burada başkalarının neler istediğini görebilirsin. Beğendiğin fikirleri beğen. Böylece en çok neye ihtiyaç olduğunu görürüz.",
-    "zh": "在这里你可以看到别人的心愿。给你喜欢的想法点赞，这样我们就知道大家最需要什么。"
+    "de": "Stöber durch die Wünsche der anderen und like, was dir gefällt. So erkennen wir, was vielen wichtig ist.",
+    "en": "Browse the wishes of others and like what appeals to you. This shows us what matters to many people.",
+    "ar": "تصفح طلبات الآخرين وأعجب بما يعجبك. هكذا نعرف ما يهم الكثيرين.",
+    "es": "Echa un vistazo a los deseos de otras personas y dale like a lo que te guste. Así vemos qué es importante para muchos.",
+    "fr": "Parcours les souhaits des autres et aime ce qui te plaît. Ainsi, nous voyons ce qui compte pour beaucoup.",
+    "ru": "Посмотри пожелания других и ставь лайки тому, что тебе нравится. Так мы видим, что важно для многих.",
+    "tr": "Başkalarının isteklerine göz at ve hoşuna gidenleri beğen. Böylece birçok kişi için neyin önemli olduğunu görürüz.",
+    "zh": "浏览别人的心愿，给你喜欢的点赞。这样我们就知道什么对大家重要。"
   },
   "feature_wishes_own": {
     "de": "Deine Wünsche",
