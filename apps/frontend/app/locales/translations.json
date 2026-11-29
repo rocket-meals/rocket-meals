@@ -8690,24 +8690,24 @@
     "zh": "你还缺少什么功能？"
   },
   "feature_wishes_tile_count": {
-    "de": "{{count}} Wünsche zum Liken",
-    "en": "{{count}} wishes to like",
-    "ar": "{{count}} طلبات للإعجاب",
-    "es": "{{count}} deseos para dar like",
-    "fr": "{{count}} souhaits à aimer",
-    "ru": "{{count}} пожеланий для лайков",
-    "tr": "Beğenilecek {{count}} istek",
-    "zh": "{{count}} 个心愿等你点赞"
+    "de": "Eigene Idee einreichen oder {{count}} Wünsche liken",
+    "en": "Submit your own idea or like {{count}} wishes",
+    "ar": "أرسل فكرتك أو أعجب بـ {{count}} طلبات",
+    "es": "Envía tu idea o dale like a {{count}} deseos",
+    "fr": "Propose ton idée ou aime {{count}} souhaits",
+    "ru": "Предложи свою идею или поставь лайк {{count}} пожеланиям",
+    "tr": "Kendi fikrini gönder ya da {{count}} isteği beğen",
+    "zh": "提交你的想法，或为 {{count}} 个心愿点赞"
   },
   "feature_wishes_tile_count_one": {
-    "de": "1 Wunsch zum Liken",
-    "en": "1 wish to like",
-    "ar": "طلب واحد للإعجاب",
-    "es": "1 deseo para dar like",
-    "fr": "1 souhait à aimer",
-    "ru": "1 пожелание для лайка",
-    "tr": "Beğenilecek 1 istek",
-    "zh": "1 个心愿等你点赞"
+    "de": "Eigene Idee einreichen oder 1 Wunsch liken",
+    "en": "Submit your own idea or like 1 wish",
+    "ar": "أرسل فكرتك أو أعجب بطلب واحد",
+    "es": "Envía tu idea o dale like a 1 deseo",
+    "fr": "Propose ton idée ou aime 1 souhait",
+    "ru": "Предложи свою идею или поставь лайк 1 пожеланию",
+    "tr": "Kendi fikrini gönder ya da 1 isteği beğen",
+    "zh": "提交你的想法，或为 1 个心愿点赞"
   },
   "feature_wishes_own": {
     "de": "Deine Wünsche",
