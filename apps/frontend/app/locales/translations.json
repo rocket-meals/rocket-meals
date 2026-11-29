@@ -8689,6 +8689,26 @@
     "tr": "Hangi özellik eksik?",
     "zh": "你还缺少什么功能？"
   },
+  "feature_wishes_tile_count": {
+    "de": "{{count}} Wünsche ansehen",
+    "en": "View {{count}} wishes",
+    "ar": "عرض {{count}} طلبات",
+    "es": "Ver {{count}} deseos",
+    "fr": "Voir {{count}} souhaits",
+    "ru": "Посмотреть пожелания: {{count}}",
+    "tr": "{{count}} isteği gör",
+    "zh": "查看 {{count}} 个心愿"
+  },
+  "feature_wishes_tile_count_one": {
+    "de": "1 Wunsch ansehen",
+    "en": "View 1 wish",
+    "ar": "عرض طلب واحد",
+    "es": "Ver 1 deseo",
+    "fr": "Voir 1 souhait",
+    "ru": "Посмотреть 1 пожелание",
+    "tr": "1 isteği gör",
+    "zh": "查看 1 个心愿"
+  },
   "feature_wishes_own": {
     "de": "Deine Wünsche",
     "en": "Your wishes",
