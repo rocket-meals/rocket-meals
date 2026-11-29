@@ -8689,6 +8689,26 @@
     "tr": "Hangi özellik eksik?",
     "zh": "你还缺少什么功能？"
   },
+  "feature_wishes_tile_subtitle": {
+    "de": "Oder schau, was sich andere wünschen, und unterstütze ihre Ideen",
+    "en": "Or see what others wish for and support their ideas",
+    "ar": "أو شاهد ما يتمناه الآخرون وادعم أفكارهم",
+    "es": "O mira lo que desean otras personas y apoya sus ideas",
+    "fr": "Ou découvre ce que les autres souhaitent et soutiens leurs idées",
+    "ru": "Или посмотри, чего хотят другие, и поддержи их идеи",
+    "tr": "Ya da başkalarının neler istediğine bak ve fikirlerini destekle",
+    "zh": "或者看看别人的心愿，并支持他们的想法"
+  },
+  "feature_wishes_list_hint": {
+    "de": "Hier siehst du, was sich andere wünschen. Like die Ideen, die dir gefallen. So sehen wir, was am meisten gebraucht wird.",
+    "en": "Here you can see what others wish for. Like the ideas that appeal to you. This shows us what is needed most.",
+    "ar": "هنا ترى ما يتمناه الآخرون. أعجب بالأفكار التي تعجبك. هكذا نعرف ما هو الأكثر حاجة.",
+    "es": "Aquí ves lo que desean otras personas. Dale like a las ideas que te gusten. Así sabemos qué es lo que más se necesita.",
+    "fr": "Ici, tu vois ce que les autres souhaitent. Aime les idées qui te plaisent. Ainsi, nous voyons ce qui est le plus demandé.",
+    "ru": "Здесь видно, чего хотят другие. Ставь лайки идеям, которые тебе нравятся. Так мы видим, что нужнее всего.",
+    "tr": "Burada başkalarının neler istediğini görebilirsin. Beğendiğin fikirleri beğen. Böylece en çok neye ihtiyaç olduğunu görürüz.",
+    "zh": "在这里你可以看到别人的心愿。给你喜欢的想法点赞，这样我们就知道大家最需要什么。"
+  },
   "feature_wishes_own": {
     "de": "Deine Wünsche",
     "en": "Your wishes",

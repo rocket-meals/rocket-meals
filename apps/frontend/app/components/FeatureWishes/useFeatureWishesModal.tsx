@@ -434,7 +434,7 @@ const FeatureWishesList: React.FC<FeatureWishesListProps> = ({ openForm, openDet
 	const { translate } = useLanguage();
 	const showToast = useToast();
 	const dispatch = useAppDispatch();
-	const { primaryColor } = useAppSelector(state => state.settings);
+	const { primaryColor, selectedTheme } = useAppSelector(state => state.settings);
 	const choicesByField = useAppSelector(state => state.settings.directusFieldChoices);
 	const { profile } = useAppSelector(state => state.authReducer);
 	const profileId: string | null = profile?.id ?? null;
@@ -560,8 +560,12 @@ const FeatureWishesList: React.FC<FeatureWishesListProps> = ({ openForm, openDet
 		[getStateLabel]
 	);
 
+	// Same hint box as in the form, so it is clear that the wishes of others can be read and liked here too.
+	const hintColor = myContrastColor(theme.screen.iconBg, theme as Parameters<typeof myContrastColor>[1], selectedTheme === 'dark');
+
 	return (
 		<View style={styles.list}>
+			{mayVote ? <Text style={[styles.hint, { color: hintColor, backgroundColor: theme.screen.iconBg }]}>{translate(TranslationKeys.feature_wishes_list_hint)}</Text> : null}
 			{FeatureWishHelper.maySubmit(mode) ? <MyButton text={translate(TranslationKeys.feature_wishes_submit)} onPress={() => openForm({})} icon="lightbulb-on-outline" /> : null}
 			{loading ? <LoadingIndicator style={styles.loading} color={theme.screen.text} /> : null}
 			{!loading && ownViews.length > 0 ? (

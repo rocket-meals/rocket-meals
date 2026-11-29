@@ -913,6 +913,8 @@ export const TranslationKeys = {
 	course_timetable_import_error_network: 'course_timetable_import_error_network',
 	course_timetable_import_error_unexpected: 'course_timetable_import_error_unexpected',
 	feature_wishes_tile_title: 'feature_wishes_tile_title',
+	feature_wishes_tile_subtitle: 'feature_wishes_tile_subtitle',
+	feature_wishes_list_hint: 'feature_wishes_list_hint',
 	feature_wishes_submit: 'feature_wishes_submit',
 	feature_wishes_own: 'feature_wishes_own',
 	feature_wishes_popular: 'feature_wishes_popular',

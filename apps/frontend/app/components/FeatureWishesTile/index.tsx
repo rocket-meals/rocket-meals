@@ -23,6 +23,8 @@ const FeatureWishesTile: React.FC = () => {
 	const { primaryColor } = useAppSelector(state => state.settings);
 	const { width: screenWidth } = useWindowDimensions();
 	const mode = useFeatureWishesMode();
+	// When wishes of others can be liked, the tile also says so. Otherwise it would only read as a form for own wishes.
+	const subtitle = FeatureWishHelper.mayVote(mode) ? translate(TranslationKeys.feature_wishes_tile_subtitle) : undefined;
 	const tileHiddenAt = useAppSelector(state => state.settings.featureWishesLocal?.tileHiddenAt ?? null);
 	const { openFeatureWishesModal } = useFeatureWishesModal();
 
@@ -32,7 +34,7 @@ const FeatureWishesTile: React.FC = () => {
 
 	return (
 		<View style={[styles.container, { paddingHorizontal: CardDimensionHelper.getItemGap(screenWidth) }]}>
-			<SettingsList iconBgColor={primaryColor} accentColor={primaryColor} leftIcon={<MaterialCommunityIcons name="lightbulb-on-outline" size={24} color={theme.screen.icon} />} label={translate(TranslationKeys.feature_wishes_tile_title)} rightIcon={<Octicons name="chevron-right" size={24} color={theme.screen.icon} />} handleFunction={openFeatureWishesModal} groupPosition="single" />
+			<SettingsList iconBgColor={primaryColor} accentColor={primaryColor} leftIcon={<MaterialCommunityIcons name="lightbulb-on-outline" size={24} color={theme.screen.icon} />} label={translate(TranslationKeys.feature_wishes_tile_title)} value={subtitle} rightIcon={<Octicons name="chevron-right" size={24} color={theme.screen.icon} />} handleFunction={openFeatureWishesModal} groupPosition="single" />
 		</View>
 	);
 };
