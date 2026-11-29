@@ -8690,24 +8690,24 @@
     "zh": "你还缺少什么功能？"
   },
   "feature_wishes_tile_count": {
-    "de": "Eigene Idee einreichen oder {{count}} Wünsche liken",
-    "en": "Submit your own idea or like {{count}} wishes",
-    "ar": "أرسل فكرتك أو أعجب بـ {{count}} طلبات",
-    "es": "Envía tu idea o dale like a {{count}} deseos",
-    "fr": "Propose ton idée ou aime {{count}} souhaits",
-    "ru": "Предложи свою идею или поставь лайк {{count}} пожеланиям",
-    "tr": "Kendi fikrini gönder ya da {{count}} isteği beğen",
-    "zh": "提交你的想法，或为 {{count}} 个心愿点赞"
+    "de": "{{count}} Wünsche ansehen",
+    "en": "View {{count}} wishes",
+    "ar": "عرض {{count}} طلبات",
+    "es": "Ver {{count}} deseos",
+    "fr": "Voir {{count}} souhaits",
+    "ru": "Посмотреть пожелания: {{count}}",
+    "tr": "{{count}} isteği gör",
+    "zh": "查看 {{count}} 个心愿"
   },
   "feature_wishes_tile_count_one": {
-    "de": "Eigene Idee einreichen oder 1 Wunsch liken",
-    "en": "Submit your own idea or like 1 wish",
-    "ar": "أرسل فكرتك أو أعجب بطلب واحد",
-    "es": "Envía tu idea o dale like a 1 deseo",
-    "fr": "Propose ton idée ou aime 1 souhait",
-    "ru": "Предложи свою идею или поставь лайк 1 пожеланию",
-    "tr": "Kendi fikrini gönder ya da 1 isteği beğen",
-    "zh": "提交你的想法，或为 1 个心愿点赞"
+    "de": "1 Wunsch ansehen",
+    "en": "View 1 wish",
+    "ar": "عرض طلب واحد",
+    "es": "Ver 1 deseo",
+    "fr": "Voir 1 souhait",
+    "ru": "Посмотреть 1 пожелание",
+    "tr": "1 isteği gör",
+    "zh": "查看 1 个心愿"
   },
   "feature_wishes_own": {
     "de": "Deine Wünsche",
