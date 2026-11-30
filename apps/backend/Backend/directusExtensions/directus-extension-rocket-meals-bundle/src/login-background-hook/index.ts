@@ -11,7 +11,8 @@ const HOOK_NAME = 'login-background-hook';
 
 /**
  * Sets the photo behind the sign in (app_settings.login_background_image) of the server and of
- * every tenant to the photo of the building of the canteen most of their users chose. A row with
+ * every tenant to the photo of the building of the canteen most of their users chose. Only
+ * public photos count (folder "Public Images"), others can not be loaded before the sign in. A row with
  * "login_background_image_automatic" off keeps its photo.
  */
 class LoginBackgroundWorkflow extends SingleWorkflowRun {
@@ -30,7 +31,15 @@ class LoginBackgroundWorkflow extends SingleWorkflowRun {
           continue;
         }
         const tenantId = typeof row.tenant === 'object' && row.tenant !== null ? (row.tenant as { id: string }).id : (row.tenant as string | null | undefined) ?? null;
-        const canteensQuery = knex('canteens').leftJoin('buildings', 'canteens.building', 'buildings.id').select('canteens.id as id', 'canteens.sort as sort', 'canteens.date_created as date_created', 'buildings.image as building_image');
+        // Only photos the app may load before the sign in: files in the folder "Public Images" or
+        // one of its sub folders (same rule as the public read permission of directus_files)
+        const publicImage = knex.raw("CASE WHEN folder.name ILIKE 'Public Images%' OR parent_folder.name ILIKE 'Public Images%' THEN buildings.image ELSE NULL END as building_image");
+        const canteensQuery = knex('canteens')
+          .leftJoin('buildings', 'canteens.building', 'buildings.id')
+          .leftJoin('directus_files as file', 'buildings.image', 'file.id')
+          .leftJoin('directus_folders as folder', 'file.folder', 'folder.id')
+          .leftJoin('directus_folders as parent_folder', 'folder.parent', 'parent_folder.id')
+          .select('canteens.id as id', 'canteens.sort as sort', 'canteens.date_created as date_created', publicImage);
         const canteens: LoginBackgroundCanteen[] = await (tenantId ? canteensQuery.where('canteens.tenant', tenantId) : canteensQuery.whereNull('canteens.tenant')); // NOSONAR S9382 - sequential on purpose, see above
         const counts: { canteen: string; users: string | number }[] = canteens.length === 0 ? [] : await knex('profiles').select('canteen').count({ users: '*' }).whereIn('canteen', canteens.map(canteen => canteen.id)).groupBy('canteen'); // NOSONAR S9382 - sequential on purpose, see above
         const usersPerCanteen: Record<string, number> = {};
