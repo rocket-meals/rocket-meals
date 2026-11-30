@@ -323,8 +323,9 @@ const FoodOffersScrollList: React.FC<FoodOffersScrollListProps> = ({ canteenId, 
 		return CardDimensionHelper.getGridNumColumns(listWidth || 0, amountColumnsForcard);
 	}, [amountColumnsForcard, listWidth]);
 
+	// Half of the gap of other card grids: the food cards sit closer together (10 instead of 20 on phones)
 	const itemGap = useMemo(() => {
-		return CardDimensionHelper.getItemGap(screenWidth);
+		return Math.max(4, Math.round(CardDimensionHelper.getItemGap(screenWidth) / 2));
 	}, [screenWidth]);
 
 	const cardWidth = useMemo(() => {
