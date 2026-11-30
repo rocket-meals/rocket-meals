@@ -74,7 +74,11 @@ const Index = () => {
 						<TouchableOpacity onPress={() => router.navigate(('/(app)/' + AppScreens.FOOD_OFFERS) as any)} style={{ padding: 10 }}>
 							<Ionicons name="arrow-back" size={24} color={theme.header.text} />
 						</TouchableOpacity>
-						<Text style={{ ...styles.heading, color: theme.header.text }}>{wiki?.translations && translateDynamic(getTitleFromTranslation(wiki?.translations, language))}</Text>
+						{/* One line with "…" at the end: a long title (e.g. "Allgemeine Geschäftsbedingungen")
+						    ran out of the header. The full title stands again above the text. */}
+						<Text style={{ ...styles.heading, color: theme.header.text }} numberOfLines={1} ellipsizeMode="tail">
+							{wiki?.translations ? title : ''}
+						</Text>
 					</View>
 				</View>
 			</View>

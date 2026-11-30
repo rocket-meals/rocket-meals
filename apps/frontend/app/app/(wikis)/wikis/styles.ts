@@ -34,11 +34,14 @@ export default StyleSheet.create({
 		alignItems: 'center',
 	},
 	col1: {
+		flex: 1,
+		minWidth: 0,
 		flexDirection: 'row',
 		alignItems: 'center',
 		gap: 20,
 	},
 	heading: {
+		flexShrink: 1,
 		fontSize: 18,
 		fontFamily: 'Poppins_400Regular',
 	},

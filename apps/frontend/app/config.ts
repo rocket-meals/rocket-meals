@@ -369,7 +369,8 @@ export function getVersionPatch() {
         // 226: login: shorter consent hint (AGB) with less line height
         // 227: login: links closer together (line height 18, touch target 24 without padding)
         // 228: common: tenants.housing_parser (types)
-        return 228;
+        // 229: wiki header title in one line with placeholders, menu wikis without tenant not shown in tenant apps
+        return 229;
 }
 
 export function getVersionInternalForAppsettingsScreen() {

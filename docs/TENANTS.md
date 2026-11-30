@@ -68,7 +68,10 @@ kommt es nur aus der Zeile des Tenants. Im breiten Web-Layout mit Willkommensfel
 
 ## Wikis und App-Feedback
 
-- **Wikis:** ohne Tenant gelten sie für den Server und alle Tenants. Ein Wiki mit Tenant ersetzt in
+- **Wikis:** ohne Tenant gelten sie für den Server und alle Tenants, außer Menüeinträgen
+  (`show_in_drawer`): die betreffen das Studierendenwerk des Servers (sein BAföG-Amt, seine
+  Wohnheim-FAQ) und erscheinen in Tenant-Apps nur mit „Platzhalter ersetzen“. Menüeinträge eines
+  Tenants bekommen den Tenant (Darmstadt: Links auf studierendenwerkdarmstadt.de). Ein Wiki mit Tenant ersetzt in
   der App dieses Tenants das Wiki ohne Tenant mit derselben `custom_id` (z. B. eigene
   Datenschutzerklärung). Die App des Servers zeigt nur Wikis ohne Tenant. Archivierte Wikis zeigt
   keine App (`TenantScope.getWikisFilter`, `pickWikisOfTenant`).

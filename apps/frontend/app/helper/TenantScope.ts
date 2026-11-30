@@ -127,13 +127,22 @@ export class TenantScope {
 	}
 
 	/**
-	 * Wikis without tenant belong to the server and all tenants. A wiki with tenant replaces, in
-	 * the app of that tenant, the wiki without tenant that has the same custom_id (e.g. its own
-	 * privacy policy). The app of the server (no alias) only shows wikis without tenant.
-	 * Archived wikis are never shown.
+	 * Wikis without tenant belong to the server. In the app of a tenant they are shown too (e.g.
+	 * privacy policy, terms, about us), except menu entries (show_in_drawer): those are about the
+	 * server's own Studierendenwerk (its BAföG office, its housing FAQ) and are only shared when
+	 * "Platzhalter ersetzen" (replace_variables) is on. A wiki with tenant replaces, in the app of
+	 * that tenant, the wiki without tenant that has the same custom_id (e.g. its own privacy
+	 * policy). The app of the server (no alias) only shows wikis without tenant. Archived wikis
+	 * are never shown.
 	 */
 	static getWikisFilter(alias: string | null = TenantScope.alias): Record<string, any> {
-		const tenantFilter = alias ? { _or: [{ tenant: { _null: true } }, { tenant: { alias: { _eq: alias } } }] } : { tenant: { _null: true } };
+		const sharedWithTenants = {
+			_and: [
+				{ tenant: { _null: true } },
+				{ _or: [{ show_in_drawer: { _null: true } }, { show_in_drawer: { _eq: false } }, { replace_variables: { _eq: true } }] },
+			],
+		};
+		const tenantFilter = alias ? { _or: [sharedWithTenants, { tenant: { alias: { _eq: alias } } }] } : { tenant: { _null: true } };
 		return { _and: [{ status: { _neq: 'archived' } }, tenantFilter] };
 	}
 
