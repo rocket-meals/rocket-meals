@@ -1,10 +1,10 @@
 {
   "tenant": "test",
   "displayName": "Rocket Meals",
-  "appVersion": "21.210.0",
+  "appVersion": "21.214.0",
   "source": "local",
   "webUrl": "https://rocket-meals.de/rocket-meals",
-  "simulatedDate": "2026-11-02",
+  "simulatedDate": "2026-11-30",
   "screens": [
     {
       "position": 1,
