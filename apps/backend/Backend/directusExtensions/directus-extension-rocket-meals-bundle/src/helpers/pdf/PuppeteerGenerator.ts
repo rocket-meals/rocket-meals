@@ -5,37 +5,6 @@ import { MockImageFileHelper } from './MockImageFileHelper';
 
 export class PuppeteerGenerator implements HtmlPdfGeneratorInterface {
   public static readonly PuppeteerCore: any = puppeteerCore;
-
-  /** Chromium flags for running inside the Directus Docker container. */
-  public static readonly LAUNCH_ARGS: string[] = [
-    '--no-sandbox',
-    '--disable-setuid-sandbox',
-    '--disable-dev-shm-usage',
-    '--disable-gpu',
-    '--disable-software-rasterizer',
-    '--disable-vulkan',
-    '--disable-extensions',
-    '--disable-background-networking',
-    '--disable-breakpad',
-    '--disable-client-side-phishing-detection',
-    '--disable-component-update',
-    '--disable-default-apps',
-    '--disable-hang-monitor',
-    '--disable-ipc-flooding-protection',
-    '--disable-popup-blocking',
-    '--disable-prompt-on-repost',
-    '--disable-sync',
-    '--disable-translate',
-    '--disable-logging',
-    '--metrics-recording-only',
-    '--mute-audio',
-    '--no-first-run',
-    '--safebrowsing-disable-auto-update',
-    '--single-process',
-    '--no-zygote',
-    '--disable-features=AudioServiceOutOfProcess',
-    '--disable-dev-shm-usage', // This helps with memory issues in Docker, since /dev/shm is often too small and causes crashes
-  ];
   private static puppeteerForJest: any = undefined;
 
   public static setPuppeteerForJest(puppeteer: any) {
@@ -60,32 +29,6 @@ export class PuppeteerGenerator implements HtmlPdfGeneratorInterface {
    * rocket-meals-directus-2         |     at async Promise.all (index 1)
    */
 
-  /**
-   * Renders an SVG (e.g. a food illustration drawn by Claude) to a square PNG. JavaScript is off
-   * and every request is blocked, so the SVG can neither run code nor load anything.
-   */
-  static async renderSvgToPng(svg: string, size: number): Promise<Buffer<ArrayBuffer>> {
-    const puppeteer = PuppeteerGenerator.getPuppeteerLib();
-    const browser = await puppeteer.launch({
-      executablePath: EnvVariableHelper.isInsideDocker() ? '/usr/bin/chromium' : undefined,
-      headless: true,
-      args: PuppeteerGenerator.LAUNCH_ARGS,
-    });
-    try {
-      const page = await browser.newPage();
-      await page.setJavaScriptEnabled(false);
-      await page.setRequestInterception(true);
-      page.on('request', (request: any) => (request.isNavigationRequest() ? request.continue() : request.abort()));
-      await page.setViewport({width: size, height: size});
-      const html = `<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;background:#fff}svg{display:block;width:${size}px;height:${size}px}</style></head><body>${svg}</body></html>`;
-      await page.setContent(html, {waitUntil: 'load'});
-      const png = await page.screenshot({type: 'png', clip: {x: 0, y: 0, width: size, height: size}});
-      return Buffer.from(png) as Buffer<ArrayBuffer>;
-    } finally {
-      await browser.close();
-    }
-  }
-
   static async generatePdfFromHtmlPuppeteer(data: GeneratePdfFromHtmlProps): Promise<Buffer> {
     const { html, requestOptions, options = {} } = data;
     let browser;
@@ -99,7 +42,35 @@ export class PuppeteerGenerator implements HtmlPdfGeneratorInterface {
       browser = await puppeteer.launch({
         executablePath: executablePath,
         headless: true,
-        args: PuppeteerGenerator.LAUNCH_ARGS,
+        args: [
+          '--no-sandbox',
+          '--disable-setuid-sandbox',
+          '--disable-dev-shm-usage',
+          '--disable-gpu',
+          '--disable-software-rasterizer',
+          '--disable-vulkan',
+          '--disable-extensions',
+          '--disable-background-networking',
+          '--disable-breakpad',
+          '--disable-client-side-phishing-detection',
+          '--disable-component-update',
+          '--disable-default-apps',
+          '--disable-hang-monitor',
+          '--disable-ipc-flooding-protection',
+          '--disable-popup-blocking',
+          '--disable-prompt-on-repost',
+          '--disable-sync',
+          '--disable-translate',
+          '--disable-logging',
+          '--metrics-recording-only',
+          '--mute-audio',
+          '--no-first-run',
+          '--safebrowsing-disable-auto-update',
+          '--single-process',
+          '--no-zygote',
+          '--disable-features=AudioServiceOutOfProcess',
+          '--disable-dev-shm-usage', // This helps with memory issues in Docker, since /dev/shm is often too small and causes crashes
+        ],
       });
 
       const page = await browser.newPage();

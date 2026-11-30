@@ -414,7 +414,6 @@
     "typescript": "^5.4.5"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.14.0",
     "@directus/memory": "3.1.8",
     "@directus/sdk": "^18.0.0",
     "@types/moment": "^2.13.0",

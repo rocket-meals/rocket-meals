@@ -84,16 +84,6 @@ export class EnvVariableHelper {
     return this.getEnvVariable('OPENAI_API_KEY');
   }
 
-  /** Claude API key. When set, food images are drawn by Claude (SVG illustration) instead of OpenAI. */
-  static getAnthropicApiKey() {
-    return this.getEnvVariable('ANTHROPIC_API_KEY');
-  }
-
-  /** Optional Claude model for food images, default claude-opus-5-5. */
-  static getFoodImageAiClaudeModel() {
-    return this.getEnvVariable('FOOD_IMAGE_AI_CLAUDE_MODEL');
-  }
-
   static getMarkingSyncMode() {
     return this.getEnvVariable('MARKING_SYNC_MODE'); // Options: "TL1CSV", "TL1WEB", "SWOSY"
   }
