@@ -375,7 +375,8 @@ export function getVersionPatch() {
         // 232: common-ui: markdown link buttons full width with arrow, links below each other as a list
         // 233: housing cards without rounded image bottom, no empty space for collectibles without an event
         // 234: housing and campus cards with the food offers margins, drawer logo without frame
-        return 234;
+        // 235: map without a chosen canteen starts at the middle of the buildings
+        return 235;
 }
 
 export function getVersionInternalForAppsettingsScreen() {
