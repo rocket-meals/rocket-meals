@@ -2,14 +2,13 @@ import { Platform, Text, TouchableOpacity, View } from 'react-native';
 import React, { useEffect } from 'react';
 import { useTheme } from '@/hooks/useTheme';
 import { styles } from './styles';
-import { isWeb } from '@/constants/Constants';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useLocales } from 'expo-localization';
 import { useDispatch } from 'react-redux';
 import { SET_DRAWER_POSITION } from '@/redux/Types/types';
 import { languageDict, LanguageCode } from '../../constants/SettingData';
 import MyImage from '@/components/MyImage';
-import { Entypo } from '@expo/vector-icons';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { getImageUrl } from '@/constants/HelperFunctions';
 import { useLanguageModal } from '@/hooks/useLanguageModal';
 import { useAppSelector } from '@/redux/hooks';
@@ -100,24 +99,21 @@ const LoginHeader = ({ onLogoLongPress }: LoginHeaderProps) => {
 					/>
 				</TouchableOpacity>
 			</View>
-                        <TouchableOpacity
-                                onPress={openLanguageModal}
-                                style={{
+			{/* Flag and icon only, screen readers get "Sprache ändern: Deutsch" in the selected language */}
+			<TouchableOpacity
+				onPress={openLanguageModal}
+				accessibilityRole="button"
+				accessibilityLabel={`${translate(TranslationKeys.change_language)}: ${selectedLanguageOption?.label ?? ''}`}
+				style={{
 					...styles.picker,
-					height: isWeb ? 41 : 'auto',
 					backgroundColor: theme.login.pickerBg,
 				}}
 			>
-				<Text
-					style={{
-						...styles.selectText,
-						color: theme.screen.text,
-					}}
-				>
-                                        {selectedLanguageOption?.emoji}{' '}{selectedLanguageOption?.label || 'selected language'}
-                                </Text>
-                                <Entypo name="chevron-small-down" size={25} color={theme.screen.icon} />
-                        </TouchableOpacity>
+				<Text style={styles.pickerFlag} accessible={false} importantForAccessibility="no">
+					{selectedLanguageOption?.emoji}
+				</Text>
+				<MaterialCommunityIcons name="translate" size={22} color={theme.screen.icon} accessible={false} importantForAccessibility="no" />
+			</TouchableOpacity>
                 </View>
 		{/* App name in its own line under logo and language picker: long names (e.g.
 		    "Studierendenwerk ...") get the full width and wrap instead of running into the picker */}

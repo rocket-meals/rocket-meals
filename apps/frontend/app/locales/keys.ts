@@ -519,6 +519,7 @@ export const TranslationKeys = {
 	update_not_available_on_platform: 'update_not_available_on_platform',
 	button_disabled: 'button_disabled',
 	language_system: 'language_system',
+	change_language: 'change_language',
 	pirate_language: 'pirate_language',
 	pirate_language_description: 'pirate_language_description',
 	backwards_language: 'backwards_language',
