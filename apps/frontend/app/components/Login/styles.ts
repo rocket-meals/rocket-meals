@@ -90,13 +90,11 @@ export const styles = StyleSheet.create({
 		alignItems: 'center',
 		marginTop: 20,
 	},
-	checkbox: {
-		marginRight: 15,
-		width: 30,
-		height: 30,
-	},
-	checkboxLabel: {
+	consentHint: {
+		width: '100%',
+		marginTop: 20,
 		fontSize: 12,
+		lineHeight: 18,
 		fontFamily: 'Poppins_400Regular',
 	},
 	footer: {
@@ -106,8 +104,10 @@ export const styles = StyleSheet.create({
 		justifyContent: 'center',
 		flexWrap: 'wrap',
 	},
+	// WCAG sets no minimum font size, it asks for text that can be enlarged to 200% (1.4.4) and
+	// for touch targets of at least 24px (2.5.8, see linkTouchTarget). 12 is still readable.
 	link: {
-		fontSize: 14,
+		fontSize: 12,
 		fontFamily: 'Poppins_400Regular',
 	},
 	divider: {

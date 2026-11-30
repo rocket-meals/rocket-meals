@@ -542,6 +542,7 @@ export const TranslationKeys = {
 	color_scheme_dark: 'color_scheme_dark',
 	color_scheme_system: 'color_scheme_system',
 	i_accept_privacy_policy_and_terms_of_service: 'i_accept_privacy_policy_and_terms_of_service',
+	by_continuing_you_accept_privacy_policy_and_terms_of_service: 'by_continuing_you_accept_privacy_policy_and_terms_of_service',
 	to_proceed_you_have_to_accept_privacy_policy_and_terms_of_service: 'to_proceed_you_have_to_accept_privacy_policy_and_terms_of_service',
 	terms_and_conditions_accepted_and_privacy_policy_read_at_date: 'terms_and_conditions_accepted_and_privacy_policy_read_at_date',
 	cookies: 'cookies',

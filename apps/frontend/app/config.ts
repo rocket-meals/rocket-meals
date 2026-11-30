@@ -352,7 +352,8 @@ export function getVersionPatch() {
         // 209: canteens (with building images) reload when canteens or buildings changed on the server
         // 210: food cards show up to 3 lines of the name (less padding, no cut after 40 characters)
         // 211: less space between the food cards (10 instead of 20)
-        return 211;
+        // 212: login without consent checkbox (hint text instead), smaller footer links, food cards with equal text height
+        return 212;
 }
 
 export function getVersionInternalForAppsettingsScreen() {

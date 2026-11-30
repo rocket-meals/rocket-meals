@@ -124,8 +124,10 @@ export default StyleSheet.create({
                 textTransform: 'uppercase',
                 textAlign: 'center',
         },
+        // Room for 3 lines (lineHeight 21 of foodName): every card has the same text height,
+        // so two cards in one row end at the same line
         foodNameContainer: {
-            minHeight: 52,
+            minHeight: 63,
             justifyContent: 'center',
         },
         markingHintText: {

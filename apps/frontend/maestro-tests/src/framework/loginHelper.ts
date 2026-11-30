@@ -19,15 +19,15 @@ import { MaestroTestCase } from 'repo-depkit-maestro-framework';
 import { ComponentIds } from '../../../app/constants/ComponentIds';
 
 /**
- * Perform anonymous login: accept privacy policy, tap "Continue without account",
+ * Perform anonymous login: the consent hint is shown (no checkbox anymore), tap "Continue without account",
  * confirm the attention dialog, and wait for the canteen selection screen.
  */
 export function performAnonymousLogin(test: MaestroTestCase): MaestroTestCase {
 	return test
 		.openPage('http://localhost:8081/login?logout=true')
 		.waitForAnimationToEnd()
-		// Accept privacy policy
-		.tapOnId(ComponentIds.LOGIN_ACCEPT_PRIVACY)
+		// Consent hint instead of a checkbox: continuing counts as agreeing
+		.assertVisibleId(ComponentIds.LOGIN_ACCEPT_PRIVACY)
 		// Tap "Continue without account"
 		.tapOnId(ComponentIds.LOGIN_CONTINUE_WITHOUT_ACCOUNT)
 		// Confirm attention dialog
