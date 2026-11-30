@@ -80,7 +80,7 @@ const AppDrawer: React.FC<AppDrawerProps> = ({
 	};
 
 	const fallbackLogo = logoSource ? (
-		<View style={[styles.logoContainer, { backgroundColor: theme.drawer.logoBg }]}>
+		<View style={styles.logoContainer}>
 			<Image source={logoSource} style={styles.logo} />
 		</View>
 	) : null;
@@ -150,10 +150,10 @@ const styles = StyleSheet.create({
 		flexDirection: 'row',
 		alignItems: 'center',
 	},
+	// The logo without a frame or background, only rounded like an app icon
 	logoContainer: {
-		width: 80,
-		height: 80,
-		borderRadius: 8,
+		width: 72,
+		height: 72,
 		justifyContent: 'center',
 		alignItems: 'center',
 		marginRight: 15,
@@ -161,6 +161,7 @@ const styles = StyleSheet.create({
 	logo: {
 		width: 72,
 		height: 72,
+		borderRadius: 16,
 	},
 	heading: {
 		fontSize: 28,

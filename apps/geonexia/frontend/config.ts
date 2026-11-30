@@ -131,7 +131,8 @@ export function getVersionPatch() {
 	// 107: common: app_settings.login_background_image (types)
 	// 108: common: tenants.housing_parser (types)
 	// 109: common-ui: markdown link buttons full width with arrow, links below each other as a list
-	return 109;
+	// 110: housing and campus cards with the food offers margins, drawer logo without frame
+	return 110;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates
