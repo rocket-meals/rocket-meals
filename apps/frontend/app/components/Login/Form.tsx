@@ -149,7 +149,7 @@ const LoginForm: React.FC<FormProps> = ({ openSheet, onSuccess, onGuestLogin, sh
 				)}
 			</View>
 
-			<View style={{ ...styles.managementLogin, marginTop: 14 }}>
+			<View style={{ ...styles.managementLogin, marginTop: 12 }}>
 				<Text style={{ ...styles.fromManagement, color: secondaryTextColor }}>{translate(TranslationKeys.without_account_question)}</Text>
 				<TouchableOpacity
 					style={styles.linkTouchTarget}
