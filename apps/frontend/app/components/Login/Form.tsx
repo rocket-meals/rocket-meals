@@ -119,7 +119,7 @@ const LoginForm: React.FC<FormProps> = ({ openSheet, onSuccess, onGuestLogin, sh
 									<MaterialCommunityIcons name={provider?.icon} size={22} color={contrastColor} />
 								</View>
 								<Text style={{ ...styles.buttonLabel, color: theme.login.text }}>{`${translate(TranslationKeys.sign_in_with)}: ${provider?.label || provider?.name?.charAt(0)?.toUpperCase() + provider?.name?.slice(1)?.toLowerCase()}`}</Text>
-								<View style={{ width: 50 }} />
+								<View style={styles.buttonRightSpacer} />
 							</TouchableOpacity>
 						))}
 				</View>
@@ -137,7 +137,7 @@ const LoginForm: React.FC<FormProps> = ({ openSheet, onSuccess, onGuestLogin, sh
 							<MaterialCommunityIcons name="account-outline" size={26} color={contrastColor} />
 						</View>
 						<Text style={{ ...styles.buttonLabel, color: theme.login.text }}>{translate(TranslationKeys.sign_in_as_guest)}</Text>
-						<View style={{ width: 50 }} />
+						<View style={styles.buttonRightSpacer} />
 					</TouchableOpacity>
 				)}
 			</View>

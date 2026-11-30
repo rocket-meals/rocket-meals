@@ -77,11 +77,18 @@ export const styles = StyleSheet.create({
 	apple: {
 		width: '49%',
 	},
+	// Takes the room between icon and the small spacer on the right, so "Weiter mit: Uni/Hochschule"
+	// fits into one line on 360 px phones, and stays centered if a translation still wraps
 	buttonLabel: {
+		flex: 1,
+		textAlign: 'center',
 		fontSize: 16,
 		fontFamily: 'Poppins_400Regular',
-		marginLeft: 10,
+		marginHorizontal: 6,
 		marginTop: 4,
+	},
+	buttonRightSpacer: {
+		width: 18,
 	},
 	managementLogin: {
 		flexDirection: 'row',
