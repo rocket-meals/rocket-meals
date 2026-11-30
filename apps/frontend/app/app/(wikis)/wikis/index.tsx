@@ -12,6 +12,7 @@ import DeviceMock from '@/components/DeviceMock/DeviceMock';
 import useSetPageTitle from '@/hooks/useSetPageTitle';
 import { AppScreens, DatabaseTypes } from 'repo-depkit-common';
 import MyMarkdownProjectColored from '@/components/MyMarkdownProjectColored';
+import { WikiVariables } from '@/helper/WikiVariables';
 import { TranslationKeys } from '@/locales/keys';
 import { useLanguage } from '@/hooks/useLanguage';
 import { WikisHelper } from '@/redux/actions/Wikis/Wikis';
@@ -24,11 +25,12 @@ const Index = () => {
 	// only - it is never dispatched to redux/persisted.
 	const [wiki, setWiki] = useState<DatabaseTypes.Wikis>();
 	const [loading, setLoading] = useState(true);
-	const { wikis, language, primaryColor } = useAppSelector((state) => state.settings);
+	const { wikis, language, primaryColor, serverInfo, appSettings } = useAppSelector((state) => state.settings);
+	const wikiVariables = WikiVariables.valuesFrom(serverInfo, appSettings);
 	const { deviceMock } = useGlobalSearchParams();
 	const { custom_id, id } = useLocalSearchParams();
 	//Set Page Title
-	const title = wiki?.translations ? translateDynamic(getTitleFromTranslation(wiki?.translations, language)) : 'Wikis';
+	const title = wiki?.translations ? translateDynamic(WikiVariables.applyForWiki(getTitleFromTranslation(wiki?.translations, language), wiki, wikiVariables)) : 'Wikis';
 	useSetPageTitle(title);
 
 	useEffect(() => {
@@ -90,7 +92,7 @@ const Index = () => {
 					</View>
 				)}
 				{!loading && hasWikiContent && wiki?.translations && (
-					<MyMarkdownProjectColored content={translateDynamic(getTextFromTranslation(wiki.translations, language))} accentColor={wiki?.color || primaryColor} imageWidth={'100%'} imageHeight={400} collapsibleSections />
+					<MyMarkdownProjectColored content={translateDynamic(WikiVariables.applyForWiki(getTextFromTranslation(wiki.translations, language), wiki, wikiVariables))} accentColor={wiki?.color || primaryColor} imageWidth={'100%'} imageHeight={400} collapsibleSections />
 				)}
 				{!loading && !hasWikiContent && (
 					<Text style={{ color: theme.screen.text, padding: 16 }}>{translate(TranslationKeys.no_data_found)}</Text>
