@@ -544,7 +544,8 @@
       "user_updated",
       "date_updated",
       "state",
-      "data"
+      "data",
+      "tenant"
     ],
     "presets": null,
     "validation": {
@@ -2919,7 +2920,8 @@
       "display_fontscale",
       "display_height",
       "display_width",
-      "data"
+      "data",
+      "tenant"
     ],
     "presets": null,
     "validation": null,

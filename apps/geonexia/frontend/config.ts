@@ -125,7 +125,8 @@ export function getVersionPatch() {
 	// 101: common: ServerHelper.DARMSTADT_SERVER_CONFIG
 	// 102: common: types and collection names of tenants and app appearances
 	// 103: common: app_settings per tenant (types)
-	return 103;
+	// 104: common: tenant on wikis and app feedbacks (types)
+	return 104;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates

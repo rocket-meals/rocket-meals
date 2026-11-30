@@ -114,4 +114,40 @@ export class TenantScope {
 		}
 		return { ...serverInfo, info: { ...serverInfo.info, project } };
 	}
+
+	/**
+	 * Wikis without tenant belong to the server and all tenants. A wiki with tenant replaces, in
+	 * the app of that tenant, the wiki without tenant that has the same custom_id (e.g. its own
+	 * privacy policy). The app of the server (no alias) only shows wikis without tenant.
+	 * Archived wikis are never shown.
+	 */
+	static getWikisFilter(alias: string | null = TenantScope.alias): Record<string, any> {
+		const tenantFilter = alias ? { _or: [{ tenant: { _null: true } }, { tenant: { alias: { _eq: alias } } }] } : { tenant: { _null: true } };
+		return { _and: [{ status: { _neq: 'archived' } }, tenantFilter] };
+	}
+
+	/** Keeps one wiki per custom_id: the one of the tenant, otherwise the one without tenant. */
+	static pickWikisOfTenant<T extends { custom_id?: string | null; tenant?: unknown }>(wikis: T[], alias: string | null = TenantScope.alias): T[] {
+		const isOfTenant = (wiki: T) => !!alias && typeof wiki.tenant === 'object' && wiki.tenant !== null && (wiki.tenant as { alias?: string }).alias === alias;
+		const tenantCustomIds = new Set(wikis.filter((wiki) => wiki.custom_id && isOfTenant(wiki)).map((wiki) => wiki.custom_id));
+		return wikis.filter((wiki) => !wiki.custom_id || isOfTenant(wiki) || !tenantCustomIds.has(wiki.custom_id));
+	}
+
+	private static readonly tenantIdCache: { alias: string | null; id: string | null } = { alias: null, id: null };
+
+	/** Id of the selected tenant (for items the app creates, e.g. app feedback), null without tenant. */
+	static async loadTenantId(readTenants: (alias: string) => Promise<{ id: string }[]>): Promise<string | null> {
+		const alias = TenantScope.alias;
+		if (!alias) {
+			return null;
+		}
+		if (TenantScope.tenantIdCache.alias === alias && TenantScope.tenantIdCache.id) {
+			return TenantScope.tenantIdCache.id;
+		}
+		const tenants = await readTenants(alias);
+		const id = tenants[0]?.id ?? null;
+		TenantScope.tenantIdCache.alias = alias;
+		TenantScope.tenantIdCache.id = id;
+		return id;
+	}
 }
