@@ -35,7 +35,6 @@ const ApartmentItem: React.FC<BuildingItemProps> = ({
 		openApartmentDetailsModal(id);
 	};
 
-	const cardSize = knownCardWidth || 200;
 
 	return (
 			<CardWithText
@@ -54,10 +53,11 @@ const ApartmentItem: React.FC<BuildingItemProps> = ({
 					backgroundColor: theme.card.background,
 					flex: 1,
 				}}
-				aspectRatio={false}
+				// Square image like the food cards (also the placeholder logo)
+				aspectRatio={1}
 				imageContainerStyle={{
 					...styles.imageContainer,
-					height: cardSize,
+					height: '100%',
 				}}
 				contentStyle={{
 					...styles.cardContent,
