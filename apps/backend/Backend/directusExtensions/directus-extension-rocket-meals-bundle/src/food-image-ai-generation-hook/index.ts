@@ -7,6 +7,8 @@ import { WORKFLOW_RUN_STATE } from '../helpers/itemServiceHelpers/WorkflowsRunEn
 import { EnvVariableHelper } from '../helpers/EnvVariableHelper';
 import { ItemsServiceCreator, ItemsService } from '../helpers/ItemsServiceCreator';
 import { ImageSafeGeneratorFood } from '../helpers/ai/image/ImageSafeGeneratorFood';
+import { ImageRawGeneratorInterface } from '../helpers/ai/image/ImageRawGenerator';
+import { ImageRawGeneratorClaudeSvg } from '../helpers/ai/image/ImageRawGeneratorClaudeSvg';
 import { ModerationCheckChatGpt } from '../helpers/ai/moderation/ModerationCheckChatGpt';
 import { ImageRawGeneratorChatGpt } from '../helpers/ai/image/ImageRawGeneratorChatGpt';
 import { MyFileTypes, FilesServiceHelper } from '../helpers/FilesServiceHelper';
@@ -41,7 +43,7 @@ class FoodImageAiGenerationWorkflow extends SingleWorkflowRun {
     context: WorkflowRunContext,
     params: {
       foodsService: ItemsService<DatabaseTypes.Foods>;
-      imageSafeGenerator: ImageSafeGeneratorFood;
+      imageSafeGenerator: ImageRawGeneratorInterface;
       filesHelper: FilesServiceHelper;
       foodsHelper: ItemsServiceHelper<DatabaseTypes.Foods>;
       foodsImageFolderId: string | null | undefined;
@@ -89,7 +91,7 @@ class FoodImageAiGenerationWorkflow extends SingleWorkflowRun {
     context: WorkflowRunContext,
     params: {
       foodsService: ItemsService<DatabaseTypes.Foods>;
-      imageSafeGenerator: ImageSafeGeneratorFood;
+      imageSafeGenerator: ImageRawGeneratorInterface;
       filesHelper: FilesServiceHelper;
       foodsHelper: ItemsServiceHelper<DatabaseTypes.Foods>;
       foodsImageFolderId: string | null | undefined;
@@ -130,6 +132,27 @@ class FoodImageAiGenerationWorkflow extends SingleWorkflowRun {
     return { generatedImages, skippedFoods, processedCount };
   }
 
+  /**
+   * Claude (ANTHROPIC_API_KEY) draws the dish as SVG illustration, rendered to PNG. Without it
+   * OpenAI (OPENAI_API_KEY) generates a photo-like image after a moderation check.
+   */
+  private createImageGenerator(): { name: string; generator: ImageRawGeneratorInterface } | null {
+    const anthropicApiKey = EnvVariableHelper.getAnthropicApiKey();
+    if (anthropicApiKey) {
+      return {
+        name: 'Claude (SVG illustration)',
+        generator: new ImageRawGeneratorClaudeSvg({ apiKey: anthropicApiKey, model: EnvVariableHelper.getFoodImageAiClaudeModel() }),
+      };
+    }
+    const openAiToken = EnvVariableHelper.getOpenAiToken();
+    if (openAiToken) {
+      const moderationCheck = new ModerationCheckChatGpt({ apiKey: openAiToken });
+      const imageGenerator = new ImageRawGeneratorChatGpt({ apiKey: openAiToken });
+      return { name: 'OpenAI', generator: new ImageSafeGeneratorFood({ moderationCheck, imageGenerator }) };
+    }
+    return null;
+  }
+
   private async getTenantIdsWithImageGeneration(context: WorkflowRunContext): Promise<string[]> {
     const tenants = await context.myDatabaseHelper.getTenantsHelper().readByQuery({
       filter: { foods_image_ai_generation_enabled: { _eq: true } },
@@ -156,11 +179,12 @@ class FoodImageAiGenerationWorkflow extends SingleWorkflowRun {
         await context.logger.appendLog(`AI image generation only for the foods of ${tenantIdsWithImageGeneration.length} tenant(s)`);
       }
 
-      const openAiToken = EnvVariableHelper.getOpenAiToken();
-      if (!openAiToken) {
-        await context.logger.appendLog('OPEN_AI_TOKEN environment variable is not configured');
+      const imageGenerator = this.createImageGenerator();
+      if (!imageGenerator) {
+        await context.logger.appendLog('Neither ANTHROPIC_API_KEY nor OPENAI_API_KEY is configured');
         return context.logger.getFinalLogWithStateAndParams({ state: WORKFLOW_RUN_STATE.FAILED });
       }
+      await context.logger.appendLog(`Image generator: ${imageGenerator.name}`);
 
       const foodsImageFolderId = await context.myDatabaseHelper.getFoodsImageFolderId();
       if (foodsImageFolderId) {
@@ -187,9 +211,7 @@ class FoodImageAiGenerationWorkflow extends SingleWorkflowRun {
 
       await context.logger.appendLog(`Found ${totalFoodsToProcess} foods without images`);
 
-      const moderationCheck = new ModerationCheckChatGpt({ apiKey: openAiToken });
-      const imageGenerator = new ImageRawGeneratorChatGpt({ apiKey: openAiToken });
-      const imageSafeGenerator = new ImageSafeGeneratorFood({ moderationCheck, imageGenerator });
+      const imageSafeGenerator = imageGenerator.generator;
       const filesHelper = context.myDatabaseHelper.getFilesHelper();
 
       const { generatedImages, skippedFoods, processedCount } = await this.processBatch(context, {

@@ -46,6 +46,11 @@ brauchen nichts zu tun, dort bleibt alles wie bisher.
 
 ## KI-Bilder für Speisen
 
+Mit `ANTHROPIC_API_KEY` zeichnet Claude die Speise als SVG-Illustration (`ImageRawGeneratorClaudeSvg`,
+Modell über `FOOD_IMAGE_AI_CLAUDE_MODEL`, Standard `claude-opus-5-5`), das Chromium aus dem
+PDF-Export rendert sie zu einem PNG (1024 × 1024). Claude kann keine Fotos erzeugen, das Ergebnis ist
+eine Illustration. Ohne Claude-Schlüssel wird wie bisher OpenAI (`OPENAI_API_KEY`) genutzt.
+
 Der Workflow `food-image-ai-generation` erzeugt wie bisher Bilder für alle Speisen ohne Bild, wenn
 `app_settings.foods_image_ai_generation_enabled` an ist. Ist das aus, aber ein Tenant hat
 `foods_image_ai_generation_enabled`, bekommen nur die Speisen dieser Tenants Bilder.
