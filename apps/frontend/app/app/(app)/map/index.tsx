@@ -594,6 +594,23 @@ const OsmFilterContent: React.FC<OsmFilterContentProps> = ({
 	);
 };
 
+const getMedian = (values: number[]): number => {
+	const sorted = [...values].sort((a, b) => a - b);
+	const middle = Math.floor(sorted.length / 2);
+	return sorted.length % 2 === 0 ? (sorted[middle - 1]! + sorted[middle]!) / 2 : sorted[middle]!;
+};
+
+/** Median position of all buildings with coordinates, null when none has any. */
+const getMedianBuildingPosition = (buildings: DatabaseTypes.Buildings[]): { lat: number; lng: number } | null => {
+	const positions = buildings
+		.map(building => (building?.coordinates as BuildingCoordinates)?.coordinates)
+		.filter((coords): coords is [number, number] => Array.isArray(coords) && coords.length === 2 && Number.isFinite(Number(coords[0])) && Number.isFinite(Number(coords[1])));
+	if (positions.length === 0) {
+		return null;
+	}
+	return { lat: getMedian(positions.map(coords => Number(coords[1]))), lng: getMedian(positions.map(coords => Number(coords[0]))) };
+};
+
 const POSITION_BUNDESTAG = {
 	lat: 52.518594247456804,
 	lng: 13.376281624711964,
@@ -1014,7 +1031,8 @@ const OsmVectorMapScreen: React.FC = () => {
 				return { lat: Number(coords[1]), lng: Number(coords[0]) };
 			}
 		}
-		return POSITION_BUNDESTAG;
+		// No canteen chosen yet: the middle of the buildings (median, so a far away campus does not pull it off)
+		return getMedianBuildingPosition(Object.values(buildingsDict ?? {})) ?? POSITION_BUNDESTAG;
 	}, [selectedCanteen, buildingsDict]);
 
 	// Keep centerPositionRef up to date for use in game mode and other ref-based access
