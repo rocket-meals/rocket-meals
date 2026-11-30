@@ -119,6 +119,9 @@ Wartung des Servers (Aufräumen von Logs, Dateien, Nutzern) brauchen keine Fassu
 - `tenants.housing_parser` wählt einen Parser aus `TENANT_HOUSING_PARSERS` (`housing-sync-hook/index.ts`),
   Workflow `housing-sync-tenant-<parser>` (täglich 4 Uhr). `ApartmentsParseSchedule` legt
   Wohnheime und ihre Gebäude mit dem Tenant an.
+- Links oben im Wohnen-Screen: Wikis mit `custom_id` beginnend mit `housing-link` (z. B.
+  `housing-link-apply`), sortiert nach `position`, mit `url` als externer Link. Für die
+  Seitenleiste dann `show_in_drawer` aus. Komponente `app/(app)/housing/components/HousingWikiLinks.tsx`.
 - Parser Darmstadt (`housing-sync-hook/darmstadt/`): alle Seiten unter
   `wohnservice/wohnheime/`, eine Übersichtsseite mit Unterseiten (Karlshof) zählt nur über ihre
   Unterseiten. Name aus dem Seitentitel, erstes Foto, „rollstuhlgerecht“, „Familienwohnung“,

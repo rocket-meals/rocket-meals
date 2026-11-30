@@ -33,6 +33,7 @@ import { addDistanceToApartments, getSortedApartments } from './utils';
 import HousingHeader from './components/HousingHeader';
 import HousingListHeader from './components/HousingListHeader';
 import HousingListEmpty from './components/HousingListEmpty';
+import HousingWikiLinks from './components/HousingWikiLinks';
 import { FreeApartmentsNotificationToggle } from '@/components/FreeApartmentsNotification';
 import CardDimensionHelper, { MIN_CARD_WIDTH } from '@/helper/CardDimensionHelper';
 
@@ -293,6 +294,7 @@ const Index: React.FC = () => {
 	const ListHeader = useMemo(
 		() => (
 			<>
+			<HousingWikiLinks housingAreaColor={housingAreaColor} paddingHorizontal={itemGap} />
 			<View style={{ paddingHorizontal: itemGap, paddingTop: 10 }}>
 				<FreeApartmentsNotificationToggle groupPosition="single" />
 			</View>
