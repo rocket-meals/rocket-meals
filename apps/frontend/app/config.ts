@@ -349,7 +349,7 @@ export function getVersionPatch() {
         //      color of a tenant come from its app settings
         // 207: food offers header shows "Speiseangebot" instead of "undefined" while no canteen is selected
         // 208: canteen cards show the whole canteen name (up to 3 lines) instead of cutting it after 20 characters
-        // 209: canteen selection on the food offers screen always reloads the canteens (new images)
+        // 209: canteens (with building images) reload when canteens or buildings changed on the server
         return 209;
 }
 
