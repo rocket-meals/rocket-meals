@@ -1,4 +1,5 @@
 Key,Message,Component,Line
+"AaIs86eXWZT8KVcmQZ1B","Provide a compare function that depends on ""String.localeCompare"", to reliably sort elements alphabetically.","rocket-meals_rocket-meals:apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/housing-sync-hook/darmstadt/StudierendenwerkDarmstadtApartmentsParser.ts",38
 "AaH4aHxGPPyy7kuXeGoP","Review this async function: it has no await expression.","rocket-meals_rocket-meals:apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/food-feedback-comment-history-hook/index.ts",24
 "AaH4aH0HPPyy7kuXeGoQ","Review this async function: it has no await expression.","rocket-meals_rocket-meals:apps/frontend/app/components/AppPlaybook/FoodFeedbackCommentTimelinePlaybook.tsx",53
 "AaH4aH0HPPyy7kuXeGoR","Review this async function: it has no await expression.","rocket-meals_rocket-meals:apps/frontend/app/components/AppPlaybook/FoodFeedbackCommentTimelinePlaybook.tsx",54
