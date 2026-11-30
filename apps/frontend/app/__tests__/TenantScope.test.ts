@@ -92,8 +92,22 @@ describe('TenantScope wikis', () => {
 
 	it('loads only active wikis of the server, plus the tenant ones in a tenant app', () => {
 		expect(TenantScope.getWikisFilter(null)).toEqual({ _and: [{ status: { _neq: 'archived' } }, { tenant: { _null: true } }] });
+		// Menu entries without tenant (the server's BAföG, housing FAQ, ...) only with placeholders
 		expect(TenantScope.getWikisFilter('darmstadt')).toEqual({
-			_and: [{ status: { _neq: 'archived' } }, { _or: [{ tenant: { _null: true } }, { tenant: { alias: { _eq: 'darmstadt' } } }] }],
+			_and: [
+				{ status: { _neq: 'archived' } },
+				{
+					_or: [
+						{
+							_and: [
+								{ tenant: { _null: true } },
+								{ _or: [{ show_in_drawer: { _null: true } }, { show_in_drawer: { _eq: false } }, { replace_variables: { _eq: true } }] },
+							],
+						},
+						{ tenant: { alias: { _eq: 'darmstadt' } } },
+					],
+				},
+			],
 		});
 	});
 
