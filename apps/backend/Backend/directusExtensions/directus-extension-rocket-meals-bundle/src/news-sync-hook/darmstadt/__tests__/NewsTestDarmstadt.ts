@@ -36,3 +36,40 @@ describe('NewsTestDarmstadt', () => {
     expect(new Set(first).size).toBe(first.length);
   });
 });
+
+// WordPress REST API answers saved on 30.11.2026: events, press releases, "Aktuelles" of the Studienfinanzierung
+const events = JSON.parse(fs.readFileSync(path.resolve(__dirname, './Veranstaltungen.json'), 'utf8'));
+const pressReleases = JSON.parse(fs.readFileSync(path.resolve(__dirname, './Pressemitteilungen.json'), 'utf8'));
+const financingPage = JSON.parse(fs.readFileSync(path.resolve(__dirname, './StudienfinanzierungAktuelles.json'), 'utf8'));
+
+describe('NewsTestDarmstadt WordPress pages', () => {
+  it('reads every event page as a dated news with text and image', () => {
+    const news = StudierendenwerkDarmstadtNewsParser.parseWordpressPages(events, 'darmstadt_event_');
+    expect(news.length).toBe(events.length);
+    const skating = news.find(item => item.translations[DE]?.title === 'Schlittschuhlaufen in Darmstadt')!;
+    expect(skating.translations[DE]?.content).toContain('Eissporthalle Darmstadt');
+    expect(skating.translations[DE]?.content).not.toContain('Alexanderstraße 4');
+    expect(skating.basicNews.date).toBe('2026-10-02T05:01:22.000Z');
+    expect(skating.basicNews.image_remote_url).toMatch(/Eislaufen.*\.jpg$/);
+    expect(skating.basicNews.external_identifier).toMatch(/^darmstadt_event_\d+$/);
+  });
+
+  it('reads the press releases with decoded titles', () => {
+    const news = StudierendenwerkDarmstadtNewsParser.parseWordpressPages(pressReleases, 'darmstadt_press_');
+    expect(news).toHaveLength(10);
+    news.forEach(item => {
+      expect(item.translations[DE]?.title).not.toMatch(/&#\d+;/);
+      expect(String(item.translations[DE]?.content ?? '').length).toBeGreaterThan(20);
+    });
+  });
+
+  it('reads only the dated sections of the Studienfinanzierung news', () => {
+    const news = StudierendenwerkDarmstadtNewsParser.parseFinancingNews(financingPage);
+    const titles = news.map(item => String(item.translations[DE]?.title));
+    expect(titles).toContain('Weihnachtspause');
+    expect(titles.some(title => title.startsWith('Online Infoveranstaltung'))).toBe(true);
+    expect(titles).not.toContain('persönliche Sprechzeiten');
+    const money = news.find(item => String(item.translations[DE]?.title).startsWith('Online Infoveranstaltung'))!;
+    expect(money.basicNews.image_remote_url).toMatch(/Infoscreem_SB_money.*\.jpg$/);
+  });
+});

@@ -15,7 +15,7 @@ export const TERMS_AND_CONDITIONS_AR: LegalDocumentText = {
 	{{operator.postal_code}} {{operator.city}}
 	البريد الإلكتروني: [{{operator.email}}](mailto:{{operator.email}})
 
-	نحن نشغّل التطبيق لصالح {{customer.name}} (يُشار إليه فيما يلي بـ«Studierendenwerk»). تنظّم هذه الشروط استخدامك للتطبيق. بتسجيل الدخول إلى التطبيق واستخدامه، فإنك توافق على هذه الشروط.
+	نحن نشغّل التطبيق لصالح {{organization_name}} (يُشار إليه فيما يلي بـ«Studierendenwerk»). تنظّم هذه الشروط استخدامك للتطبيق. بتسجيل الدخول إلى التطبيق واستخدامه، فإنك توافق على هذه الشروط.
 
 ## 2. خدمات التطبيق
 

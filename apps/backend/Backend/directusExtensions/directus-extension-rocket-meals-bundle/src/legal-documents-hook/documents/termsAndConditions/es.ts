@@ -15,7 +15,7 @@ Estos términos y condiciones generales (en adelante, «términos y condiciones�
 	{{operator.postal_code}} {{operator.city}}
 	Correo electrónico: [{{operator.email}}](mailto:{{operator.email}})
 
-	Gestionamos la aplicación para {{customer.name}} (en adelante, «Studierendenwerk»). Estos términos y condiciones regulan el uso que haces de la aplicación. Al registrarte y utilizar la aplicación, aceptas estos términos y condiciones.
+	Gestionamos la aplicación para {{organization_name}} (en adelante, «Studierendenwerk»). Estos términos y condiciones regulan el uso que haces de la aplicación. Al registrarte y utilizar la aplicación, aceptas estos términos y condiciones.
 
 ## 2. Servicios de la aplicación
 

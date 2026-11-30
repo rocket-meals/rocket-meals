@@ -15,7 +15,7 @@ Bu Genel Kullanım Koşulları (bundan sonra “Koşullar” olarak anılacaktı
 	{{operator.postal_code}} {{operator.city}}
 	E-posta: [{{operator.email}}](mailto:{{operator.email}})
 
-	Uygulamayı {{customer.name}} (bundan sonra “Studierendenwerk” olarak anılacaktır) için işletiyoruz. Bu Koşullar, uygulamanın senin tarafından kullanılmasını düzenler. Uygulamaya kaydolarak ve uygulamayı kullanarak bu Koşulları kabul etmiş olursun.
+	Uygulamayı {{organization_name}} (bundan sonra “Studierendenwerk” olarak anılacaktır) için işletiyoruz. Bu Koşullar, uygulamanın senin tarafından kullanılmasını düzenler. Uygulamaya kaydolarak ve uygulamayı kullanarak bu Koşulları kabul etmiş olursun.
 
 ## 2. Uygulamanın hizmetleri
 

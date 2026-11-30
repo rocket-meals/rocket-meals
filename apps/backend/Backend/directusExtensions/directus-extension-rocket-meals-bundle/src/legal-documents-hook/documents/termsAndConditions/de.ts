@@ -15,7 +15,7 @@ Diese Allgemeinen Geschäftsbedingungen (nachfolgend „AGB“) gelten für die 
 	{{operator.postal_code}} {{operator.city}}
 	E-Mail: [{{operator.email}}](mailto:{{operator.email}})
 
-	Wir betreiben die App für {{customer.name}} (nachfolgend „Studierendenwerk“). Diese AGB regeln die Nutzung der App durch dich. Mit der Anmeldung und der Nutzung der App erklärst du dich mit diesen AGB einverstanden.
+	Wir betreiben die App für {{organization_name}} (nachfolgend „Studierendenwerk“). Diese AGB regeln die Nutzung der App durch dich. Mit der Anmeldung und der Nutzung der App erklärst du dich mit diesen AGB einverstanden.
 
 ## 2. Leistungen der App
 

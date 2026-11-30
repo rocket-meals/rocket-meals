@@ -15,7 +15,7 @@ export const TERMS_AND_CONDITIONS_ZH: LegalDocumentText = {
 	{{operator.postal_code}} {{operator.city}}
 	电子邮件：[{{operator.email}}](mailto:{{operator.email}})
 
-	我们为 {{customer.name}}（以下简称“Studierendenwerk”）运营本 App。本条款规定你对 App 的使用。注册并使用 App，即表示你同意本条款。
+	我们为 {{organization_name}}（以下简称“Studierendenwerk”）运营本 App。本条款规定你对 App 的使用。注册并使用 App，即表示你同意本条款。
 
 ## 2. App 的服务内容
 

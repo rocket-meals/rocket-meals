@@ -15,7 +15,7 @@ Les présentes conditions générales d’utilisation (ci-après « CGU ») s’
 	{{operator.postal_code}} {{operator.city}}
 	E-mail : [{{operator.email}}](mailto:{{operator.email}})
 
-	Nous exploitons l’application pour {{customer.name}} (ci-après « Studierendenwerk »). Les présentes CGU régissent ton utilisation de l’application. En t’inscrivant et en utilisant l’application, tu acceptes les présentes CGU.
+	Nous exploitons l’application pour {{organization_name}} (ci-après « Studierendenwerk »). Les présentes CGU régissent ton utilisation de l’application. En t’inscrivant et en utilisant l’application, tu acceptes les présentes CGU.
 
 ## 2. Services de l’application
 

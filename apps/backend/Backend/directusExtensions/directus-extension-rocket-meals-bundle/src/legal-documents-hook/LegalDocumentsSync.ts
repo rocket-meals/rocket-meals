@@ -39,6 +39,8 @@ export const LEGAL_WIKI_SETTINGS = {
   show_in_drawer: false,
   show_in_drawer_as_bottom_item: true,
   url: null,
+  // The app fills {{organization_name}} (AGB) per tenant from its app settings
+  replace_variables: true,
 } as const;
 
 export type LegalWikiTranslation = { id: number; languages_code: string | null; title: string | null; content: string | null };
