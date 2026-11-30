@@ -124,7 +124,8 @@ export function getVersionPatch() {
 	// 100: common: FoodFeedbackCommentHistoryHelper (comment history of food feedbacks)
 	// 101: common: ServerHelper.DARMSTADT_SERVER_CONFIG
 	// 102: common: types and collection names of tenants and app appearances
-	return 102;
+	// 103: common: app_settings per tenant (types)
+	return 103;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates
