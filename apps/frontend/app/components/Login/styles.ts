@@ -12,19 +12,21 @@ export const styles = StyleSheet.create({
 	},
 	headerColumn: {
 		width: '100%',
-	},
-	brand: {
-		flexShrink: 0,
-		marginRight: 12,
+		alignItems: 'center',
+		paddingTop: 8,
 	},
 	appName: {
-		width: '100%',
 		marginTop: 12,
-		fontSize: 22,
-		lineHeight: 30,
+		textAlign: 'center',
+		fontSize: 24,
+		lineHeight: 32,
 		fontFamily: 'Poppins_700Bold',
 	},
+	// Small button in the top right corner, next to the centered logo
 	picker: {
+		position: 'absolute',
+		top: 0,
+		right: 0,
 		borderRadius: 8,
 		borderWidth: 0,
 		flexDirection: 'row',
@@ -40,7 +42,7 @@ export const styles = StyleSheet.create({
 		width: '100%',
 	},
 	heading: {
-		fontSize: 44,
+		fontSize: 30,
 		fontFamily: 'Poppins_700Bold',
 	},
 	subHeading: {

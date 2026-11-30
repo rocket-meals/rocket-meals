@@ -88,7 +88,7 @@ const LoginForm: React.FC<FormProps> = ({ openSheet, onSuccess, onGuestLogin, sh
 		<View
 			style={{
 				...styles.loginForm,
-				alignItems: isWeb() ? 'flex-start' : 'center',
+				alignItems: 'center',
 			}}
 		>
 			<Text role="heading" aria-level={1} style={{ ...styles.heading, color: theme.login.text }}>{translate(TranslationKeys.sign_in)}</Text>
@@ -99,7 +99,7 @@ const LoginForm: React.FC<FormProps> = ({ openSheet, onSuccess, onGuestLogin, sh
 				style={{
 					...styles.consentHint,
 					color: theme.login.text,
-					textAlign: isWeb() ? 'left' : 'center',
+					textAlign: 'center',
 				}}
 			>
 				{translate(TranslationKeys.by_continuing_you_accept_privacy_policy_and_terms_of_service)}
