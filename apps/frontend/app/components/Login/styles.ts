@@ -123,15 +123,19 @@ export const styles = StyleSheet.create({
 		fontSize: 14,
 		fontFamily: 'Poppins_400Regular',
 		marginRight: 4,
+		lineHeight: 18,
 	},
 	loginText: {
 		fontSize: 14,
 		fontFamily: 'Poppins_700Bold',
+		lineHeight: 18,
 	},
 	// WCAG 2.2 AA (2.5.8): text links need a touch target of at least 24px
+	// 24px is the minimum touch target (WCAG 2.2 AA 2.5.8), no extra padding so the rows of links
+	// stay as close together as the lines of the consent hint
 	linkTouchTarget: {
 		minHeight: 24,
-		paddingVertical: 4,
+		paddingVertical: 0,
 		justifyContent: 'center',
 	},
 	section: {
@@ -152,12 +156,14 @@ export const styles = StyleSheet.create({
 		alignItems: 'center',
 		justifyContent: 'center',
 		flexWrap: 'wrap',
+		marginTop: 12,
 	},
 	// WCAG sets no minimum font size, it asks for text that can be enlarged to 200% (1.4.4) and
 	// for touch targets of at least 24px (2.5.8, see linkTouchTarget). 12 is still readable.
 	link: {
 		fontSize: 13,
 		fontFamily: 'Poppins_400Regular',
+		lineHeight: 18,
 	},
 	footerItem: {
 		flexDirection: 'row',
