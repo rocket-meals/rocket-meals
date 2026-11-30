@@ -3,13 +3,12 @@ import React, { memo } from 'react';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { isWeb } from '@/constants/Constants';
 import { excerpt, getImageUrl } from '@/constants/HelperFunctions';
-import { getDistanceUnit } from '@/helper/distanceHelper';
 import { BuildingItemProps } from './types';
 import styles from './styles';
 import { myContrastColor } from '@/helper/ColorHelper';
 import { TranslationKeys } from '@/locales/keys';
 import CardWithText from '../CardWithText/CardWithText';
-import useMyScrollviewModalDistanceInformation from '@/hooks/useMyScrollviewModalDistanceInformation';
+import DistanceBadge from '../DistanceBadge/DistanceBadge';
 import useMyScrollviewModalApartmentAvailableFrom from '@/hooks/useMyScrollviewModalApartmentAvailableFrom';
 import useApartmentDetailsModal from '@/hooks/useApartmentDetailsModal';
 
@@ -25,7 +24,6 @@ const ApartmentItem: React.FC<BuildingItemProps> = ({
 	isManagement,
 	mode
 }) => {
-	const { openDistanceInformationModal } = useMyScrollviewModalDistanceInformation();
 	const { openApartmentDetailsModal } = useApartmentDetailsModal();
 	const { openApartmentAvailableFromModal } = useMyScrollviewModalApartmentAvailableFrom();
 
@@ -91,22 +89,15 @@ const ApartmentItem: React.FC<BuildingItemProps> = ({
 								<MaterialCommunityIcons name="image-edit" size={20} color="white" />
 							</TouchableOpacity>
 						)}
-						{/* No distance without a reference point (no canteen chosen yet, no location) - "NaN m" otherwise. */}
-						{Number.isFinite(apartment?.distance) && (
-							<View style={styles.distanceActions}>
-								<TouchableOpacity
-									style={{
-										...styles.directionButton,
-										backgroundColor: housingAreaColor,
-									}}
-									onPress={openDistanceInformationModal}
-									onLongPress={openDistanceSheet}
-								>
-									<MaterialCommunityIcons name="map-marker-distance" size={20} color={contrastColor} />
-									<Text style={{ ...styles.distance, color: contrastColor }}>{getDistanceUnit(apartment?.distance)}</Text>
-								</TouchableOpacity>
-							</View>
-						)}
+						{/* Same badge and place as on the campus cards: bottom right corner of the image */}
+						<View style={styles.distanceActions}>
+							<DistanceBadge
+								distance={apartment?.distance}
+								backgroundColor={housingAreaColor || theme.primary}
+								textColor={contrastColor}
+								onLongPress={openDistanceSheet}
+							/>
+						</View>
 					</>
 				}
 			>
