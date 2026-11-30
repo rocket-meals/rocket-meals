@@ -4760,14 +4760,14 @@
     "zh": "我同意一般条款和条件，并声明我已注意到隐私政策。"
   },
   "by_continuing_you_accept_privacy_policy_and_terms_of_service": {
-    "de": "Mit dem Fortfahren stimmst du den Allgemeinen Geschäftsbedingungen zu und bestätigst, die Datenschutzerklärung zur Kenntnis genommen zu haben.",
-    "en": "By continuing, you agree to the General Terms and Conditions and confirm that you have taken note of the Privacy Policy.",
-    "ar": "بالمتابعة، فإنك توافق على الشروط والأحكام العامة وتؤكد أنك اطلعت على سياسة الخصوصية.",
-    "es": "Al continuar, aceptas los Términos y Condiciones Generales y confirmas que has tomado nota de la Política de Privacidad.",
-    "fr": "En continuant, tu acceptes les Conditions Générales et confirmes avoir pris connaissance de la Politique de Confidentialité.",
-    "ru": "Продолжая, вы соглашаетесь с Общими условиями и подтверждаете, что ознакомились с Политикой конфиденциальности.",
-    "tr": "Devam ederek Genel Şartlar ve Koşulları kabul etmiş ve Gizlilik Politikasını okuduğunu onaylamış olursun.",
-    "zh": "继续即表示你同意一般条款和条件，并确认你已知悉隐私政策。"
+    "de": "Mit dem Fortfahren stimmst du den AGB zu und bestätigst, die Datenschutzerklärung gelesen zu haben.",
+    "en": "By continuing you agree to the terms and confirm that you have read the privacy policy.",
+    "ar": "بالمتابعة توافق على الشروط وتؤكد أنك قرأت سياسة الخصوصية.",
+    "es": "Al continuar aceptas las condiciones y confirmas haber leído la política de privacidad.",
+    "fr": "En continuant, tu acceptes les CGU et confirmes avoir lu la politique de confidentialité.",
+    "ru": "Продолжая, ты принимаешь условия и подтверждаешь, что прочитал политику конфиденциальности.",
+    "tr": "Devam ederek koşulları kabul eder ve gizlilik politikasını okuduğunu onaylarsın.",
+    "zh": "继续即表示你同意条款并确认已阅读隐私政策。"
   },
   "to_proceed_you_have_to_accept_privacy_policy_and_terms_of_service": {
     "de": "Um fortzufahren, müssen Sie den Allgemeinen Geschäftsbedingungen zustimmen und erklären, die Datenschutzerklärung zur Kenntnis genommen zu haben.",

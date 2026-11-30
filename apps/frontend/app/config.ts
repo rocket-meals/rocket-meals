@@ -366,7 +366,8 @@ export function getVersionPatch() {
         // 223: login: all sign in buttons look the same (none preferred), icon in an outlined box on the left
         // 224: login: buttons like before (icon tile in app colour), photo moves endlessly from right to left
         // 225: login: logo in the row of the language button
-        return 225;
+        // 226: login: shorter consent hint (AGB) with less line height
+        return 226;
 }
 
 export function getVersionInternalForAppsettingsScreen() {
