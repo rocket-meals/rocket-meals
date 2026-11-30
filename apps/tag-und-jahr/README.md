@@ -65,7 +65,7 @@ Neben der Jahresuhr enthält die App testweise ein zweites Widget **„Speisen h
 - iOS-Widgets können **nicht wischen** (WidgetKit erlaubt keine Gesten außer Tippen). Stattdessen **blättert die Timeline automatisch**: Einträge im 10-Sekunden-Takt für die erste Stunde nach einem Sync, danach minütlich bis Tagesende. Wichtig: WidgetKit behandelt Eintragszeiten als *frühesten* Renderzeitpunkt und darf Wechsel je nach System-Budget zusammenfassen – die 10 Sekunden sind ein Angebot an iOS, keine Garantie.
 - Die App aktualisiert das Widget zusätzlich bei jedem Start/Foreground mit dem Tagesmenü der gespeicherten Mensa.
 
-**Expo OTA (EAS Update)** ist für die App aktiv: `updates.url` + `runtimeVersion: appVersion` in der `app.config.ts`, veröffentlicht vom CI-Job `tag-und-jahr-expo-update` (Channel `production` auf master). Da die Runtime-Version an die App-Version gekoppelt ist, erreichen OTA-Updates nur Builds derselben Version – nach nativen Änderungen (wie dem neuen Widget) muss daher die Build-Nummer in [`frontend/config.ts`](frontend/config.ts) erhöht werden; reine JS-Änderungen kommen danach OTA.
+**Expo OTA (EAS Update)** ist für die App aktiv: `updates.url` + `runtimeVersion: appVersion` in der `app.config.ts`, wird aber nicht mehr automatisch von der CI veröffentlicht, da Tag und Jahr aus der Pipeline genommen wurde (Builds, Submits und OTA Updates laufen nur noch manuell per `eas`). Da die Runtime-Version an die App-Version gekoppelt ist, erreichen OTA-Updates nur Builds derselben Version – nach nativen Änderungen (wie dem neuen Widget) muss daher die Build-Nummer in [`frontend/config.ts`](frontend/config.ts) erhöht werden; reine JS-Änderungen kommen danach OTA.
 
 ## Entwicklung
 
