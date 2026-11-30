@@ -277,6 +277,10 @@ export class MyDatabaseHelper implements MyDatabaseHelperInterface {
     return new ItemsServiceHelper<DatabaseTypes.MarkingsExclusions>(this, CollectionNames.MARKINGS_EXCLUSIONS);
   }
 
+  getTenantsHelper() {
+    return new ItemsServiceHelper<DatabaseTypes.Tenants>(this, CollectionNames.TENANTS);
+  }
+
   getCanteensHelper() {
     return new ItemsServiceHelper<DatabaseTypes.Canteens>(this, CollectionNames.CANTEENS);
   }

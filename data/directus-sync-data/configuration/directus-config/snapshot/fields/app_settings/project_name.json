@@ -1,0 +1,49 @@
+{
+  "collection": "app_settings",
+  "field": "project_name",
+  "type": "string",
+  "meta": {
+    "collection": "app_settings",
+    "conditions": null,
+    "display": null,
+    "display_options": null,
+    "field": "project_name",
+    "group": null,
+    "hidden": false,
+    "interface": "input",
+    "note": "Name der App, statt des Projektnamens aus den Directus Einstellungen",
+    "options": null,
+    "readonly": false,
+    "required": false,
+    "searchable": true,
+    "sort": 901,
+    "special": null,
+    "translations": [
+      {
+        "language": "de-DE",
+        "translation": "App Name"
+      }
+    ],
+    "validation": null,
+    "validation_message": null,
+    "width": "full"
+  },
+  "schema": {
+    "name": "project_name",
+    "table": "app_settings",
+    "data_type": "character varying",
+    "default_value": null,
+    "max_length": 255,
+    "numeric_precision": null,
+    "numeric_scale": null,
+    "is_nullable": true,
+    "is_unique": false,
+    "is_indexed": false,
+    "is_primary_key": false,
+    "is_generated": false,
+    "generation_expression": null,
+    "has_auto_increment": false,
+    "foreign_key_table": null,
+    "foreign_key_column": null
+  }
+}

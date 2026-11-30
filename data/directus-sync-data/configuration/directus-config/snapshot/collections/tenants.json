@@ -1,0 +1,35 @@
+{
+  "collection": "tenants",
+  "meta": {
+    "accountability": "all",
+    "archive_app_filter": true,
+    "archive_field": "status",
+    "archive_value": "archived",
+    "collapse": "open",
+    "collection": "tenants",
+    "color": null,
+    "display_template": "{{name}} ({{alias}})",
+    "group": "folder_system",
+    "hidden": false,
+    "icon": "domain",
+    "item_duplication_fields": null,
+    "note": "Ein Tenant (z. B. ein Studierendenwerk) auf diesem Server. Die App unter /rocket-meals/<alias> lädt nur Daten mit diesem Tenant. Daten ohne Tenant gehören keinem Tenant und werden ohne Tenant-Pfad wie bisher geladen.",
+    "preview_url": null,
+    "singleton": false,
+    "sort": 19,
+    "sort_field": "sort",
+    "translations": [
+      {
+        "language": "de-DE",
+        "plural": "Tenants",
+        "singular": "Tenant",
+        "translation": "Tenants"
+      }
+    ],
+    "unarchive_value": "draft",
+    "versioning": false
+  },
+  "schema": {
+    "name": "tenants"
+  }
+}

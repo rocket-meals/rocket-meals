@@ -119,7 +119,10 @@ export function getVersionPatch() {
 	// 92: common: DirectusImageHelper (square crops around the focal point)
 	// 93: common-ui: map only accepts messages of the app (security)
 	// 94: common: FoodFeedbackCommentHistoryHelper (comment history of food feedbacks)
-	return 94;
+	// 95: common: ServerHelper.DARMSTADT_SERVER_CONFIG
+	// 96: common: types and collection names of tenants and app appearances
+	// 97: common: app_settings per tenant (types)
+	return 97;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates

@@ -45,12 +45,17 @@ export type CustomerConfig = {
                 icon_logo_source_get_for_react_native: () => ImageSourcePropType;
         };
         foodoffers_show_separated_markings_breakdown?: boolean;
+        // Alias of a tenant in the backend ("tenants" collection). When set, the app only loads
+        // the canteens, foods, news, ... of this tenant and uses its app appearance (name, logo,
+        // color). Not set: everything of the backend is loaded, like before tenants existed.
+        backendTenantAlias?: string;
 };
 
 export enum ConfigCustomerEnum {
         TEST = 'test',
         SWOSY = 'swosy',
-        STUDI_FUTTER = 'studi-futter'
+        STUDI_FUTTER = 'studi-futter',
+        DARMSTADT = 'darmstadt'
 }
 
 // DO NOT CHANGE THE NAME OF THIS FUNCTION: getBuildNumber
@@ -330,7 +335,19 @@ export function getVersionPatch() {
         //      login no longer logs the user
         // 198: food comments as timeline with date (new comment on top, edit and delete entries)
         // 199: first comment on a food without feedback is saved again (creates the feedback first)
-        return 199;
+        // 200: new web-only tenant Darmstadt, every tenant can also be served from the central
+        //      repository under /rocket-meals/<tenant> (EXPO_PUBLIC_WEB_TENANT_SUBPATH)
+        // 201: web login of a tenant under /rocket-meals/<tenant> redirects to its own login page
+        // 202: switching the tenant (backend server) on the web jumps to the same page of the
+        //      other tenant (/rocket-meals/<tenant>/...), logo fallbacks follow the selected tenant
+        // 203: tenants in the backend: a customer config with backendTenantAlias (Darmstadt) only
+        //      loads canteens, foods, markings, buildings, apartments, news and forms of its tenant
+        //      and shows the tenant's app appearance (name, logo, color)
+        // 204: customer config lookup also compares the tenant alias (Darmstadt shares the test server)
+        // 205: food offers screen loads the canteens itself when none is selected or loaded yet
+        // 206: app settings per tenant (row of the server plus row of the tenant), name, logo and
+        //      color of a tenant come from its app settings
+        return 206;
 }
 
 export function getVersionInternalForAppsettingsScreen() {
@@ -417,18 +434,64 @@ export const studiFutterConfig: CustomerConfig = {
     foodoffers_show_separated_markings_breakdown: true
 };
 
+// Web base path of the central repository rocket-meals/rocket-meals on GitHub Pages
+// (https://rocket-meals.de/rocket-meals). Tenants can be served below it, e.g.
+// https://rocket-meals.de/rocket-meals/swosy/foodoffers, in addition to their own fork.
+export const CENTRAL_REPOSITORY_WEB_BASE_URL = '/rocket-meals';
+
+export function getCentralRepositoryTenantWebBaseUrl(customer: ConfigCustomerEnum): string {
+        return `${CENTRAL_REPOSITORY_WEB_BASE_URL}/${customer}`;
+}
+
+// Darmstadt has no native app (yet) and no fork repository: it only exists as web app
+// of the central repository, so its canonical web path is the tenant sub path.
+export const darmstadtConfig: CustomerConfig = {
+        projectName: 'Rocket Meals Darmstadt',
+        projectSlug: undefined,
+        easUpdateId: undefined,
+        easProjectId: undefined,
+        appScheme: undefined,
+        bundleIdIos: undefined,
+        bundleIdAndroid: undefined,
+        baseUrl: getCentralRepositoryTenantWebBaseUrl(ConfigCustomerEnum.DARMSTADT),
+        // Prototype: Darmstadt is a tenant on the test server (tenants.alias = "darmstadt"), the
+        // app only shows its canteens and foods. Switch to DARMSTADT_SERVER_CONFIG once Darmstadt
+        // has a server of its own.
+        server_url: ServerHelper.TEST_SERVER_CONFIG.server_url,
+        backendTenantAlias: 'darmstadt',
+        iosAppStoreReviewSubmitEnabled: false,
+        images: {
+                company_logo_source_path: 'assets/images/customers/rocket-meals/company.png',
+                company_logo_source_get_for_react_native: () => {return require('@/assets/images/customers/rocket-meals/company.png')},
+                icon_logo_source_path: 'assets/images/customers/rocket-meals/icon.png',
+                icon_logo_source_get_for_react_native: () => {return require('@/assets/images/customers/rocket-meals/icon.png')},
+        },
+};
+
+// Tenants that only exist as web app: no store listing, no native build.
+export function isWebOnlyCustomerConfig(config: CustomerConfig): boolean {
+        return !config.bundleIdIos && !config.bundleIdAndroid;
+}
+
 export function getCustomerConfigsDict(): Record<ConfigCustomerEnum, CustomerConfig> {
         return {
                 [ConfigCustomerEnum.TEST]: devConfig,
                 [ConfigCustomerEnum.SWOSY]: swosyConfig,
                 [ConfigCustomerEnum.STUDI_FUTTER]: studiFutterConfig,
+                [ConfigCustomerEnum.DARMSTADT]: darmstadtConfig,
         };
 }
 
 export function getCustomerEnumForConfig(config: CustomerConfig): ConfigCustomerEnum | null {
-        const matchingEntry = Object.entries(getCustomerConfigsDict()).find(([, customerConfig]) =>
-                customerConfig.server_url === config.server_url
-        );
+        // Several tenants can share one server (e.g. Darmstadt as tenant on the test server), so the
+        // server url alone is not unique: the same object first, then server url plus tenant alias.
+        const entries = Object.entries(getCustomerConfigsDict());
+        const matchingEntry =
+                entries.find(([, customerConfig]) => customerConfig === config) ??
+                entries.find(([, customerConfig]) =>
+                        customerConfig.server_url === config.server_url &&
+                        (customerConfig.backendTenantAlias ?? null) === (config.backendTenantAlias ?? null)
+                );
 
         return matchingEntry ? (matchingEntry[0] as ConfigCustomerEnum) : null;
 }
@@ -456,6 +519,7 @@ export function getCustomerConfigurations(): CustomerConfig[] {
 		devConfig,
 		swosyConfig,
 		studiFutterConfig,
+		darmstadtConfig,
 		configMuenster,
 	];
 }
@@ -472,6 +536,48 @@ export function getCustomerEnvVariable(): string | undefined {
 export function getCustomerConfig(): CustomerConfig {
 	const customer = getCustomerEnvVariable();
 	return getCustomerConfigsDict()[customer as ConfigCustomerEnum] || devConfig;
+}
+
+// Set EXPO_PUBLIC_WEB_TENANT_SUBPATH=true to build the web app of the selected customer for
+// the central repository: it is then served under /rocket-meals/<customer> (e.g.
+// /rocket-meals/swosy) instead of the customer's own base path (/swosy, used by its fork).
+// Without the variable nothing changes, so the fork repositories keep their base path.
+export function isWebTenantSubpathBuild(): boolean {
+	return process.env.EXPO_PUBLIC_WEB_TENANT_SUBPATH === 'true';
+}
+
+export function getWebBaseUrl(): string {
+	const customerConfig: CustomerConfig = getCustomerConfig();
+	const customer = getCustomerEnumForConfig(customerConfig);
+	const baseUrl = isWebTenantSubpathBuild() && customer ? getCentralRepositoryTenantWebBaseUrl(customer) : customerConfig.baseUrl;
+	return baseUrl + (process.env.EXPO_PUBLIC_BASE_URL_SUFFIX || '');
+}
+
+// Web path of a tenant in the central repository: /rocket-meals for the test tenant (the
+// root app), /rocket-meals/<tenant> for every other one.
+function getCentralRepositoryWebBaseUrlForCustomer(customer: ConfigCustomerEnum): string {
+	return customer === ConfigCustomerEnum.TEST ? CENTRAL_REPOSITORY_WEB_BASE_URL : getCentralRepositoryTenantWebBaseUrl(customer);
+}
+
+// Where the web app should go when the user switches to another tenant, e.g. from
+// /rocket-meals/swosy/foodoffers to /rocket-meals/darmstadt/foodoffers. Returns null when
+// the switch stays inside this app (store variable only): on native, in PR previews
+// (/rocket-meals/pr-123) and in fork builds (/swosy), which have no other tenants next to them.
+export function getTenantSwitchWebUrl(target: ConfigCustomerEnum, currentPathname: string): string | null {
+	if (process.env.EXPO_PUBLIC_BASE_URL_SUFFIX) {
+		return null;
+	}
+	const currentBaseUrl = getWebBaseUrl();
+	const isCentralRepositoryBuild = currentBaseUrl === CENTRAL_REPOSITORY_WEB_BASE_URL || currentBaseUrl.startsWith(CENTRAL_REPOSITORY_WEB_BASE_URL + '/');
+	if (!isCentralRepositoryBuild || !currentPathname.startsWith(currentBaseUrl)) {
+		return null;
+	}
+	const targetBaseUrl = getCentralRepositoryWebBaseUrlForCustomer(target);
+	if (targetBaseUrl === currentBaseUrl) {
+		return null;
+	}
+	const pathInsideApp = currentPathname.slice(currentBaseUrl.length);
+	return targetBaseUrl + (pathInsideApp.startsWith('/') ? pathInsideApp : '/' + pathInsideApp);
 }
 
 export function getGeneratedAssetsPath(): string {
@@ -579,7 +685,7 @@ export function getFinalConfig(config?: any, licenses?: unknown[]) {
 			],
 			experiments: {
 				typedRoutes: true,
-				baseUrl: customerConfig.baseUrl + (process.env.EXPO_PUBLIC_BASE_URL_SUFFIX || ''),
+				baseUrl: getWebBaseUrl(),
 			},
 			extra: {
 				router: {

@@ -1,6 +1,7 @@
 import { aggregate, createItem, deleteItem, deleteItems, DirectusClient, readItem, readItems, readSingleton, RestClient, updateItem, updateItems } from '@directus/sdk';
 import { DatabaseTypes } from 'repo-depkit-common';
 import { ServerAPI } from '@/redux/actions/Auth/Auth';
+import { TenantScope } from '@/helper/TenantScope';
 
 // Define types for queries and filters
 export type FilterOperator = 'eq' | 'neq' | 'lt' | 'lte' | 'gt' | 'gte' | 'in' | 'nin' | 'null' | 'nnull' | 'contains' | 'ncontains' | 'icontains' | 'between' | 'nbetween' | 'empty' | 'nempty' | 'intersects' | 'nintersects' | 'intersects_bbox' | 'nintersects_bbox';
@@ -57,7 +58,8 @@ export class CollectionHelper<CollectionScheme> {
 	}
 
 	async readItems(query?: Query<CollectionScheme>): Promise<CollectionScheme[]> {
-		return this.handleRequest<CollectionScheme[]>(readItems, query);
+		// Lists of tenant scoped collections (canteens, news, ...) only contain the selected tenant
+		return this.handleRequest<CollectionScheme[]>(readItems, TenantScope.applyToQuery(this.collection, query));
 	}
 
 	async readItem(id: number | string, query?: Query<CollectionScheme>): Promise<CollectionScheme> {

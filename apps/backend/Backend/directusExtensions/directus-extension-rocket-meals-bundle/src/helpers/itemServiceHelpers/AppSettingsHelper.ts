@@ -13,10 +13,31 @@ export class AppSettingsHelper {
     this.eventContext = eventContext;
   }
 
+  /**
+   * The settings of the server: the row without tenant. app_settings used to be a singleton,
+   * since tenants exist every tenant can have its own row (see getTenantAppSettings).
+   */
   async getAppSettings(): Promise<Partial<DatabaseTypes.AppSettings> | undefined | null> {
+    const itemsService = await this.getItemsService();
+    try {
+      const rows = await itemsService.readByQuery({ filter: { tenant: { _null: true } }, limit: 1 });
+      return rows[0] ?? null;
+    } catch (error) {
+      // Schema not migrated yet (app_settings still a singleton without the tenant field)
+      return await itemsService.readSingleton({});
+    }
+  }
+
+  /** The rows of all tenants that have their own app settings. */
+  async getTenantAppSettings(query: { fields?: string[]; filter?: Record<string, any> } = {}): Promise<Partial<DatabaseTypes.AppSettings>[]> {
+    const itemsService = await this.getItemsService();
+    const filter: any = { _and: [{ tenant: { _nnull: true } }, ...(query.filter ? [query.filter] : [])] };
+    return await itemsService.readByQuery({ fields: query.fields ?? ['*'], filter, limit: -1 });
+  }
+
+  private async getItemsService() {
     const itemsServiceCreator = new ItemsServiceCreator(this.apiExtensionContext);
-    const itemsService = await itemsServiceCreator.getItemsService<DatabaseTypes.AppSettings>(CollectionNames.APP_SETTINGS);
-    return await itemsService.readSingleton({});
+    return await itemsServiceCreator.getItemsService<DatabaseTypes.AppSettings>(CollectionNames.APP_SETTINGS);
   }
 
   async getRedirectWhitelist(): Promise<string[] | undefined> {

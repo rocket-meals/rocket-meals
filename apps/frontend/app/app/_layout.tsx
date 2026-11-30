@@ -46,6 +46,7 @@ import MaintenanceBanner from '@/components/MaintenanceBanner';
 import TextRecognitionWebViewHost from '@/components/TextRecognitionWebView';
 import { ConfigCustomerEnum, getCompanyLogoLocalSaved, getCustomerConfig, getCustomerConfigsDict, getCustomerEnumForConfig } from '@/config';
 import { SET_SELECTED_CUSTOMER } from '@/redux/Types/types';
+import { TenantScope } from '@/helper/TenantScope';
 import { useLanguageProfileSync } from '@/hooks/useLanguageProfileSync';
 import { useUniversityStatusTracking } from '@/hooks/useUniversityStatusTracking';
 import { SettingsProvider } from 'repo-depkit-common-ui';
@@ -216,6 +217,7 @@ export default function Layout() {
                                         payload: storedCustomerEnum,
                                 });
                                 ServerAPI.updateServerUrl(customerConfigs[storedCustomerEnum].server_url);
+                                TenantScope.setFromConfig(customerConfigs[storedCustomerEnum]);
                                 return;
                         }
 
@@ -231,6 +233,7 @@ export default function Layout() {
                                         payload: buildTimeEnum,
                                 });
                                 ServerAPI.updateServerUrl(buildTimeConfig.server_url);
+                                TenantScope.setFromConfig(buildTimeConfig);
                                 return;
                         }
 

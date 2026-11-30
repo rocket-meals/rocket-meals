@@ -1,0 +1,55 @@
+{
+  "collection": "app_settings",
+  "field": "tenant",
+  "type": "uuid",
+  "meta": {
+    "collection": "app_settings",
+    "conditions": null,
+    "display": "related-values",
+    "display_options": {
+      "template": "{{name}} ({{alias}})"
+    },
+    "field": "tenant",
+    "group": null,
+    "hidden": false,
+    "interface": "select-dropdown-m2o",
+    "note": "Leer: Einstellungen des Servers. Mit Tenant: gilt nur für die App dieses Tenants und überschreibt die gesetzten Felder.",
+    "options": {
+      "template": "{{name}} ({{alias}})"
+    },
+    "readonly": false,
+    "required": false,
+    "searchable": true,
+    "sort": 900,
+    "special": [
+      "m2o"
+    ],
+    "translations": [
+      {
+        "language": "de-DE",
+        "translation": "Tenant"
+      }
+    ],
+    "validation": null,
+    "validation_message": null,
+    "width": "full"
+  },
+  "schema": {
+    "name": "tenant",
+    "table": "app_settings",
+    "data_type": "uuid",
+    "default_value": null,
+    "max_length": null,
+    "numeric_precision": null,
+    "numeric_scale": null,
+    "is_nullable": true,
+    "is_unique": true,
+    "is_indexed": true,
+    "is_primary_key": false,
+    "is_generated": false,
+    "generation_expression": null,
+    "has_auto_increment": false,
+    "foreign_key_table": "tenants",
+    "foreign_key_column": "id"
+  }
+}

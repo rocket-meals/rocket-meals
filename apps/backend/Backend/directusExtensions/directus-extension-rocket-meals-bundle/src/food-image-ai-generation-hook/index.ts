@@ -130,14 +130,32 @@ class FoodImageAiGenerationWorkflow extends SingleWorkflowRun {
     return { generatedImages, skippedFoods, processedCount };
   }
 
+  /** Tenants whose own app settings switch the AI images on. */
+  private async getTenantIdsWithImageGeneration(context: WorkflowRunContext): Promise<string[]> {
+    const tenantAppSettings = await context.myDatabaseHelper.getAppSettingsHelper().getTenantAppSettings({
+      fields: ['tenant'],
+      filter: { foods_image_ai_generation_enabled: { _eq: true } },
+    });
+    return tenantAppSettings
+      .map(appSettings => (typeof appSettings.tenant === 'object' && appSettings.tenant ? appSettings.tenant.id : appSettings.tenant))
+      .filter((tenantId): tenantId is string => typeof tenantId === 'string' && tenantId.length > 0);
+  }
+
   async runJob(context: WorkflowRunContext): Promise<Partial<DatabaseTypes.WorkflowsRuns>> {
     await context.logger.appendLog('Starting food image AI generation workflow');
 
     try {
       const appSettings = await context.myDatabaseHelper.getAppSettingsHelper().getAppSettings();
-      if (!appSettings?.foods_image_ai_generation_enabled) {
-        await context.logger.appendLog('AI image generation disabled in app settings');
+      const enabledForAllFoods = !!appSettings?.foods_image_ai_generation_enabled;
+      // Without the app setting only tenants that switched it on get images (e.g. a tenant on the
+      // test server), so the foods of the other tenants and of the server itself cost nothing.
+      const tenantIdsWithImageGeneration = enabledForAllFoods ? [] : await this.getTenantIdsWithImageGeneration(context);
+      if (!enabledForAllFoods && tenantIdsWithImageGeneration.length === 0) {
+        await context.logger.appendLog('AI image generation disabled in app settings and for all tenants');
         return context.logger.getFinalLogWithStateAndParams({ state: WORKFLOW_RUN_STATE.SKIPPED });
+      }
+      if (!enabledForAllFoods) {
+        await context.logger.appendLog(`AI image generation only for the foods of ${tenantIdsWithImageGeneration.length} tenant(s)`);
       }
 
       const openAiToken = EnvVariableHelper.getOpenAiToken();
@@ -159,6 +177,9 @@ class FoodImageAiGenerationWorkflow extends SingleWorkflowRun {
       const missingImageFilter: any = {
         _and: [{ image: { _null: true } }, { image_remote_url: { _null: true } }],
       };
+      if (!enabledForAllFoods) {
+        missingImageFilter._and.push({ tenant: { _in: tenantIdsWithImageGeneration } });
+      }
       const totalFoodsToProcess = await foodsHelper.countItems({ filter: missingImageFilter });
 
       if (!totalFoodsToProcess) {
