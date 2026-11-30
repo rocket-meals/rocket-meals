@@ -11,8 +11,10 @@
     "group": null,
     "hidden": false,
     "interface": "file-image",
-    "note": "Logo der App, statt des Projektlogos aus den Directus Einstellungen",
-    "options": null,
+    "note": "Logo der App, statt des Projektlogos aus den Directus Einstellungen. Landet im öffentlichen Ordner Public Images / Appsettings, sonst kann die App es ohne Anmeldung nicht laden.",
+    "options": {
+      "folder": "462bf197-f235-4d92-9d86-88361d7f201c"
+    },
     "readonly": false,
     "required": false,
     "searchable": true,
