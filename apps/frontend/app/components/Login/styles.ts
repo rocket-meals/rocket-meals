@@ -74,8 +74,9 @@ export const styles = StyleSheet.create({
 		marginTop: 16,
 		alignItems: 'center',
 	},
-	// Buttons like the sign in of most apps: icon and text centered together. The university
-	// login is the main button (filled in the app colour), the other providers white.
+	// All ways to sign in look the same (none preferred): icon left in an outlined box, text
+	// centered next to it. The spacer on the right is narrower than the box, so "Weiter mit:
+	// Uni/Hochschule" still fits into one line on 360 px phones.
 	providerButton: {
 		width: '100%',
 		minHeight: 52,
@@ -83,13 +84,23 @@ export const styles = StyleSheet.create({
 		borderWidth: 1,
 		flexDirection: 'row',
 		alignItems: 'center',
+		paddingHorizontal: 8,
+		paddingVertical: 6,
+	},
+	providerIconBox: {
+		width: 36,
+		height: 36,
+		borderRadius: 10,
+		borderWidth: 1.5,
+		alignItems: 'center',
 		justifyContent: 'center',
-		gap: 10,
-		paddingHorizontal: 16,
-		paddingVertical: 8,
+	},
+	providerIconSpacer: {
+		width: 12,
 	},
 	providerButtonLabel: {
-		flexShrink: 1,
+		flex: 1,
+		marginHorizontal: 6,
 		textAlign: 'center',
 		fontSize: 16,
 		lineHeight: 22,

@@ -87,15 +87,11 @@ const LoginForm: React.FC<FormProps> = ({ openSheet, onSuccess, onGuestLogin, sh
 	const textColor = onPhoto ? '#FFFFFF' : theme.login.text;
 	const secondaryTextColor = onPhoto ? 'rgba(255,255,255,0.85)' : theme.login.text;
 	const outlineColor = onPhoto ? 'rgba(255,255,255,0.35)' : theme.login.border;
-	const mainColor = primaryColor || theme.login.linkButton;
 
 	const getProviderLabel = (provider: any): string => {
 		const name = provider?.label || provider?.name?.charAt(0)?.toUpperCase() + provider?.name?.slice(1)?.toLowerCase();
 		return `${translate(TranslationKeys.sign_in_with)}: ${name}`;
 	};
-
-	// The university login (provider dfn) is the main button, filled in the app colour
-	const isMainProvider = (provider: any) => provider?.name === 'dfn';
 
 	return (
 		<View style={{ ...styles.loginForm, alignItems: 'center' }}>
@@ -113,24 +109,25 @@ const LoginForm: React.FC<FormProps> = ({ openSheet, onSuccess, onGuestLogin, sh
 				{translate(TranslationKeys.by_continuing_you_accept_privacy_policy_and_terms_of_service)}
 			</Text>
 			<View style={styles.firstRow}>
-				{providers?.map((provider: any) => {
-					const main = isMainProvider(provider);
-					const labelColor = main ? contrastColor : '#141414';
-					return (
-						<TouchableOpacity
-							key={provider?.name}
-							style={{
-								...styles.providerButton,
-								backgroundColor: main ? mainColor : '#FFFFFF',
-								borderColor: main ? mainColor : onPhoto ? '#FFFFFF' : theme.login.border,
-							}}
-							onPress={() => onPressLogin(provider?.name)}
-						>
-							<MaterialCommunityIcons name={provider?.icon} size={22} color={labelColor} />
-							<Text style={{ ...styles.providerButtonLabel, color: labelColor, fontFamily: main ? 'Poppins_600SemiBold' : 'Poppins_500Medium' }}>{getProviderLabel(provider)}</Text>
-						</TouchableOpacity>
-					);
-				})}
+				{/* All ways to sign in look the same, none is preferred: icon left in an outlined box,
+				    text centered */}
+				{providers?.map((provider: any) => (
+					<TouchableOpacity
+						key={provider?.name}
+						style={{
+							...styles.providerButton,
+							backgroundColor: '#FFFFFF',
+							borderColor: onPhoto ? '#FFFFFF' : theme.login.border,
+						}}
+						onPress={() => onPressLogin(provider?.name)}
+					>
+						<View style={{ ...styles.providerIconBox, borderColor: '#C8C8C8' }}>
+							<MaterialCommunityIcons name={provider?.icon} size={22} color="#141414" />
+						</View>
+						<Text style={{ ...styles.providerButtonLabel, color: '#141414' }}>{getProviderLabel(provider)}</Text>
+						<View style={styles.providerIconSpacer} />
+					</TouchableOpacity>
+				))}
 				{showGuestLogin && (
 					<TouchableOpacity
 						style={{
@@ -141,8 +138,11 @@ const LoginForm: React.FC<FormProps> = ({ openSheet, onSuccess, onGuestLogin, sh
 						onPress={onGuestLogin}
 						id={ComponentIds.LOGIN_CONTINUE_AS_GUEST}
 					>
-						<MaterialCommunityIcons name="account-outline" size={22} color={textColor} />
+						<View style={{ ...styles.providerIconBox, borderColor: outlineColor }}>
+							<MaterialCommunityIcons name="account-outline" size={22} color={textColor} />
+						</View>
 						<Text style={{ ...styles.providerButtonLabel, color: textColor }}>{translate(TranslationKeys.sign_in_as_guest)}</Text>
+						<View style={styles.providerIconSpacer} />
 					</TouchableOpacity>
 				)}
 			</View>
