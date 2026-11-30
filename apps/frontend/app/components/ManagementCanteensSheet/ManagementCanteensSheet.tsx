@@ -7,7 +7,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { ManagementCanteensSheetProps } from './types';
 import { canteensData, isWeb } from '@/constants/Constants';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { excerpt, getImageUrl } from '@/constants/HelperFunctions';
+import { getImageUrl } from '@/constants/HelperFunctions';
 import { useLanguage } from '@/hooks/useLanguage';
 import { CanteenHelper } from '@/redux/actions';
 import { BuildingsHelper } from '@/redux/actions/Buildings/Buildings';
@@ -165,7 +165,7 @@ const ManagementCanteensSheet: React.FC<ManagementCanteensSheetProps> = ({ close
 								)}
 							</View>
 							<Text style={{ ...styles.foodName, color: theme.screen.text }} numberOfLines={3} ellipsizeMode="tail">
-								{excerpt(String(canteen.alias), 20)}
+								{String(canteen.alias ?? '')}
 							</Text>
 						</TouchableOpacity>
 					))}

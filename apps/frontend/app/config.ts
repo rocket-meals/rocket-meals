@@ -348,7 +348,8 @@ export function getVersionPatch() {
         // 206: app settings per tenant (row of the server plus row of the tenant), name, logo and
         //      color of a tenant come from its app settings
         // 207: food offers header shows "Speiseangebot" instead of "undefined" while no canteen is selected
-        return 207;
+        // 208: canteen cards show the whole canteen name (up to 3 lines) instead of cutting it after 20 characters
+        return 208;
 }
 
 export function getVersionInternalForAppsettingsScreen() {

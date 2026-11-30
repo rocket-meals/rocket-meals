@@ -4,7 +4,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { DatabaseTypes } from 'repo-depkit-common';
 import { useTheme } from '@/hooks/useTheme';
 import { canteensData } from '@/constants/Constants';
-import { excerpt, getImageUrl } from '@/constants/HelperFunctions';
+import { getImageUrl } from '@/constants/HelperFunctions';
 import CardWithText from '../CardWithText/CardWithText';
 import styles from '../CanteenSelectionSheet/styles';
 import { useAppSelector } from '@/redux/hooks';
@@ -110,7 +110,7 @@ const CanteenSelection: React.FC<CanteenSelectionProps> = ({ onSelectCanteen, hi
 								</View>
 							)}
 							<Text style={{ ...styles.foodName, color: theme.screen.text }} numberOfLines={3} ellipsizeMode="tail">
-								{excerpt(String(canteen.alias), 20)}
+								{String(canteen.alias ?? '')}
 							</Text>
 						</CardWithText>
 					</View>
