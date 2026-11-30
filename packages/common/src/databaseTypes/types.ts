@@ -91,6 +91,7 @@ export type AppFeedbacks = {
   source_rating_raw?: number | null;
   state?: string | null;
   status?: string | null;
+  tenant?: string | Tenants | null;
   title?: string | null;
   user_created?: string | null;
   user_updated?: string | DirectusUsers | null;
@@ -2098,6 +2099,7 @@ export type Wikis = {
   show_in_drawer_as_bottom_item?: boolean | null;
   sort?: number | null;
   status?: string | null;
+  tenant?: string | Tenants | null;
   translations: any[] | WikisTranslations[];
   url?: string | null;
   user_created?: string | DirectusUsers | null;

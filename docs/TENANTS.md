@@ -12,7 +12,10 @@ Darmstadt als Tenant auf dem Testserver, erreichbar als Web-App unter
 | `app_settings` | War ein Singleton, ist jetzt eine Tabelle: die Zeile **ohne** Tenant sind die Einstellungen des Servers (wie bisher), dazu höchstens eine Zeile **pro Tenant**. Neue Felder `project_name`, `project_descriptor`, `project_logo`, `project_color` ersetzen in der App Name, Logo und Farbe aus den Directus-Einstellungen. |
 
 Ein M2O-Feld `tenant` (auf `tenants`) haben: `canteens`, `foods`, `markings`, `buildings`,
-`apartments`, `news`, `forms`. Weil es eine Relation ist und kein Textfeld, kann ein Tenant
+`apartments`, `news`, `forms`, dazu `wikis` und `app_feedbacks` (siehe unten).
+Tabellen, die an diesen hängen (Speiseangebote, Speise-Feedback, Mensa-Feedback, Auslastung, …),
+brauchen kein eigenes Feld: der Tenant ergibt sich über die Verknüpfung, z. B. Speise-Feedback
+mit `food.tenant.alias = darmstadt`. Weil es eine Relation ist und kein Textfeld, kann ein Tenant
 umbenannt werden (Alias oder Name), ohne dass ein einziger Datensatz angefasst wird.
 
 **Leeres `tenant`-Feld heißt: gehört keinem Tenant.** Bestehende Server (swosy, studi-futter)
@@ -48,6 +51,15 @@ die Route ohne ID ab:
 Das Wartungsfenster gehört immer zur Zeile ohne Tenant. Der Wartungsserver antwortet während eines
 Neustarts genauso (Objekt ohne Listen-Parameter, sonst Liste). Das Backend liest mit
 `AppSettingsHelper.getAppSettings()` die Zeile des Servers, `getTenantAppSettings()` die der Tenants.
+
+## Wikis und App-Feedback
+
+- **Wikis:** ohne Tenant gelten sie für den Server und alle Tenants. Ein Wiki mit Tenant ersetzt in
+  der App dieses Tenants das Wiki ohne Tenant mit derselben `custom_id` (z. B. eigene
+  Datenschutzerklärung). Die App des Servers zeigt nur Wikis ohne Tenant. Archivierte Wikis zeigt
+  keine App (`TenantScope.getWikisFilter`, `pickWikisOfTenant`).
+- **App-Feedback:** die App eines Tenants setzt beim Anlegen `tenant`, so sieht man, aus welcher App
+  ein Feedback kam.
 
 ## Speiseplan-Import pro Tenant
 

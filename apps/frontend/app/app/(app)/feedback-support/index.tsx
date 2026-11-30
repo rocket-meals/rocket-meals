@@ -16,6 +16,8 @@ import { PushNotificationOptInCategory } from '@/helper/PushNotificationOptInHel
 import { TranslationKeys } from '@/locales/keys';
 import useSetPageTitle from '@/hooks/useSetPageTitle';
 import { AppFeedbackContentHelper, DatabaseTypes, EmailHelper, StringHelper } from 'repo-depkit-common';
+import { TenantScope } from '@/helper/TenantScope';
+import { CollectionHelper } from '@/helper/collectionHelper';
 import { useAppSelector } from '@/redux/hooks';
 import { configureStore } from '@/redux/store';
 import { buildAppStateJsonForFeedback } from '@/helper/appStateForFeedback';
@@ -275,6 +277,13 @@ const FeedbackScreen = () => {
 			);
 			await applyAppStateToFeedback(sanitizedInput);
 			try {
+				// Feedback from a tenant app (e.g. Darmstadt) is stored with that tenant
+				const tenantId = await TenantScope.loadTenantId(async (alias) =>
+					(await new CollectionHelper<DatabaseTypes.Tenants>('tenants').readItems({ fields: ['id'], filter: { alias: { _eq: alias } }, limit: 1 })) as { id: string }[]
+				);
+				if (tenantId) {
+					sanitizedInput.tenant = tenantId;
+				}
 				console.log('Creating app feedback with input:');
 				await appFeedback.createAppFeedback(sanitizedInput);
 				console.log('App feedback created successfully');

@@ -71,3 +71,26 @@ describe('getCustomerEnumForConfig with tenants on a shared server', () => {
 		expect(getCustomerEnumForConfig({ ...darmstadtConfig })).toBe(ConfigCustomerEnum.DARMSTADT);
 	});
 });
+
+describe('TenantScope wikis', () => {
+	const serverPrivacy = { id: '1', custom_id: 'privacy-policy', tenant: null };
+	const darmstadtPrivacy = { id: '2', custom_id: 'privacy-policy', tenant: { alias: 'darmstadt' } };
+	const faq = { id: '3', custom_id: null, tenant: null };
+	const otherAbout = { id: '4', custom_id: 'about-us', tenant: { alias: 'other' } };
+
+	it('lets the wiki of the tenant replace the one of the server with the same custom_id', () => {
+		expect(TenantScope.pickWikisOfTenant([serverPrivacy, darmstadtPrivacy, faq], 'darmstadt').map((w) => w.id)).toEqual(['2', '3']);
+	});
+
+	it('keeps the server wikis for the server app and without a tenant version', () => {
+		expect(TenantScope.pickWikisOfTenant([serverPrivacy, faq], 'darmstadt').map((w) => w.id)).toEqual(['1', '3']);
+		expect(TenantScope.pickWikisOfTenant([serverPrivacy, faq, otherAbout], null).map((w) => w.id)).toEqual(['1', '3', '4']);
+	});
+
+	it('loads only active wikis of the server, plus the tenant ones in a tenant app', () => {
+		expect(TenantScope.getWikisFilter(null)).toEqual({ _and: [{ status: { _neq: 'archived' } }, { tenant: { _null: true } }] });
+		expect(TenantScope.getWikisFilter('darmstadt')).toEqual({
+			_and: [{ status: { _neq: 'archived' } }, { _or: [{ tenant: { _null: true } }, { tenant: { alias: { _eq: 'darmstadt' } } }] }],
+		});
+	});
+});

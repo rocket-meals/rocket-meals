@@ -1,5 +1,6 @@
 import { DatabaseTypes } from 'repo-depkit-common';
 import { CollectionHelper, Query } from '@/helper/collectionHelper'; // Reusing the CollectionHelper
+import { TenantScope } from '@/helper/TenantScope';
  // API client
 
 export class WikisHelper extends CollectionHelper<DatabaseTypes.Wikis> {
@@ -19,7 +20,14 @@ export class WikisHelper extends CollectionHelper<DatabaseTypes.Wikis> {
 		};
 
 		const query = { ...defaultQuery, ...queryOverride };
-		return await this.readItems(query);
+		try {
+			// One wiki per custom_id: the one of the tenant wins (see TenantScope.getWikisFilter)
+			const wikis = await this.readItems({ ...query, fields: [...(query.fields ?? ['*']), 'tenant.alias'], filter: TenantScope.getWikisFilter() });
+			return TenantScope.pickWikisOfTenant(wikis);
+		} catch (error) {
+			// Server without tenants (no tenant field on wikis yet)
+			return await this.readItems(query);
+		}
 	}
 
 	// Fetch a single wiki including its full translations (title + content). Used by the
@@ -28,12 +36,22 @@ export class WikisHelper extends CollectionHelper<DatabaseTypes.Wikis> {
 	async fetchWikiWithContent(params: { id?: string; custom_id?: string }) {
 		const { id, custom_id } = params;
 		if (!id && !custom_id) return undefined;
-		const items = await this.readItems({
-			fields: ['*', 'translations.*'],
-			filter: id ? { id: { _eq: id } } : { custom_id: { _eq: custom_id } },
-			limit: 1,
-		});
-		return items?.[0];
+		if (id) {
+			const items = await this.readItems({ fields: ['*', 'translations.*'], filter: { id: { _eq: id } }, limit: 1 });
+			return items?.[0];
+		}
+		try {
+			// The wiki of the tenant replaces the one without tenant with the same custom_id
+			const items = await this.readItems({
+				fields: ['*', 'translations.*', 'tenant.alias'],
+				filter: { _and: [{ custom_id: { _eq: custom_id } }, TenantScope.getWikisFilter()] },
+				limit: -1,
+			});
+			return TenantScope.pickWikisOfTenant(items)[0];
+		} catch (error) {
+			const items = await this.readItems({ fields: ['*', 'translations.*'], filter: { custom_id: { _eq: custom_id } }, limit: 1 });
+			return items?.[0];
+		}
 	}
 
 	// Fetch a specific wikis by ID
