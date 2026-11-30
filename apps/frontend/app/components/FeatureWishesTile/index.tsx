@@ -13,7 +13,7 @@ import { TranslationKeys } from '@/locales/keys';
 import { FeatureWishesHelper } from '@/redux/actions/FeatureWishes/FeatureWishes';
 
 /**
- * "Which feature are you missing?" between the first and the second day of the food offers. Hidden
+ * "Which feature are you missing?" above the food offers, right below the news cards of "foodoffers_top". Hidden
  * when the app settings do not allow submitting wishes, and for 30 days after it was hidden with the
  * former "Hide" button. Same row as the news cards of the food offers: the primary colour as accent
  * on the left and the side spacing of the food cards.
