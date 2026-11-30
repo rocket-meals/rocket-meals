@@ -98,15 +98,15 @@ const Index: React.FC<DrawerContentComponentProps> = () => {
 	const businessHours = useAppSelector((state) => state.canteenReducer.businessHours, shallowEqual);
 
 	const selectedCanteen = useSelectedCanteen();
-	const canteensLoaded = useAppSelector((state) => state.canteenReducer.canteens.length > 0);
 	const isManagement = useAppSelector((state) => state.authReducer.isManagement);
-	// Without a selected canteen the screen shows the canteen selection. On a first visit (web,
-	// without account) no canteen is loaded yet, so load them here instead of showing an empty list.
+	// Without a selected canteen the screen shows the canteen selection. Load the canteens (with
+	// the images of their buildings) fresh every time: on a first visit (web, without account)
+	// none are loaded yet, and a list cached earlier may miss new canteens or images.
 	useEffect(() => {
-		if (!selectedCanteen && !canteensLoaded) {
+		if (!selectedCanteen) {
 			void loadCanteensWithBuildings(dispatch, !!isManagement);
 		}
-	}, [selectedCanteen, canteensLoaded, dispatch, isManagement]);
+	}, [selectedCanteen, dispatch, isManagement]);
 	useFoodOffersDefaultDate();
 	const { hasUnreadChats } = useChatUnreadStatus();
 	const { openActiveModal, activePopupEvent } = usePopupEventModal();
