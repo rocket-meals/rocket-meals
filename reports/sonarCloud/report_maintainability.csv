@@ -1,7 +1,6 @@
 Key,Message,Component,Line
 "AaIsivciwvn5VcAVHH5V","Refactor this function to reduce its Cognitive Complexity from 21 to the 15 allowed.","rocket-meals_rocket-meals:apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/login-background-hook/index.ts",22
 "AaIsivfIwvn5VcAVHH5W","'@/constants/HelperFunctions' imported multiple times.","rocket-meals_rocket-meals:apps/frontend/app/app/(auth)/login.tsx",2
-"AaIsivfZwvn5VcAVHH5Y","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/frontend/app/components/Login/Form.tsx",125
 "AaIsJKuKrSZSj6RgbTEG","Handle this exception, don't catch it at all, or explain in a comment why it is ignored.","rocket-meals_rocket-meals:apps/frontend/app/redux/actions/Wikis/Wikis.ts",27
 "AaIsJKuKrSZSj6RgbTEH","Handle this exception, don't catch it at all, or explain in a comment why it is ignored.","rocket-meals_rocket-meals:apps/frontend/app/redux/actions/Wikis/Wikis.ts",51
 "AaIr1tg6p6pEdBDy-7Ev","The empty object is useless.","rocket-meals_rocket-meals:apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/app-settings-singleton-route-hook/AppSettingsSingletonRoute.ts",42
