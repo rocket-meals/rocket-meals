@@ -1,5 +1,6 @@
 import { DatabaseTypes } from 'repo-depkit-common';
 import { CollectionHelper, Query } from '@/helper/collectionHelper'; // Reusing the CollectionHelper
+import { TenantScope } from '@/helper/TenantScope';
  // API client
 
 export class AppSettingsHelper extends CollectionHelper<DatabaseTypes.AppSettings> {
@@ -15,7 +16,20 @@ export class AppSettingsHelper extends CollectionHelper<DatabaseTypes.AppSetting
 		};
 
 		const query = { ...defaultQuery, ...queryOverride };
-		return await this.readSingletonItem(query);
+		const alias = TenantScope.getAlias();
+		try {
+			// app_settings has one row for the server and one per tenant (see TenantScope.mergeAppSettings)
+			const rows = (await this.readItems({
+				...query,
+				fields: [...(query.fields ?? ['*']), 'tenant.alias'],
+				filter: alias ? { _or: [{ tenant: { _null: true } }, { tenant: { alias: { _eq: alias } } }] } : { tenant: { _null: true } },
+				limit: -1,
+			})) as unknown as DatabaseTypes.AppSettings | DatabaseTypes.AppSettings[];
+			return TenantScope.mergeAppSettings(rows as any, alias) as DatabaseTypes.AppSettings;
+		} catch (error) {
+			// Server without tenants: app_settings is still a singleton without the tenant field
+			return await this.readSingletonItem(query);
+		}
 	}
 
 	/**

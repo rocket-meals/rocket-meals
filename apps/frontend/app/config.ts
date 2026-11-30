@@ -345,7 +345,9 @@ export function getVersionPatch() {
         //      and shows the tenant's app appearance (name, logo, color)
         // 204: customer config lookup also compares the tenant alias (Darmstadt shares the test server)
         // 205: food offers screen loads the canteens itself when none is selected or loaded yet
-        return 205;
+        // 206: app settings per tenant (row of the server plus row of the tenant), name, logo and
+        //      color of a tenant come from its app settings
+        return 206;
 }
 
 export function getVersionInternalForAppsettingsScreen() {

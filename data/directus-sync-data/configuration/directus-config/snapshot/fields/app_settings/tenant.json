@@ -1,33 +1,33 @@
 {
-  "collection": "tenants",
-  "field": "app_appearance",
+  "collection": "app_settings",
+  "field": "tenant",
   "type": "uuid",
   "meta": {
-    "collection": "tenants",
+    "collection": "app_settings",
     "conditions": null,
     "display": "related-values",
     "display_options": {
-      "template": "{{project_name}}"
+      "template": "{{name}} ({{alias}})"
     },
-    "field": "app_appearance",
+    "field": "tenant",
     "group": null,
     "hidden": false,
     "interface": "select-dropdown-m2o",
-    "note": "Name, Logo und Farben, mit denen die App für diesen Tenant angezeigt wird",
+    "note": "Leer: Einstellungen des Servers. Mit Tenant: gilt nur für die App dieses Tenants und überschreibt die gesetzten Felder.",
     "options": {
-      "template": "{{project_name}}"
+      "template": "{{name}} ({{alias}})"
     },
     "readonly": false,
     "required": false,
     "searchable": true,
-    "sort": 5,
+    "sort": 900,
     "special": [
       "m2o"
     ],
     "translations": [
       {
         "language": "de-DE",
-        "translation": "App Darstellung"
+        "translation": "Tenant"
       }
     ],
     "validation": null,
@@ -35,21 +35,21 @@
     "width": "full"
   },
   "schema": {
-    "name": "app_appearance",
-    "table": "tenants",
+    "name": "tenant",
+    "table": "app_settings",
     "data_type": "uuid",
     "default_value": null,
     "max_length": null,
     "numeric_precision": null,
     "numeric_scale": null,
     "is_nullable": true,
-    "is_unique": false,
+    "is_unique": true,
     "is_indexed": true,
     "is_primary_key": false,
     "is_generated": false,
     "generation_expression": null,
     "has_auto_increment": false,
-    "foreign_key_table": "app_appearances",
+    "foreign_key_table": "tenants",
     "foreign_key_column": "id"
   }
 }

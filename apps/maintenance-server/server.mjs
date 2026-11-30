@@ -39,6 +39,21 @@ export const PREPARED_WINDOW_VALID_AFTER_END_MINUTES = 60;
  */
 export const APP_SETTINGS_QUERY = 'fields=*,translations.*,housing_translations.*,balance_translations.*,login_screen_translations.*';
 
+/**
+ * Since tenants, app_settings is a collection (one row per tenant, the row without tenant for
+ * the server). The tenant alias lets the app find its row in the copy. Servers with the old
+ * singleton have no tenant field, there the poll falls back to APP_SETTINGS_QUERY.
+ */
+export const APP_SETTINGS_QUERY_WITH_TENANT = `${APP_SETTINGS_QUERY},tenant.alias`;
+
+/** The settings of the server: the singleton itself, or the row without tenant. */
+export function getServerAppSettings(appSettings) {
+	if (!Array.isArray(appSettings)) {
+		return appSettings ?? null;
+	}
+	return appSettings.find(row => !row?.tenant) ?? null;
+}
+
 function parseTime(value) {
 	if (!value) {
 		return null;
@@ -108,15 +123,19 @@ export function prepareMaintenanceWindow(appSettings, estimatedEnd, now) {
 
 /** The app_settings answer while Directus is down, or null if no copy was polled yet. */
 export function buildAppSettingsResponse(appSettings, preparedWindow, outageStart, now) {
-	if (!appSettings) {
+	const serverAppSettings = getServerAppSettings(appSettings);
+	if (!serverAppSettings) {
 		return null;
 	}
-	return {
-		data: {
-			...appSettings,
-			...resolveMaintenanceWindow(appSettings.maintenance_start, appSettings.maintenance_end, preparedWindow, outageStart, now),
-		},
+	// The window belongs to the server row, tenant rows inherit it in the app.
+	const withWindow = {
+		...serverAppSettings,
+		...resolveMaintenanceWindow(serverAppSettings.maintenance_start, serverAppSettings.maintenance_end, preparedWindow, outageStart, now),
 	};
+	if (!Array.isArray(appSettings)) {
+		return { data: withWindow };
+	}
+	return { data: appSettings.map(row => (row === serverAppSettings ? withWindow : row)) };
 }
 
 /** Strips query and trailing slash: "/items/app_settings/?fields=x" -> "/items/app_settings". */
@@ -162,7 +181,8 @@ export function createMaintenanceServer({ directusUrl, pollIntervalSeconds, log 
 
 	async function poll() {
 		try {
-			const [nextAppSettings, nextServerInfo] = await Promise.all([fetchJsonData(`${directusUrl}/items/app_settings?${APP_SETTINGS_QUERY}`), fetchJsonData(`${directusUrl}/server/info`)]);
+			const fetchAppSettings = () => fetchJsonData(`${directusUrl}/items/app_settings?${APP_SETTINGS_QUERY_WITH_TENANT}`).catch(() => fetchJsonData(`${directusUrl}/items/app_settings?${APP_SETTINGS_QUERY}`));
+			const [nextAppSettings, nextServerInfo] = await Promise.all([fetchAppSettings(), fetchJsonData(`${directusUrl}/server/info`)]);
 			if (!appSettings || outageStart) {
 				log('Directus reachable, copy of app_settings and server info updated');
 			}
@@ -185,7 +205,7 @@ export function createMaintenanceServer({ directusUrl, pollIntervalSeconds, log 
 	/** Called by the restart script right before Directus is stopped. */
 	async function prepare(estimatedEnd) {
 		await poll();
-		preparedWindow = prepareMaintenanceWindow(appSettings, estimatedEnd, new Date());
+		preparedWindow = prepareMaintenanceWindow(getServerAppSettings(appSettings), estimatedEnd, new Date());
 		log(`Prepared for a restart, maintenance window ${preparedWindow.maintenance_start} - ${preparedWindow.maintenance_end}`);
 		return preparedWindow;
 	}

@@ -12,7 +12,6 @@ export enum CollectionNames {
   AUTO_TRANSLATION_SETTINGS = 'auto_translation_settings',
   APP_SETTINGS = 'app_settings',
   APP_FEEDBACKS = 'app_feedbacks',
-  APP_APPEARANCES = 'app_appearances',
   TENANTS = 'tenants',
   CASHREGISTERS = 'cashregisters',
   CASHREGISTERS_TRANSACTIONS = 'cashregisters_transactions',

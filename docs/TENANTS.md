@@ -8,8 +8,8 @@ Darmstadt als Tenant auf dem Testserver, erreichbar als Web-App unter
 
 | Collection | Zweck |
 | --- | --- |
-| `tenants` | Ein Tenant: `alias` (Pfad in der App, z. B. `darmstadt`), `name`, `app_appearance`, `food_parser`, `foods_image_ai_generation_enabled` |
-| `app_appearances` | Was Directus sonst unter Einstellungen → Darstellung speichert, einmal pro Tenant: `project_name`, `project_descriptor`, `project_logo`, `project_color`, `public_foreground`, `public_background`, `public_favicon`, `public_note` |
+| `tenants` | Ein Tenant: `alias` (Pfad in der App, z. B. `darmstadt`), `name`, `food_parser` |
+| `app_settings` | War ein Singleton, ist jetzt eine Tabelle: die Zeile **ohne** Tenant sind die Einstellungen des Servers (wie bisher), dazu höchstens eine Zeile **pro Tenant**. Neue Felder `project_name`, `project_descriptor`, `project_logo`, `project_color` ersetzen in der App Name, Logo und Farbe aus den Directus-Einstellungen. |
 
 Ein M2O-Feld `tenant` (auf `tenants`) haben: `canteens`, `foods`, `markings`, `buildings`,
 `apartments`, `news`, `forms`. Weil es eine Relation ist und kein Textfeld, kann ein Tenant
@@ -25,9 +25,20 @@ brauchen nichts zu tun, dort bleibt alles wie bisher.
 - `helper/TenantScope.ts` hängt an jede Listenabfrage einer Collection mit `tenant`-Feld den
   Filter `tenant.alias = <alias>` (in `CollectionHelper.readItems`, also an einer Stelle für alle).
   Einzelabrufe per ID bleiben ungefiltert.
-- `ServerStatusLoader` lädt die `app_appearance` des Tenants und legt ihre Felder über
-  `serverInfo.info.project`. Damit zeigen alle Stellen, die Projektname, Logo und Farbe lesen,
-  automatisch die Darstellung des Tenants. Leere Felder behalten den Wert aus den Directus-Einstellungen.
+- `AppSettingsHelper.fetchAppSettings` lädt die Zeile des Servers und die des Tenants und legt die
+  gesetzten Felder des Tenants darüber (`TenantScope.mergeAppSettings`). Leere Felder, leere
+  Übersetzungslisten und das Wartungsfenster (`maintenance_*`) bleiben beim Server. Server ohne
+  Tenant-Feld (alter Singleton) werden weiter als Singleton gelesen.
+- `ServerStatusLoader` legt `project_name`, `project_logo`, `project_color` der Tenant-Einstellungen
+  über `serverInfo.info.project`. Damit zeigen alle Stellen, die Projektname, Logo und Farbe lesen,
+  automatisch die Werte des Tenants.
+
+## app_settings als Tabelle: Wartungsfenster
+
+Das Wartungsfenster gehört immer zur Zeile ohne Tenant. `scripts/maintenance-window.mjs` und der
+Wartungsserver (`apps/maintenance-server`) können beides: Singleton (alter Stand, z. B. beim Setzen
+des Fensters vor dem Neustart) und Tabelle (neuer Stand nach dem Neustart). Das Backend liest mit
+`AppSettingsHelper.getAppSettings()` die Zeile des Servers, `getTenantAppSettings()` die der Tenants.
 
 ## Speiseplan-Import pro Tenant
 
@@ -47,11 +58,13 @@ brauchen nichts zu tun, dort bleibt alles wie bisher.
 ## KI-Bilder für Speisen
 
 Der Workflow `food-image-ai-generation` erzeugt wie bisher Bilder für alle Speisen ohne Bild, wenn
-`app_settings.foods_image_ai_generation_enabled` an ist. Ist das aus, aber ein Tenant hat
-`foods_image_ai_generation_enabled`, bekommen nur die Speisen dieser Tenants Bilder.
+`foods_image_ai_generation_enabled` in den Einstellungen des Servers an ist. Ist es dort aus, aber in
+der `app_settings`-Zeile eines Tenants an, bekommen nur die Speisen dieses Tenants Bilder (OpenAI,
+`OPENAI_API_KEY`).
 
 ## Neuen Tenant einrichten
 
-1. In `tenants` einen Eintrag anlegen (Alias, Name), optional eine `app_appearances` dazu.
-2. Mensen, News, Gebäude, … dem Tenant zuordnen (oder einen `food_parser` wählen, der die Mensen anlegt).
-3. Im Frontend eine `CustomerConfig` mit `backendTenantAlias` anlegen (Muster: `darmstadtConfig`).
+1. In `tenants` einen Eintrag anlegen (Alias, Name).
+2. In `app_settings` die Zeile des Servers „Als Kopie speichern“, in der Kopie den Tenant setzen und Name, Logo, Farbe und alles Abweichende anpassen. Felder, die leer bleiben, kommen vom Server.
+3. Mensen, News, Gebäude, … dem Tenant zuordnen (oder einen `food_parser` wählen, der die Mensen anlegt).
+4. Im Frontend eine `CustomerConfig` mit `backendTenantAlias` anlegen (Muster: `darmstadtConfig`).

@@ -130,13 +130,15 @@ class FoodImageAiGenerationWorkflow extends SingleWorkflowRun {
     return { generatedImages, skippedFoods, processedCount };
   }
 
+  /** Tenants whose own app settings switch the AI images on. */
   private async getTenantIdsWithImageGeneration(context: WorkflowRunContext): Promise<string[]> {
-    const tenants = await context.myDatabaseHelper.getTenantsHelper().readByQuery({
+    const tenantAppSettings = await context.myDatabaseHelper.getAppSettingsHelper().getTenantAppSettings({
+      fields: ['tenant'],
       filter: { foods_image_ai_generation_enabled: { _eq: true } },
-      fields: ['id'],
-      limit: -1,
     });
-    return tenants.map(tenant => tenant.id);
+    return tenantAppSettings
+      .map(appSettings => (typeof appSettings.tenant === 'object' && appSettings.tenant ? appSettings.tenant.id : appSettings.tenant))
+      .filter((tenantId): tenantId is string => typeof tenantId === 'string' && tenantId.length > 0);
   }
 
   async runJob(context: WorkflowRunContext): Promise<Partial<DatabaseTypes.WorkflowsRuns>> {

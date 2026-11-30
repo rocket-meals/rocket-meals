@@ -36,25 +36,6 @@ export type Apartments = {
   washingmachines: any[] | Washingmachines[];
 };
 
-export type AppAppearances = {
-  alias?: string | null;
-  date_created?: string | null;
-  date_updated?: string | null;
-  id: string;
-  project_color?: string | null;
-  project_descriptor?: string | null;
-  project_logo?: string | DirectusFiles | null;
-  project_name?: string | null;
-  public_background?: string | DirectusFiles | null;
-  public_favicon?: string | DirectusFiles | null;
-  public_foreground?: string | DirectusFiles | null;
-  public_note?: string | null;
-  sort?: number | null;
-  status?: string | null;
-  user_created?: string | DirectusUsers | null;
-  user_updated?: string | DirectusUsers | null;
-};
-
 export type AppElements = {
   color?: string | null;
   date_created?: string | null;
@@ -185,9 +166,14 @@ export type AppSettings = {
   notifications_ios_enabled?: boolean | null;
   notifications_settings: string;
   placeholder_image?: string | DirectusFiles | null;
+  project_color?: string | null;
+  project_descriptor?: string | null;
+  project_logo?: string | DirectusFiles | null;
+  project_name?: string | null;
   redirect_settings: string;
   redirect_whitelist?: unknown | null;
   status: string;
+  tenant?: string | Tenants | null;
   user_created?: string | DirectusUsers | null;
   user_updated?: string | DirectusUsers | null;
   utilization_display_enabled?: boolean | null;
@@ -2019,11 +2005,9 @@ export type ReportRecipients = {
 
 export type Tenants = {
   alias: string;
-  app_appearance?: string | AppAppearances | null;
   date_created?: string | null;
   date_updated?: string | null;
   food_parser?: string | null;
-  foods_image_ai_generation_enabled?: boolean | null;
   id: string;
   name?: string | null;
   sort?: number | null;
@@ -2174,11 +2158,10 @@ export type WorkflowsRuns = {
 export type CustomDirectusTypes = {
   action_recommendations: ActionRecommendations[];
   apartments: Apartments[];
-  app_appearances: AppAppearances[];
   app_elements: AppElements[];
   app_elements_translations: AppElementsTranslations[];
   app_feedbacks: AppFeedbacks[];
-  app_settings: AppSettings;
+  app_settings: AppSettings[];
   app_settings_balance_translations: AppSettingsBalanceTranslations[];
   app_settings_housing_translations: AppSettingsHousingTranslations[];
   app_settings_login_screen_translations: AppSettingsLoginScreenTranslations[];

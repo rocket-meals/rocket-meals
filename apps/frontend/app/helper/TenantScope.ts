@@ -3,15 +3,19 @@ import { getCustomerConfig, type CustomerConfig } from '@/config';
 
 type TenantFilterQuery = { filter?: Record<string, any> | null; [key: string]: unknown };
 
-type AppAppearanceFields = Pick<DatabaseTypes.AppAppearances, 'project_name' | 'project_descriptor' | 'project_logo' | 'project_color' | 'public_foreground' | 'public_background' | 'public_favicon' | 'public_note'>;
+/** Fields of app_settings that replace the project name, logo and color of the Directus settings. */
+const APP_APPEARANCE_FIELDS = ['project_name', 'project_descriptor', 'project_logo', 'project_color'] as const;
 
-const APP_APPEARANCE_FIELDS: (keyof AppAppearanceFields)[] = ['project_name', 'project_descriptor', 'project_logo', 'project_color', 'public_foreground', 'public_background', 'public_favicon', 'public_note'];
+/** Fields of app_settings that always belong to the whole server, a tenant row never overrides them. */
+const SERVER_ONLY_APP_SETTINGS_FIELDS = new Set(['id', 'tenant', 'maintenance_start', 'maintenance_end', 'maintenance_message', 'maintenance_settings', 'user_created', 'user_updated', 'date_created', 'date_updated']);
+
+type AppSettingsRow = Partial<DatabaseTypes.AppSettings> & Record<string, unknown>;
 
 /**
  * Several tenants (e.g. Studierendenwerke) can share one backend. A customer config with a
  * `backendTenantAlias` (e.g. Darmstadt under /rocket-meals/darmstadt) only loads the items of
- * its tenant, and shows the name, logo and color of the tenant's app appearance instead of
- * the ones from the Directus settings.
+ * its tenant and uses the app settings row of its tenant (name, logo, color and every other
+ * setting that is set there) on top of the app settings of the server.
  *
  * Without an alias nothing changes: all items are loaded, like before tenants existed.
  */
@@ -56,18 +60,53 @@ export class TenantScope {
 		};
 	}
 
+	/** Alias of the tenant of an app_settings row (tenant loaded as object with alias), or null. */
+	private static getTenantAliasOfRow(row: AppSettingsRow): string | null {
+		const tenant = row.tenant;
+		return typeof tenant === 'object' && tenant !== null ? ((tenant as { alias?: string }).alias ?? null) : null;
+	}
+
 	/**
-	 * Returns the server info with the fields of the tenant's app appearance in
-	 * `info.project`, where the whole app reads the project name, logo and color from.
-	 * Empty fields of the appearance keep the value of the Directus settings.
+	 * app_settings used to be a singleton, since tenants it has one row for the server (without
+	 * tenant) and one row per tenant. Returns the settings of the server with every field the row
+	 * of the tenant sets on top. Empty fields (null, empty translation lists) and the server wide
+	 * fields (maintenance window) keep the value of the server. A singleton answer (object) of a
+	 * server without tenants is returned as it is.
 	 */
-	static applyAppearanceToServerInfo<T extends { info?: { project?: Record<string, any> | null } | null }>(serverInfo: T, appearance: Partial<DatabaseTypes.AppAppearances> | null | undefined): T {
-		if (!appearance || !serverInfo?.info) {
+	static mergeAppSettings(data: AppSettingsRow | AppSettingsRow[] | null | undefined, alias: string | null = TenantScope.alias): AppSettingsRow | null {
+		if (!data) {
+			return null;
+		}
+		if (!Array.isArray(data)) {
+			return data;
+		}
+		const serverRow = data.find((row) => !row.tenant) ?? null;
+		const tenantRow = alias ? data.find((row) => TenantScope.getTenantAliasOfRow(row) === alias) : undefined;
+		if (!tenantRow) {
+			return serverRow;
+		}
+		const merged: AppSettingsRow = { ...(serverRow ?? {}) };
+		for (const [field, value] of Object.entries(tenantRow)) {
+			const isEmpty = value === null || value === undefined || (Array.isArray(value) && value.length === 0);
+			if (!isEmpty && !SERVER_ONLY_APP_SETTINGS_FIELDS.has(field)) {
+				merged[field] = value;
+			}
+		}
+		return merged;
+	}
+
+	/**
+	 * Returns the server info with the name, logo and color from the app settings (of the
+	 * tenant) in `info.project`, where the whole app reads them from. Empty fields keep the
+	 * value of the Directus settings.
+	 */
+	static applyAppearanceToServerInfo<T extends { info?: { project?: Record<string, any> | null } | null }>(serverInfo: T, appSettings: AppSettingsRow | null | undefined): T {
+		if (!appSettings || !serverInfo?.info) {
 			return serverInfo;
 		}
 		const project: Record<string, any> = { ...(serverInfo.info.project ?? {}) };
 		for (const field of APP_APPEARANCE_FIELDS) {
-			const value = appearance[field];
+			const value = appSettings[field];
 			const id = typeof value === 'object' && value !== null ? (value as { id?: string }).id : value;
 			if (id !== null && id !== undefined && id !== '') {
 				project[field] = id;

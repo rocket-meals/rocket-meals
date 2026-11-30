@@ -85,11 +85,13 @@ async function fetchAppSettings(serverUrl: string): Promise<Record<string, unkno
   if (!response.ok) {
     throw new Error(`app_settings von ${serverUrl} nicht lesbar (${response.status})`);
   }
-  const json = (await response.json()) as { data?: Record<string, unknown> };
-  if (!json.data) {
+  const json = (await response.json()) as { data?: Record<string, unknown> | Record<string, unknown>[] };
+  // Seit es Tenants gibt, ist app_settings eine Tabelle: die Zeile ohne Tenant gehört dem Server
+  const data = Array.isArray(json.data) ? json.data.find(row => !row.tenant) : json.data;
+  if (!data) {
     throw new Error(`app_settings von ${serverUrl} sind leer`);
   }
-  return json.data;
+  return data;
 }
 
 function selectScreens(screens: StoreScreenshotScreen[], appSettings: Record<string, unknown>) {

@@ -30,6 +30,24 @@ describe('TenantScope', () => {
 		});
 	});
 
+	it('merges the app settings row of the tenant over the row of the server', () => {
+		const serverRow = { id: 1, tenant: null, housing_enabled: true, project_color: null, maintenance_start: '2026-12-01T10:00:00Z', translations: [{ id: 5 }] };
+		const tenantRow = { id: 2, tenant: { alias: 'darmstadt' }, housing_enabled: false, project_color: '#71832E', maintenance_start: null, translations: [] };
+		const otherRow = { id: 3, tenant: { alias: 'other' }, project_color: '#000000' };
+		expect(TenantScope.mergeAppSettings([serverRow, tenantRow, otherRow] as any, 'darmstadt')).toEqual({
+			id: 1,
+			tenant: null,
+			housing_enabled: false,
+			project_color: '#71832E',
+			maintenance_start: '2026-12-01T10:00:00Z',
+			translations: [{ id: 5 }],
+		});
+		expect(TenantScope.mergeAppSettings([serverRow, tenantRow] as any, null)).toBe(serverRow);
+		expect(TenantScope.mergeAppSettings([serverRow] as any, 'darmstadt')).toBe(serverRow);
+		// Server without tenants: app_settings is still a singleton
+		expect(TenantScope.mergeAppSettings(serverRow as any, 'darmstadt')).toBe(serverRow);
+	});
+
 	it('puts the app appearance of the tenant into the server info', () => {
 		const serverInfo = { status: 'online', info: { project: { project_name: 'Rocket Meals', project_color: '#FCDE31', project_logo: 'logo-server' } } };
 		const result = TenantScope.applyAppearanceToServerInfo(serverInfo, {
