@@ -141,9 +141,9 @@ export const styles = StyleSheet.create({
 	},
 	consentHint: {
 		width: '100%',
-		marginTop: 8,
+		marginTop: 6,
 		fontSize: 13,
-		lineHeight: 20,
+		lineHeight: 18,
 		fontFamily: 'Poppins_400Regular',
 	},
 	footer: {
