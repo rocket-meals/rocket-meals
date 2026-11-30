@@ -377,7 +377,8 @@ export function getVersionPatch() {
         // 234: housing and campus cards with the food offers margins, drawer logo without frame
         // 235: map without a chosen canteen starts at the middle of the buildings
         // 236: campus and housing card images square (1:1) like the food cards, also the placeholder
-        return 236;
+        // 237: login draws its photo and background under the status bar and home indicator, insets as padding
+        return 237;
 }
 
 export function getVersionInternalForAppsettingsScreen() {
