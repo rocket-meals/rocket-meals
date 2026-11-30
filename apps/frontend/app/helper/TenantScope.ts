@@ -9,6 +9,13 @@ const APP_APPEARANCE_FIELDS = ['project_name', 'project_descriptor', 'project_lo
 /** Fields of app_settings that always belong to the whole server, a tenant row never overrides them. */
 const SERVER_ONLY_APP_SETTINGS_FIELDS = new Set(['id', 'tenant', 'maintenance_start', 'maintenance_end', 'maintenance_message', 'maintenance_settings', 'user_created', 'user_updated', 'date_created', 'date_updated']);
 
+/**
+ * Fields of app_settings that belong to one app: a tenant row never takes them from the server
+ * row. Empty in the tenant row means "none", e.g. no store links, so the app shows no download
+ * banner for an app that is not in the stores.
+ */
+const TENANT_ONLY_APP_SETTINGS_FIELDS = new Set(['app_stores_url_to_apple', 'app_stores_url_to_google']);
+
 type AppSettingsRow = Partial<DatabaseTypes.AppSettings> & Record<string, unknown>;
 
 /**
@@ -70,7 +77,8 @@ export class TenantScope {
 	 * app_settings used to be a singleton, since tenants it has one row for the server (without
 	 * tenant) and one row per tenant. Returns the settings of the server with every field the row
 	 * of the tenant sets on top. Empty fields (null, empty translation lists) and the server wide
-	 * fields (maintenance window) keep the value of the server. A singleton answer (object) of a
+	 * fields (maintenance window) keep the value of the server, the store links only come from
+	 * the tenant row. A singleton answer (object) of a
 	 * server without tenants is returned as it is.
 	 */
 	static mergeAppSettings(data: AppSettingsRow | AppSettingsRow[] | null | undefined, alias: string | null = TenantScope.alias): AppSettingsRow | null {
@@ -86,6 +94,9 @@ export class TenantScope {
 			return serverRow;
 		}
 		const merged: AppSettingsRow = { ...(serverRow ?? {}) };
+		for (const field of TENANT_ONLY_APP_SETTINGS_FIELDS) {
+			merged[field] = tenantRow[field] ?? null;
+		}
 		for (const [field, value] of Object.entries(tenantRow)) {
 			const isEmpty = value === null || value === undefined || (Array.isArray(value) && value.length === 0);
 			if (!isEmpty && !SERVER_ONLY_APP_SETTINGS_FIELDS.has(field)) {

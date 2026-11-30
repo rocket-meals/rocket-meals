@@ -41,6 +41,8 @@ describe('TenantScope', () => {
 			project_color: '#71832E',
 			maintenance_start: '2026-12-01T10:00:00Z',
 			translations: [{ id: 5 }],
+			app_stores_url_to_apple: null,
+			app_stores_url_to_google: null,
 		});
 		expect(TenantScope.mergeAppSettings([serverRow, tenantRow] as any, null)).toBe(serverRow);
 		expect(TenantScope.mergeAppSettings([serverRow] as any, 'darmstadt')).toBe(serverRow);
@@ -92,5 +94,17 @@ describe('TenantScope wikis', () => {
 		expect(TenantScope.getWikisFilter('darmstadt')).toEqual({
 			_and: [{ status: { _neq: 'archived' } }, { _or: [{ tenant: { _null: true } }, { tenant: { alias: { _eq: 'darmstadt' } } }] }],
 		});
+	});
+
+	it('takes the store links only from the tenant row (no download banner for a web only tenant)', () => {
+		const server = { id: 1, tenant: null, app_stores_url_to_apple: 'https://apps.apple.com/app/id1', app_stores_url_to_google: 'https://play.google.com/store/apps/details?id=x' };
+		const tenantWithoutLinks = { id: 2, tenant: { alias: 'darmstadt' }, project_name: 'IssDa', app_stores_url_to_apple: null };
+		const merged = TenantScope.mergeAppSettings([server, tenantWithoutLinks] as any, 'darmstadt');
+		expect(merged?.app_stores_url_to_apple).toBeNull();
+		expect(merged?.app_stores_url_to_google).toBeNull();
+		expect(merged?.project_name).toBe('IssDa');
+		const tenantWithLinks = { ...tenantWithoutLinks, app_stores_url_to_apple: 'https://apps.apple.com/app/id2' };
+		expect(TenantScope.mergeAppSettings([server, tenantWithLinks] as any, 'darmstadt')?.app_stores_url_to_apple).toBe('https://apps.apple.com/app/id2');
+		expect(TenantScope.mergeAppSettings([server, tenantWithLinks] as any, null)?.app_stores_url_to_apple).toBe('https://apps.apple.com/app/id1');
 	});
 });

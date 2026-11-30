@@ -52,6 +52,11 @@ Das Wartungsfenster gehört immer zur Zeile ohne Tenant. Der Wartungsserver antw
 Neustarts genauso (Objekt ohne Listen-Parameter, sonst Liste). Das Backend liest mit
 `AppSettingsHelper.getAppSettings()` die Zeile des Servers, `getTenantAppSettings()` die der Tenants.
 
+**Store-Links:** `app_stores_url_to_apple` und `app_stores_url_to_google` kommen nur aus der Zeile
+des Tenants, nie vom Server. Leer heißt, die App des Tenants ist nicht im Store, und die Web-App
+zeigt keinen „App laden“-Banner. Der Banner nutzt nur noch diese Links (kein Rückfall auf die
+Store-IDs der `CustomerConfig`).
+
 ## Wikis und App-Feedback
 
 - **Wikis:** ohne Tenant gelten sie für den Server und alle Tenants. Ein Wiki mit Tenant ersetzt in
