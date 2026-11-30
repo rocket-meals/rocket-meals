@@ -78,6 +78,7 @@ const LoginHeader = ({ onLogoLongPress }: LoginHeaderProps) => {
         // The store holds the full code ("de-DE"), the dictionary is keyed by the language ("de").
         const selectedLanguageOption = selectedLanguage ? languageDict[translationLanguage as keyof typeof languageDict] : undefined;
 	return (
+		<View style={styles.headerColumn}>
 		<View style={styles.header}>
 			<View style={styles.brand}>
 				<TouchableOpacity
@@ -98,10 +99,6 @@ const LoginHeader = ({ onLogoLongPress }: LoginHeaderProps) => {
 						}}
 					/>
 				</TouchableOpacity>
-				{/* App name next to the logo (from the app settings, e.g. "IssDa" for Darmstadt) */}
-				<Text style={[styles.appName, { color: theme.login.text }]} numberOfLines={2}>
-					{ServerInfoHelper.getServerName(serverInfo)}
-				</Text>
 			</View>
                         <TouchableOpacity
                                 onPress={openLanguageModal}
@@ -122,6 +119,12 @@ const LoginHeader = ({ onLogoLongPress }: LoginHeaderProps) => {
                                 <Entypo name="chevron-small-down" size={25} color={theme.screen.icon} />
                         </TouchableOpacity>
                 </View>
+		{/* App name in its own line under logo and language picker: long names (e.g.
+		    "Studierendenwerk ...") get the full width and wrap instead of running into the picker */}
+		<Text style={[styles.appName, { color: theme.login.text }]} numberOfLines={2}>
+			{ServerInfoHelper.getServerName(serverInfo)}
+		</Text>
+		</View>
         );
 };
 
