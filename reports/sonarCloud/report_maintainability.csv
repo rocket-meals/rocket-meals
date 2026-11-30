@@ -1,4 +1,5 @@
 Key,Message,Component,Line
+"AaIt1Kqs2XSZOxuWduDF","Prefer using an optional chain expression instead, as it's more concise and easier to read.","rocket-meals_rocket-meals:apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/news-sync-hook/darmstadt/StudierendenwerkDarmstadtNewsParser.ts",134
 "AaIsivciwvn5VcAVHH5V","Refactor this function to reduce its Cognitive Complexity from 21 to the 15 allowed.","rocket-meals_rocket-meals:apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/login-background-hook/index.ts",23
 "AaIsivfIwvn5VcAVHH5W","'@/constants/HelperFunctions' imported multiple times.","rocket-meals_rocket-meals:apps/frontend/app/app/(auth)/login.tsx",2
 "AaIsJKuKrSZSj6RgbTEG","Handle this exception, don't catch it at all, or explain in a comment why it is ignored.","rocket-meals_rocket-meals:apps/frontend/app/redux/actions/Wikis/Wikis.ts",27
