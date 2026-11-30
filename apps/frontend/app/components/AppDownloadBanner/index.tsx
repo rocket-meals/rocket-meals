@@ -16,8 +16,8 @@ import { dismissAppDownloadBanner, isAppDownloadBannerDismissed } from '@/helper
  * mode). The visual component lives in common-ui (AppDownloadBanner); this
  * wrapper wires it up with redux state, translations, customer config and the
  * sessionStorage-based dismiss state.
- * Store links come from app_settings (app_stores_url_to_apple/_google), with a
- * fallback built from the customer config's store identifiers.
+ * Store links come only from app_settings (app_stores_url_to_apple/_google): without
+ * a link for the platform of the visitor the banner is not shown.
  */
 const AppDownloadBanner: React.FC = () => {
 	const { translate } = useLanguage();
@@ -46,16 +46,12 @@ const AppDownloadBanner: React.FC = () => {
 
 	const mobilePlatform = useMemo(() => getMobileWebPlatform(), []);
 
+	// Only the links of the app settings: without a link the app is not in that store (e.g. a
+	// tenant like Darmstadt that only exists as web app) and the banner stays hidden.
 	const storeUrl = useMemo(() => {
 		if (!mobilePlatform) return null;
-		if (mobilePlatform === 'ios') {
-			if (appSettings?.app_stores_url_to_apple) return appSettings.app_stores_url_to_apple;
-			if (customerConfig?.appleAppId) return `https://apps.apple.com/app/id${customerConfig.appleAppId}`;
-			return null;
-		}
-		if (appSettings?.app_stores_url_to_google) return appSettings.app_stores_url_to_google;
-		if (customerConfig?.bundleIdAndroid) return `https://play.google.com/store/apps/details?id=${customerConfig.bundleIdAndroid}`;
-		return null;
+		const url = mobilePlatform === 'ios' ? appSettings?.app_stores_url_to_apple : appSettings?.app_stores_url_to_google;
+		return url?.trim() ? url.trim() : null;
 	}, [mobilePlatform, appSettings?.app_stores_url_to_apple, appSettings?.app_stores_url_to_google]);
 
 	const handleDismiss = useCallback(() => {
