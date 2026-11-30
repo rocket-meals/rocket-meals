@@ -357,7 +357,8 @@ export function getVersionPatch() {
         // 214: wikis with replace_variables show {{app_name}}, {{app_description}}, {{organization_name}} from the app settings
         // 215: login screen shows the app name next to the logo
         // 216: login: app name in its own line under logo and language picker (long names wrap)
-        return 216;
+        // 217: common: tenants.news_parser (types)
+        return 217;
 }
 
 export function getVersionInternalForAppsettingsScreen() {

@@ -124,7 +124,8 @@ export function getVersionPatch() {
 	// 97: common: app_settings per tenant (types)
 	// 98: common: tenant on wikis and app feedbacks (types)
 	// 99: common: wikis.replace_variables (types)
-	return 99;
+	// 100: common: tenants.news_parser (types)
+	return 100;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates
