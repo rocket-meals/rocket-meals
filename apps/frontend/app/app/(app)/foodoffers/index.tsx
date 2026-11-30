@@ -42,6 +42,7 @@ import { useMyScrollViewModal } from '@/components/GlobalModal/useMyScrollViewMo
 import useAppRatingScore from '@/hooks/useAppRatingScore';
 import DebugView from '@/components/DebugView';
 import CanteenSelection from '@/components/CanteenSelection/CanteenSelection';
+import { loadCanteensWithBuildings } from '@/hooks/useMyScrollviewModalCanteenSelection';
 
 export const SHEET_COMPONENTS = {
 	hours: HourSheet,
@@ -97,6 +98,15 @@ const Index: React.FC<DrawerContentComponentProps> = () => {
 	const businessHours = useAppSelector((state) => state.canteenReducer.businessHours, shallowEqual);
 
 	const selectedCanteen = useSelectedCanteen();
+	const canteensLoaded = useAppSelector((state) => state.canteenReducer.canteens.length > 0);
+	const isManagement = useAppSelector((state) => state.authReducer.isManagement);
+	// Without a selected canteen the screen shows the canteen selection. On a first visit (web,
+	// without account) no canteen is loaded yet, so load them here instead of showing an empty list.
+	useEffect(() => {
+		if (!selectedCanteen && !canteensLoaded) {
+			void loadCanteensWithBuildings(dispatch, !!isManagement);
+		}
+	}, [selectedCanteen, canteensLoaded, dispatch, isManagement]);
 	useFoodOffersDefaultDate();
 	const { hasUnreadChats } = useChatUnreadStatus();
 	const { openActiveModal, activePopupEvent } = usePopupEventModal();
