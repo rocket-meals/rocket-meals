@@ -364,7 +364,8 @@ export function getVersionPatch() {
         // 221: login buttons "Weiter mit: ...", label uses the full width and stays centered
         // 222: login: slowly moving canteen photo (app_settings.login_background_image), main button for the university login, white provider buttons
         // 223: login: all sign in buttons look the same (none preferred), icon in an outlined box on the left
-        return 223;
+        // 224: login: buttons like before (icon tile in app colour), photo moves endlessly from right to left
+        return 224;
 }
 
 export function getVersionInternalForAppsettingsScreen() {

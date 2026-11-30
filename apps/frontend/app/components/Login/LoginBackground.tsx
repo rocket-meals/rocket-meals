@@ -6,8 +6,8 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 /** Ground below the photo and the colour the photo fades into, the text on it is white. */
 export const LOGIN_PHOTO_GROUND = '#121212';
 
-/** Seconds for one way of the slow pan from left to right. */
-const PAN_DURATION_MS = 36000;
+/** Time for the photo to move by its own width (slowly from right to left). */
+const PAN_DURATION_MS = 45000;
 
 type LoginBackgroundProps = {
 	imageUrl: string;
@@ -15,34 +15,45 @@ type LoginBackgroundProps = {
 
 /**
  * Photo behind the sign in (app_settings.login_background_image, e.g. the canteen most users
- * chose). It pans slowly from left to right and back, and fades into a dark ground so the
- * buttons and texts on it stay readable. With "reduce motion" in the system settings the photo
- * stands still.
+ * chose). It moves slowly from right to left without end: the photo and its mirror image take
+ * turns, so the edges always fit and it comes in again from the right. It fades into a dark
+ * ground so the buttons and texts on it stay readable. With "reduce motion" in the system
+ * settings the photo stands still.
  */
 const LoginBackground: React.FC<LoginBackgroundProps> = ({ imageUrl }) => {
 	const { width, height } = useWindowDimensions();
 	const reduceMotion = useReducedMotion();
 	const progress = useSharedValue(0);
-	const photoWidth = Math.round(width * 1.45);
 	const photoHeight = Math.round(height * 0.52);
-	const panDistance = photoWidth - width;
+	// At least as wide as the screen, about 4:3 so the photo is not cropped much
+	const photoWidth = Math.max(width, Math.round(photoHeight * 1.33));
 
 	useEffect(() => {
 		if (reduceMotion) {
 			progress.value = 0;
 			return;
 		}
-		progress.value = withRepeat(withTiming(1, { duration: PAN_DURATION_MS, easing: Easing.inOut(Easing.quad) }), -1, true);
+		// One step = photo plus mirror image, then it starts again at the same picture
+		progress.value = 0;
+		progress.value = withRepeat(withTiming(1, { duration: PAN_DURATION_MS * 2, easing: Easing.linear }), -1, false);
 	}, [reduceMotion]);
 
 	const panStyle = useAnimatedStyle(() => ({
-		transform: [{ translateX: -panDistance * progress.value }],
+		transform: [{ translateX: -2 * photoWidth * progress.value }],
 	}));
 
 	return (
 		<View style={styles.container} pointerEvents="none" aria-hidden={true} importantForAccessibility="no-hide-descendants">
-			<Animated.View style={[{ width: photoWidth, height: photoHeight }, panStyle]}>
-				<Image source={{ uri: imageUrl }} style={{ width: photoWidth, height: photoHeight }} resizeMode="cover" accessible={false} />
+			<Animated.View style={[{ width: photoWidth * 4, height: photoHeight, flexDirection: 'row' }, panStyle]}>
+				{[false, true, false, true].map((mirrored, index) => (
+					<Image
+						key={index}
+						source={{ uri: imageUrl }}
+						style={{ width: photoWidth, height: photoHeight, transform: mirrored ? [{ scaleX: -1 }] : [] }}
+						resizeMode="cover"
+						accessible={false}
+					/>
+				))}
 			</Animated.View>
 			<Svg style={StyleSheet.absoluteFill} width="100%" height="100%">
 				<Defs>

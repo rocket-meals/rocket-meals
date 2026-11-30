@@ -57,8 +57,8 @@ des Tenants, nie vom Server. Leer heißt, die App des Tenants ist nicht im Store
 zeigt keinen „App laden“-Banner. Der Banner nutzt nur noch diese Links (kein Rückfall auf die
 Store-IDs der `CustomerConfig`).
 
-**Anmeldefoto:** `login_background_image` ist das Foto hinter der Anmeldung (bewegt sich langsam,
-steht still bei „Bewegung reduzieren“). Der Workflow `login-background-popular-canteen` setzt es
+**Anmeldefoto:** `login_background_image` ist das Foto hinter der Anmeldung (läuft langsam und
+endlos von rechts nach links, Foto und Spiegelbild im Wechsel, steht still bei „Bewegung reduzieren“). Der Workflow `login-background-popular-canteen` setzt es
 täglich um 4 Uhr für den Server und jeden Tenant auf das Gebäudefoto der Mensa mit den meisten
 Nutzern (Profil-Mensa). Ohne Nutzer nimmt er die erste Mensa nach Sortierung, dann nach Anlage.
 Mit `login_background_image_automatic` aus bleibt das eingetragene Foto. Wie die Store-Links
