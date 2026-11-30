@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTheme } from '@/hooks/useTheme';
@@ -20,8 +20,6 @@ import { useAppSelector } from '@/redux/hooks';
 import { ComponentIds } from '@/constants/ComponentIds';
 
 const LoginForm: React.FC<FormProps> = ({ openSheet, onSuccess, onGuestLogin, showGuestLogin, openAttentionSheet, providers }) => {
-	const [isChecked, setChecked] = useState(false);
-	const [agbError, setAgbError] = useState(false);
 	const { theme } = useTheme();
 	const dispatch = useDispatch();
 	const { isWeb } = usePlatformHelper();
@@ -29,14 +27,6 @@ const LoginForm: React.FC<FormProps> = ({ openSheet, onSuccess, onGuestLogin, sh
 	const state = useAppSelector((state) => state);
 	const { primaryColor, selectedTheme: mode } = state.settings;
 	const contrastColor = myContrastColor(primaryColor || theme.login.linkButton, theme, mode === 'dark');
-
-	const requireAgb = (proceed: () => void) => {
-		if (!isChecked) {
-			setAgbError(true);
-			return;
-		}
-		proceed();
-	};
 
 	const getToken = async (codeVerifier: string, code: string) => {
 		try {
@@ -102,50 +92,18 @@ const LoginForm: React.FC<FormProps> = ({ openSheet, onSuccess, onGuestLogin, sh
 			}}
 		>
 			<Text role="heading" aria-level={1} style={{ ...styles.heading, color: theme.login.text }}>{translate(TranslationKeys.sign_in)}</Text>
-			<View
+			{/* No checkbox: continuing with any of the buttons below counts as agreeing to the terms
+			    and having taken note of the privacy policy (the date is stored on login as before). */}
+			<Text
+				id={ComponentIds.LOGIN_ACCEPT_PRIVACY}
 				style={{
-					borderWidth: agbError ? 2 : 0,
-					borderColor: agbError ? 'red' : 'transparent',
-					borderRadius: 8,
-					padding: agbError ? 4 : 0,
+					...styles.consentHint,
+					color: theme.login.text,
+					textAlign: isWeb() ? 'left' : 'center',
 				}}
 			>
-				<TouchableOpacity
-					onPress={() => {
-						const newValue = !isChecked;
-						setChecked(newValue);
-						if (newValue) setAgbError(false);
-					}}
-					style={styles.section}
-					id={ComponentIds.LOGIN_ACCEPT_PRIVACY}
-					accessibilityRole="checkbox"
-					accessibilityState={{ checked: isChecked }}
-					// react-native-web does not reliably map accessibilityState.checked to
-					// aria-checked here, but role="checkbox" requires it (axe aria-required-attr)
-					aria-checked={isChecked}
-					accessibilityLabel={translate(TranslationKeys.i_accept_privacy_policy_and_terms_of_service)}
-				>
-					{/* Icon-based checkbox instead of expo-checkbox: its web implementation
-					    renders a native <input> that can't receive an accessible label
-					    (critical axe-core "label" violation). The TouchableOpacity above
-					    carries the checkbox role/state/label instead. */}
-					<MaterialCommunityIcons
-						style={styles.checkbox}
-						name={isChecked ? 'checkbox-marked' : 'checkbox-blank-outline'}
-						size={30}
-						color={theme.login.text}
-					/>
-					<Text
-						style={{
-							...styles.checkboxLabel,
-							color: theme.login.text,
-							width: isWeb() ? '100%' : '90%',
-						}}
-					>
-						{translate(TranslationKeys.i_accept_privacy_policy_and_terms_of_service)}
-					</Text>
-				</TouchableOpacity>
-			</View>
+				{translate(TranslationKeys.by_continuing_you_accept_privacy_policy_and_terms_of_service)}
+			</Text>
 			<View style={{ width: '100%' }}>
 				<View style={styles.firstRow}>
 					{providers?.map((provider: any) => (
@@ -155,7 +113,7 @@ const LoginForm: React.FC<FormProps> = ({ openSheet, onSuccess, onGuestLogin, sh
 									...styles.button,
 									borderColor: theme.login.border,
 								}}
-								onPress={() => requireAgb(() => onPressLogin(provider?.name))}
+								onPress={() => onPressLogin(provider?.name)}
 							>
 								<View style={{ ...styles.leftIcon, backgroundColor: primaryColor }}>
 									<MaterialCommunityIcons name={provider?.icon} size={22} color={contrastColor} />
@@ -172,7 +130,7 @@ const LoginForm: React.FC<FormProps> = ({ openSheet, onSuccess, onGuestLogin, sh
 							marginTop: 10,
 							borderColor: theme.login.border,
 						}}
-						onPress={() => requireAgb(onGuestLogin)}
+						onPress={onGuestLogin}
 						id={ComponentIds.LOGIN_CONTINUE_AS_GUEST}
 					>
 						<View style={{ ...styles.leftIcon, backgroundColor: primaryColor }}>
@@ -188,7 +146,7 @@ const LoginForm: React.FC<FormProps> = ({ openSheet, onSuccess, onGuestLogin, sh
 				<Text style={{ ...styles.fromManagement, color: theme.login.text }}>{translate(TranslationKeys.without_account_question)}</Text>
 				<TouchableOpacity
 					style={styles.linkTouchTarget}
-					onPress={() => requireAgb(openAttentionSheet)}
+					onPress={openAttentionSheet}
 					accessibilityRole="link"
 					id={ComponentIds.LOGIN_CONTINUE_WITHOUT_ACCOUNT}
 				>
@@ -199,7 +157,7 @@ const LoginForm: React.FC<FormProps> = ({ openSheet, onSuccess, onGuestLogin, sh
 				<Text style={{ ...styles.fromManagement, color: theme.login.text }}>{translate(TranslationKeys.management_login_question)}</Text>
 				<TouchableOpacity
 					style={styles.linkTouchTarget}
-					onPress={() => requireAgb(openSheet)}
+					onPress={openSheet}
 					accessibilityRole="link"
 				>
 					<Text style={{ ...styles.loginText, color: theme.screen.text, textDecorationLine: 'underline' }}>{translate(TranslationKeys.sign_in_here)}</Text>
