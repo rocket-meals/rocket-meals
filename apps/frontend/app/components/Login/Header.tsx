@@ -15,6 +15,7 @@ import { useLanguageModal } from '@/hooks/useLanguageModal';
 import { useAppSelector } from '@/redux/hooks';
 import { TranslationKeys } from '@/locales/keys';
 import { isSameBaseLanguage } from 'repo-depkit-common';
+import { ServerInfoHelper } from '@/helper/ServerInfoHelper';
 
 type LoginHeaderProps = {
 	// Long-pressing the app logo toggles the hidden login debug options.
@@ -78,24 +79,30 @@ const LoginHeader = ({ onLogoLongPress }: LoginHeaderProps) => {
         const selectedLanguageOption = selectedLanguage ? languageDict[translationLanguage as keyof typeof languageDict] : undefined;
 	return (
 		<View style={styles.header}>
-			<TouchableOpacity
-				onLongPress={onLogoLongPress}
-				disabled={!onLogoLongPress}
-				activeOpacity={1}
-				// "imagebutton" has no web mapping, so the aria-label ended up on a plain div (axe aria-prohibited-attr)
-				accessibilityRole="button"
-				accessibilityLabel={translate(TranslationKeys.long_press_logo_to_show_debug_options)}
-			>
-				<MyImage
-					remote_image_url={getImageUrl(serverInfo?.info?.project?.project_logo)}
-					style={{
-						width: 64,
-						height: 64,
-						resizeMode: 'contain',
-						borderRadius: 6,
-					}}
-				/>
-			</TouchableOpacity>
+			<View style={styles.brand}>
+				<TouchableOpacity
+					onLongPress={onLogoLongPress}
+					disabled={!onLogoLongPress}
+					activeOpacity={1}
+					// "imagebutton" has no web mapping, so the aria-label ended up on a plain div (axe aria-prohibited-attr)
+					accessibilityRole="button"
+					accessibilityLabel={translate(TranslationKeys.long_press_logo_to_show_debug_options)}
+				>
+					<MyImage
+						remote_image_url={getImageUrl(serverInfo?.info?.project?.project_logo)}
+						style={{
+							width: 64,
+							height: 64,
+							resizeMode: 'contain',
+							borderRadius: 6,
+						}}
+					/>
+				</TouchableOpacity>
+				{/* App name next to the logo (from the app settings, e.g. "IssDa" for Darmstadt) */}
+				<Text style={[styles.appName, { color: theme.login.text }]} numberOfLines={2}>
+					{ServerInfoHelper.getServerName(serverInfo)}
+				</Text>
+			</View>
                         <TouchableOpacity
                                 onPress={openLanguageModal}
                                 style={{

@@ -355,7 +355,8 @@ export function getVersionPatch() {
         // 212: login without consent checkbox (hint text instead), smaller footer links, food cards with equal text height
         // 213: wikis and app feedback per tenant (tenant wiki replaces the one of the server, archived wikis hidden)
         // 214: wikis with replace_variables show {{app_name}}, {{app_description}}, {{organization_name}} from the app settings
-        return 214;
+        // 215: login screen shows the app name next to the logo
+        return 215;
 }
 
 export function getVersionInternalForAppsettingsScreen() {
