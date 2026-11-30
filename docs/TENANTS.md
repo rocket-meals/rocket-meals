@@ -111,6 +111,16 @@ Wartung des Servers (Aufräumen von Logs, Dateien, Nutzern) brauchen keine Fassu
   andere Mensa-App) und der Text auf `hochschulgastronomie/aktuelles/` (erster Satz als Titel). Ein
   neuer Text wird eine neue News, die alte bleibt.
 
+## Wohnheim-Import pro Tenant
+
+- `tenants.housing_parser` wählt einen Parser aus `TENANT_HOUSING_PARSERS` (`housing-sync-hook/index.ts`),
+  Workflow `housing-sync-tenant-<parser>` (täglich 4 Uhr). `ApartmentsParseSchedule` legt
+  Wohnheime und ihre Gebäude mit dem Tenant an.
+- Parser Darmstadt (`housing-sync-hook/darmstadt/`): alle Seiten unter
+  `wohnservice/wohnheime/`, eine Übersichtsseite mit Unterseiten (Karlshof) zählt nur über ihre
+  Unterseiten. Name aus dem Seitentitel, erstes Foto, „rollstuhlgerecht“, „Familienwohnung“,
+  „Einzelappartement“ und „Erstbezug <Jahr>“ aus dem Text. Freie Plätze nennt die Seite nicht.
+
 ## KI-Bilder für Speisen
 
 Der Workflow `food-image-ai-generation` erzeugt wie bisher Bilder für alle Speisen ohne Bild, wenn

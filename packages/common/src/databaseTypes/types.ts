@@ -2011,6 +2011,7 @@ export type Tenants = {
   date_created?: string | null;
   date_updated?: string | null;
   food_parser?: string | null;
+  housing_parser?: string | null;
   id: string;
   name?: string | null;
   news_parser?: string | null;

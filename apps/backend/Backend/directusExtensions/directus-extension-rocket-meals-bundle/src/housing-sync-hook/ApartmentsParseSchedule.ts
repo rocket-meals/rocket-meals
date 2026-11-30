@@ -5,10 +5,13 @@ import { WorkflowRunContext } from '../helpers/WorkflowRunContext';
 export class ApartmentsParseSchedule {
   private readonly context: WorkflowRunContext;
   private readonly parser: ApartmentParserInterface;
+  /** Set for the import of a tenant: apartments and buildings are found and created with it. */
+  private readonly tenantId: string | null;
 
-  constructor(context: WorkflowRunContext, parser: ApartmentParserInterface) {
+  constructor(context: WorkflowRunContext, parser: ApartmentParserInterface, tenantId: string | null = null) {
     this.context = context;
     this.parser = parser;
+    this.tenantId = tenantId;
   }
 
   async parse() {
@@ -36,9 +39,12 @@ export class ApartmentsParseSchedule {
     const itemService = this.context.myDatabaseHelper.getApartmentsHelper();
     const external_idenfifier = apartmentForParser.basicData.external_identifier;
 
-    const searchObject = {
+    const searchObject: Record<string, string> = {
       external_identifier: external_idenfifier,
     };
+    if (this.tenantId) {
+      searchObject.tenant = this.tenantId;
+    }
     const createObject = searchObject;
     return await itemService.findOrCreateItem(searchObject, createObject);
   }
@@ -59,11 +65,16 @@ export class ApartmentsParseSchedule {
 
     const building_data = apartmentForParser.buildingData;
     const buildingExternalIdentifier = building_data.external_identifier;
-    const searchObject = {
+    const searchObject: Record<string, string> = {
       external_identifier: buildingExternalIdentifier,
     };
+    const createObject: Record<string, unknown> = { ...building_data };
+    if (this.tenantId) {
+      searchObject.tenant = this.tenantId;
+      createObject.tenant = this.tenantId;
+    }
     const buildingService = this.context.myDatabaseHelper.getBuildingsHelper();
-    const building = await buildingService.findOrCreateItem(searchObject, building_data);
+    const building = await buildingService.findOrCreateItem(searchObject, createObject as any);
     if (building) {
       const building_id = building.id;
       if (building_id) {
