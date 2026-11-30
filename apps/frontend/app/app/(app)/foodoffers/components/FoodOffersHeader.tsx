@@ -127,7 +127,7 @@ const FoodOffersHeader: React.FC<FoodOffersHeaderProps> = ({
                         style={[iconPaddingStyle, styles.canteenNameButton]}
                     >
                         <Text style={[styles.heading, { color: theme.header.text }]} numberOfLines={1}>
-                            {String(selectedCanteen?.alias) || 'Food Offers'}
+                            {selectedCanteen?.alias || translate(TranslationKeys.food_offers)}
                         </Text>
                     </TouchableOpacity>
                 </View>

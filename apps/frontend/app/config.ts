@@ -347,7 +347,8 @@ export function getVersionPatch() {
         // 205: food offers screen loads the canteens itself when none is selected or loaded yet
         // 206: app settings per tenant (row of the server plus row of the tenant), name, logo and
         //      color of a tenant come from its app settings
-        return 206;
+        // 207: food offers header shows "Speiseangebot" instead of "undefined" while no canteen is selected
+        return 207;
 }
 
 export function getVersionInternalForAppsettingsScreen() {
