@@ -81,11 +81,26 @@ const LoginHeader = ({ onLogoLongPress, onPhoto }: LoginHeaderProps) => {
 	const textColor = onPhoto ? '#FFFFFF' : theme.login.text;
 	const secondaryTextColor = onPhoto ? 'rgba(255,255,255,0.85)' : theme.login.text;
 	const projectDescriptor = serverInfo?.info?.project?.project_descriptor;
-	// Like the sign in of many apps: language small in the top right corner, below the logo
-	// centered with the app name and its short description as sender.
+	// Like the sign in of many apps: logo centered with the language button in the same row on
+	// the right, below the app name and its short description as sender.
 	return (
 		<View style={styles.headerColumn}>
+			{/* Logo centered, the language button in the same row on the right */}
 			<View style={styles.headerLanguageRow}>
+				<TouchableOpacity
+					onLongPress={onLogoLongPress}
+					disabled={!onLogoLongPress}
+					activeOpacity={1}
+					// "imagebutton" has no web mapping, so the aria-label ended up on a plain div (axe aria-prohibited-attr)
+					accessibilityRole="button"
+					accessibilityLabel={translate(TranslationKeys.long_press_logo_to_show_debug_options)}
+					style={styles.logoTouch}
+				>
+					<MyImage
+						remote_image_url={getImageUrl(serverInfo?.info?.project?.project_logo)}
+						style={styles.logo}
+					/>
+				</TouchableOpacity>
 				{/* Flag and icon only, screen readers get "Sprache ändern: Deutsch" in the selected language */}
 				<TouchableOpacity
 					onPress={openLanguageModal}
@@ -93,6 +108,7 @@ const LoginHeader = ({ onLogoLongPress, onPhoto }: LoginHeaderProps) => {
 					accessibilityLabel={`${translate(TranslationKeys.change_language)}: ${selectedLanguageOption?.label ?? ''}`}
 					style={{
 						...styles.picker,
+						...styles.pickerInLogoRow,
 						backgroundColor: onPhoto ? 'rgba(0,0,0,0.35)' : theme.login.pickerBg,
 						borderColor: onPhoto ? 'rgba(255,255,255,0.25)' : 'transparent',
 					}}
@@ -103,20 +119,6 @@ const LoginHeader = ({ onLogoLongPress, onPhoto }: LoginHeaderProps) => {
 					<MaterialCommunityIcons name="translate" size={22} color={onPhoto ? '#FFFFFF' : theme.screen.icon} accessible={false} importantForAccessibility="no" />
 				</TouchableOpacity>
 			</View>
-			<TouchableOpacity
-				onLongPress={onLogoLongPress}
-				disabled={!onLogoLongPress}
-				activeOpacity={1}
-				// "imagebutton" has no web mapping, so the aria-label ended up on a plain div (axe aria-prohibited-attr)
-				accessibilityRole="button"
-				accessibilityLabel={translate(TranslationKeys.long_press_logo_to_show_debug_options)}
-				style={styles.logoTouch}
-			>
-				<MyImage
-					remote_image_url={getImageUrl(serverInfo?.info?.project?.project_logo)}
-					style={styles.logo}
-				/>
-			</TouchableOpacity>
 			<Text style={[styles.appName, { color: textColor }]} numberOfLines={2}>
 				{ServerInfoHelper.getServerName(serverInfo)}
 			</Text>

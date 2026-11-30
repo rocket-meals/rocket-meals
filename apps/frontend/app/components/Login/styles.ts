@@ -17,10 +17,15 @@ export const styles = StyleSheet.create({
 	headerLanguageRow: {
 		width: '100%',
 		flexDirection: 'row',
-		justifyContent: 'flex-end',
+		justifyContent: 'center',
 	},
 	logoTouch: {
-		marginTop: 48,
+		marginTop: 0,
+	},
+	pickerInLogoRow: {
+		position: 'absolute',
+		top: 0,
+		right: 0,
 	},
 	logo: {
 		width: 88,
