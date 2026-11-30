@@ -351,7 +351,8 @@ export function getVersionPatch() {
         // 208: canteen cards show the whole canteen name (up to 3 lines) instead of cutting it after 20 characters
         // 209: canteens (with building images) reload when canteens or buildings changed on the server
         // 210: food cards show up to 3 lines of the name (less padding, no cut after 40 characters)
-        return 210;
+        // 211: less space between the food cards (10 instead of 20)
+        return 211;
 }
 
 export function getVersionInternalForAppsettingsScreen() {
