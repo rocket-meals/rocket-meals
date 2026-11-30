@@ -9,10 +9,13 @@ import { WorkflowRunContext } from '../helpers/WorkflowRunContext';
 export class NewsParseSchedule {
   private readonly context: WorkflowRunContext;
   private readonly parser: NewsParserInterface;
+  /** Set for the import of a tenant: news are found and created with this tenant. */
+  private readonly tenantId: string | null;
 
-  constructor(context: WorkflowRunContext, parser: NewsParserInterface) {
+  constructor(context: WorkflowRunContext, parser: NewsParserInterface, tenantId: string | null = null) {
     this.context = context;
     this.parser = parser;
+    this.tenantId = tenantId;
   }
 
   async getPreviousHash() {
@@ -60,9 +63,12 @@ export class NewsParseSchedule {
   async findOrCreateSingleNews(newsJSON: NewsTypeForParser) {
     let itemService = this.context.myDatabaseHelper.getNewsHelper();
 
-    const searchJson = {
+    const searchJson: Partial<DatabaseTypes.News> = {
       external_identifier: newsJSON?.basicNews.external_identifier,
     };
+    if (this.tenantId) {
+      searchJson.tenant = this.tenantId;
+    }
 
     return await itemService.findOrCreateItem(searchJson, searchJson);
   }
@@ -80,7 +86,13 @@ export class NewsParseSchedule {
 
   async updateOtherFields(item: DatabaseTypes.News, newsJSON: NewsTypeForParser) {
     let itemService = this.context.myDatabaseHelper.getNewsHelper();
-    await itemService.updateOne(item?.id, newsJSON.basicNews);
+    const update: Partial<DatabaseTypes.News> = { ...newsJSON.basicNews };
+    // Sources without a date (e.g. Darmstadt): the news is dated when it is found first, so the
+    // app can sort it, and later runs keep that date.
+    if (!update.date && !item.date) {
+      update.date = new Date().toISOString();
+    }
+    await itemService.updateOne(item?.id, update);
   }
 
   async updateNews(newsJSONList: NewsTypeForParser[]) {

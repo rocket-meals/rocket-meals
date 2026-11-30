@@ -82,6 +82,21 @@ Neustarts genauso (Objekt ohne Listen-Parameter, sonst Liste). Das Backend liest
   Seite. Alle externen IDs beginnen mit `darmstadt_`, damit sie nie mit anderen Parsern kollidieren.
   Die Seite zeigt nur den Studierendenpreis.
 
+## News-Import pro Tenant
+
+Gleiches Muster wie beim Speiseplan, aber nur für Importe, deren Quelle je Tenant anders ist.
+Workflows, die auf vorhandenen Daten arbeiten (Erinnerungen, Berichte, Auslastung), und die
+Wartung des Servers (Aufräumen von Logs, Dateien, Nutzern) brauchen keine Fassung pro Tenant.
+
+- `tenants.news_parser` wählt einen Parser aus `TENANT_NEWS_PARSERS` (`news-sync-hook/index.ts`),
+  Workflow `news-sync-tenant-<parser>` (stündlich) neben dem `news-sync` des Servers.
+- `NewsParseSchedule` bekommt die Tenant-ID: News werden mit dem Tenant gesucht und angelegt.
+  Quellen ohne Datum bekommen beim ersten Fund das aktuelle Datum, spätere Läufe behalten es.
+- Parser Darmstadt (`news-sync-hook/darmstadt/`): Das Studierendenwerk hat keine News-Liste. News
+  sind die Einträge im Slider der Startseite (Bildunterschrift als Titel, ohne die Werbung für eine
+  andere Mensa-App) und der Text auf `hochschulgastronomie/aktuelles/` (erster Satz als Titel). Ein
+  neuer Text wird eine neue News, die alte bleibt.
+
 ## KI-Bilder für Speisen
 
 Der Workflow `food-image-ai-generation` erzeugt wie bisher Bilder für alle Speisen ohne Bild, wenn
@@ -93,5 +108,5 @@ der `app_settings`-Zeile eines Tenants an, bekommen nur die Speisen dieses Tenan
 
 1. In `tenants` einen Eintrag anlegen (Alias, Name).
 2. In `app_settings` die Zeile des Servers „Als Kopie speichern“, in der Kopie den Tenant setzen und Name, Logo, Farbe und alles Abweichende anpassen. Felder, die leer bleiben, kommen vom Server.
-3. Mensen, News, Gebäude, … dem Tenant zuordnen (oder einen `food_parser` wählen, der die Mensen anlegt).
+3. Mensen, News, Gebäude, … dem Tenant zuordnen (oder einen `food_parser` bzw. `news_parser` wählen, der sie anlegt).
 4. Im Frontend eine `CustomerConfig` mit `backendTenantAlias` anlegen (Muster: `darmstadtConfig`).
