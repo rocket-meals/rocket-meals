@@ -136,7 +136,8 @@ const BuildingItem: React.FC<BuildingItemPropsOptimized> = ({
 	const renderCard = (triggerProps: any = {}) => (
 		<CardWithText
 			{...triggerProps}
-			aspectRatio={false}
+			// Square image like the food cards (also the placeholder logo)
+			aspectRatio={1}
 			onPress={() => handleNavigation(campus?.id)}
 			imageSource={imageSource}
 			imageAccessibilityLabel={campus?.alias ?? undefined}
@@ -147,7 +148,8 @@ const BuildingItem: React.FC<BuildingItemPropsOptimized> = ({
 				...(isFavorite ? { borderWidth: 3, borderColor: FAVORITE_BORDER_COLOR } : {}),
 			}}
 			imageContainerStyle={{
-				height: cardSize,
+				width: '100%',
+				height: '100%',
 			}}
 			contentStyle={{
 				paddingHorizontal: 5,

@@ -376,7 +376,8 @@ export function getVersionPatch() {
         // 233: housing cards without rounded image bottom, no empty space for collectibles without an event
         // 234: housing and campus cards with the food offers margins, drawer logo without frame
         // 235: map without a chosen canteen starts at the middle of the buildings
-        return 235;
+        // 236: campus and housing card images square (1:1) like the food cards, also the placeholder
+        return 236;
 }
 
 export function getVersionInternalForAppsettingsScreen() {
