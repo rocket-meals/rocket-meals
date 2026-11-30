@@ -607,7 +607,6 @@ const FoodOffersScrollList: React.FC<FoodOffersScrollListProps> = ({ canteenId, 
 					</View>
 				)}
 				{index === 0 && <NewsFoodoffersHint canteenId={canteenId} position={NewsFoodoffersPositions.bottom} />}
-				{index === 0 && <FeatureWishesTile />}
 				{feedbacks && feedbacks.length > 0 && (
 					<View style={[styles.feebackContainer, { paddingHorizontal: itemGap }]}>
 						<Text style={[styles.feedbackLabelsTitle, { color: theme.screen.text }]}>
@@ -641,6 +640,7 @@ const FoodOffersScrollList: React.FC<FoodOffersScrollListProps> = ({ canteenId, 
 				ListHeaderComponent={
 					<>
 						<NewsFoodoffersHint canteenId={canteenId} position={NewsFoodoffersPositions.top} />
+						<FeatureWishesTile />
 						<FoodFeedbackResponsesHint />
 					</>
 				}
