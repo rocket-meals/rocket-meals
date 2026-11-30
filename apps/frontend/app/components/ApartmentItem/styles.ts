@@ -6,9 +6,9 @@ export default StyleSheet.create({
 		justifyContent: 'space-between',
 		paddingBottom: 10,
 	},
+	// Rounded only at the top (by the card), the bottom edge meets the color line like on the food cards
 	imageContainer: {
 		width: '100%',
-		borderRadius: 18,
 		position: 'relative',
 	},
 	overlay: {

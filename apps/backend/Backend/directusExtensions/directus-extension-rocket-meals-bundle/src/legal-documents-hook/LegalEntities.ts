@@ -47,6 +47,9 @@ export class LegalEntities {
       'customer.phone': customer.phone,
       'customer.email': customer.email,
       'customer.privacy_policy_url': customer.privacyPolicyUrl,
+      // Left for the app: it puts in food_responsible_organization_name of the app settings
+      // (for a tenant its own), see WikiVariables in the frontend. The wiki has replace_variables on.
+      organization_name: '{{organization_name}}',
     };
   }
 }

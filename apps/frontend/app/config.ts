@@ -373,7 +373,8 @@ export function getVersionPatch() {
         // 230: housing: links from wikis (custom_id housing-link...) at the top
         // 231: housing links from wikis removed again, the housing description in app settings is used
         // 232: common-ui: markdown link buttons full width with arrow, links below each other as a list
-        return 232;
+        // 233: housing cards without rounded image bottom, no empty space for collectibles without an event
+        return 233;
 }
 
 export function getVersionInternalForAppsettingsScreen() {

@@ -116,6 +116,12 @@ Wartung des Servers (Aufräumen von Logs, Dateien, Nutzern) brauchen keine Fassu
 
 ## Wohnheim-Import pro Tenant
 
+- Dazu über die WordPress-Schnittstelle (`/wp-json/wp/v2/pages`, Blog-Posts gibt es nicht): jede
+  Unterseite der Veranstaltungen (Seite 4932) und die 10 neuesten Pressemitteilungen (Seite 72854)
+  als News mit dem Veröffentlichungsdatum der Seite, und von „Studienfinanzierung > Aktuelles“ die
+  Abschnitte (getrennt durch Linien) mit einem vollen Datum, z. B. Weihnachtspause, Infoveranstaltung.
+- AGB: der Rechtstext aus dem Code nennt `{{organization_name}}`, die App setzt
+  `food_responsible_organization_name` der App Settings ein (beim Tenant dessen Zeile).
 - `tenants.housing_parser` wählt einen Parser aus `TENANT_HOUSING_PARSERS` (`housing-sync-hook/index.ts`),
   Workflow `housing-sync-tenant-<parser>` (täglich 4 Uhr). `ApartmentsParseSchedule` legt
   Wohnheime und ihre Gebäude mit dem Tenant an.

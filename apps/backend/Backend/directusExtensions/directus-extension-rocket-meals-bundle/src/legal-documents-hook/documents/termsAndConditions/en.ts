@@ -15,7 +15,7 @@ These General Terms and Conditions (hereinafter "Terms") apply to the use of our
 	{{operator.postal_code}} {{operator.city}}
 	Email: [{{operator.email}}](mailto:{{operator.email}})
 
-	We operate the App for {{customer.name}} (hereinafter "Studierendenwerk"). These Terms govern your use of the App. By signing in and using the App, you agree to these Terms.
+	We operate the App for {{organization_name}} (hereinafter "Studierendenwerk"). These Terms govern your use of the App. By signing in and using the App, you agree to these Terms.
 
 ## 2. Services of the App
 
