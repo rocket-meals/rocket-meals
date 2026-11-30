@@ -368,7 +368,8 @@ export function getVersionPatch() {
         // 225: login: logo in the row of the language button
         // 226: login: shorter consent hint (AGB) with less line height
         // 227: login: links closer together (line height 18, touch target 24 without padding)
-        return 227;
+        // 228: common: tenants.housing_parser (types)
+        return 228;
 }
 
 export function getVersionInternalForAppsettingsScreen() {
