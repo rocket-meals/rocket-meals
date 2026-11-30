@@ -25,14 +25,16 @@ export const styles = StyleSheet.create({
 		fontFamily: 'Poppins_700Bold',
 	},
 	picker: {
-		width: 160,
 		borderRadius: 8,
 		borderWidth: 0,
-		display: 'flex',
 		flexDirection: 'row',
-		justifyContent: 'space-between',
 		alignItems: 'center',
-		paddingHorizontal: 5,
+		gap: 8,
+		paddingHorizontal: 12,
+		height: 44,
+	},
+	pickerFlag: {
+		fontSize: 24,
 	},
 	loginForm: {
 		width: '100%',

@@ -358,7 +358,8 @@ export function getVersionPatch() {
         // 215: login screen shows the app name next to the logo
         // 216: login: app name in its own line under logo and language picker (long names wrap)
         // 217: common: tenants.news_parser (types)
-        return 217;
+        // 218: login: language button shows flag and translate icon, label for screen readers
+        return 218;
 }
 
 export function getVersionInternalForAppsettingsScreen() {
