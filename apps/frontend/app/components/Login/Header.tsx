@@ -76,29 +76,31 @@ const LoginHeader = ({ onLogoLongPress }: LoginHeaderProps) => {
         const selectedLanguage = language;
         // The store holds the full code ("de-DE"), the dictionary is keyed by the language ("de").
         const selectedLanguageOption = selectedLanguage ? languageDict[translationLanguage as keyof typeof languageDict] : undefined;
+	// Like the sign in of many apps: logo centered with the app name below as sender, the language
+	// button small in the top right corner. Long names (e.g. "Studierendenwerk ...") wrap centered.
 	return (
 		<View style={styles.headerColumn}>
-		<View style={styles.header}>
-			<View style={styles.brand}>
-				<TouchableOpacity
-					onLongPress={onLogoLongPress}
-					disabled={!onLogoLongPress}
-					activeOpacity={1}
-					// "imagebutton" has no web mapping, so the aria-label ended up on a plain div (axe aria-prohibited-attr)
-					accessibilityRole="button"
-					accessibilityLabel={translate(TranslationKeys.long_press_logo_to_show_debug_options)}
-				>
-					<MyImage
-						remote_image_url={getImageUrl(serverInfo?.info?.project?.project_logo)}
-						style={{
-							width: 64,
-							height: 64,
-							resizeMode: 'contain',
-							borderRadius: 6,
-						}}
-					/>
-				</TouchableOpacity>
-			</View>
+			<TouchableOpacity
+				onLongPress={onLogoLongPress}
+				disabled={!onLogoLongPress}
+				activeOpacity={1}
+				// "imagebutton" has no web mapping, so the aria-label ended up on a plain div (axe aria-prohibited-attr)
+				accessibilityRole="button"
+				accessibilityLabel={translate(TranslationKeys.long_press_logo_to_show_debug_options)}
+			>
+				<MyImage
+					remote_image_url={getImageUrl(serverInfo?.info?.project?.project_logo)}
+					style={{
+						width: 96,
+						height: 96,
+						resizeMode: 'contain',
+						borderRadius: 20,
+					}}
+				/>
+			</TouchableOpacity>
+			<Text style={[styles.appName, { color: theme.login.text }]} numberOfLines={2}>
+				{ServerInfoHelper.getServerName(serverInfo)}
+			</Text>
 			{/* Flag and icon only, screen readers get "Sprache ändern: Deutsch" in the selected language */}
 			<TouchableOpacity
 				onPress={openLanguageModal}
@@ -114,12 +116,6 @@ const LoginHeader = ({ onLogoLongPress }: LoginHeaderProps) => {
 				</Text>
 				<MaterialCommunityIcons name="translate" size={22} color={theme.screen.icon} accessible={false} importantForAccessibility="no" />
 			</TouchableOpacity>
-                </View>
-		{/* App name in its own line under logo and language picker: long names (e.g.
-		    "Studierendenwerk ...") get the full width and wrap instead of running into the picker */}
-		<Text style={[styles.appName, { color: theme.login.text }]} numberOfLines={2}>
-			{ServerInfoHelper.getServerName(serverInfo)}
-		</Text>
 		</View>
         );
 };

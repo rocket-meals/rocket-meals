@@ -360,7 +360,8 @@ export function getVersionPatch() {
         // 217: common: tenants.news_parser (types)
         // 218: login: language button shows flag and translate icon, label for screen readers
         // 219: app download banner only with store links from the app settings, tenants do not inherit them
-        return 219;
+        // 220: login: logo centered with app name below, language in the corner, smaller heading, text centered on web too
+        return 220;
 }
 
 export function getVersionInternalForAppsettingsScreen() {
