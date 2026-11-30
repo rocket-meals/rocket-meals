@@ -370,7 +370,8 @@ export function getVersionPatch() {
         // 227: login: links closer together (line height 18, touch target 24 without padding)
         // 228: common: tenants.housing_parser (types)
         // 229: wiki header title in one line with placeholders, menu wikis without tenant not shown in tenant apps
-        return 229;
+        // 230: housing: links from wikis (custom_id housing-link...) at the top
+        return 230;
 }
 
 export function getVersionInternalForAppsettingsScreen() {
