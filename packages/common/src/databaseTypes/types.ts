@@ -30,9 +30,29 @@ export type Apartments = {
   singleflat?: boolean | null;
   sort?: number | null;
   status?: string | null;
+  tenant?: string | Tenants | null;
   user_created?: string | DirectusUsers | null;
   user_updated?: string | DirectusUsers | null;
   washingmachines: any[] | Washingmachines[];
+};
+
+export type AppAppearances = {
+  alias?: string | null;
+  date_created?: string | null;
+  date_updated?: string | null;
+  id: string;
+  project_color?: string | null;
+  project_descriptor?: string | null;
+  project_logo?: string | DirectusFiles | null;
+  project_name?: string | null;
+  public_background?: string | DirectusFiles | null;
+  public_favicon?: string | DirectusFiles | null;
+  public_foreground?: string | DirectusFiles | null;
+  public_note?: string | null;
+  sort?: number | null;
+  status?: string | null;
+  user_created?: string | DirectusUsers | null;
+  user_updated?: string | DirectusUsers | null;
 };
 
 export type AppElements = {
@@ -258,6 +278,7 @@ export type Buildings = {
   organizations: any[] | BuildingsOrganizations[];
   sort?: number | null;
   status?: string | null;
+  tenant?: string | Tenants | null;
   translations: any[] | BuildingsTranslations[];
   url?: string | null;
   user_created?: string | DirectusUsers | null;
@@ -421,6 +442,7 @@ export type Canteens = {
   id: string;
   sort?: number | null;
   status?: string | null;
+  tenant?: string | Tenants | null;
   user_created?: string | DirectusUsers | null;
   user_updated?: string | DirectusUsers | null;
   utilization_group?: string | UtilizationsGroups | null;
@@ -1302,6 +1324,7 @@ export type Foods = {
   show_description_icon_on_card?: boolean | null;
   sort?: number | null;
   status?: string | null;
+  tenant?: string | Tenants | null;
   translations: any[] | FoodsTranslations[];
   user_created?: string | DirectusUsers | null;
   user_updated?: string | DirectusUsers | null;
@@ -1673,6 +1696,7 @@ export type Forms = {
   internal_custom_id?: string | null;
   sort?: number | null;
   status: string;
+  tenant?: string | Tenants | null;
   translations: any[] | FormsTranslations[];
   user_created?: string | DirectusUsers | null;
   user_updated?: string | DirectusUsers | null;
@@ -1791,6 +1815,7 @@ export type Markings = {
   show_on_label_list?: boolean | null;
   sort?: number | null;
   status?: string | null;
+  tenant?: string | Tenants | null;
   translations: any[] | MarkingsTranslations[];
   user_created?: string | DirectusUsers | null;
   user_updated?: string | DirectusUsers | null;
@@ -1861,6 +1886,7 @@ export type News = {
   show_only_anonymous_users?: boolean | null;
   sort?: number | null;
   status?: string | null;
+  tenant?: string | Tenants | null;
   translations: any[] | NewsTranslations[];
   url?: string | null;
   user_created?: string | DirectusUsers | null;
@@ -1984,6 +2010,21 @@ export type ReportRecipients = {
   date_updated?: string | null;
   id: string;
   mail?: string | null;
+  name?: string | null;
+  sort?: number | null;
+  status?: string | null;
+  user_created?: string | DirectusUsers | null;
+  user_updated?: string | DirectusUsers | null;
+};
+
+export type Tenants = {
+  alias: string;
+  app_appearance?: string | AppAppearances | null;
+  date_created?: string | null;
+  date_updated?: string | null;
+  food_parser?: string | null;
+  foods_image_ai_generation_enabled?: boolean | null;
+  id: string;
   name?: string | null;
   sort?: number | null;
   status?: string | null;
@@ -2133,6 +2174,7 @@ export type WorkflowsRuns = {
 export type CustomDirectusTypes = {
   action_recommendations: ActionRecommendations[];
   apartments: Apartments[];
+  app_appearances: AppAppearances[];
   app_elements: AppElements[];
   app_elements_translations: AppElementsTranslations[];
   app_feedbacks: AppFeedbacks[];
@@ -2259,6 +2301,7 @@ export type CustomDirectusTypes = {
   profiles_markings: ProfilesMarkings[];
   push_notifications: PushNotifications[];
   report_recipients: ReportRecipients[];
+  tenants: Tenants[];
   utilizations_entries: UtilizationsEntries[];
   utilizations_groups: UtilizationsGroups[];
   washingmachines: Washingmachines[];

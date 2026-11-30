@@ -84,8 +84,10 @@ So funktioniert es:
 - In den Forks (dort ist `CUSTOMER` z. B. `swosy`) überspringt das Skript die Tenants, die Forks bauen weiterhin nur ihre eigene App.
 - Einzelnen Tenant lokal bauen: `yarn export:web && yarn export:web:tenants --tenant darmstadt`.
 
-Darmstadt ist ein reiner Web-Tenant ohne Fork und ohne native App. Das Backend läuft unter
-`https://darmstadt.rocket-meals.de/rocket-meals/api` (`ServerHelper.DARMSTADT_SERVER_CONFIG`).
+Darmstadt ist ein reiner Web-Tenant ohne Fork und ohne native App. Als Prototyp läuft er als
+Tenant auf dem Testserver (`backendTenantAlias: 'darmstadt'`): die App lädt dort nur die Mensen,
+Speisen, News, … des Tenants Darmstadt und zeigt dessen App-Darstellung (siehe `docs/TENANTS.md`).
+Bekommt Darmstadt einen eigenen Server, zeigt `server_url` auf `ServerHelper.DARMSTADT_SERVER_CONFIG`.
 Web-Tenants ohne Bundle-IDs werden bei den Store-Screenshots übersprungen (`isWebOnlyCustomerConfig`).
 
 ## Created:

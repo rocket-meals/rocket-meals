@@ -15,6 +15,7 @@ import {WORKFLOW_RUN_STATE} from '../helpers/itemServiceHelpers/WorkflowsRunEnum
 import {FoodAndMarkingWebParserAachen} from './aachen/FoodAndMarkingWebParserAachen';
 import {MyDefineHook} from "../helpers/MyDefineHook";
 import {FoodAndMarkingWebParserMuenster} from "./muenster/FoodAndMarkingWebParserMuenster";
+import {FoodAndMarkingWebParserDarmstadt} from './darmstadt/FoodAndMarkingWebParserDarmstadt';
 
 const SCHEDULE_NAME = 'food-sync-hook';
 
@@ -113,6 +114,52 @@ class FoodParseWorkflow extends SingleWorkflowRun {
   }
 }
 
+type TenantFoodParser = FoodParserInterface & MarkingParserInterface;
+
+/**
+ * Parsers a tenant can select in its "food_parser" field. Every entry gets its own workflow
+ * (food-sync-tenant-<key>), so each import keeps its own result hash and runs on its own.
+ */
+const TENANT_FOOD_PARSERS: Record<string, () => TenantFoodParser> = {
+  darmstadt: () => new FoodAndMarkingWebParserDarmstadt(),
+};
+
+/**
+ * Imports the menu of every tenant whose "food_parser" is this parser. Runs next to the normal
+ * food-sync of the server: the data gets the tenant, and the import only cleans up canteens of
+ * that tenant (see ParseSchedule.tenantId).
+ */
+export class TenantFoodParseWorkflow extends SingleWorkflowRun {
+  constructor(private readonly foodParserKey: string) {
+    super();
+  }
+
+  getWorkflowId(): string {
+    return 'food-sync-tenant-' + this.foodParserKey;
+  }
+
+  async runJob(context: WorkflowRunContext): Promise<Partial<DatabaseTypes.WorkflowsRuns>> {
+    const createParser = TENANT_FOOD_PARSERS[this.foodParserKey];
+    const tenants = await context.myDatabaseHelper.getTenantsHelper().readByQuery({
+      filter: {food_parser: {_eq: this.foodParserKey}},
+      fields: ['id', 'alias'],
+      limit: -1,
+    });
+    if (!createParser || tenants.length === 0) {
+      await context.logger.appendLog(`No tenant uses the food parser "${this.foodParserKey}"`);
+      return context.logger.getFinalLogWithStateAndParams({state: WORKFLOW_RUN_STATE.SKIPPED});
+    }
+    if (tenants.length > 1) {
+      // Both tenants would get the same canteens, the import can only assign one tenant
+      await context.logger.appendLog(`More than one tenant uses the food parser "${this.foodParserKey}": ${tenants.map(tenant => tenant.alias).join(', ')}. Only the first one is imported.`);
+    }
+    const tenant = tenants[0]!;
+    await context.logger.appendLog(`Importing the menu for tenant "${tenant.alias}" (${tenant.id})`);
+    const parser = createParser();
+    return await new ParseSchedule(context, parser, parser, tenant.id).parse();
+  }
+}
+
 export default MyDefineHook.defineHookWithAllTablesExisting(SCHEDULE_NAME,({ action, init, filter, schedule }, apiContext) => {
   let myDatabaseHelper = new MyDatabaseHelper(apiContext);
 
@@ -122,4 +169,13 @@ export default MyDefineHook.defineHookWithAllTablesExisting(SCHEDULE_NAME,({ act
     schedule: schedule,
     cronOject: CronHelper.EVERY_5_MINUTES,
   });
+
+  for (const foodParserKey of Object.keys(TENANT_FOOD_PARSERS)) {
+    void WorkflowScheduleHelper.registerScheduleToRunWorkflowRuns({
+      workflowRunInterface: new TenantFoodParseWorkflow(foodParserKey),
+      myDatabaseHelper: myDatabaseHelper,
+      schedule: schedule,
+      cronOject: CronHelper.EVERY_HOUR,
+    });
+  }
 });

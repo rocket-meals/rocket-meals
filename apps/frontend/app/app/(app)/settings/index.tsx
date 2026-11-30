@@ -13,6 +13,7 @@ import { useUpdateCheckModal } from '@/hooks/useUpdateCheckModal';
 import SettingsGroupTitle from '@/components/SettingsGroupTitle';
 import useMyScrollviewTextInputModal from '@/hooks/useMyScrollviewTextInputModal';
 import { router } from 'expo-router';
+import { TenantScope } from '@/helper/TenantScope';
 import { ConfigCustomerEnum, getCustomerEnumForConfig, getTenantSwitchWebUrl, type CustomerConfig, getVersionInternalForAppsettingsScreen } from '@/config';
 import { useDispatch } from 'react-redux';
 import { useAppSelector } from '@/redux/hooks';
@@ -370,6 +371,7 @@ const Settings = () => {
                                 return;
                         }
                         ServerAPI.updateServerUrl(config.server_url);
+                        TenantScope.setFromConfig(config);
                         await sqliteKeyValueStorage.setItem('server_url_custom', config.server_url);
                         const selectedCustomer = getCustomerEnumForConfig(config) ?? ConfigCustomerEnum.TEST;
                         dispatch({

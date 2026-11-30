@@ -1,0 +1,35 @@
+{
+  "collection": "app_appearances",
+  "meta": {
+    "accountability": "all",
+    "archive_app_filter": true,
+    "archive_field": "status",
+    "archive_value": "archived",
+    "collapse": "open",
+    "collection": "app_appearances",
+    "color": null,
+    "display_template": "{{project_name}}",
+    "group": "folder_system",
+    "hidden": false,
+    "icon": "palette",
+    "item_duplication_fields": null,
+    "note": "Name, Logo und Farben einer App. Ein Tenant verweist auf eine Darstellung, ohne Tenant gilt die Darstellung aus den Directus Einstellungen.",
+    "preview_url": null,
+    "singleton": false,
+    "sort": 20,
+    "sort_field": "sort",
+    "translations": [
+      {
+        "language": "de-DE",
+        "plural": "App Darstellungen",
+        "singular": "App Darstellung",
+        "translation": "App Darstellungen"
+      }
+    ],
+    "unarchive_value": "draft",
+    "versioning": false
+  },
+  "schema": {
+    "name": "app_appearances"
+  }
+}

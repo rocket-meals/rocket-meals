@@ -4,15 +4,39 @@ import { useAppSelector } from '@/redux/hooks';
 import { darkTheme, lightTheme } from '@/styles/themes';
 import React, { useEffect } from 'react';
 import { useDispatch } from 'react-redux';
+import { DatabaseTypes } from 'repo-depkit-common';
+import { CollectionHelper } from '@/helper/collectionHelper';
+import { TenantScope } from '@/helper/TenantScope';
 
 export interface ServerStatusFlowLoaderProps {
 	children?: React.ReactNode;
 }
 
+/** App appearance of the selected tenant, null without tenant or when the tenant has none. */
+async function loadTenantAppearance(): Promise<Partial<DatabaseTypes.AppAppearances> | null> {
+	const alias = TenantScope.getAlias();
+	if (!alias) {
+		return null;
+	}
+	try {
+		const tenants = await new CollectionHelper<DatabaseTypes.Tenants>('tenants').readItems({
+			fields: ['id', 'alias', 'app_appearance.*'],
+			filter: { alias: { _eq: alias } },
+			limit: 1,
+		});
+		const appearance = tenants[0]?.app_appearance;
+		return typeof appearance === 'object' && appearance ? appearance : null;
+	} catch (error) {
+		console.error('Failed to fetch the app appearance of tenant ' + alias + ':', error);
+		return null;
+	}
+}
+
 async function loadServerInfo(): Promise<ServerInfo | null> {
 	try {
-		const result = await ServerAPI.downloadServerInfo();
-		return result;
+		const [result, tenantAppearance] = await Promise.all([ServerAPI.downloadServerInfo(), loadTenantAppearance()]);
+		// Name, logo and color of the tenant replace the ones from the Directus settings
+		return TenantScope.applyAppearanceToServerInfo(result, tenantAppearance);
 	} catch (error) {
 		console.error('Failed to fetch server info:', error);
 		return null;

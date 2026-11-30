@@ -123,7 +123,8 @@ export function getVersionPatch() {
 	// 99: common-ui: map only accepts messages of the app (security)
 	// 100: common: FoodFeedbackCommentHistoryHelper (comment history of food feedbacks)
 	// 101: common: ServerHelper.DARMSTADT_SERVER_CONFIG
-	return 101;
+	// 102: common: types and collection names of tenants and app appearances
+	return 102;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates

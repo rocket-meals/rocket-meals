@@ -45,6 +45,10 @@ export type CustomerConfig = {
                 icon_logo_source_get_for_react_native: () => ImageSourcePropType;
         };
         foodoffers_show_separated_markings_breakdown?: boolean;
+        // Alias of a tenant in the backend ("tenants" collection). When set, the app only loads
+        // the canteens, foods, news, ... of this tenant and uses its app appearance (name, logo,
+        // color). Not set: everything of the backend is loaded, like before tenants existed.
+        backendTenantAlias?: string;
 };
 
 export enum ConfigCustomerEnum {
@@ -336,7 +340,10 @@ export function getVersionPatch() {
         // 201: web login of a tenant under /rocket-meals/<tenant> redirects to its own login page
         // 202: switching the tenant (backend server) on the web jumps to the same page of the
         //      other tenant (/rocket-meals/<tenant>/...), logo fallbacks follow the selected tenant
-        return 202;
+        // 203: tenants in the backend: a customer config with backendTenantAlias (Darmstadt) only
+        //      loads canteens, foods, markings, buildings, apartments, news and forms of its tenant
+        //      and shows the tenant's app appearance (name, logo, color)
+        return 203;
 }
 
 export function getVersionInternalForAppsettingsScreen() {
@@ -443,7 +450,11 @@ export const darmstadtConfig: CustomerConfig = {
         bundleIdIos: undefined,
         bundleIdAndroid: undefined,
         baseUrl: getCentralRepositoryTenantWebBaseUrl(ConfigCustomerEnum.DARMSTADT),
-        server_url: ServerHelper.DARMSTADT_SERVER_CONFIG.server_url,
+        // Prototype: Darmstadt is a tenant on the test server (tenants.alias = "darmstadt"), the
+        // app only shows its canteens and foods. Switch to DARMSTADT_SERVER_CONFIG once Darmstadt
+        // has a server of its own.
+        server_url: ServerHelper.TEST_SERVER_CONFIG.server_url,
+        backendTenantAlias: 'darmstadt',
         iosAppStoreReviewSubmitEnabled: false,
         images: {
                 company_logo_source_path: 'assets/images/customers/rocket-meals/company.png',

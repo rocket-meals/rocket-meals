@@ -3965,5 +3965,29 @@
     "collection": "news_canteens",
     "policy": "edf04ec1-3c5f-4ac7-8c88-b7c1a62ea615",
     "_syncId": "ac7064bb-b8f9-447d-9fc8-2691ef54db4a"
+  },
+  {
+    "fields": [
+      "*"
+    ],
+    "presets": null,
+    "validation": null,
+    "permissions": null,
+    "action": "read",
+    "collection": "app_appearances",
+    "policy": "edf04ec1-3c5f-4ac7-8c88-b7c1a62ea615",
+    "_syncId": "3638333b-f1c8-4def-bece-3393c299f66a"
+  },
+  {
+    "fields": [
+      "*"
+    ],
+    "presets": null,
+    "validation": null,
+    "permissions": null,
+    "action": "read",
+    "collection": "tenants",
+    "policy": "edf04ec1-3c5f-4ac7-8c88-b7c1a62ea615",
+    "_syncId": "6f4411c3-bb6f-434f-b9af-b7434007e2bb"
   }
 ]

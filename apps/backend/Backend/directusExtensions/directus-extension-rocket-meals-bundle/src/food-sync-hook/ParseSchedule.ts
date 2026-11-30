@@ -60,13 +60,33 @@ export class ParseSchedule {
   private readonly context: WorkflowRunContext;
   private readonly foodParser: FoodParserInterface | null;
   private readonly markingParser: MarkingParserInterface | null;
+  /**
+   * Tenant the parsed data belongs to (see the "tenants" collection), or null for the normal
+   * import of the server. Canteens, foods and markings of the report get this tenant, and the
+   * cleanup of canteens missing in the report only looks at canteens of the same tenant, so a
+   * tenant import and the normal import never delete each other's foodoffers.
+   */
+  private readonly tenantId: string | null;
   //private previousMealOffersHash: string | null; // in multi instance environment this should be a field in the database
   //private finished: boolean; // in multi instance environment this should be a field in the database
 
-  constructor(context: WorkflowRunContext, foodParser: FoodParserInterface | null, markingParser: MarkingParserInterface | null) {
+  constructor(context: WorkflowRunContext, foodParser: FoodParserInterface | null, markingParser: MarkingParserInterface | null, tenantId: string | null = null) {
     this.context = context;
     this.foodParser = foodParser;
     this.markingParser = markingParser;
+    this.tenantId = tenantId;
+  }
+
+  /** Adds the tenant of this import to an item of the report (only when importing for a tenant). */
+  private withTenant<T extends object>(item: T): T {
+    return this.tenantId ? {...item, tenant: this.tenantId} : item;
+  }
+
+  /** Whether a canteen belongs to the canteens this import is responsible for. */
+  static isCanteenOfTenant(canteen: DatabaseTypes.Canteens, tenantId: string | null): boolean {
+    const canteenTenant = canteen.tenant;
+    const canteenTenantId = typeof canteenTenant === 'object' && canteenTenant ? canteenTenant.id : canteenTenant ?? null;
+    return canteenTenantId === tenantId;
   }
 
   async getPreviousMealOffersHash() {
@@ -87,7 +107,7 @@ export class ParseSchedule {
         await this.markingParser.createNeededData();
         await this.context.logger.appendLog('Update Markings');
         //console.log("Get Markings JSON List");
-        markingsJSONList = await this.markingParser.getMarkingsJSONList();
+        markingsJSONList = (await this.markingParser.getMarkingsJSONList()).map(marking => this.withTenant(marking));
         //console.log("Update Markings");
         await this.updateMarkings(markingsJSONList);
       }
@@ -97,8 +117,8 @@ export class ParseSchedule {
         await this.context.logger.appendLog('Create Needed Data for FoodParser');
         await this.foodParser.createNeededData(markingsJSONList);
 
-        let canteensJSONList = await this.foodParser.getCanteensList();
-        let foodsJSONList = await this.foodParser.getFoodsListForParser();
+        let canteensJSONList = (await this.foodParser.getCanteensList()).map(canteen => this.withTenant(canteen));
+        let foodsJSONList = (await this.foodParser.getFoodsListForParser()).map(food => ({...food, basicFoodData: this.withTenant(food.basicFoodData)}));
         let foodofferListForParser = await this.foodParser.getFoodoffersForParser();
         let currentMealOffersHash = new WorkflowResultHash(HashHelper.hashFromObject(foodofferListForParser));
         await this.context.logger.appendLog('Current meal offers hash: ' + JSON.stringify(currentMealOffersHash.getHash()));
@@ -575,6 +595,10 @@ export class ParseSchedule {
 
       // Skip canteens already processed from the report
       if (canteenExternalIdentifiersInReport.has(externalIdentifier)) continue;
+
+      // Skip canteens of another tenant (or of the normal import when importing for a tenant):
+      // they are filled by their own import
+      if (!ParseSchedule.isCanteenOfTenant(canteen, this.tenantId)) continue;
 
       // Skip import-without-date canteens: their offers are long-term and not in every report
       if (canteen.foodoffers_import_without_date) {
@@ -1488,7 +1512,7 @@ export class ParseSchedule {
         // If marking does not exist, create a new one
         let adaptedMarkingJSON: Partial<DatabaseTypes.Markings> = {
           ...markingJSONCopy,
-          short_code: markingJSONCopy.external_identifier, // Set short_code to external_identifier
+          short_code: markingJSONCopy.short_code ?? markingJSONCopy.external_identifier, // Parser short code, otherwise the external_identifier
           status: DirectusItemStatus.DRAFT, // New markings start as draft; admin must publish them
         };
 
