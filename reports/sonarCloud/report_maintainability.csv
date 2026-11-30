@@ -1,4 +1,7 @@
 Key,Message,Component,Line
+"AaIsivciwvn5VcAVHH5V","Refactor this function to reduce its Cognitive Complexity from 21 to the 15 allowed.","rocket-meals_rocket-meals:apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/login-background-hook/index.ts",22
+"AaIsivfIwvn5VcAVHH5W","'@/constants/HelperFunctions' imported multiple times.","rocket-meals_rocket-meals:apps/frontend/app/app/(auth)/login.tsx",2
+"AaIsivfZwvn5VcAVHH5Y","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/frontend/app/components/Login/Form.tsx",125
 "AaIsJKuKrSZSj6RgbTEG","Handle this exception, don't catch it at all, or explain in a comment why it is ignored.","rocket-meals_rocket-meals:apps/frontend/app/redux/actions/Wikis/Wikis.ts",27
 "AaIsJKuKrSZSj6RgbTEH","Handle this exception, don't catch it at all, or explain in a comment why it is ignored.","rocket-meals_rocket-meals:apps/frontend/app/redux/actions/Wikis/Wikis.ts",51
 "AaIr1tg6p6pEdBDy-7Ev","The empty object is useless.","rocket-meals_rocket-meals:apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/app-settings-singleton-route-hook/AppSettingsSingletonRoute.ts",42
@@ -59,3 +62,4 @@ Key,Message,Component,Line
 "AaGMPaSmSi3bF6oTNtz0","Redirect this error message to stderr (>&2).","rocket-meals_rocket-meals:.github/actions/geonexia-expo-update/action.yml",143
 "AaIsGLtb44peyagz90Ad","The value assigned to ""screenWidth"" is never read. Use it or remove this assignment.","rocket-meals_rocket-meals:apps/frontend/app/components/FoodItem/FoodItem.tsx",177
 "AaHuzw2oSu2tYJWuiFyD","Remove this unused import of 'useWindowDimensions'.","rocket-meals_rocket-meals:apps/frontend/app/app/(app)/campus/index.tsx",5
+"AaIsivfIwvn5VcAVHH5X","'@/constants/HelperFunctions' imported multiple times.","rocket-meals_rocket-meals:apps/frontend/app/app/(auth)/login.tsx",20
