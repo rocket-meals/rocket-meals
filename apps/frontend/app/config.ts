@@ -362,7 +362,8 @@ export function getVersionPatch() {
         // 219: app download banner only with store links from the app settings, tenants do not inherit them
         // 220: login: logo centered with app name below, language in the corner, smaller heading, text centered on web too
         // 221: login buttons "Weiter mit: ...", label uses the full width and stays centered
-        return 221;
+        // 222: login: slowly moving canteen photo (app_settings.login_background_image), main button for the university login, white provider buttons
+        return 222;
 }
 
 export function getVersionInternalForAppsettingsScreen() {

@@ -43,6 +43,7 @@ describe('TenantScope', () => {
 			translations: [{ id: 5 }],
 			app_stores_url_to_apple: null,
 			app_stores_url_to_google: null,
+			login_background_image: null,
 		});
 		expect(TenantScope.mergeAppSettings([serverRow, tenantRow] as any, null)).toBe(serverRow);
 		expect(TenantScope.mergeAppSettings([serverRow] as any, 'darmstadt')).toBe(serverRow);

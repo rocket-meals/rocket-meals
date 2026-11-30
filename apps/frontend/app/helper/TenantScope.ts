@@ -12,9 +12,9 @@ const SERVER_ONLY_APP_SETTINGS_FIELDS = new Set(['id', 'tenant', 'maintenance_st
 /**
  * Fields of app_settings that belong to one app: a tenant row never takes them from the server
  * row. Empty in the tenant row means "none", e.g. no store links, so the app shows no download
- * banner for an app that is not in the stores.
+ * banner for an app that is not in the stores, and no sign in photo of a canteen of another city.
  */
-const TENANT_ONLY_APP_SETTINGS_FIELDS = new Set(['app_stores_url_to_apple', 'app_stores_url_to_google']);
+const TENANT_ONLY_APP_SETTINGS_FIELDS = new Set(['app_stores_url_to_apple', 'app_stores_url_to_google', 'login_background_image']);
 
 type AppSettingsRow = Partial<DatabaseTypes.AppSettings> & Record<string, unknown>;
 

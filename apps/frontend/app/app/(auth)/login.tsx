@@ -1,3 +1,5 @@
+import LoginBackground from '@/components/Login/LoginBackground';
+import { getImageUrl } from '@/constants/HelperFunctions';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Image, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -278,17 +280,25 @@ export default function Login() {
 		);
 	};
 
+	// Photo of the canteen most users chose behind the sign in (one column only, the wide web
+	// layout keeps its welcome panel)
+	const loginBackgroundImageId = typeof appSettings?.login_background_image === 'object' ? appSettings?.login_background_image?.id : appSettings?.login_background_image;
+	const loginBackgroundUrl = loginBackgroundImageId && !(isWeb && isWebVisible) ? getImageUrl(loginBackgroundImageId) : null;
+	const onPhoto = !!loginBackgroundUrl;
+	const screenBackground = onPhoto ? 'transparent' : theme.login.background;
+
 	return (
 		<>
 			{!!(deviceMock && deviceMock === 'iphone' && isWeb) && <DeviceMock />}
+			{!!loginBackgroundUrl && <LoginBackground imageUrl={loginBackgroundUrl} />}
 			<ScrollView
 				style={{
 					...styles.mainContainer,
-					backgroundColor: theme.login.background,
+					backgroundColor: screenBackground,
 				}}
 				contentContainerStyle={{
 					...styles.contentContainer,
-					backgroundColor: theme.login.background,
+					backgroundColor: screenBackground,
 					padding: 20,
 					// Keeps clear of what the system draws along the sides, e.g. the
 					// upright status bar on the outer display of the iPhone Duo.
@@ -303,7 +313,7 @@ export default function Login() {
 						width: isWeb && isWebVisible ? '35%' : '100%',
 					}}
 				>
-					<Header onLogoLongPress={() => setShowLoginDebug(current => !current)} />
+					<Header onPhoto={onPhoto} onLogoLongPress={() => setShowLoginDebug(current => !current)} />
 					{!!sessionExpired && (
 						<View style={[sessionExpiredStyles.container, { borderColor: theme.login.text }]}>
 							<Text style={[sessionExpiredStyles.text, { color: theme.login.text }]}>{translate(TranslationKeys.session_expired_please_sign_in_again)}</Text>
@@ -316,9 +326,10 @@ export default function Login() {
 						onGuestLogin={handleGuestLogin}
 						showGuestLogin={!!appSettings?.guest_profiles_enabled}
 						providers={providers}
+						onPhoto={onPhoto}
 					/>
 					{!isWeb && showLoginDebug && <LoginDebugPanel />}
-					<Footer />
+					<Footer onPhoto={onPhoto} />
 				</View>
 				{isWeb && isWebVisible && (
 					<View

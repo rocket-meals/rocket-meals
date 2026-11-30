@@ -13,22 +13,38 @@ export const styles = StyleSheet.create({
 	headerColumn: {
 		width: '100%',
 		alignItems: 'center',
-		paddingTop: 8,
+	},
+	headerLanguageRow: {
+		width: '100%',
+		flexDirection: 'row',
+		justifyContent: 'flex-end',
+	},
+	logoTouch: {
+		marginTop: 48,
+	},
+	logo: {
+		width: 88,
+		height: 88,
+		resizeMode: 'contain',
+		borderRadius: 22,
 	},
 	appName: {
-		marginTop: 12,
+		marginTop: 14,
 		textAlign: 'center',
-		fontSize: 24,
-		lineHeight: 32,
+		fontSize: 32,
+		lineHeight: 40,
 		fontFamily: 'Poppins_700Bold',
 	},
-	// Small button in the top right corner, next to the centered logo
+	appDescriptor: {
+		marginTop: 2,
+		textAlign: 'center',
+		fontSize: 15,
+		lineHeight: 22,
+		fontFamily: 'Poppins_400Regular',
+	},
 	picker: {
-		position: 'absolute',
-		top: 0,
-		right: 0,
-		borderRadius: 8,
-		borderWidth: 0,
+		borderRadius: 12,
+		borderWidth: 1,
 		flexDirection: 'row',
 		alignItems: 'center',
 		gap: 8,
@@ -42,8 +58,11 @@ export const styles = StyleSheet.create({
 		width: '100%',
 	},
 	heading: {
-		fontSize: 30,
-		fontFamily: 'Poppins_700Bold',
+		marginTop: 20,
+		fontSize: 22,
+		lineHeight: 30,
+		fontFamily: 'Poppins_600SemiBold',
+		textAlign: 'center',
 	},
 	subHeading: {
 		fontSize: 16,
@@ -51,9 +70,30 @@ export const styles = StyleSheet.create({
 	},
 	firstRow: {
 		width: '100%',
-		gap: 10,
-		marginTop: 20,
+		gap: 12,
+		marginTop: 16,
 		alignItems: 'center',
+	},
+	// Buttons like the sign in of most apps: icon and text centered together. The university
+	// login is the main button (filled in the app colour), the other providers white.
+	providerButton: {
+		width: '100%',
+		minHeight: 52,
+		borderRadius: 14,
+		borderWidth: 1,
+		flexDirection: 'row',
+		alignItems: 'center',
+		justifyContent: 'center',
+		gap: 10,
+		paddingHorizontal: 16,
+		paddingVertical: 8,
+	},
+	providerButtonLabel: {
+		flexShrink: 1,
+		textAlign: 'center',
+		fontSize: 16,
+		lineHeight: 22,
+		fontFamily: 'Poppins_500Medium',
 	},
 	button: {
 		width: '100%',
@@ -96,12 +136,12 @@ export const styles = StyleSheet.create({
 		marginTop: 10,
 	},
 	fromManagement: {
-		fontSize: 12,
+		fontSize: 14,
 		fontFamily: 'Poppins_400Regular',
 		marginRight: 4,
 	},
 	loginText: {
-		fontSize: 12,
+		fontSize: 14,
 		fontFamily: 'Poppins_700Bold',
 	},
 	// WCAG 2.2 AA (2.5.8): text links need a touch target of at least 24px
@@ -117,9 +157,9 @@ export const styles = StyleSheet.create({
 	},
 	consentHint: {
 		width: '100%',
-		marginTop: 20,
-		fontSize: 12,
-		lineHeight: 18,
+		marginTop: 8,
+		fontSize: 13,
+		lineHeight: 20,
 		fontFamily: 'Poppins_400Regular',
 	},
 	footer: {
@@ -132,12 +172,16 @@ export const styles = StyleSheet.create({
 	// WCAG sets no minimum font size, it asks for text that can be enlarged to 200% (1.4.4) and
 	// for touch targets of at least 24px (2.5.8, see linkTouchTarget). 12 is still readable.
 	link: {
-		fontSize: 12,
+		fontSize: 13,
 		fontFamily: 'Poppins_400Regular',
 	},
+	footerItem: {
+		flexDirection: 'row',
+		alignItems: 'center',
+	},
 	divider: {
-		marginHorizontal: 10,
-		marginBottom: 2,
+		marginHorizontal: 6,
+		fontSize: 13,
 	},
 	//---------------Modal-------------------
 	modalContainer: {

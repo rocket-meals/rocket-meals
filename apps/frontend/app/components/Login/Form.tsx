@@ -19,7 +19,7 @@ import { TranslationKeys } from '@/locales/keys';
 import { useAppSelector } from '@/redux/hooks';
 import { ComponentIds } from '@/constants/ComponentIds';
 
-const LoginForm: React.FC<FormProps> = ({ openSheet, onSuccess, onGuestLogin, showGuestLogin, openAttentionSheet, providers }) => {
+const LoginForm: React.FC<FormProps> = ({ openSheet, onSuccess, onGuestLogin, showGuestLogin, openAttentionSheet, providers, onPhoto }) => {
 	const { theme } = useTheme();
 	const dispatch = useDispatch();
 	const { isWeb } = usePlatformHelper();
@@ -84,83 +84,88 @@ const LoginForm: React.FC<FormProps> = ({ openSheet, onSuccess, onGuestLogin, sh
 		return currentDate;
 	};
 
+	const textColor = onPhoto ? '#FFFFFF' : theme.login.text;
+	const secondaryTextColor = onPhoto ? 'rgba(255,255,255,0.85)' : theme.login.text;
+	const outlineColor = onPhoto ? 'rgba(255,255,255,0.35)' : theme.login.border;
+	const mainColor = primaryColor || theme.login.linkButton;
+
+	const getProviderLabel = (provider: any): string => {
+		const name = provider?.label || provider?.name?.charAt(0)?.toUpperCase() + provider?.name?.slice(1)?.toLowerCase();
+		return `${translate(TranslationKeys.sign_in_with)}: ${name}`;
+	};
+
+	// The university login (provider dfn) is the main button, filled in the app colour
+	const isMainProvider = (provider: any) => provider?.name === 'dfn';
+
 	return (
-		<View
-			style={{
-				...styles.loginForm,
-				alignItems: 'center',
-			}}
-		>
-			<Text role="heading" aria-level={1} style={{ ...styles.heading, color: theme.login.text }}>{translate(TranslationKeys.sign_in)}</Text>
+		<View style={{ ...styles.loginForm, alignItems: 'center' }}>
+			<Text role="heading" aria-level={1} style={{ ...styles.heading, color: textColor }}>{translate(TranslationKeys.sign_in)}</Text>
 			{/* No checkbox: continuing with any of the buttons below counts as agreeing to the terms
 			    and having taken note of the privacy policy (the date is stored on login as before). */}
 			<Text
 				id={ComponentIds.LOGIN_ACCEPT_PRIVACY}
 				style={{
 					...styles.consentHint,
-					color: theme.login.text,
+					color: secondaryTextColor,
 					textAlign: 'center',
 				}}
 			>
 				{translate(TranslationKeys.by_continuing_you_accept_privacy_policy_and_terms_of_service)}
 			</Text>
-			<View style={{ width: '100%' }}>
-				<View style={styles.firstRow}>
-					{providers?.map((provider: any) => (
-							<TouchableOpacity
-								key={provider?.name}
-								style={{
-									...styles.button,
-									borderColor: theme.login.border,
-								}}
-								onPress={() => onPressLogin(provider?.name)}
-							>
-								<View style={{ ...styles.leftIcon, backgroundColor: primaryColor }}>
-									<MaterialCommunityIcons name={provider?.icon} size={22} color={contrastColor} />
-								</View>
-								<Text style={{ ...styles.buttonLabel, color: theme.login.text }}>{`${translate(TranslationKeys.sign_in_with)}: ${provider?.label || provider?.name?.charAt(0)?.toUpperCase() + provider?.name?.slice(1)?.toLowerCase()}`}</Text>
-								<View style={styles.buttonRightSpacer} />
-							</TouchableOpacity>
-						))}
-				</View>
+			<View style={styles.firstRow}>
+				{providers?.map((provider: any) => {
+					const main = isMainProvider(provider);
+					const labelColor = main ? contrastColor : '#141414';
+					return (
+						<TouchableOpacity
+							key={provider?.name}
+							style={{
+								...styles.providerButton,
+								backgroundColor: main ? mainColor : '#FFFFFF',
+								borderColor: main ? mainColor : onPhoto ? '#FFFFFF' : theme.login.border,
+							}}
+							onPress={() => onPressLogin(provider?.name)}
+						>
+							<MaterialCommunityIcons name={provider?.icon} size={22} color={labelColor} />
+							<Text style={{ ...styles.providerButtonLabel, color: labelColor, fontFamily: main ? 'Poppins_600SemiBold' : 'Poppins_500Medium' }}>{getProviderLabel(provider)}</Text>
+						</TouchableOpacity>
+					);
+				})}
 				{showGuestLogin && (
 					<TouchableOpacity
 						style={{
-							...styles.button,
-							marginTop: 10,
-							borderColor: theme.login.border,
+							...styles.providerButton,
+							backgroundColor: 'transparent',
+							borderColor: outlineColor,
 						}}
 						onPress={onGuestLogin}
 						id={ComponentIds.LOGIN_CONTINUE_AS_GUEST}
 					>
-						<View style={{ ...styles.leftIcon, backgroundColor: primaryColor }}>
-							<MaterialCommunityIcons name="account-outline" size={26} color={contrastColor} />
-						</View>
-						<Text style={{ ...styles.buttonLabel, color: theme.login.text }}>{translate(TranslationKeys.sign_in_as_guest)}</Text>
-						<View style={styles.buttonRightSpacer} />
+						<MaterialCommunityIcons name="account-outline" size={22} color={textColor} />
+						<Text style={{ ...styles.providerButtonLabel, color: textColor }}>{translate(TranslationKeys.sign_in_as_guest)}</Text>
 					</TouchableOpacity>
 				)}
 			</View>
 
-			<View style={styles.managementLogin}>
-				<Text style={{ ...styles.fromManagement, color: theme.login.text }}>{translate(TranslationKeys.without_account_question)}</Text>
+			<View style={{ ...styles.managementLogin, marginTop: 14 }}>
+				<Text style={{ ...styles.fromManagement, color: secondaryTextColor }}>{translate(TranslationKeys.without_account_question)}</Text>
 				<TouchableOpacity
 					style={styles.linkTouchTarget}
 					onPress={openAttentionSheet}
 					accessibilityRole="link"
 					id={ComponentIds.LOGIN_CONTINUE_WITHOUT_ACCOUNT}
 				>
-					<Text style={{ ...styles.loginText, color: theme.screen.text, textDecorationLine: 'underline' }}>{translate(TranslationKeys.continue_without_account)}</Text>
+					<Text style={{ ...styles.loginText, color: textColor, textDecorationLine: 'underline' }}>{translate(TranslationKeys.continue_without_account)}</Text>
 				</TouchableOpacity>
 			</View>
 			<View style={{ ...styles.managementLogin, marginTop: 0 }}>
-				<Text style={{ ...styles.fromManagement, color: theme.login.text }}>{translate(TranslationKeys.management_login_question)}</Text>
+				<Text style={{ ...styles.fromManagement, color: secondaryTextColor }}>{translate(TranslationKeys.management_login_question)}</Text>
 				<TouchableOpacity
 					style={styles.linkTouchTarget}
 					onPress={openSheet}
 					accessibilityRole="link"
 				>
-					<Text style={{ ...styles.loginText, color: theme.screen.text, textDecorationLine: 'underline' }}>{translate(TranslationKeys.sign_in_here)}</Text>
+					<Text style={{ ...styles.loginText, color: textColor, textDecorationLine: 'underline' }}>{translate(TranslationKeys.sign_in_here)}</Text>
 				</TouchableOpacity>
 			</View>
 		</View>

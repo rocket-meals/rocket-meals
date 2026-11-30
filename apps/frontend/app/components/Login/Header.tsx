@@ -17,11 +17,13 @@ import { isSameBaseLanguage } from 'repo-depkit-common';
 import { ServerInfoHelper } from '@/helper/ServerInfoHelper';
 
 type LoginHeaderProps = {
+	// White text for the photo background (LoginBackground)
+	onPhoto?: boolean;
 	// Long-pressing the app logo toggles the hidden login debug options.
 	onLogoLongPress?: () => void;
 };
 
-const LoginHeader = ({ onLogoLongPress }: LoginHeaderProps) => {
+const LoginHeader = ({ onLogoLongPress, onPhoto }: LoginHeaderProps) => {
         const { setLanguageMode, language, translationLanguage, translate } = useLanguage();
         const locales = useLocales();
         const dispatch = useDispatch();
@@ -76,10 +78,31 @@ const LoginHeader = ({ onLogoLongPress }: LoginHeaderProps) => {
         const selectedLanguage = language;
         // The store holds the full code ("de-DE"), the dictionary is keyed by the language ("de").
         const selectedLanguageOption = selectedLanguage ? languageDict[translationLanguage as keyof typeof languageDict] : undefined;
-	// Like the sign in of many apps: logo centered with the app name below as sender, the language
-	// button small in the top right corner. Long names (e.g. "Studierendenwerk ...") wrap centered.
+	const textColor = onPhoto ? '#FFFFFF' : theme.login.text;
+	const secondaryTextColor = onPhoto ? 'rgba(255,255,255,0.85)' : theme.login.text;
+	const projectDescriptor = serverInfo?.info?.project?.project_descriptor;
+	// Like the sign in of many apps: language small in the top right corner, below the logo
+	// centered with the app name and its short description as sender.
 	return (
 		<View style={styles.headerColumn}>
+			<View style={styles.headerLanguageRow}>
+				{/* Flag and icon only, screen readers get "Sprache ändern: Deutsch" in the selected language */}
+				<TouchableOpacity
+					onPress={openLanguageModal}
+					accessibilityRole="button"
+					accessibilityLabel={`${translate(TranslationKeys.change_language)}: ${selectedLanguageOption?.label ?? ''}`}
+					style={{
+						...styles.picker,
+						backgroundColor: onPhoto ? 'rgba(0,0,0,0.35)' : theme.login.pickerBg,
+						borderColor: onPhoto ? 'rgba(255,255,255,0.25)' : 'transparent',
+					}}
+				>
+					<Text style={styles.pickerFlag} accessible={false} importantForAccessibility="no">
+						{selectedLanguageOption?.emoji}
+					</Text>
+					<MaterialCommunityIcons name="translate" size={22} color={onPhoto ? '#FFFFFF' : theme.screen.icon} accessible={false} importantForAccessibility="no" />
+				</TouchableOpacity>
+			</View>
 			<TouchableOpacity
 				onLongPress={onLogoLongPress}
 				disabled={!onLogoLongPress}
@@ -87,35 +110,21 @@ const LoginHeader = ({ onLogoLongPress }: LoginHeaderProps) => {
 				// "imagebutton" has no web mapping, so the aria-label ended up on a plain div (axe aria-prohibited-attr)
 				accessibilityRole="button"
 				accessibilityLabel={translate(TranslationKeys.long_press_logo_to_show_debug_options)}
+				style={styles.logoTouch}
 			>
 				<MyImage
 					remote_image_url={getImageUrl(serverInfo?.info?.project?.project_logo)}
-					style={{
-						width: 96,
-						height: 96,
-						resizeMode: 'contain',
-						borderRadius: 20,
-					}}
+					style={styles.logo}
 				/>
 			</TouchableOpacity>
-			<Text style={[styles.appName, { color: theme.login.text }]} numberOfLines={2}>
+			<Text style={[styles.appName, { color: textColor }]} numberOfLines={2}>
 				{ServerInfoHelper.getServerName(serverInfo)}
 			</Text>
-			{/* Flag and icon only, screen readers get "Sprache ändern: Deutsch" in the selected language */}
-			<TouchableOpacity
-				onPress={openLanguageModal}
-				accessibilityRole="button"
-				accessibilityLabel={`${translate(TranslationKeys.change_language)}: ${selectedLanguageOption?.label ?? ''}`}
-				style={{
-					...styles.picker,
-					backgroundColor: theme.login.pickerBg,
-				}}
-			>
-				<Text style={styles.pickerFlag} accessible={false} importantForAccessibility="no">
-					{selectedLanguageOption?.emoji}
+			{!!projectDescriptor && (
+				<Text style={[styles.appDescriptor, { color: secondaryTextColor }]} numberOfLines={2}>
+					{projectDescriptor}
 				</Text>
-				<MaterialCommunityIcons name="translate" size={22} color={theme.screen.icon} accessible={false} importantForAccessibility="no" />
-			</TouchableOpacity>
+			)}
 		</View>
         );
 };

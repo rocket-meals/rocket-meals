@@ -8,6 +8,8 @@ export type FormProps = {
 	onGuestLogin: () => void;
 	showGuestLogin: boolean;
 	providers: import('@/redux/actions/Auth/Auth').AuthProvider[];
+	// White text for the photo background (LoginBackground)
+	onPhoto?: boolean;
 }
 
 export type SheetProps = {

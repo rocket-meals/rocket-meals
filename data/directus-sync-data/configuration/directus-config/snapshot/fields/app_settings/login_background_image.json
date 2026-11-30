@@ -1,0 +1,53 @@
+{
+  "collection": "app_settings",
+  "field": "login_background_image",
+  "type": "uuid",
+  "meta": {
+    "collection": "app_settings",
+    "conditions": null,
+    "display": null,
+    "display_options": null,
+    "field": "login_background_image",
+    "group": null,
+    "hidden": false,
+    "interface": "file-image",
+    "note": "Hintergrundfoto der Anmeldeseite (bewegt sich langsam). Setzt der Workflow login-background-popular-canteen täglich auf das Foto der Mensa mit den meisten Nutzern, solange \"Anmeldefoto automatisch\" an ist. Leer heißt kein Foto. Ein Tenant übernimmt es nie vom Server.",
+    "options": {
+      "folder": "462bf197-f235-4d92-9d86-88361d7f201c"
+    },
+    "readonly": false,
+    "required": false,
+    "searchable": true,
+    "sort": 904,
+    "special": [
+      "file"
+    ],
+    "translations": [
+      {
+        "language": "de-DE",
+        "translation": "Anmeldefoto"
+      }
+    ],
+    "validation": null,
+    "validation_message": null,
+    "width": "half"
+  },
+  "schema": {
+    "name": "login_background_image",
+    "table": "app_settings",
+    "data_type": "uuid",
+    "default_value": null,
+    "max_length": null,
+    "numeric_precision": null,
+    "numeric_scale": null,
+    "is_nullable": true,
+    "is_unique": false,
+    "is_indexed": false,
+    "is_primary_key": false,
+    "is_generated": false,
+    "generation_expression": null,
+    "has_auto_increment": false,
+    "foreign_key_table": "directus_files",
+    "foreign_key_column": "id"
+  }
+}
