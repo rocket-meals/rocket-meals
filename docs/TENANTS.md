@@ -33,11 +33,20 @@ brauchen nichts zu tun, dort bleibt alles wie bisher.
   über `serverInfo.info.project`. Damit zeigen alle Stellen, die Projektname, Logo und Farbe lesen,
   automatisch die Werte des Tenants.
 
-## app_settings als Tabelle: Wartungsfenster
+## app_settings als Tabelle, Route wie früher
 
-Das Wartungsfenster gehört immer zur Zeile ohne Tenant. `scripts/maintenance-window.mjs` und der
-Wartungsserver (`apps/maintenance-server`) können beides: Singleton (alter Stand, z. B. beim Setzen
-des Fensters vor dem Neustart) und Tabelle (neuer Stand nach dem Neustart). Das Backend liest mit
+`app_settings` ist eine normale Tabelle. Damit installierte Apps, Skripte und der Wartungsserver, die
+noch den Singleton erwarten, weiter funktionieren, fängt der Hook `app-settings-singleton-route-hook`
+die Route ohne ID ab:
+
+- `GET /items/app_settings` **ohne** Listen-Parameter (`limit`, `offset`, `page`, `sort`, `meta`,
+  `filter`, `search`, `aggregate`, `groupBy`) liefert wie früher **ein Objekt**: die Zeile ohne Tenant.
+- `PATCH /items/app_settings` mit einem einzelnen Objekt ändert die Zeile ohne Tenant.
+- Mit Listen-Parametern, mit ID (`/items/app_settings/2`) oder als Batch (`{ keys, data }`) geht die
+  Anfrage unverändert an Directus. Die App lädt so Server- und Tenant-Zeile (`limit=-1` plus Filter).
+
+Das Wartungsfenster gehört immer zur Zeile ohne Tenant. Der Wartungsserver antwortet während eines
+Neustarts genauso (Objekt ohne Listen-Parameter, sonst Liste). Das Backend liest mit
 `AppSettingsHelper.getAppSettings()` die Zeile des Servers, `getTenantAppSettings()` die der Tenants.
 
 ## Speiseplan-Import pro Tenant

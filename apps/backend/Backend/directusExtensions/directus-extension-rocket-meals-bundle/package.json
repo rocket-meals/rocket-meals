@@ -372,6 +372,11 @@
         "type": "module",
         "name": "rocket-meals-module",
         "source": "src/rocket-meals-module/index.ts"
+      },
+      {
+        "type": "hook",
+        "name": "app-settings-singleton-route-hook",
+        "source": "src/app-settings-singleton-route-hook/index.ts"
       }
     ],
     "host": "^11.0.0"

@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
-import { buildAppSettingsResponse, createMaintenanceServer, getServerAppSettings, normalizePath, prepareMaintenanceWindow, resolveMaintenanceWindow } from './server.mjs';
+import { buildAppSettingsResponse, createMaintenanceServer, getServerAppSettings, isAppSettingsListRequest, normalizePath, prepareMaintenanceWindow, resolveMaintenanceWindow } from './server.mjs';
 
 const now = new Date('2026-10-10T17:33:20.000Z');
 const outageStart = new Date('2026-10-10T17:31:00.000Z');
@@ -120,7 +120,11 @@ test('app_settings as collection: the window goes into the row without tenant', 
 	const tenantRow = { id: 2, tenant: { alias: 'darmstadt' }, project_color: '#71832E', maintenance_start: null, maintenance_end: null };
 	assert.equal(getServerAppSettings([tenantRow, serverRow]), serverRow);
 	assert.equal(getServerAppSettings(serverRow), serverRow);
-	const body = buildAppSettingsResponse([tenantRow, serverRow], null, outageStart, now);
+	// former singleton read: the row of the server as object
+	assert.equal(buildAppSettingsResponse([tenantRow, serverRow], null, outageStart, now).data.id, 1);
+	assert.equal(isAppSettingsListRequest('/items/app_settings?fields=*'), false);
+	assert.equal(isAppSettingsListRequest('/items/app_settings?fields=*&limit=-1&filter=%7B%7D'), true);
+	const body = buildAppSettingsResponse([tenantRow, serverRow], null, outageStart, now, true);
 	assert.equal(body.data.length, 2);
 	assert.deepEqual(body.data[0], tenantRow);
 	assert.equal(body.data[1].maintenance_start, '2026-10-10T17:30:00.000Z');

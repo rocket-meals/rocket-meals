@@ -44,7 +44,16 @@ export const APP_SETTINGS_QUERY = 'fields=*,translations.*,housing_translations.
  * the server). The tenant alias lets the app find its row in the copy. Servers with the old
  * singleton have no tenant field, there the poll falls back to APP_SETTINGS_QUERY.
  */
-export const APP_SETTINGS_QUERY_WITH_TENANT = `${APP_SETTINGS_QUERY},tenant.alias`;
+export const APP_SETTINGS_QUERY_WITH_TENANT = `${APP_SETTINGS_QUERY},tenant.alias&limit=-1`;
+
+/** Same as LIST_QUERY_PARAMETERS of the app-settings-singleton-route-hook in the backend. */
+const LIST_QUERY_PARAMETERS = ['limit', 'offset', 'page', 'sort', 'meta', 'filter', 'search', 'aggregate', 'groupBy'];
+
+/** True for a list request (/items/app_settings?limit=-1&filter=...), false for the former singleton read. */
+export function isAppSettingsListRequest(url) {
+	const params = new URL(url, 'http://localhost').searchParams;
+	return LIST_QUERY_PARAMETERS.some(parameter => params.has(parameter));
+}
 
 /** The settings of the server: the singleton itself, or the row without tenant. */
 export function getServerAppSettings(appSettings) {
@@ -122,7 +131,7 @@ export function prepareMaintenanceWindow(appSettings, estimatedEnd, now) {
 }
 
 /** The app_settings answer while Directus is down, or null if no copy was polled yet. */
-export function buildAppSettingsResponse(appSettings, preparedWindow, outageStart, now) {
+export function buildAppSettingsResponse(appSettings, preparedWindow, outageStart, now, listRequest = false) {
 	const serverAppSettings = getServerAppSettings(appSettings);
 	if (!serverAppSettings) {
 		return null;
@@ -132,7 +141,8 @@ export function buildAppSettingsResponse(appSettings, preparedWindow, outageStar
 		...serverAppSettings,
 		...resolveMaintenanceWindow(serverAppSettings.maintenance_start, serverAppSettings.maintenance_end, preparedWindow, outageStart, now),
 	};
-	if (!Array.isArray(appSettings)) {
+	// Like the backend: without list parameters the former singleton (row of the server)
+	if (!Array.isArray(appSettings) || !listRequest) {
 		return { data: withWindow };
 	}
 	return { data: appSettings.map(row => (row === serverAppSettings ? withWindow : row)) };
@@ -239,7 +249,7 @@ export function createMaintenanceServer({ directusUrl, pollIntervalSeconds, log 
 		outageStart ??= now;
 		const path = normalizePath(request.url);
 		if (request.method === 'GET' && path === '/items/app_settings') {
-			const body = buildAppSettingsResponse(appSettings, preparedWindow, outageStart, now);
+			const body = buildAppSettingsResponse(appSettings, preparedWindow, outageStart, now, isAppSettingsListRequest(request.url));
 			if (body) {
 				sendJson(response, 200, body);
 				return;
