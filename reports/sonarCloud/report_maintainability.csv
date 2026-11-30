@@ -1,9 +1,14 @@
 Key,Message,Component,Line
+"AaIr1tg6p6pEdBDy-7Ev","The empty object is useless.","rocket-meals_rocket-meals:apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/app-settings-singleton-route-hook/AppSettingsSingletonRoute.ts",42
+"AaIr1td6p6pEdBDy-7Eu","Handle this exception, don't catch it at all, or explain in a comment why it is ignored.","rocket-meals_rocket-meals:apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/itemServiceHelpers/AppSettingsHelper.ts",25
+"AaIr1tkTp6pEdBDy-7Ex","The empty object is useless.","rocket-meals_rocket-meals:apps/frontend/app/helper/TenantScope.ts",88
+"AaIr1tjsp6pEdBDy-7Ew","Handle this exception, don't catch it at all, or explain in a comment why it is ignored.","rocket-meals_rocket-meals:apps/frontend/app/redux/actions/AppSettings/AppSettings.ts",29
+"AaIr1tkTp6pEdBDy-7Ey","The empty object is useless.","rocket-meals_rocket-meals:apps/frontend/app/helper/TenantScope.ts",107
 "AaH4aHxGPPyy7kuXeGoP","Review this async function: it has no await expression.","rocket-meals_rocket-meals:apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/food-feedback-comment-history-hook/index.ts",24
 "AaH4aH0HPPyy7kuXeGoQ","Review this async function: it has no await expression.","rocket-meals_rocket-meals:apps/frontend/app/components/AppPlaybook/FoodFeedbackCommentTimelinePlaybook.tsx",53
 "AaH4aH0HPPyy7kuXeGoR","Review this async function: it has no await expression.","rocket-meals_rocket-meals:apps/frontend/app/components/AppPlaybook/FoodFeedbackCommentTimelinePlaybook.tsx",54
 "AaH4aH0HPPyy7kuXeGoS","Review this async function: it has no await expression.","rocket-meals_rocket-meals:apps/frontend/app/components/AppPlaybook/FoodFeedbackCommentTimelinePlaybook.tsx",55
-"AaHuzw3wSu2tYJWuiFyG","Mark the props of the component as read-only.","rocket-meals_rocket-meals:apps/frontend/app/app/_layout.tsx",132
+"AaHuzw3wSu2tYJWuiFyG","Mark the props of the component as read-only.","rocket-meals_rocket-meals:apps/frontend/app/app/_layout.tsx",133
 "AaHuzw6JSu2tYJWuiFyH","`ROTATIONS` should be a `Set`, and use `ROTATIONS.has()` to check existence or non-existence.","rocket-meals_rocket-meals:apps/frontend/cloud-simulator/run.mjs",42
 "AaHuzw0-Su2tYJWuiFyB","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/frontend/app/app/(app)/experimentell/index.tsx",207
 "AaHpTY_0kqX_SoZCRd2j","Consider removing 'undefined' type or '?' specifier, one of them is redundant.","rocket-meals_rocket-meals:packages/common/src/DirectusImageHelper.ts",89
@@ -13,8 +18,8 @@ Key,Message,Component,Line
 "AaGZKV21hpVs7SWw5zSr","Refactor this function to reduce its Cognitive Complexity from 17 to the 15 allowed.","rocket-meals_rocket-meals:apps/screenshotGenerator/src/store/showcaseDay.ts",50
 "AaGZKV21hpVs7SWw5zSs","Move this array ""sort"" operation to a separate statement or replace it with ""toSorted"".","rocket-meals_rocket-meals:apps/screenshotGenerator/src/store/showcaseDay.ts",83
 "AaGZKV0MhpVs7SWw5zSm","`AUTO_UPLOAD_TENANTS` should be a `Set`, and use `AUTO_UPLOAD_TENANTS.has()` to check existence or non-existence.","rocket-meals_rocket-meals:apps/frontend/app/store-screenshots.ts",95
-"AaGZKV27hpVs7SWw5zSu","Async function 'renderTenantScreens' has too many parameters (9). Maximum allowed is 7.","rocket-meals_rocket-meals:apps/screenshotGenerator/src/store/index.ts",254
-"AaGZKV27hpVs7SWw5zSv","Unexpected `await` inside a loop.","rocket-meals_rocket-meals:apps/screenshotGenerator/src/store/index.ts",336
+"AaGZKV27hpVs7SWw5zSu","Async function 'renderTenantScreens' has too many parameters (9). Maximum allowed is 7.","rocket-meals_rocket-meals:apps/screenshotGenerator/src/store/index.ts",256
+"AaGZKV27hpVs7SWw5zSv","Unexpected `await` inside a loop.","rocket-meals_rocket-meals:apps/screenshotGenerator/src/store/index.ts",338
 "AaGZKV2jhpVs7SWw5zSo","Unexpected `await` inside a loop.","rocket-meals_rocket-meals:apps/scripts/store-screenshots-apple.ts",66
 "AaGZKV2dhpVs7SWw5zSn","Refactor this function to reduce its Cognitive Complexity from 18 to the 15 allowed.","rocket-meals_rocket-meals:apps/scripts/store-screenshots-google.ts",24
 "AaGZKV2thpVs7SWw5zSq","Refactor this function to reduce its Cognitive Complexity from 39 to the 15 allowed.","rocket-meals_rocket-meals:apps/scripts/store-screenshots.ts",66
@@ -39,8 +44,8 @@ Key,Message,Component,Line
 "AaEvELAX1sx8SGAkwjzX","Replace this union type with a type alias.","rocket-meals_rocket-meals:apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/rocket-meals-module/LivePulseHelper.ts",689
 "AaEuxwbKjYRKOPrCbcLx","Refactor this function to reduce its Cognitive Complexity from 18 to the 15 allowed.","rocket-meals_rocket-meals:apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/feature-wishes-hook/index.ts",76
 "AaEtF6PLQhOcqS1tBB_n","Review this async function: it has no await expression.","rocket-meals_rocket-meals:apps/frontend/app/helper/NotificationHelper.ts",87
-"AaEv5PHqBIquHGRjEP34","Move function 'setCorsHeaders' to the outer scope.","rocket-meals_rocket-meals:apps/maintenance-server/server.mjs",193
-"AaEv5PHqBIquHGRjEP35","Move function 'sendJson' to the outer scope.","rocket-meals_rocket-meals:apps/maintenance-server/server.mjs",205
+"AaEv5PHqBIquHGRjEP34","Move function 'setCorsHeaders' to the outer scope.","rocket-meals_rocket-meals:apps/maintenance-server/server.mjs",223
+"AaEv5PHqBIquHGRjEP35","Move function 'sendJson' to the outer scope.","rocket-meals_rocket-meals:apps/maintenance-server/server.mjs",235
 "AaGMPaS1Si3bF6oTNtz3","Add a default case (*) to handle unexpected values.","rocket-meals_rocket-meals:.github/actions/stage-changes/action.yml",48
 "AaGMPaSFSi3bF6oTNtzx","Redirect this error message to stderr (>&2).","rocket-meals_rocket-meals:.github/actions/tag-und-jahr-expo-update/action.yml",126
 "AaGMPaSFSi3bF6oTNtzy","Redirect this error message to stderr (>&2).","rocket-meals_rocket-meals:.github/actions/tag-und-jahr-expo-update/action.yml",134

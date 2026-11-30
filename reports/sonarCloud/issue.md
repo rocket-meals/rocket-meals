@@ -4,15 +4,15 @@
 
 | Category | Total Issues | Shown |
 |----------|-------------|-------|
-| 🔒 Security | 10 | 10 |
-| 🐛 Reliability | 40 | 40 |
-| 🔧 Maintainability | 52 | 0 |
+| 🔒 Security | 11 | 11 |
+| 🐛 Reliability | 40 | 39 |
+| 🔧 Maintainability | 57 | 0 |
 
-**Total issues:** 102 (showing top 50 prioritized by: Security > Reliability > Maintainability)
+**Total issues:** 108 (showing top 50 prioritized by: Security > Reliability > Maintainability)
 
 ---
 
-## 🔒 Security (10/10)
+## 🔒 Security (11/11)
 
 - **"npx" can install packages on-demand and run their lifecycle scripts.**
   .github/workflows/frontend-accessibility.yml:46
@@ -39,22 +39,26 @@
   https://github.com/rocket-meals/rocket-meals/blob/master/apps/backend/dockerOffsiteBackup/Dockerfile#L6
 
 - **Make sure the "PATH" variable only contains fixed, unwriteable directories.**
+  apps/frontend/app/scripts/export-web-tenants.js:68
+  https://github.com/rocket-meals/rocket-meals/blob/master/apps/frontend/app/scripts/export-web-tenants.js#L68
+
+- **Make sure the "PATH" variable only contains fixed, unwriteable directories.**
   apps/frontend/cloud-simulator/run.mjs:51
   https://github.com/rocket-meals/rocket-meals/blob/master/apps/frontend/cloud-simulator/run.mjs#L51
 
 - **Client-Side Request Forgery via unsanitized user input**
-  apps/maintenance-server/server.mjs:156
-  https://github.com/rocket-meals/rocket-meals/blob/master/apps/maintenance-server/server.mjs#L156
+  apps/maintenance-server/server.mjs:185
+  https://github.com/rocket-meals/rocket-meals/blob/master/apps/maintenance-server/server.mjs#L185
 
 - **CORS Injection via unsanitized user input**
-  apps/maintenance-server/server.mjs:197
-  https://github.com/rocket-meals/rocket-meals/blob/master/apps/maintenance-server/server.mjs#L197
+  apps/maintenance-server/server.mjs:227
+  https://github.com/rocket-meals/rocket-meals/blob/master/apps/maintenance-server/server.mjs#L227
 
 - **Make sure this weak hash algorithm is not used in a sensitive context here.**
   apps/scripts/store-screenshots-load.ts:55
   https://github.com/rocket-meals/rocket-meals/blob/master/apps/scripts/store-screenshots-load.ts#L55
 
-## 🐛 Reliability (40/40)
+## 🐛 Reliability (39/40)
 
 - **Review this async function: it has no await expression.**
   apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/food-feedback-comment-history-hook/index.ts:24
@@ -193,12 +197,12 @@
   https://github.com/rocket-meals/rocket-meals/blob/master/apps/frontend/app/hooks/useUniversityStatusTracking.ts#L11
 
 - **Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.**
-  apps/maintenance-server/server.mjs:279
-  https://github.com/rocket-meals/rocket-meals/blob/master/apps/maintenance-server/server.mjs#L279
+  apps/maintenance-server/server.mjs:309
+  https://github.com/rocket-meals/rocket-meals/blob/master/apps/maintenance-server/server.mjs#L309
 
 - **Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.**
-  apps/maintenance-server/server.mjs:303
-  https://github.com/rocket-meals/rocket-meals/blob/master/apps/maintenance-server/server.mjs#L303
+  apps/maintenance-server/server.mjs:333
+  https://github.com/rocket-meals/rocket-meals/blob/master/apps/maintenance-server/server.mjs#L333
 
 - **Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.**
   packages/common/src/MarkdownSectionHelper.ts:71
@@ -211,8 +215,4 @@
 - **Use '[[' instead of '[' for conditional tests. The '[[' construct is safer and more feature-rich.**
   scripts/eas-ios-credentials.sh:24
   https://github.com/rocket-meals/rocket-meals/blob/master/scripts/eas-ios-credentials.sh#L24
-
-- **Use '[[' instead of '[' for conditional tests. The '[[' construct is safer and more feature-rich.**
-  scripts/eas-ios-credentials.sh:29
-  https://github.com/rocket-meals/rocket-meals/blob/master/scripts/eas-ios-credentials.sh#L29
 
