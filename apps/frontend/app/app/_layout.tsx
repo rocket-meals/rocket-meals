@@ -155,6 +155,18 @@ function SideSafeArea({ backgroundColor, children }: { backgroundColor: string; 
 	);
 }
 
+/**
+ * Edges the root keeps free of the system bars. The sign in draws its photo and background up
+ * under the status bar and down to the home indicator and keeps the insets as padding itself,
+ * the full screen image only keeps the bottom free.
+ */
+function getRootSafeAreaEdges(pathname: string | null | undefined): ('top' | 'bottom')[] {
+	if (pathname?.endsWith('/login')) {
+		return [];
+	}
+	return pathname?.includes('image-full-screen') ? ['bottom'] : ['top', 'bottom'];
+}
+
 export default function Layout() {
 	const { theme } = useTheme();
 	useThemeStatusBar();
@@ -279,7 +291,7 @@ export default function Layout() {
 												<ServerStatusLoader>
 													<ExpoUpdateChecker>
 														<KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1, backgroundColor: theme.screen.iconBg }}>
-															<SafeAreaView style={{ flex: 1, backgroundColor: theme.screen.iconBg }} edges={pathname?.includes('image-full-screen') ? ['bottom'] : ['top', 'bottom']}>
+															<SafeAreaView style={{ flex: 1, backgroundColor: theme.screen.iconBg }} edges={getRootSafeAreaEdges(pathname)}>
 															<SideSafeArea backgroundColor={pathname?.includes('login') ? theme.login.background : theme.screen.background}>
 																{/* Main landmark: on web all page content must sit inside a landmark (axe region / landmark-one-main). */}
 																<View role="main" style={{ flex: 1 }}>

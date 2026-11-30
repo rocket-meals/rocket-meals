@@ -304,6 +304,10 @@ export default function Login() {
 					// upright status bar on the outer display of the iPhone Duo.
 					paddingLeft: 20 + safeAreaInsets.left,
 					paddingRight: 20 + safeAreaInsets.right,
+					// The root leaves out the safe area here (photo and background reach under the
+					// status bar), so the content keeps the insets as space before the logo.
+					paddingTop: 20 + safeAreaInsets.top,
+					paddingBottom: 20 + safeAreaInsets.bottom,
 					justifyContent: isWeb ? 'space-between' : 'flex-start',
 				}}
 			>
