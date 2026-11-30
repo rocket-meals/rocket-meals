@@ -118,9 +118,8 @@ const Index: React.FC = () => {
 		return CardDimensionHelper.getGridNumColumns(listWidth || windowWidth, amountColumnsForcard);
 	}, [amountColumnsForcard, listWidth, windowWidth]);
 
-	const itemGap = useMemo(() => {
-		return CardDimensionHelper.getItemGap(windowWidth);
-	}, [windowWidth]);
+	// Same margins as the food offers cards
+	const itemGap = CardDimensionHelper.GRID_CARD_MARGIN;
 
 	// Data Processing
 	const ensureStableIds = useCallback((arr: DatabaseTypes.Buildings[] = []) => {

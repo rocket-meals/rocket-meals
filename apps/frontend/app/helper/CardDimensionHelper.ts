@@ -51,6 +51,9 @@ export default class CardDimensionHelper {
 	 * Responsive gap between grid items, matching the FoodOffers scroll list pattern.
 	 * Returns the margin to apply on each side of a card (horizontally and vertically).
 	 */
+	/** Margin around every card in the grids (food offers, housing, campus): 8 between two cards, 4 at the edge. */
+	static readonly GRID_CARD_MARGIN = 4;
+
 	static getItemGap(screenWidth: number): number {
 		if (screenWidth >= 1600) return 28;
 		if (screenWidth >= 1300) return 24;

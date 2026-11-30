@@ -374,7 +374,8 @@ export function getVersionPatch() {
         // 231: housing links from wikis removed again, the housing description in app settings is used
         // 232: common-ui: markdown link buttons full width with arrow, links below each other as a list
         // 233: housing cards without rounded image bottom, no empty space for collectibles without an event
-        return 233;
+        // 234: housing and campus cards with the food offers margins, drawer logo without frame
+        return 234;
 }
 
 export function getVersionInternalForAppsettingsScreen() {

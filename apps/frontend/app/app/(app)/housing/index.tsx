@@ -250,9 +250,8 @@ const Index: React.FC = () => {
 		return CardDimensionHelper.getGridNumColumns(listWidth || 0, amountColumnsForcard);
 	}, [amountColumnsForcard, listWidth]);
 
-	const itemGap = useMemo(() => {
-		return CardDimensionHelper.getItemGap(screenWidth);
-	}, [screenWidth]);
+	// Same margins as the food offers cards
+	const itemGap = CardDimensionHelper.GRID_CARD_MARGIN;
 
 	const cardWidth = useMemo(() => {
 		if (!listWidth) return MIN_CARD_WIDTH;
