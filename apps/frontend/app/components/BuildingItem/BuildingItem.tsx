@@ -5,14 +5,13 @@ import { isWeb } from '@/constants/Constants';
 import { excerpt, getImageUrl } from '@/constants/HelperFunctions';
 import { useTheme } from '@/hooks/useTheme';
 import { myContrastColor } from '@/helper/ColorHelper';
-import { getDistanceUnit } from '@/helper/distanceHelper';
 import { CustomTooltip, TooltipContent, TooltipText } from '@/components/CustomTooltip';
 import { useLanguage } from '@/hooks/useLanguage';
 import { TranslationKeys } from '@/locales/keys';
 import useLinkCoordinateModal from '@/hooks/useLinkCoordinateModal';
-import useMyScrollviewModalDistanceInformation from '@/hooks/useMyScrollviewModalDistanceInformation';
 import useBuildingDetailsModal from '@/hooks/useBuildingDetailsModal';
 import CardWithText from '../CardWithText/CardWithText';
+import DistanceBadge from '../DistanceBadge/DistanceBadge';
 import CardDimensionHelper from '@/helper/CardDimensionHelper';
 import IconButton from '../UI/IconButton';
 import { CardLayoutProps } from '@/components/shared/cardLayoutProps';
@@ -78,7 +77,6 @@ const BuildingItem: React.FC<BuildingItemPropsOptimized> = ({
 	const { theme } = useTheme();
 	const { translate } = useLanguage();
 	const { openLinkCoordinateModal } = useLinkCoordinateModal();
-	const { openDistanceInformationModal } = useMyScrollviewModalDistanceInformation();
 	const { openBuildingDetailsModal } = useBuildingDetailsModal();
 	const { show: showScrollViewModal } = useMyScrollViewModal();
 	const { isBuildingFavorite, toggleBuildingFavorite } = useBuildingFavorites();
@@ -214,22 +212,12 @@ const BuildingItem: React.FC<BuildingItemPropsOptimized> = ({
 						)}
 						{!isManagement && !isLastOpened && <View />}
 
-						{/* No distance without a reference point (no canteen chosen yet, no location) - "NaN m" otherwise. */}
-						{Number.isFinite(campus?.distance) && (
-							<View style={styles.distanceActions}>
-								<TouchableOpacity
-									style={{
-										...styles.directionButton,
-										backgroundColor: campus_area_color,
-									}}
-									onPress={openDistanceInformationModal}
-									onLongPress={openDistanceSheet}
-								>
-									<MaterialCommunityIcons name="map-marker-distance" size={20} color={contrastColor} />
-									<Text style={{ ...styles.distance, color: contrastColor }}>{getDistanceUnit(campus?.distance)}</Text>
-								</TouchableOpacity>
-							</View>
-						)}
+						<DistanceBadge
+							distance={campus?.distance}
+							backgroundColor={campus_area_color}
+							textColor={contrastColor}
+							onLongPress={openDistanceSheet}
+						/>
 					</View>
 				</>
 			}
@@ -330,24 +318,6 @@ const styles = StyleSheet.create({
 		backgroundColor: 'rgba(0,0,0,0.45)',
 		justifyContent: 'center',
 		alignItems: 'center',
-	},
-	directionButton: {
-		borderRadius: 8,
-		flexDirection: 'row',
-		justifyContent: 'center',
-		alignItems: 'center',
-		gap: 10,
-		paddingVertical: 5,
-		paddingHorizontal: 10,
-	},
-	distanceActions: {
-		flexDirection: 'row',
-		alignItems: 'center',
-		gap: 8,
-	},
-	distance: {
-		fontSize: 16,
-		fontFamily: 'Poppins_400Regular',
 	},
 	campusName: {
 		fontSize: 16,

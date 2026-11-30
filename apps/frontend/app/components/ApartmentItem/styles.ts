@@ -39,19 +39,10 @@ export default StyleSheet.create({
 		justifyContent: 'center',
 		alignItems: 'center',
 	},
-	directionButton: {
-		borderRadius: 8,
-		flexDirection: 'row',
-		justifyContent: 'center',
-		alignItems: 'center',
-		gap: 10,
-		paddingVertical: 5,
-		paddingHorizontal: 10,
-	},
 	distanceActions: {
 		position: 'absolute',
-		bottom: 5,
-		right: 5,
+		bottom: 0,
+		right: 0,
 		flexDirection: 'row',
 		alignItems: 'center',
 		gap: 8,
@@ -69,10 +60,6 @@ export default StyleSheet.create({
 		paddingHorizontal: 10,
 	},
 	freeBadgeText: {
-		fontSize: 16,
-		fontFamily: 'Poppins_400Regular',
-	},
-	distance: {
 		fontSize: 16,
 		fontFamily: 'Poppins_400Regular',
 	},
