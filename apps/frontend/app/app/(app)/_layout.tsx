@@ -58,6 +58,7 @@ import { UserHelper } from '@/helper/UserHelper';
 import useAuthSessionGuard from '@/hooks/useAuthSessionGuard';
 import { buildProfileRestoreAfterSessionExpiry } from '@/helper/authSessionHelper';
 import { useProfileActivityTouch } from '@/hooks/useProfileActivityTouch';
+import { loadCanteensWithBuildings } from '@/hooks/useMyScrollviewModalCanteenSelection';
 
 const renderDrawerContent = (props: React.ComponentProps<typeof CustomDrawerContent>) => <CustomDrawerContent {...props} />;
 
@@ -130,7 +131,7 @@ export default function Layout() {
 	const { hashValue } = useAppSelector((state) => state.popup_events_hash);
 	const { lastUpdatedMap } = useAppSelector((state) => state.lastUpdated);
 	const { drawerPosition } = useAppSelector((state) => state.settings);
-	const { loggedIn, user, profileBeforeSessionExpired } = useAppSelector((state) => state.authReducer);
+	const { loggedIn, user, profileBeforeSessionExpired, isManagement } = useAppSelector((state) => state.authReducer);
 	useAuthSessionGuard();
 	// Live view of loggedIn for async fetch callbacks. The fetches below can still be
 	// in flight while performLogout runs; when they resolve afterwards, their closures
@@ -650,6 +651,11 @@ export default function Layout() {
 		{
 			key: [CollectionKeys.BUILDINGS, CollectionKeys.BUILDINGS_TRANSLATIONS],
 			action: getBuildings,
+		},
+		// Canteens show the image of their building: reload them when either table changed
+		{
+			key: [CollectionKeys.CANTEENS, CollectionKeys.BUILDINGS],
+			action: () => loadCanteensWithBuildings(dispatch, !!isManagement),
 		},
 		{ key: CollectionKeys.BUILDINGS_ORGANIZATIONS, action: getBuildingsOrganizations },
 		{ key: CollectionKeys.ORGANIZATIONS, action: getOrganizations },
