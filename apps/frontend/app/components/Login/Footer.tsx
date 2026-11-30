@@ -5,10 +5,12 @@ import { useTheme } from '@/hooks/useTheme';
 import { router } from 'expo-router';
 import { useAppSelector } from '@/redux/hooks';
 import { getTitleFromTranslation } from '@/helper/resourceHelper';
+import { WikiVariables } from '@/helper/WikiVariables';
 
 const Footer = () => {
 	const { theme } = useTheme();
-	const { wikis, language } = useAppSelector(state => state.settings);
+	const { wikis, language, serverInfo, appSettings } = useAppSelector(state => state.settings);
+	const wikiVariables = WikiVariables.valuesFrom(serverInfo, appSettings);
 
 	return (
 		<View style={styles.footer}>
@@ -26,7 +28,7 @@ const Footer = () => {
 										})
 									}
 								>
-									<Text style={{ ...styles.link, color: theme.screen.text }}>{getTitleFromTranslation(wiki?.translations, language)}</Text>
+									<Text style={{ ...styles.link, color: theme.screen.text }}>{WikiVariables.applyForWiki(getTitleFromTranslation(wiki?.translations, language), wiki, wikiVariables)}</Text>
 								</TouchableOpacity>
 								<Text style={{ ...styles.divider, color: theme.screen.text }}>|</Text>
 							</React.Fragment>

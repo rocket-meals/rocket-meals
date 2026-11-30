@@ -2094,6 +2094,7 @@ export type Wikis = {
   parent?: string | Wikis | null;
   position?: number | null;
   public?: boolean | null;
+  replace_variables?: boolean | null;
   roles_required: any[] | WikisDirectusRoles[];
   show_in_drawer?: boolean | null;
   show_in_drawer_as_bottom_item?: boolean | null;

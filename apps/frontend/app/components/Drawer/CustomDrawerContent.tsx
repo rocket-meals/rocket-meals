@@ -12,6 +12,7 @@ import { useLanguage } from '@/hooks/useLanguage';
 import * as Linking from 'expo-linking';
 import useToast from '@/hooks/useToast';
 import { getTitleFromTranslation } from '@/helper/resourceHelper';
+import { WikiVariables } from '@/helper/WikiVariables';
 import { WikisHelper } from '@/redux/actions/Wikis/Wikis';
 import { DatabaseTypes, CollectibleAt } from 'repo-depkit-common';
 import { IconProps } from '@expo/vector-icons/build/createIconSet';
@@ -62,6 +63,7 @@ const CustomDrawerContent: React.FC<DrawerContentComponentProps> = ({ navigation
         const { isManagement, isDevMode } = useAppSelector((state) => state.authReducer);
         const { chats } = useAppSelector((state) => state.chats);
         const { serverInfo, primaryColor: projectColor, language, appSettings, wikis } = useAppSelector((state) => state.settings);
+        const wikiVariables = WikiVariables.valuesFrom(serverInfo, appSettings);
         const customerConfig = useCustomerConfig();
         const { hasUnreadChats } = useChatUnreadStatus();
         const { hasActiveCollectibleEvent } = useActiveCollectibleEvent();
@@ -270,7 +272,7 @@ const CustomDrawerContent: React.FC<DrawerContentComponentProps> = ({ navigation
 					}
 
 					return {
-						label: translateDynamic(getTitleFromTranslation(wiki?.translations, language)),
+						label: translateDynamic(WikiVariables.applyForWiki(getTitleFromTranslation(wiki?.translations, language), wiki, wikiVariables)),
 						iconName,
 						iconLibName: iconLib,
 						activeKey: 'faq-food/index',
@@ -350,7 +352,7 @@ const CustomDrawerContent: React.FC<DrawerContentComponentProps> = ({ navigation
 							})
 						}
 					>
-						<Text style={[styles.link, { color: theme.drawer.link }]}>{translateDynamic(getTitleFromTranslation(wiki?.translations, language))}</Text>
+						<Text style={[styles.link, { color: theme.drawer.link }]}>{translateDynamic(WikiVariables.applyForWiki(getTitleFromTranslation(wiki?.translations, language), wiki, wikiVariables))}</Text>
 					</TouchableOpacity>
 					{index < footerWikis.length - 1 && <Text style={[styles.bar, { color: theme.drawer.link }]}>|</Text>}
 				</React.Fragment>

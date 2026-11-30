@@ -58,6 +58,12 @@ Neustarts genauso (Objekt ohne Listen-Parameter, sonst Liste). Das Backend liest
   der App dieses Tenants das Wiki ohne Tenant mit derselben `custom_id` (z. B. eigene
   Datenschutzerklärung). Die App des Servers zeigt nur Wikis ohne Tenant. Archivierte Wikis zeigt
   keine App (`TenantScope.getWikisFilter`, `pickWikisOfTenant`).
+- **Platzhalter in Wikis:** ist an einem Wiki „Platzhalter ersetzen“ (`replace_variables`) an, ersetzt
+  die App in Titel und Inhalt `{{app_name}}`, `{{app_description}}` und `{{organization_name}}`
+  durch die Werte der jeweiligen App (App-Name und Beschreibung aus den App-Einstellungen des
+  Tenants bzw. des Servers, Organisation aus `food_responsible_organization_name`). So reicht ein
+  Wiki für alle Apps, ein eigenes Wiki pro Tenant nur, wenn der Text wirklich anders ist
+  (`helper/WikiVariables.ts`).
 - **App-Feedback:** die App eines Tenants setzt beim Anlegen `tenant`, so sieht man, aus welcher App
   ein Feedback kam.
 

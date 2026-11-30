@@ -354,7 +354,8 @@ export function getVersionPatch() {
         // 211: less space between the food cards (10 instead of 20)
         // 212: login without consent checkbox (hint text instead), smaller footer links, food cards with equal text height
         // 213: wikis and app feedback per tenant (tenant wiki replaces the one of the server, archived wikis hidden)
-        return 213;
+        // 214: wikis with replace_variables show {{app_name}}, {{app_description}}, {{organization_name}} from the app settings
+        return 214;
 }
 
 export function getVersionInternalForAppsettingsScreen() {
