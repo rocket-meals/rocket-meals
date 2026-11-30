@@ -108,6 +108,14 @@ export class EnvVariableHelper {
     return this.getEnvVariable('AUTO_TRANSLATE_MODEL'); // Optional, overrides the first model of the Directus AI settings
   }
 
+  static getFoodImportStaleWarningDays() {
+    return this.getEnvVariable('FOOD_IMPORT_STALE_WARNING_DAYS'); // Optional, default 7
+  }
+
+  static getFoodImportStaleWarningRecipient() {
+    return this.getEnvVariable('FOOD_IMPORT_STALE_WARNING_RECIPIENT'); // Optional, default MailAdresses.SupportMail
+  }
+
   static getAdminEmail() {
     return this.getEnvVariable('ADMIN_EMAIL');
   }

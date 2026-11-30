@@ -145,6 +145,11 @@
       },
       {
         "type": "hook",
+        "name": "food-import-stale-warning-schedule",
+        "source": "src/food-import-stale-warning-schedule/index.ts"
+      },
+      {
+        "type": "hook",
         "name": "files-without-folder-report-schedule",
         "source": "src/files-without-folder-report-schedule/index.ts"
       },
