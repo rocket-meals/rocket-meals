@@ -1,6 +1,6 @@
 import React from 'react';
-import { Dimensions, DimensionValue, Platform, StyleSheet, Text, TouchableOpacity } from 'react-native';
-import { FontAwesome6, Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { StyleSheet, Text, TouchableOpacity } from 'react-native';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTheme } from '../../context/ThemeContext';
 import { myContrastColor } from '../../helpers/ColorHelper';
 
@@ -19,46 +19,28 @@ export type MarkdownRedirectButtonProps = RedirectButtonBaseProps & {
 	type: 'email' | 'tel' | 'link' | 'location';
 };
 
+const TYPE_ICONS: Record<MarkdownRedirectButtonProps['type'], React.ComponentProps<typeof MaterialCommunityIcons>['name']> = {
+	email: 'email-outline',
+	tel: 'phone-outline',
+	location: 'map-marker-outline',
+	link: 'open-in-new',
+};
+
+/**
+ * Button for a link that stands alone in its paragraph: full width (up to a readable maximum),
+ * the type icon on a tile on the left, the label left aligned and an arrow on the right, like a
+ * settings row. Several links in a row form a compact list.
+ */
 const MarkdownRedirectButton: React.FC<MarkdownRedirectButtonProps> = ({ type, label, backgroundColor, color, onClick }) => {
 	const { theme, isDark } = useTheme();
-	const isWeb = Platform.OS === 'web';
 	const resolvedBackground = backgroundColor || theme.primary;
-	const contrastColor = myContrastColor(resolvedBackground, theme, isDark);
-
-	let containerWidth: DimensionValue;
-	let fontSize: number;
-	if (isWeb) {
-		const windowWidth = Dimensions.get('window').width;
-		if (windowWidth < 530) {
-			containerWidth = 280;
-			fontSize = 12;
-		} else {
-			containerWidth = 320;
-			fontSize = 15;
-		}
-	} else {
-		fontSize = 12;
-		containerWidth = '100%';
-	}
-
-	let typeIcon: React.ReactNode;
-	if (type === 'email') {
-		typeIcon = <MaterialCommunityIcons name="email" size={24} color={color || contrastColor} />;
-	} else if (type === 'tel') {
-		typeIcon = <FontAwesome6 name="phone" size={20} color={color || contrastColor} />;
-	} else if (type === 'location') {
-		typeIcon = <Ionicons name="navigate" size={24} color={color || contrastColor} />;
-	} else {
-		typeIcon = <FontAwesome6 name="arrow-up-right-from-square" size={20} color={color || contrastColor} />;
-	}
+	const contrastColor = color || myContrastColor(resolvedBackground, theme, isDark);
 
 	return (
-		<TouchableOpacity
-			style={[styles.container, { width: containerWidth, height: isWeb ? 50 : 43, backgroundColor: resolvedBackground }]}
-			onPress={onClick}
-		>
-			{typeIcon}
-			<Text style={[styles.label, { color: color || contrastColor, fontSize }]}>{label}</Text>
+		<TouchableOpacity style={[styles.container, { backgroundColor: resolvedBackground }]} onPress={onClick} accessibilityRole="link" accessibilityLabel={label}>
+			<MaterialCommunityIcons name={TYPE_ICONS[type]} size={22} color={contrastColor} />
+			<Text style={[styles.label, { color: contrastColor }]}>{label}</Text>
+			<MaterialCommunityIcons name="chevron-right" size={24} color={contrastColor} />
 		</TouchableOpacity>
 	);
 };
@@ -69,13 +51,19 @@ const styles = StyleSheet.create({
 	container: {
 		flexDirection: 'row',
 		alignItems: 'center',
-		justifyContent: 'center',
-		borderRadius: 10,
-		marginVertical: 20,
-		paddingHorizontal: 18,
-		gap: 10,
+		width: '100%',
+		maxWidth: 560,
+		minHeight: 52,
+		borderRadius: 12,
+		paddingVertical: 10,
+		paddingLeft: 16,
+		paddingRight: 10,
+		gap: 12,
 	},
 	label: {
+		flex: 1,
 		fontSize: 16,
+		lineHeight: 22,
+		fontWeight: '600',
 	},
 });

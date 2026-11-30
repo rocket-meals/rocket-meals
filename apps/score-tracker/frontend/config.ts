@@ -127,7 +127,8 @@ export function getVersionPatch() {
 	// 100: common: tenants.news_parser (types)
 	// 101: common: app_settings.login_background_image (types)
 	// 102: common: tenants.housing_parser (types)
-	return 102;
+	// 103: common-ui: markdown link buttons full width with arrow, links below each other as a list
+	return 103;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates
