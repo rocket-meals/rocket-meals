@@ -94,6 +94,24 @@ function makeImageRenderer(renderImage: CustomMarkdownProps['renderImage'], text
 	};
 }
 
+const LINK_PARAGRAPH_STYLE = { marginTop: 4, marginBottom: 4 };
+
+// react-native-render-html wraps the inline content of a <p> in anonymous phrasing nodes (no
+// tagName), so look through those before checking that the only content is one link.
+function collectMeaningfulNodes(children: any[]): any[] {
+	return children.flatMap((child: any) => {
+		if (!child.tagName && Array.isArray(child.children) && child.children.length > 0) {
+			return collectMeaningfulNodes(child.children);
+		}
+		return child.tagName || (child.data ?? '').trim() !== '' ? [child] : [];
+	});
+}
+
+function isStandaloneLinkParagraph(children: any[]): boolean {
+	const meaningful = collectMeaningfulNodes(children);
+	return meaningful.length === 1 && meaningful[0]?.tagName === 'a';
+}
+
 // Only intercepts a paragraph with pure text content (no nested <a>/<img>/<strong>/...) -
 // anything richer keeps using react-native-render-html's own default renderer so links,
 // bold text, etc. inside a paragraph never break because of a custom text renderer.
@@ -101,6 +119,11 @@ function makeParagraphRenderer(renderText: CustomMarkdownProps['renderText'], te
 	return function ParagraphRenderer(props: any) {
 		const { TDefaultRenderer, tnode } = props;
 		const children = tnode?.children ?? [];
+		// A paragraph that holds only a link is rendered as a button: keep only a small gap so
+		// several links below each other read as one list.
+		if (isStandaloneLinkParagraph(children)) {
+			return <TDefaultRenderer {...props} style={[props.style, LINK_PARAGRAPH_STYLE]} />;
+		}
 		const isPlainText = children.every((child: any) => !child.tagName);
 		if (!renderText || !isPlainText) {
 			return <TDefaultRenderer {...props} />;

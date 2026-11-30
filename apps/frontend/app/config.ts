@@ -372,7 +372,8 @@ export function getVersionPatch() {
         // 229: wiki header title in one line with placeholders, menu wikis without tenant not shown in tenant apps
         // 230: housing: links from wikis (custom_id housing-link...) at the top
         // 231: housing links from wikis removed again, the housing description in app settings is used
-        return 231;
+        // 232: common-ui: markdown link buttons full width with arrow, links below each other as a list
+        return 232;
 }
 
 export function getVersionInternalForAppsettingsScreen() {
