@@ -9039,6 +9039,16 @@
     "tr": "Bununla ilgili yenilikler olduğunda anlık bildirim almak ister misin? Örneğin sana yanıt verdiğimizde hemen haberin olur.",
     "zh": "有相关新消息时，你想收到推送通知吗？例如，我们回复你时你会立即知道。"
   },
+  "push_notification_opt_in_food_comment_description": {
+    "de": "Möchtest du eine Push-Nachricht bekommen, wenn jemand auf deinen Kommentar reagiert oder antwortet?",
+    "en": "Would you like to get a push notification when someone reacts or replies to your comment?",
+    "ar": "هل تريد تلقي إشعار عندما يتفاعل أحد مع تعليقك أو يرد عليه؟",
+    "es": "¿Quieres recibir una notificación push cuando alguien reaccione o responda a tu comentario?",
+    "fr": "Veux-tu recevoir une notification push lorsque quelqu'un réagit ou répond à ton commentaire ?",
+    "ru": "Хочешь получать push-уведомление, когда кто-то реагирует на твой комментарий или отвечает на него?",
+    "tr": "Biri yorumuna tepki verdiğinde veya yanıt verdiğinde anlık bildirim almak ister misin?",
+    "zh": "有人对你的评论做出回应或回复时，你想收到推送通知吗？"
+  },
   "push_notification_opt_in_accept": {
     "de": "Ja, benachrichtige mich",
     "en": "Yes, notify me",

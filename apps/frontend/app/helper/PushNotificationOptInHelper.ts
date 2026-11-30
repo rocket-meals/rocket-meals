@@ -64,17 +64,31 @@ export function countPushNotificationOptInSubmission(state: PushNotificationOptI
 /**
  * At which counts we ask, at the start. After the last entry the count doubles with every no.
  * Food comments come much more often and many just want to leave their opinion without waiting
- * for an answer, so they get a larger gap than app feedbacks and feature wishes.
+ * for an answer, so they are asked only once (see {@link PUSH_NOTIFICATION_OPT_IN_MAX_ASKS}).
  */
 export const PUSH_NOTIFICATION_OPT_IN_ASK_COUNTS: Record<PushNotificationOptInCategory, readonly number[]> = {
 	[PushNotificationOptInCategory.APP_FEEDBACK]: [1],
 	[PushNotificationOptInCategory.FEATURE_WISH]: [1],
-	[PushNotificationOptInCategory.FOOD_COMMENT]: [1, 3, 10, 20, 40],
+	[PushNotificationOptInCategory.FOOD_COMMENT]: [1],
 };
 
 /**
+ * How often we ask at most per category and device. Food comments are asked only once: a user who
+ * said no there is never asked again after a comment. Without an entry there is no limit.
+ */
+export const PUSH_NOTIFICATION_OPT_IN_MAX_ASKS: Partial<Record<PushNotificationOptInCategory, number>> = {
+	[PushNotificationOptInCategory.FOOD_COMMENT]: 1,
+};
+
+/** Whether the user already said no as often as we may ask in the category. */
+export function hasReachedPushNotificationOptInMaxAsks(state: PushNotificationOptInState, category: PushNotificationOptInCategory): boolean {
+	const maxAsks = PUSH_NOTIFICATION_OPT_IN_MAX_ASKS[category];
+	return maxAsks !== undefined && state.declines >= maxAsks;
+}
+
+/**
  * The user said no: we ask again at the next count of the category, after the list only when
- * they did it twice as often as now (app feedback 1, 2, 4, 8, ..., food comment 1, 3, 10, 20, 40, 80, ...).
+ * they did it twice as often as now (app feedback 1, 2, 4, 8, ..., food comment only once).
  */
 export function recordPushNotificationOptInDecline(state: PushNotificationOptInState, category: PushNotificationOptInCategory): PushNotificationOptInState {
 	const nextListed = PUSH_NOTIFICATION_OPT_IN_ASK_COUNTS[category].find(askCount => askCount > state.count);
@@ -85,20 +99,21 @@ export function recordPushNotificationOptInDecline(state: PushNotificationOptInS
  * What to do when a user with a profile did something they may get an answer to (app feedback,
  * feature wish, comment). `state` already counts this time. Unlike an explicit switch this is our
  * suggestion: it is asked on the first time and, after every no, only at the next count of
- * {@link recordPushNotificationOptInDecline} (by count, not after a time). It never sends anyone to the settings:
+ * {@link recordPushNotificationOptInDecline} (by count, not after a time), at most
+{@link PUSH_NOTIFICATION_OPT_IN_MAX_ASKS} times. It never sends anyone to the settings:
  * - `none`: nothing,
  * - `sync`: permission already granted, only make sure the backend knows the push token,
  * - `explain`: show our own modal first, then the system dialog.
  */
 export type PushNotificationOptInAction = 'none' | 'sync' | 'explain';
 
-export function getPushNotificationOptInAction(opts: { platform: string; permission: PermissionState; state: PushNotificationOptInState }): PushNotificationOptInAction {
-	const { platform, permission, state } = opts;
+export function getPushNotificationOptInAction(opts: { platform: string; permission: PermissionState; state: PushNotificationOptInState; category: PushNotificationOptInCategory }): PushNotificationOptInAction {
+	const { platform, permission, state, category } = opts;
 	const step = getPushNotificationPermissionStep({ platform, permission });
 	if (step === 'granted') {
 		return 'sync';
 	}
-	if (step !== 'explain') {
+	if (step !== 'explain' || hasReachedPushNotificationOptInMaxAsks(state, category)) {
 		return 'none';
 	}
 	return state.count >= state.nextAskAt ? 'explain' : 'none';

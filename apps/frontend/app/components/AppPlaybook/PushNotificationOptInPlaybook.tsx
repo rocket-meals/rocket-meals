@@ -4,7 +4,7 @@ import { SettingsList, SettingsListGroupTitle } from 'repo-depkit-common-ui';
 
 import ProjectButton from '@/components/ProjectButton';
 import { NotificationHelper } from '@/helper/NotificationHelper';
-import { getPushNotificationPermissionStep, PUSH_NOTIFICATION_OPT_IN_ASK_COUNTS, PushNotificationOptInCategory, type PushNotificationOptInState, type PushNotificationPermissionStep } from '@/helper/PushNotificationOptInHelper';
+import { getPushNotificationPermissionStep, PUSH_NOTIFICATION_OPT_IN_ASK_COUNTS, PUSH_NOTIFICATION_OPT_IN_MAX_ASKS, PushNotificationOptInCategory, type PushNotificationOptInState, type PushNotificationPermissionStep } from '@/helper/PushNotificationOptInHelper';
 import usePushNotificationOptInPrompt, { readStoredPushNotificationOptInState } from '@/hooks/usePushNotificationOptInPrompt';
 import { useTheme } from '@/hooks/useTheme';
 import { useAppSelector } from '@/redux/hooks';
@@ -46,7 +46,7 @@ const PushNotificationOptInPlaybook = () => {
 	};
 
 	const showAlways = async () => {
-		const granted = await showPushNotificationOptInQuestion();
+		const granted = await showPushNotificationOptInQuestion(category);
 		setLastResult(granted ? 'always shown: granted' : 'always shown: not granted');
 		await refresh();
 	};
@@ -68,6 +68,7 @@ const PushNotificationOptInPlaybook = () => {
 			<SettingsListGroupTitle title="Logic" />
 			<SettingsList title="Category" value={category} handleFunction={cycleCategory} groupPosition="single" />
 			<Text style={textStyle}>Asked at counts: {PUSH_NOTIFICATION_OPT_IN_ASK_COUNTS[category].join(', ')}, then doubling</Text>
+			<Text style={textStyle}>Max questions: {PUSH_NOTIFICATION_OPT_IN_MAX_ASKS[category] ?? 'no limit'}</Text>
 			<Text style={textStyle}>Profile: {profileId ? 'yes' : 'no (never asked)'}</Text>
 			<Text style={textStyle}>Permission: {permissionStep ?? '...'}</Text>
 			<Text style={textStyle}>

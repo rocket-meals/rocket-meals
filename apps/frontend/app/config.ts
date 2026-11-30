@@ -330,7 +330,8 @@ export function getVersionPatch() {
         //      login no longer logs the user
         // 198: food comments as timeline with date (new comment on top, edit and delete entries)
         // 199: first comment on a food without feedback is saved again (creates the feedback first)
-        return 199;
+        // 200: push question after a food comment names reactions and replies and is asked only once
+        return 200;
 }
 
 export function getVersionInternalForAppsettingsScreen() {

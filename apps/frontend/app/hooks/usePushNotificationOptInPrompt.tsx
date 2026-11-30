@@ -24,6 +24,10 @@ import { configureStore } from '@/redux/store';
 // Belongs to the device, not to the user: how often it was done and said no per category. Not cleared on logout.
 const getOptInStorageKey = (category: PushNotificationOptInCategory) => `push_notification_opt_in_prompt_${category}`;
 
+// A food comment gets an answer from other users too (reactions, replies), so it says that.
+const getOptInDescriptionKey = (category: PushNotificationOptInCategory) =>
+	category === PushNotificationOptInCategory.FOOD_COMMENT ? TranslationKeys.push_notification_opt_in_food_comment_description : TranslationKeys.push_notification_opt_in_description;
+
 /** How often this device did it and said no in a category, e.g. for the playbook. */
 export async function readStoredPushNotificationOptInState(category: PushNotificationOptInCategory) {
 	return readPushNotificationOptInState(await getValue(getOptInStorageKey(category)));
@@ -37,7 +41,7 @@ export async function readStoredPushNotificationOptInState(category: PushNotific
  *
  * - {@link askForPushNotifications}: our suggestion after the user did something they may get an
  *   answer to (app feedback, feature wish, comment). Asked the first time; after a no only at the
- *   next count of that category (app feedback 1, 2, 4, 8, ..., food comment 1, 3, 10, 20, 40, ...).
+ *   next count of that category (app feedback 1, 2, 4, 8, ...). Food comments are asked only once.
  * - {@link showPushNotificationOptInQuestion}: the same question as {@link askForPushNotifications},
  *   always, without looking at profile, permission or counts (playbook).
  * - {@link ensurePushNotificationPermission}: the user switched on something that needs push
@@ -111,6 +115,7 @@ const usePushNotificationOptInPrompt = () => {
 			platform: Platform.OS,
 			permission: await NotificationHelper.getDeviceNotificationPermission(),
 			state,
+			category,
 		});
 		if (action === 'sync') {
 			// Nothing to ask, but make sure the backend knows the push token of this device.
@@ -120,7 +125,7 @@ const usePushNotificationOptInPrompt = () => {
 		if (action === 'none') {
 			return;
 		}
-		const granted = await explainAndRequest(translate(TranslationKeys.push_notification_opt_in_description));
+		const granted = await explainAndRequest(translate(getOptInDescriptionKey(category)));
 		if (!granted) {
 			await setValue(storageKey, recordPushNotificationOptInDecline(state, category));
 		}
@@ -149,7 +154,10 @@ const usePushNotificationOptInPrompt = () => {
 		return explainAndRequest(translate(TranslationKeys.push_notification_permission_explanation));
 	}, [explainAndRequest, openNotificationPermissionModal, syncDevice, translate]);
 
-	const showPushNotificationOptInQuestion = useCallback(() => explainAndRequest(translate(TranslationKeys.push_notification_opt_in_description)), [explainAndRequest, translate]);
+	const showPushNotificationOptInQuestion = useCallback(
+		(category: PushNotificationOptInCategory) => explainAndRequest(translate(getOptInDescriptionKey(category))),
+		[explainAndRequest, translate]
+	);
 
 	return { askForPushNotifications, showPushNotificationOptInQuestion, ensurePushNotificationPermission };
 };

@@ -27,19 +27,19 @@ describe('getPushNotificationOptInAction', () => {
 	const firstTime = countPushNotificationOptInSubmission(readPushNotificationOptInState(null));
 
 	it.each(['ios', 'android'])('explains first on %s', platform => {
-		expect(getPushNotificationOptInAction({ platform, permission: undetermined, state: firstTime })).toBe('explain');
+		expect(getPushNotificationOptInAction({ platform, permission: undetermined, state: firstTime, category: PushNotificationOptInCategory.APP_FEEDBACK })).toBe('explain');
 	});
 
 	it('does nothing on web', () => {
-		expect(getPushNotificationOptInAction({ platform: 'web', permission: undetermined, state: firstTime })).toBe('none');
+		expect(getPushNotificationOptInAction({ platform: 'web', permission: undetermined, state: firstTime, category: PushNotificationOptInCategory.APP_FEEDBACK })).toBe('none');
 	});
 
 	it('only syncs the token when the permission is already granted', () => {
-		expect(getPushNotificationOptInAction({ platform: 'ios', permission: granted, state: firstTime })).toBe('sync');
+		expect(getPushNotificationOptInAction({ platform: 'ios', permission: granted, state: firstTime, category: PushNotificationOptInCategory.APP_FEEDBACK })).toBe('sync');
 	});
 
 	it('does not ask when the system no longer allows asking', () => {
-		expect(getPushNotificationOptInAction({ platform: 'ios', permission: blocked, state: firstTime })).toBe('none');
+		expect(getPushNotificationOptInAction({ platform: 'ios', permission: blocked, state: firstTime, category: PushNotificationOptInCategory.APP_FEEDBACK })).toBe('none');
 	});
 
 	function askedAtWhenAlwaysDeclined(category: PushNotificationOptInCategory, times: number) {
@@ -47,7 +47,7 @@ describe('getPushNotificationOptInAction', () => {
 		const askedAt: number[] = [];
 		for (let time = 1; time <= times; time++) {
 			state = countPushNotificationOptInSubmission(state);
-			if (getPushNotificationOptInAction({ platform: 'ios', permission: undetermined, state }) === 'explain') {
+			if (getPushNotificationOptInAction({ platform: 'ios', permission: undetermined, state, category }) === 'explain') {
 				askedAt.push(state.count);
 				state = recordPushNotificationOptInDecline(state, category);
 			}
@@ -59,8 +59,18 @@ describe('getPushNotificationOptInAction', () => {
 		expect(askedAtWhenAlwaysDeclined(category, 20)).toEqual({ askedAt: [1, 2, 4, 8, 16], declines: 5 });
 	});
 
-	it('asks food comments with a larger gap, then doubles', () => {
-		expect(askedAtWhenAlwaysDeclined(PushNotificationOptInCategory.FOOD_COMMENT, 200)).toEqual({ askedAt: [1, 3, 10, 20, 40, 80, 160], declines: 7 });
+	it('asks food comments only once', () => {
+		expect(askedAtWhenAlwaysDeclined(PushNotificationOptInCategory.FOOD_COMMENT, 200)).toEqual({ askedAt: [1], declines: 1 });
+	});
+
+	it('does not ask food comments again for a device that said no under the earlier schedule', () => {
+		const state = countPushNotificationOptInSubmission({ count: 9, declines: 2, nextAskAt: 10 });
+		expect(getPushNotificationOptInAction({ platform: 'ios', permission: undetermined, state, category: PushNotificationOptInCategory.FOOD_COMMENT })).toBe('none');
+	});
+
+	it('still syncs the token for food comments after the one question', () => {
+		const state = countPushNotificationOptInSubmission({ count: 5, declines: 1, nextAskAt: 10 });
+		expect(getPushNotificationOptInAction({ platform: 'ios', permission: granted, state, category: PushNotificationOptInCategory.FOOD_COMMENT })).toBe('sync');
 	});
 });
 
