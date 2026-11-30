@@ -365,7 +365,8 @@ export function getVersionPatch() {
         // 222: login: slowly moving canteen photo (app_settings.login_background_image), main button for the university login, white provider buttons
         // 223: login: all sign in buttons look the same (none preferred), icon in an outlined box on the left
         // 224: login: buttons like before (icon tile in app colour), photo moves endlessly from right to left
-        return 224;
+        // 225: login: logo in the row of the language button
+        return 225;
 }
 
 export function getVersionInternalForAppsettingsScreen() {
