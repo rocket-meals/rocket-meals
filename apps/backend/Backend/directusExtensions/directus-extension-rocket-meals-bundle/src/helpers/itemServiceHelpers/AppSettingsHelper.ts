@@ -35,6 +35,17 @@ export class AppSettingsHelper {
     return await itemsService.readByQuery({ fields: query.fields ?? ['*'], filter, limit: -1 });
   }
 
+  /** Every row: the server (without tenant) and each tenant. */
+  async getAllRows(fields: string[] = ['*']): Promise<Partial<DatabaseTypes.AppSettings>[]> {
+    const itemsService = await this.getItemsService();
+    return await itemsService.readByQuery({ fields, limit: -1 });
+  }
+
+  async updateRow(id: number, data: Partial<DatabaseTypes.AppSettings>): Promise<void> {
+    const itemsService = await this.getItemsService();
+    await itemsService.updateOne(id, data);
+  }
+
   private async getItemsService() {
     const itemsServiceCreator = new ItemsServiceCreator(this.apiExtensionContext);
     return await itemsServiceCreator.getItemsService<DatabaseTypes.AppSettings>(CollectionNames.APP_SETTINGS);

@@ -240,6 +240,11 @@
       },
       {
         "type": "hook",
+        "name": "login-background-hook",
+        "source": "src/login-background-hook/index.ts"
+      },
+      {
+        "type": "hook",
         "name": "news-sync-hook",
         "source": "src/news-sync-hook/index.ts"
       },

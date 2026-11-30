@@ -152,6 +152,8 @@ export type AppSettings = {
   id: number;
   legal_requirements_settings: string;
   login_screen_translations: any[] | AppSettingsLoginScreenTranslations[];
+  login_background_image?: string | DirectusFiles | null;
+  login_background_image_automatic?: boolean | null;
   maintenance_end?: string | null;
   maintenance_message?: string | null;
   maintenance_settings: string;
