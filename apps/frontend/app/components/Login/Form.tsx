@@ -109,40 +109,42 @@ const LoginForm: React.FC<FormProps> = ({ openSheet, onSuccess, onGuestLogin, sh
 				{translate(TranslationKeys.by_continuing_you_accept_privacy_policy_and_terms_of_service)}
 			</Text>
 			<View style={styles.firstRow}>
-				{/* All ways to sign in look the same, none is preferred: icon left in an outlined box,
-				    text centered */}
+				{/* All ways to sign in look the same (none preferred): outlined button, icon on the
+				    left in a tile of the app colour, text centered */}
 				{providers?.map((provider: any) => (
 					<TouchableOpacity
 						key={provider?.name}
 						style={{
-							...styles.providerButton,
-							backgroundColor: '#FFFFFF',
-							borderColor: onPhoto ? '#FFFFFF' : theme.login.border,
+							...styles.button,
+							height: 52,
+							borderColor: outlineColor,
+							backgroundColor: onPhoto ? 'rgba(0,0,0,0.25)' : 'transparent',
 						}}
 						onPress={() => onPressLogin(provider?.name)}
 					>
-						<View style={{ ...styles.providerIconBox, borderColor: '#C8C8C8' }}>
-							<MaterialCommunityIcons name={provider?.icon} size={22} color="#141414" />
+						<View style={{ ...styles.leftIcon, backgroundColor: primaryColor }}>
+							<MaterialCommunityIcons name={provider?.icon} size={22} color={contrastColor} />
 						</View>
-						<Text style={{ ...styles.providerButtonLabel, color: '#141414' }}>{getProviderLabel(provider)}</Text>
-						<View style={styles.providerIconSpacer} />
+						<Text style={{ ...styles.buttonLabel, color: textColor }}>{getProviderLabel(provider)}</Text>
+						<View style={styles.buttonRightSpacer} />
 					</TouchableOpacity>
 				))}
 				{showGuestLogin && (
 					<TouchableOpacity
 						style={{
-							...styles.providerButton,
-							backgroundColor: 'transparent',
+							...styles.button,
+							height: 52,
 							borderColor: outlineColor,
+							backgroundColor: onPhoto ? 'rgba(0,0,0,0.25)' : 'transparent',
 						}}
 						onPress={onGuestLogin}
 						id={ComponentIds.LOGIN_CONTINUE_AS_GUEST}
 					>
-						<View style={{ ...styles.providerIconBox, borderColor: outlineColor }}>
-							<MaterialCommunityIcons name="account-outline" size={22} color={textColor} />
+						<View style={{ ...styles.leftIcon, backgroundColor: primaryColor }}>
+							<MaterialCommunityIcons name="account-outline" size={24} color={contrastColor} />
 						</View>
-						<Text style={{ ...styles.providerButtonLabel, color: textColor }}>{translate(TranslationKeys.sign_in_as_guest)}</Text>
-						<View style={styles.providerIconSpacer} />
+						<Text style={{ ...styles.buttonLabel, color: textColor }}>{translate(TranslationKeys.sign_in_as_guest)}</Text>
+						<View style={styles.buttonRightSpacer} />
 					</TouchableOpacity>
 				)}
 			</View>
