@@ -10,6 +10,19 @@ export const styles = StyleSheet.create({
 		justifyContent: 'space-between',
 		alignItems: 'center',
 	},
+	// Logo and app name on the left, the language picker stays on the right
+	brand: {
+		flex: 1,
+		flexDirection: 'row',
+		alignItems: 'center',
+		gap: 12,
+		marginRight: 12,
+	},
+	appName: {
+		flexShrink: 1,
+		fontSize: 22,
+		fontFamily: 'Poppins_700Bold',
+	},
 	picker: {
 		width: 160,
 		borderRadius: 8,
