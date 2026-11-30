@@ -6,7 +6,7 @@ import { isWeb } from '@/constants/Constants';
 import { useTheme } from '@/hooks/useTheme';
 import { AntDesign, Entypo, MaterialCommunityIcons, MaterialIcons } from '@expo/vector-icons';
 import { FoodItemProps } from './types';
-import { excerpt, getImageUrl, getpreviousFeedback, numToOneDecimal, showPrice } from '@/constants/HelperFunctions';
+import { getImageUrl, getpreviousFeedback, numToOneDecimal, showPrice } from '@/constants/HelperFunctions';
 import { getDescriptionFromTranslation, getFoodOfferName } from '@/helper/resourceHelper';
 import { applyFunModeTransformation, applyPirateTransformation, getTranslationLanguage } from '@/hooks/useLanguage';
 import { DatabaseTypes, FoodFeedbackPermissionHelper, RatingHelper } from 'repo-depkit-common';
@@ -291,25 +291,15 @@ export const FoodItemBase: React.FC<FoodItemProps> = memo(
 
     const foodName = useMemo(
       () => {
-        let excerptLength = 40;
-        if (screenWidth > 1000) {
-          excerptLength = 120;
-        } else if (screenWidth > 700) {
-          excerptLength = 80;
-        } else if (screenWidth > 460) {
-          excerptLength = 60;
-        }
-        const name = excerpt(
-          getFoodOfferName(item, language || 'de'),
-          excerptLength
-        );
+        // No cut by characters: the card shows up to 3 lines and ends with "…" (numberOfLines)
+        const name = getFoodOfferName(item, language || 'de');
         if (!name) return name;
         let result = name;
         if (pirateLanguage) result = applyPirateTransformation(result);
         if (funLanguageMode) result = applyFunModeTransformation(result, funLanguageMode);
         return result;
       },
-      [item, language, pirateLanguage, funLanguageMode, screenWidth]
+      [item, language, pirateLanguage, funLanguageMode]
     );
 
     const priceLabel = useMemo(() => showPrice(item, profile, translate), [item, profile, translate]);
@@ -365,7 +355,8 @@ export const FoodItemBase: React.FC<FoodItemProps> = memo(
               ]}
               contentStyle={[
                 contentStyle,
-                { flex: 1, justifyContent: 'center' },
+                // Less padding than the card default, so 3 lines of the name fit
+                { flex: 1, justifyContent: 'center', paddingHorizontal: 8, paddingVertical: 6 },
               ]}
               borderColor={foods_area_color}
               knownCardWidth={cardWidth}
@@ -487,7 +478,7 @@ export const FoodItemBase: React.FC<FoodItemProps> = memo(
               <View style={styles.foodNameContainer}>
                   <Text
                     style={[styles.foodName, { color: theme.screen.text }]}
-                    numberOfLines={2}
+                    numberOfLines={3}
                     ellipsizeMode="tail"
                   >
                     {foodName}

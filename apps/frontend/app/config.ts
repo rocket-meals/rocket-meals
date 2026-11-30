@@ -350,7 +350,8 @@ export function getVersionPatch() {
         // 207: food offers header shows "Speiseangebot" instead of "undefined" while no canteen is selected
         // 208: canteen cards show the whole canteen name (up to 3 lines) instead of cutting it after 20 characters
         // 209: canteens (with building images) reload when canteens or buildings changed on the server
-        return 209;
+        // 210: food cards show up to 3 lines of the name (less padding, no cut after 40 characters)
+        return 210;
 }
 
 export function getVersionInternalForAppsettingsScreen() {
