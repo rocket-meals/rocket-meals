@@ -60,7 +60,9 @@ Store-IDs der `CustomerConfig`).
 **Anmeldefoto:** `login_background_image` ist das Foto hinter der Anmeldung (läuft langsam und
 endlos von rechts nach links, Foto und Spiegelbild im Wechsel, steht still bei „Bewegung reduzieren“). Der Workflow `login-background-popular-canteen` setzt es
 täglich um 4 Uhr für den Server und jeden Tenant auf das Gebäudefoto der Mensa mit den meisten
-Nutzern (Profil-Mensa). Ohne Nutzer nimmt er die erste Mensa nach Sortierung, dann nach Anlage.
+Nutzern (Profil-Mensa). Es zählen nur Fotos im Ordner „Public Images“ (vor der Anmeldung darf die
+App nur die laden), sonst die nächstbeliebte Mensa. Ohne Nutzer die erste Mensa nach Sortierung,
+dann nach Anlage.
 Mit `login_background_image_automatic` aus bleibt das eingetragene Foto. Wie die Store-Links
 kommt es nur aus der Zeile des Tenants. Im breiten Web-Layout mit Willkommensfeld gibt es kein Foto.
 
