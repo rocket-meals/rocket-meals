@@ -343,7 +343,8 @@ export function getVersionPatch() {
         // 203: tenants in the backend: a customer config with backendTenantAlias (Darmstadt) only
         //      loads canteens, foods, markings, buildings, apartments, news and forms of its tenant
         //      and shows the tenant's app appearance (name, logo, color)
-        return 203;
+        // 204: customer config lookup also compares the tenant alias (Darmstadt shares the test server)
+        return 204;
 }
 
 export function getVersionInternalForAppsettingsScreen() {
@@ -479,9 +480,15 @@ export function getCustomerConfigsDict(): Record<ConfigCustomerEnum, CustomerCon
 }
 
 export function getCustomerEnumForConfig(config: CustomerConfig): ConfigCustomerEnum | null {
-        const matchingEntry = Object.entries(getCustomerConfigsDict()).find(([, customerConfig]) =>
-                customerConfig.server_url === config.server_url
-        );
+        // Several tenants can share one server (e.g. Darmstadt as tenant on the test server), so the
+        // server url alone is not unique: the same object first, then server url plus tenant alias.
+        const entries = Object.entries(getCustomerConfigsDict());
+        const matchingEntry =
+                entries.find(([, customerConfig]) => customerConfig === config) ??
+                entries.find(([, customerConfig]) =>
+                        customerConfig.server_url === config.server_url &&
+                        (customerConfig.backendTenantAlias ?? null) === (config.backendTenantAlias ?? null)
+                );
 
         return matchingEntry ? (matchingEntry[0] as ConfigCustomerEnum) : null;
 }

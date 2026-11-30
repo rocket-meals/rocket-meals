@@ -43,3 +43,13 @@ describe('TenantScope', () => {
 		expect(TenantScope.applyAppearanceToServerInfo(serverInfo, null)).toBe(serverInfo);
 	});
 });
+
+describe('getCustomerEnumForConfig with tenants on a shared server', () => {
+	it('tells the test app and Darmstadt apart although both use the test server', () => {
+		const { getCustomerEnumForConfig, ConfigCustomerEnum } = require('@/config');
+		expect(darmstadtConfig.server_url).toBe(devConfig.server_url);
+		expect(getCustomerEnumForConfig(darmstadtConfig)).toBe(ConfigCustomerEnum.DARMSTADT);
+		expect(getCustomerEnumForConfig(devConfig)).toBe(ConfigCustomerEnum.TEST);
+		expect(getCustomerEnumForConfig({ ...darmstadtConfig })).toBe(ConfigCustomerEnum.DARMSTADT);
+	});
+});

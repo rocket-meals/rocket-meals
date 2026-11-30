@@ -21,6 +21,10 @@ const useCustomerConfigModal = () => {
 
         const servers = useMemo(() => getCustomerConfigurations(), []);
 
+        // Tenants on a shared server (Darmstadt on the test server) have the same server url, so an
+        // option is identified by its customer key.
+        const getOptionId = useCallback((config: CustomerConfig) => getCustomerEnumForConfig(config) ?? config.server_url, []);
+
         const getDisplayName = useCallback(
                 (config: CustomerConfig) => config.projectName || getCustomerEnumForConfig(config) || '',
                 []
@@ -35,13 +39,13 @@ const useCustomerConfigModal = () => {
                                         <View style={{ width: '100%' }}>
                                                 <SettingsListSelectOption
                                                         options={servers.map((srv) => ({
-                                                                id: srv.server_url,
+                                                                id: getOptionId(srv),
                                                                 label: getDisplayName(srv),
                                                                 icon: <MaterialCommunityIcons name="server" size={24} />,
                                                         }))}
                                                         selectedOption={selectedServer}
                                                         onSelect={(option) => {
-                                                                const selectedConfig = servers.find((srv) => srv.server_url === option.id);
+                                                                const selectedConfig = servers.find((srv) => getOptionId(srv) === option.id);
                                                                 if (selectedConfig) {
                                                                         onSelect(selectedConfig);
                                                                 }
@@ -53,7 +57,7 @@ const useCustomerConfigModal = () => {
                                 ),
                         });
                 },
-                [close, getDisplayName, primaryColor, servers, show, translate]
+                [close, getDisplayName, getOptionId, primaryColor, servers, show, translate]
         );
 
         return { openCustomerConfigModal, closeCustomerConfigModal: close };

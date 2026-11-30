@@ -1,7 +1,7 @@
 import { DatabaseTypes } from 'repo-depkit-common';
 import { getCustomerConfig, type CustomerConfig } from '@/config';
 
-type TenantFilterQuery = { filter?: Record<string, any> | null };
+type TenantFilterQuery = { filter?: Record<string, any> | null; [key: string]: unknown };
 
 type AppAppearanceFields = Pick<DatabaseTypes.AppAppearances, 'project_name' | 'project_descriptor' | 'project_logo' | 'project_color' | 'public_foreground' | 'public_background' | 'public_favicon' | 'public_note'>;
 

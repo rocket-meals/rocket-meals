@@ -386,10 +386,11 @@ const Settings = () => {
 
         const openServerSheet = useCallback(() => {
                 openCustomerConfigModal({
-                        selectedServer: customerServerUrl,
+                        // Same key as the options of the modal (customer, not server url: tenants share servers)
+                        selectedServer: getCustomerEnumForConfig(customerConfig) ?? customerServerUrl,
                         onSelect: handleSelectServer,
                 });
-        }, [customerServerUrl, handleSelectServer, openCustomerConfigModal]);
+        }, [customerConfig, customerServerUrl, handleSelectServer, openCustomerConfigModal]);
 
         const toggleWebpForAssets = () => {
                 dispatch({
