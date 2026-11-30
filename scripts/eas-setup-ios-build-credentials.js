@@ -191,7 +191,10 @@ async function enableCapabilityAsync(bundleIdId, operation) {
 }
 
 async function disableCapabilityAsync(bundleIdId, operation) {
-	const listing = await ascRequestAsync('GET', `/v1/bundleIds/${bundleIdId}/bundleIdCapabilities?limit=200`);
+	// No query parameters here: this relationship endpoint rejects `limit` with
+	// 400 PARAMETER_ERROR.ILLEGAL. A bundle id only has a handful of
+	// capabilities, so the default page already contains all of them.
+	const listing = await ascRequestAsync('GET', `/v1/bundleIds/${bundleIdId}/bundleIdCapabilities`);
 	const existing = listing?.data?.find((capability) => capability.attributes?.capabilityType === operation.capabilityType);
 	if (!existing) {
 		console.log(`[capability-sync] ${operation.capabilityType} already disabled`);
