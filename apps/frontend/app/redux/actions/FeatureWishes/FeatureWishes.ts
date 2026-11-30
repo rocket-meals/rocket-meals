@@ -35,6 +35,16 @@ export class FeatureWishesHelper extends CollectionHelper<FeatureWish> {
 		});
 	}
 
+	/** How many wishes are published, so readable and likeable for everyone. */
+	async fetchPublishedCount(): Promise<number> {
+		const result: any = await this.aggregateItems({
+			aggregate: { count: '*' },
+			query: { filter: { status: { _eq: FeatureWishStatus.PUBLISHED } } },
+		});
+		const count = result?.[0]?.count;
+		return typeof count === 'number' ? count : Number.parseInt(count, 10) || 0;
+	}
+
 	async fetchByIds(ids: string[]): Promise<FeatureWish[]> {
 		if (ids.length === 0) {
 			return [];

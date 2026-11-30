@@ -329,12 +329,14 @@ export function getVersionPatch() {
         //      square crop around the focal point set in the module, popup loads 1024 px
         // 197: security: map only accepts messages of the app, marker colors and labels escaped,
         //      login no longer logs the user
-        // 198: new web-only tenant Darmstadt, every tenant can also be served from the central
+        // 198: food comments as timeline with date (new comment on top, edit and delete entries)
+        // 199: first comment on a food without feedback is saved again (creates the feedback first)
+        // 200: new web-only tenant Darmstadt, every tenant can also be served from the central
         //      repository under /rocket-meals/<tenant> (EXPO_PUBLIC_WEB_TENANT_SUBPATH)
-        // 199: web login of a tenant under /rocket-meals/<tenant> redirects to its own login page
-        // 200: switching the tenant (backend server) on the web jumps to the same page of the
+        // 201: web login of a tenant under /rocket-meals/<tenant> redirects to its own login page
+        // 202: switching the tenant (backend server) on the web jumps to the same page of the
         //      other tenant (/rocket-meals/<tenant>/...), logo fallbacks follow the selected tenant
-        return 200;
+        return 202;
 }
 
 export function getVersionInternalForAppsettingsScreen() {
