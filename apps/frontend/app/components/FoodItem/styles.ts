@@ -80,6 +80,7 @@ export default StyleSheet.create({
         },
 	foodName: {
 		fontSize: 16,
+		lineHeight: 21,
 		fontFamily: 'Poppins_400Regular',
 		textAlign: 'center',
 	},
