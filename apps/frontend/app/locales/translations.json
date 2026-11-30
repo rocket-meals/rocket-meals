@@ -4250,14 +4250,14 @@
     "zh": "管理登录"
   },
   "sign_in_as_guest": {
-    "de": "Anmelden als: Gast",
-    "en": "Sign in as: Guest",
-    "ar": "تسجيل الدخول كـ: ضيف",
-    "es": "Iniciar sesión como: Invitado",
-    "fr": "Se connecter en tant que : Invité",
-    "ru": "Войти как: Гость",
-    "tr": "Giriş yap: Misafir",
-    "zh": "登录身份：访客"
+    "de": "Weiter als: Gast",
+    "en": "Continue as: Guest",
+    "ar": "المتابعة كـ: ضيف",
+    "es": "Continuar como: Invitado",
+    "fr": "Continuer en tant que : Invité",
+    "ru": "Продолжить как: Гость",
+    "tr": "Devam et: Misafir",
+    "zh": "继续身份：访客"
   },
   "guest_account": {
     "de": "Gast-Account",
@@ -4380,14 +4380,14 @@
     "zh": "评分与账户绑定，用于防止滥用并在设备间同步。"
   },
   "sign_in_with": {
-    "de": "Anmelden mit",
-    "en": "Sign in with",
-    "ar": "تسجيل الدخول مع",
-    "es": "Iniciar sesión con",
-    "fr": "Se connecter avec",
-    "ru": "Войти с помощью",
-    "tr": "İle giriş yap",
-    "zh": "使用登录"
+    "de": "Weiter mit",
+    "en": "Continue with",
+    "ar": "المتابعة باستخدام",
+    "es": "Continuar con",
+    "fr": "Continuer avec",
+    "ru": "Продолжить с",
+    "tr": "Devam et",
+    "zh": "继续使用"
   },
   "canteens": {
     "de": "Mensen",
