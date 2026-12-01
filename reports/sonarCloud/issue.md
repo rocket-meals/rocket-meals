@@ -5,10 +5,10 @@
 | Category | Total Issues | Shown |
 |----------|-------------|-------|
 | 🔒 Security | 11 | 11 |
-| 🐛 Reliability | 41 | 39 |
-| 🔧 Maintainability | 64 | 0 |
+| 🐛 Reliability | 42 | 39 |
+| 🔧 Maintainability | 67 | 0 |
 
-**Total issues:** 116 (showing top 50 prioritized by: Security > Reliability > Maintainability)
+**Total issues:** 120 (showing top 50 prioritized by: Security > Reliability > Maintainability)
 
 ---
 
@@ -58,11 +58,15 @@
   apps/scripts/store-screenshots-load.ts:55
   https://github.com/rocket-meals/rocket-meals/blob/master/apps/scripts/store-screenshots-load.ts#L55
 
-## 🐛 Reliability (39/41)
+## 🐛 Reliability (39/42)
 
 - **Review this async function: it has no await expression.**
   apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/food-feedback-comment-history-hook/index.ts:24
   https://github.com/rocket-meals/rocket-meals/blob/master/apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/food-feedback-comment-history-hook/index.ts#L24
+
+- **Prefer `String.fromCodePoint()` over `String.fromCharCode()`.**
+  apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/rocket-meals-module/FeatureWishSummaryHelper.ts:112
+  https://github.com/rocket-meals/rocket-meals/blob/master/apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/rocket-meals-module/FeatureWishSummaryHelper.ts#L112
 
 - **Provide a compare function that depends on "String.localeCompare", to reliably sort elements alphabetically.**
   apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/UniversityAffiliationHelper.ts:80
@@ -89,8 +93,8 @@
   https://github.com/rocket-meals/rocket-meals/blob/master/apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/rocket-meals-module/feature-wishes/feature-wish-page.vue#L249
 
 - **Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.**
-  apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/rocket-meals-module/feature-wishes/feature-wishes-page.vue:209
-  https://github.com/rocket-meals/rocket-meals/blob/master/apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/rocket-meals-module/feature-wishes/feature-wishes-page.vue#L209
+  apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/rocket-meals-module/feature-wishes/feature-wishes-page.vue:249
+  https://github.com/rocket-meals/rocket-meals/blob/master/apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/rocket-meals-module/feature-wishes/feature-wishes-page.vue#L249
 
 - **Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.**
   apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/rocket-meals-module/food-feedbacks/food-feedback-chat-page.vue:327
@@ -211,8 +215,4 @@
 - **Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.**
   packages/common/src/MarkdownSectionHelper.ts:71
   https://github.com/rocket-meals/rocket-meals/blob/master/packages/common/src/MarkdownSectionHelper.ts#L71
-
-- **Use '[[' instead of '[' for conditional tests. The '[[' construct is safer and more feature-rich.**
-  scripts/eas-ios-credentials.sh:24
-  https://github.com/rocket-meals/rocket-meals/blob/master/scripts/eas-ios-credentials.sh#L24
 
