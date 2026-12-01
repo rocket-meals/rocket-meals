@@ -172,3 +172,12 @@ describe('DirectusOpenAiCompatibleClient', () => {
     10 * 60 * 1000
   );
 });
+
+describe('FeatureWishModeration.toCarriedOut', () => {
+  it('turns the suggestions of the AI into the decisions themselves', () => {
+    const note = 'KI: passt';
+    expect(FeatureWishModeration.toCarriedOut({ id: 'a', status: FeatureWishStatus.AI_SUGGESTS_PUBLISH, related_to: null, moderation_note_intern: note })).toEqual({ id: 'a', status: FeatureWishStatus.PUBLISHED, related_to: null, moderation_note_intern: note });
+    expect(FeatureWishModeration.toCarriedOut({ id: 'b', status: FeatureWishStatus.AI_SUGGESTS_DECLINE, related_to: null, moderation_note_intern: note })).toEqual({ id: 'b', status: FeatureWishStatus.ARCHIVED, related_to: null, moderation_note_intern: note });
+    expect(FeatureWishModeration.toCarriedOut({ id: 'c', status: FeatureWishStatus.AI_SUGGESTS_MERGE, related_to: 'original', moderation_note_intern: note })).toEqual({ id: 'c', status: FeatureWishStatus.MERGED, related_to: 'original', moderation_note_intern: note });
+  });
+});

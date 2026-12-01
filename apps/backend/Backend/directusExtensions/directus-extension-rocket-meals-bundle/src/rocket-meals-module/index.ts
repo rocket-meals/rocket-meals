@@ -7,6 +7,7 @@ import AppFeedbacksPage from './app-feedbacks/app-feedbacks-page.vue';
 import AppFeedbackChatPage from './app-feedbacks/app-feedback-chat-page.vue';
 import FeatureWishesPage from './feature-wishes/feature-wishes-page.vue';
 import FeatureWishPage from './feature-wishes/feature-wish-page.vue';
+import FeatureWishSummaryPage from './feature-wishes/feature-wish-summary-page.vue';
 import McpInstructionPage from './mcp-instruction/mcp-instruction-page.vue';
 import LivePulsePage from './live-pulse/live-pulse-page.vue';
 import FriendshipNetworkPage from './friendship-network/friendship-network-page.vue';
@@ -58,6 +59,10 @@ export default defineModule({
     {
       path: RocketMealsModulePages.FEATURE_WISHES.path,
       component: FeatureWishesPage,
+    },
+    {
+      path: `${RocketMealsModulePages.FEATURE_WISHES.path}/${RocketMealsModulePages.FEATURE_WISH_SUMMARY_SEGMENT}`,
+      component: FeatureWishSummaryPage,
     },
     {
       path: `${RocketMealsModulePages.FEATURE_WISHES.path}/:wishId`,
