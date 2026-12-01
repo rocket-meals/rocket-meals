@@ -20,8 +20,17 @@ import { AppExtensionLanguageHelper } from '../app-extensions/AppExtensionLangua
 import { BackendTranslationKeys } from '../translations/BackendTranslationKeys';
 import { ChatQueryHelper } from './ChatQueryHelper';
 import { FeatureWishModuleHelper, type FeatureWishListItem } from './FeatureWishModuleHelper';
+import { ModuleDeleteActions, type ModuleDeleteApiClient, type ModuleDeletableItem } from './ModuleDeleteActions';
 import { ProfileDetailsHelper } from './ProfileDetailsHelper';
 import { SupportChatActions, type SupportChatApiClient } from './SupportChatActions';
+
+/** Reads rows of the collection, the part of the Directus app's axios instance needed to delete everything. */
+export type FeatureWishReadApiClient = {
+  get: (url: string, config?: { params?: Record<string, unknown> }) => Promise<{ data?: any }>;
+};
+
+/** Every row of the collection (wishes, duplicates and likes) with its chat. */
+export type FeatureWishRow = ModuleDeletableItem & { status?: string | null };
 
 /** Which wishes were updated and which failed. */
 export type FeatureWishUpdateResult = { updatedIds: string[]; failedIds: string[] };
@@ -137,5 +146,28 @@ export class FeatureWishModuleActions {
   /** The wish as the author wrote it, so both sides see what the chat is about. */
   static getChatInitialMessage(wish: Pick<FeatureWishListItem, 'title' | 'description'>): string {
     return [FeatureWishModuleHelper.getTitle(wish), FeatureWishModuleHelper.getDescription(wish)].filter(part => !!part).join('\n\n');
+  }
+
+  /** Every row of the collection: wishes, duplicates and likes, each with its chat. */
+  static async loadAllRows(api: FeatureWishReadApiClient): Promise<FeatureWishRow[]> {
+    const response = await api.get(FeatureWishModuleHelper.FEATURE_WISHES_ENDPOINT, { params: { fields: 'id,status,chat', limit: -1 } });
+    return (response.data?.data ?? []) as FeatureWishRow[];
+  }
+
+  /** How many of the rows are wishes (duplicates included), not likes. */
+  static countWishes(rows: readonly FeatureWishRow[]): number {
+    return rows.filter(row => row.status !== FeatureWishStatus.LIKE).length;
+  }
+
+  /**
+   * Deletes the whole collection, e.g. to start again: wishes, duplicates and likes in one request,
+   * then the chats with the authors. Throws when the rows could not be deleted.
+   */
+  static async deleteAll(api: FeatureWishReadApiClient & ModuleDeleteApiClient, rows: readonly FeatureWishRow[]): Promise<number> {
+    const result = await ModuleDeleteActions.deleteItems(api, FeatureWishModuleHelper.FEATURE_WISHES_ENDPOINT, rows);
+    if (result.failedIds.length > 0) {
+      throw new Error(`could not delete ${result.failedIds.length} feature wishes`);
+    }
+    return result.deletedIds.length;
   }
 }

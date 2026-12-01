@@ -1,4 +1,4 @@
-import { FeatureWishStatus, type FeatureWishSummary } from 'repo-depkit-common';
+import { FeatureWishHelper, FeatureWishStatus, type FeatureWishSummary } from 'repo-depkit-common';
 
 export type ModerationCandidate = FeatureWishSummary;
 export type PublishedWish = { id: string; title: string };
@@ -9,12 +9,17 @@ export enum ModerationSuggestion {
   MERGE = 'merge',
 }
 
-/** What the backend writes for one wish after the AI answered. Never more than a suggestion. */
+/** What the backend writes for one wish after the AI answered, as a suggestion (mode `suggest`). */
 export type ModerationUpdate = {
   id: string;
   status: FeatureWishStatus.AI_SUGGESTS_PUBLISH | FeatureWishStatus.AI_SUGGESTS_DECLINE | FeatureWishStatus.AI_SUGGESTS_MERGE;
   related_to: string | null;
   moderation_note_intern: string;
+};
+
+/** The same decision carried out right away (mode `automatic`): published, archived or merged. */
+export type CarriedOutModerationUpdate = Omit<ModerationUpdate, 'status'> & {
+  status: FeatureWishStatus.PUBLISHED | FeatureWishStatus.ARCHIVED | FeatureWishStatus.MERGED;
 };
 
 export type ModerationParseResult = { updates: ModerationUpdate[]; ignored: string[] };
@@ -60,6 +65,15 @@ export class FeatureWishModeration {
   }
 
   /**
+   * Turns a suggestion into the decision itself: publish is published, decline is archived, merge
+   * is merged into the original in `related_to` (it then counts as a like of the original).
+   */
+  static toCarriedOut(update: ModerationUpdate): CarriedOutModerationUpdate {
+    const status = FeatureWishHelper.getStatusForAcceptedSuggestion(update.status)!;
+    return { ...update, status, related_to: status === FeatureWishStatus.MERGED ? update.related_to : null };
+  }
+
+  /**
    * Checks the answer of the AI strictly. Only decisions for wishes that were sent, with a known
    * suggestion and, for a merge, a published original, become updates. Everything else is ignored
    * and the wish stays in `draft` for the next run.
@@ -85,12 +99,7 @@ export class FeatureWishModeration {
   }
 
   /** Turns one decision of the AI into an update, or names the reason why it is ignored. */
-  private static checkDecision(
-    decision: any,
-    candidateIds: Set<string>,
-    publishedIds: Set<string>,
-    handled: Set<string>
-  ): { update: ModerationUpdate } | { ignored: string } {
+  private static checkDecision(decision: any, candidateIds: Set<string>, publishedIds: Set<string>, handled: Set<string>): { update: ModerationUpdate } | { ignored: string } {
     const id = typeof decision?.id === 'string' ? decision.id : null;
     if (!id || !candidateIds.has(id) || handled.has(id)) {
       return { ignored: `unknown or repeated id: ${String(decision?.id)}` };

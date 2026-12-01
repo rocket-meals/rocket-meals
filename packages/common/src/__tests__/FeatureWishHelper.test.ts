@@ -1,4 +1,4 @@
-import { FeatureWishCreateError, FeatureWishesMode, FeatureWishHelper, FeatureWishStatus } from '../FeatureWishHelper';
+import { FeatureWishCreateError, FeatureWishesAiMode, FeatureWishesMode, FeatureWishHelper, FeatureWishStatus } from '../FeatureWishHelper';
 
 describe('FeatureWishHelper.buildCreatePayload', () => {
   it('turns a request with related_to into a like without text', () => {
@@ -41,14 +41,7 @@ describe('FeatureWishHelper.buildCreatePayload', () => {
 
 describe('FeatureWishHelper.countLikesByWishId', () => {
   it('counts merged and like rows per target and ignores the rest', () => {
-    const counts = FeatureWishHelper.countLikesByWishId([
-      { status: FeatureWishStatus.LIKE, related_to: 'a' },
-      { status: FeatureWishStatus.MERGED, related_to: { id: 'a' } },
-      { status: FeatureWishStatus.LIKE, related_to: 'b' },
-      { status: FeatureWishStatus.AI_SUGGESTS_MERGE, related_to: 'b' },
-      { status: FeatureWishStatus.LIKE, related_to: null },
-      { status: FeatureWishStatus.PUBLISHED },
-    ]);
+    const counts = FeatureWishHelper.countLikesByWishId([{ status: FeatureWishStatus.LIKE, related_to: 'a' }, { status: FeatureWishStatus.MERGED, related_to: { id: 'a' } }, { status: FeatureWishStatus.LIKE, related_to: 'b' }, { status: FeatureWishStatus.AI_SUGGESTS_MERGE, related_to: 'b' }, { status: FeatureWishStatus.LIKE, related_to: null }, { status: FeatureWishStatus.PUBLISHED }]);
     expect(counts).toEqual({ a: 2, b: 1 });
   });
 });
@@ -142,8 +135,24 @@ describe('FeatureWishHelper likes of the author', () => {
 
 describe('FeatureWishHelper.mayAppUserDelete', () => {
   it('lets a signed in user delete only rows of the own profile', () => {
-    expect(FeatureWishHelper.mayAppUserDelete([{ status: 'published', profile: 'p1' }, { status: 'like', profile: { id: 'p1' } }], 'p1')).toBe(true);
-    expect(FeatureWishHelper.mayAppUserDelete([{ status: 'draft', profile: 'p1' }, { status: 'draft', profile: 'p2' }], 'p1')).toBe(false);
+    expect(
+      FeatureWishHelper.mayAppUserDelete(
+        [
+          { status: 'published', profile: 'p1' },
+          { status: 'like', profile: { id: 'p1' } },
+        ],
+        'p1'
+      )
+    ).toBe(true);
+    expect(
+      FeatureWishHelper.mayAppUserDelete(
+        [
+          { status: 'draft', profile: 'p1' },
+          { status: 'draft', profile: 'p2' },
+        ],
+        'p1'
+      )
+    ).toBe(false);
   });
 
   it('lets anonymous users delete only rows without profile that are not public', () => {
@@ -176,5 +185,22 @@ describe('FeatureWishHelper modes', () => {
     expect(FeatureWishHelper.isEnabled(mode)).toBe(enabled);
     expect(FeatureWishHelper.maySubmit(mode)).toBe(submit);
     expect(FeatureWishHelper.mayVote(mode)).toBe(vote);
+  });
+});
+
+describe('FeatureWishHelper AI mode', () => {
+  it('defaults to automatic for unknown or missing values', () => {
+    expect(FeatureWishHelper.getAiMode(null)).toBe(FeatureWishesAiMode.AUTOMATIC);
+    expect(FeatureWishHelper.getAiMode({ feature_wishes_ai_mode: null })).toBe(FeatureWishesAiMode.AUTOMATIC);
+    expect(FeatureWishHelper.getAiMode({ feature_wishes_ai_mode: 'something' })).toBe(FeatureWishesAiMode.AUTOMATIC);
+    expect(FeatureWishHelper.getAiMode({ feature_wishes_ai_mode: 'suggest' })).toBe(FeatureWishesAiMode.SUGGEST);
+    expect(FeatureWishHelper.getAiMode({ feature_wishes_ai_mode: 'disabled' })).toBe(FeatureWishesAiMode.DISABLED);
+  });
+
+  it('maps a suggestion of the AI to the status that carries it out', () => {
+    expect(FeatureWishHelper.getStatusForAcceptedSuggestion(FeatureWishStatus.AI_SUGGESTS_PUBLISH)).toBe(FeatureWishStatus.PUBLISHED);
+    expect(FeatureWishHelper.getStatusForAcceptedSuggestion(FeatureWishStatus.AI_SUGGESTS_DECLINE)).toBe(FeatureWishStatus.ARCHIVED);
+    expect(FeatureWishHelper.getStatusForAcceptedSuggestion(FeatureWishStatus.AI_SUGGESTS_MERGE)).toBe(FeatureWishStatus.MERGED);
+    expect(FeatureWishHelper.getStatusForAcceptedSuggestion(FeatureWishStatus.DRAFT)).toBeNull();
   });
 });

@@ -2,17 +2,25 @@
  * feature-wishes-daily-workflow – every evening at 20:00 (runs are logged in `workflows_runs`, the
  * workflow can be switched off in `workflows`).
  *
- * 1. AI review: wishes in `draft` go to the OpenAI-compatible provider of the Directus settings
- *    (Settings → AI) together with the published wishes. Its answer only ever becomes a suggestion
- *    (`ai_suggests_publish`, `ai_suggests_decline`, `ai_suggests_merge` with `related_to`), a human
- *    decides. Without a configured provider this step is skipped.
- * 2. Mail to support with everything that waits for a decision and the likes that changed since the
- *    last report. No mail when nothing changed since the last mail: the wishes in review (id,
- *    status, note) are compared by a hash stored as `result_hash` of the last successful run.
- * 3. `likes_amount_last_checked` is set to the current `likes_amount`, so the next mail only shows
- *    what changed since this one.
+ * What happens depends on `app_settings.feature_wishes_ai_mode` (see `FeatureWishesAiMode`):
+ *
+ * - `automatic` (default): wishes in `draft` go to the OpenAI-compatible provider of the Directus
+ *   settings (Settings → AI) together with the published wishes, and what the AI recommends is done
+ *   right away: publish, archive (decline) or merge into the published original (the duplicate then
+ *   counts as a like of the original). Suggestions left over from the mode `suggest` are carried out
+ *   as well. No mail is sent, the result is in the module `Rocket Meals`.
+ * - `suggest`: the answer of the AI only becomes a suggestion (`ai_suggests_publish`,
+ *   `ai_suggests_decline`, `ai_suggests_merge` with `related_to`), a human decides. Then a mail goes
+ *   to support with everything that waits for a decision and the likes that changed since the last
+ *   report. No mail when nothing changed since the last mail: the wishes in review (id, status, note)
+ *   are compared by a hash stored as `result_hash` of the last successful run.
+ *   `likes_amount_last_checked` is set to the current `likes_amount`, so the next mail only shows what
+ *   changed since this one.
+ * - `disabled`: no AI review, only the mail of `suggest`.
+ *
+ * Without a configured provider the AI review is skipped.
  */
-import { CollectionNames, CronHelper, DatabaseTypes, FeatureWishHelper, FeatureWishStatus, MailAdresses } from 'repo-depkit-common';
+import { CollectionNames, CronHelper, DatabaseTypes, FeatureWishesAiMode, FeatureWishHelper, FeatureWishStatus, MailAdresses } from 'repo-depkit-common';
 import { MyDefineHook } from '../helpers/MyDefineHook';
 import { MyDatabaseHelper } from '../helpers/MyDatabaseHelper';
 import { ItemsServiceHelper } from '../helpers/ItemsServiceHelper';
@@ -50,14 +58,30 @@ class FeatureWishesDailyWorkflow extends SingleWorkflowRun {
     const runNotes: string[] = [];
     let failed = false;
     let resultHash: WorkflowResultHash | null = null;
+    const aiMode = FeatureWishHelper.getAiMode(await myDatabaseHelper.getAppSettingsHelper().getAppSettings());
+    await context.logger.appendLog(`AI mode: ${aiMode}`);
 
     try {
-      runNotes.push(await this.reviewWithAi(context, helper));
+      if (aiMode === FeatureWishesAiMode.DISABLED) {
+        await context.logger.appendLog('AI review switched off in the app settings (feature_wishes_ai_mode)');
+        runNotes.push('KI-Prüfung ist in den App-Einstellungen ausgeschaltet.');
+      } else {
+        if (aiMode === FeatureWishesAiMode.AUTOMATIC) {
+          await this.carryOutOpenSuggestions(context, helper);
+        }
+        runNotes.push(await this.reviewWithAi(context, helper, aiMode));
+      }
     } catch (error) {
       failed = true;
       const message = 'KI-Prüfung fehlgeschlagen: ' + (error instanceof Error ? error.message : String(error));
       runNotes.push(message);
       await context.logger.appendLog(message);
+    }
+
+    if (aiMode === FeatureWishesAiMode.AUTOMATIC) {
+      // Everything the AI recommended is done already, there is nothing to decide and no mail to send.
+      await context.logger.appendLog('AI mode automatic: no mail');
+      return context.logger.getFinalLogWithStateAndParams({ state: failed ? WORKFLOW_RUN_STATE.FAILED : WORKFLOW_RUN_STATE.SUCCESS });
     }
 
     try {
@@ -109,8 +133,12 @@ class FeatureWishesDailyWorkflow extends SingleWorkflowRun {
     });
   }
 
-  /** Lets the AI suggest a decision for the wishes in `draft`. Returns a line for the mail. */
-  private async reviewWithAi(context: WorkflowRunContext, helper: ItemsServiceHelper<FeatureWish>): Promise<string> {
+  /**
+   * Lets the AI decide on the wishes in `draft`. In the mode `suggest` the decision is saved as a
+   * suggestion, in the mode `automatic` it is carried out. Returns a line for the mail.
+   */
+  private async reviewWithAi(context: WorkflowRunContext, helper: ItemsServiceHelper<FeatureWish>, aiMode: FeatureWishesAiMode): Promise<string> {
+    const automatic = aiMode === FeatureWishesAiMode.AUTOMATIC;
     const client = await DirectusOpenAiCompatibleClient.fromDirectusSettings(context.myDatabaseHelper.apiContext);
     if (!client) {
       await context.logger.appendLog('No OpenAI-compatible provider in the Directus settings (Settings → AI), AI review skipped');
@@ -144,14 +172,40 @@ class FeatureWishesDailyWorkflow extends SingleWorkflowRun {
 
     const result = FeatureWishModeration.parseDecisions(answer, new Set(candidates.map(wish => wish.id)), new Set(published.map(wish => wish.id)));
     for (const update of result.updates) {
-      await helper.updateOne(update.id, { status: update.status, related_to: update.related_to, moderation_note_intern: update.moderation_note_intern }); // NOSONAR S9382 - sequential on purpose: one DB update per AI suggestion, bounded DB load
+      await helper.updateOne(update.id, automatic ? FeatureWishModeration.toCarriedOut(update) : update); // NOSONAR S9382 - sequential on purpose: one DB update per AI decision, bounded DB load
     }
     for (const reason of result.ignored) {
       await context.logger.appendLog('Ignored part of the AI answer: ' + reason); // NOSONAR S9382 - sequential on purpose: log lines are appended in order
     }
-    await context.logger.appendLog(`AI suggestions saved: ${result.updates.length}, ignored: ${result.ignored.length}`);
+    await context.logger.appendLog(`AI decisions ${automatic ? 'carried out' : 'saved as suggestions'}: ${result.updates.length}, ignored: ${result.ignored.length}`);
     const unanswered = candidates.length - result.updates.length;
-    return `KI-Prüfung: ${result.updates.length} Vorschläge gespeichert` + (unanswered > 0 ? `, ${unanswered} bleiben ungeprüft für den nächsten Lauf.` : '.');
+    return `KI-Prüfung: ${result.updates.length} ${automatic ? 'Entscheidungen umgesetzt' : 'Vorschläge gespeichert'}` + (unanswered > 0 ? `, ${unanswered} bleiben ungeprüft für den nächsten Lauf.` : '.');
+  }
+
+  /**
+   * Mode `automatic`: carries out the suggestions that still wait for a human (left over from the mode
+   * `suggest`). A merge without original stays as it is. Returns how many were carried out.
+   */
+  private async carryOutOpenSuggestions(context: WorkflowRunContext, helper: ItemsServiceHelper<FeatureWish>): Promise<number> {
+    const open = (await helper.readByQuery({
+      filter: { status: { _in: [FeatureWishStatus.AI_SUGGESTS_PUBLISH, FeatureWishStatus.AI_SUGGESTS_DECLINE, FeatureWishStatus.AI_SUGGESTS_MERGE] } } as any,
+      fields: ['id', 'status', 'related_to'],
+      limit: -1,
+    })) as FeatureWish[];
+    let carriedOut = 0;
+    for (const wish of open) {
+      const status = FeatureWishHelper.getStatusForAcceptedSuggestion(wish.status);
+      const relatedTo = FeatureWishHelper.getRelatedToId(wish);
+      if (!status || (status === FeatureWishStatus.MERGED && !relatedTo)) {
+        continue;
+      }
+      await helper.updateOne(wish.id, { status, related_to: status === FeatureWishStatus.MERGED ? relatedTo : null }); // NOSONAR S9382 - sequential on purpose: one DB update per wish, bounded DB load
+      carriedOut++;
+    }
+    if (open.length > 0) {
+      await context.logger.appendLog(`Open AI suggestions carried out: ${carriedOut} of ${open.length}`);
+    }
+    return carriedOut;
   }
 }
 

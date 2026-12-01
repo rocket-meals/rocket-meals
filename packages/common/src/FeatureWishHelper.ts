@@ -80,6 +80,19 @@ export enum FeatureWishesMode {
   SUBMIT_ONLY = 'submit_only',
 }
 
+/**
+ * What the AI may do with new wishes, set in `app_settings.feature_wishes_ai_mode` (a dropdown in
+ * Directus). Unknown or empty values count as {@link FeatureWishesAiMode.AUTOMATIC}, the default.
+ */
+export enum FeatureWishesAiMode {
+  /** No AI review at all, a human decides every wish. */
+  DISABLED = 'disabled',
+  /** The AI only suggests (`ai_suggests_*`), a human decides, a daily mail lists what waits. */
+  SUGGEST = 'suggest',
+  /** What the AI recommends is done right away: publish, archive or merge into the original. No mail. */
+  AUTOMATIC = 'automatic',
+}
+
 export type FeatureWishCreateResult = { ok: true; isLike: boolean; payload: FeatureWishCreatePayload } | { ok: false; error: FeatureWishCreateError };
 
 export class FeatureWishHelper {
@@ -100,27 +113,38 @@ export class FeatureWishHelper {
   static readonly COUNTING_STATUSES: string[] = [FeatureWishStatus.MERGED, FeatureWishStatus.LIKE];
 
   /** Statuses in which the author may edit title and description. A published wish goes back to review. */
-  static readonly EDITABLE_STATUSES: string[] = [
-    FeatureWishStatus.PUBLISHED,
-    FeatureWishStatus.DRAFT,
-    FeatureWishStatus.AI_SUGGESTS_PUBLISH,
-    FeatureWishStatus.AI_SUGGESTS_DECLINE,
-    FeatureWishStatus.AI_SUGGESTS_MERGE,
-    FeatureWishStatus.ARCHIVED,
-  ];
+  static readonly EDITABLE_STATUSES: string[] = [FeatureWishStatus.PUBLISHED, FeatureWishStatus.DRAFT, FeatureWishStatus.AI_SUGGESTS_PUBLISH, FeatureWishStatus.AI_SUGGESTS_DECLINE, FeatureWishStatus.AI_SUGGESTS_MERGE, FeatureWishStatus.ARCHIVED];
 
   /** Statuses that are still waiting for a decision of a human. */
-  static readonly IN_REVIEW_STATUSES: string[] = [
-    FeatureWishStatus.DRAFT,
-    FeatureWishStatus.AI_SUGGESTS_PUBLISH,
-    FeatureWishStatus.AI_SUGGESTS_DECLINE,
-    FeatureWishStatus.AI_SUGGESTS_MERGE,
-  ];
+  static readonly IN_REVIEW_STATUSES: string[] = [FeatureWishStatus.DRAFT, FeatureWishStatus.AI_SUGGESTS_PUBLISH, FeatureWishStatus.AI_SUGGESTS_DECLINE, FeatureWishStatus.AI_SUGGESTS_MERGE];
 
   /** The mode of the app settings; anything unknown or missing is {@link FeatureWishesMode.DISABLED}. */
   static getMode(appSettings: { feature_wishes_mode?: string | null } | null | undefined): FeatureWishesMode {
     const value = appSettings?.feature_wishes_mode;
     return Object.values(FeatureWishesMode).includes(value as FeatureWishesMode) ? (value as FeatureWishesMode) : FeatureWishesMode.DISABLED;
+  }
+
+  /** The AI mode of the app settings; anything unknown or missing is {@link FeatureWishesAiMode.AUTOMATIC}. */
+  static getAiMode(appSettings: { feature_wishes_ai_mode?: string | null } | null | undefined): FeatureWishesAiMode {
+    const value = appSettings?.feature_wishes_ai_mode;
+    return Object.values(FeatureWishesAiMode).includes(value as FeatureWishesAiMode) ? (value as FeatureWishesAiMode) : FeatureWishesAiMode.AUTOMATIC;
+  }
+
+  /**
+   * The status a wish gets when the suggestion of the AI is carried out: publish stays publish,
+   * decline becomes archived, merge becomes merged. Null for every other status.
+   */
+  static getStatusForAcceptedSuggestion(status: string | null | undefined): FeatureWishStatus.PUBLISHED | FeatureWishStatus.ARCHIVED | FeatureWishStatus.MERGED | null {
+    switch (status) {
+      case FeatureWishStatus.AI_SUGGESTS_PUBLISH:
+        return FeatureWishStatus.PUBLISHED;
+      case FeatureWishStatus.AI_SUGGESTS_DECLINE:
+        return FeatureWishStatus.ARCHIVED;
+      case FeatureWishStatus.AI_SUGGESTS_MERGE:
+        return FeatureWishStatus.MERGED;
+      default:
+        return null;
+    }
   }
 
   /** Whether feature wishes show up in the app at all. */

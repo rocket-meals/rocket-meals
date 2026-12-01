@@ -85,6 +85,9 @@ export class RocketMealsModulePages {
     descriptionKey: BackendTranslationKeys.rocket_meals_module_communication_description,
   };
 
+  /** Sub path of the feature wishes: the published wishes ranked by likes, with exports. */
+  public static readonly FEATURE_WISH_SUMMARY_SEGMENT = 'summary';
+
   /** Sub path of the communication page that writes a new news. */
   public static readonly NEW_ITEM_SEGMENT = 'new';
 

@@ -7,6 +7,10 @@
  * wish (`feature-wish-page.vue`) with the notes, the progress and the chat with the author. Likes
  * are rows of the same collection but never show up here.
  *
+ * The button "Zusammenfassung" leads to the published wishes ranked by likes with exports
+ * (`feature-wish-summary-page.vue`). "Alle Feature-Wünsche löschen" empties the whole collection
+ * (wishes, duplicates, likes and their chats) after a confirmation, e.g. to start again.
+ *
  * On top sits the tile of the workflow that lets the AI sort the new wishes
  * (`FeatureWishModuleHelper.AI_REVIEW_WORKFLOW_ID`), to start it right here. Without a configured AI
  * it is greyed out with a hint where to configure it. People who may not read workflows do not see it.
@@ -16,7 +20,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { FeatureWishStatus, type FeatureWishProgress } from 'repo-depkit-common/src/FeatureWishHelper';
 import { useAppExtensionTranslate } from '../../helpers/app-extensions/useAppExtensionTranslate';
-import { FeatureWishModuleActions, type FeatureWishUpdateResult } from '../../helpers/rocket-meals-module/FeatureWishModuleActions';
+import { FeatureWishModuleActions, type FeatureWishRow, type FeatureWishUpdateResult } from '../../helpers/rocket-meals-module/FeatureWishModuleActions';
 import { FeatureWishListFilter, FeatureWishListSort, FeatureWishModuleHelper, type FeatureWishListItem, type FeatureWishListOptions } from '../../helpers/rocket-meals-module/FeatureWishModuleHelper';
 import { FoodFeedbackChatHelper } from '../../helpers/rocket-meals-module/FoodFeedbackChatHelper';
 import { ModuleDeleteActions } from '../../helpers/rocket-meals-module/ModuleDeleteActions';
@@ -115,6 +119,44 @@ function decide(wishesToUpdate: readonly FeatureWishListItem[], update: (pending
 
 const deleteDialogOpen = ref(false);
 
+function openSummary() {
+  router.push(RocketMealsModulePages.getRoute(page, RocketMealsModulePages.FEATURE_WISH_SUMMARY_SEGMENT));
+}
+
+/** Delete all: the rows are loaded when the dialog opens, so it can say how many wishes go. */
+const deleteAllDialogOpen = ref(false);
+const deleteAllRows = ref<FeatureWishRow[]>([]);
+const deletingAll = ref(false);
+
+async function openDeleteAllDialog() {
+  deletingAll.value = true;
+  try {
+    deleteAllRows.value = await FeatureWishModuleActions.loadAllRows(api);
+    deleteAllDialogOpen.value = true;
+  } catch (error) {
+    console.error('[rocket-meals-module] loading all feature wishes failed', error);
+    notificationsStore.add({ title: translate(BackendTranslationKeys.rocket_meals_module_load_failed), type: 'error' });
+  } finally {
+    deletingAll.value = false;
+  }
+}
+
+async function deleteAll() {
+  deletingAll.value = true;
+  try {
+    await FeatureWishModuleActions.deleteAll(api, deleteAllRows.value);
+    notificationsStore.add({ title: translate(BackendTranslationKeys.rocket_meals_module_feature_wish_delete_all_done) });
+  } catch (error) {
+    console.error('[rocket-meals-module] deleting all feature wishes failed', error);
+    notificationsStore.add({ title: translate(BackendTranslationKeys.rocket_meals_module_delete_failed), type: 'error' });
+  } finally {
+    deletingAll.value = false;
+    deleteAllDialogOpen.value = false;
+    deleteAllRows.value = [];
+    reload();
+  }
+}
+
 /** Deletes the selected items with their chats, after the question in the dialog. */
 async function deleteSelected() {
   await runUpdate(selectedWishes.value, pending => ModuleDeleteActions.deleteItems(api, FeatureWishModuleHelper.FEATURE_WISHES_ENDPOINT, pending), BackendTranslationKeys.rocket_meals_module_delete_failed);
@@ -202,9 +244,7 @@ async function startAiWorkflow() {
   workflowTimer = setTimeout(loadAiWorkflow, WorkflowsPageHelper.REFRESH_WHILE_RUNNING_MS);
 }
 
-watch([activeFilter, progresses, sort, pageSize], () =>
-  ModuleListHelper.storeSettings(settingsStorage, SETTINGS_STORAGE_KEY, { statusFilter: activeFilter.value, progresses: progresses.value, sort: sort.value, pageSize: pageSize.value })
-);
+watch([activeFilter, progresses, sort, pageSize], () => ModuleListHelper.storeSettings(settingsStorage, SETTINGS_STORAGE_KEY, { statusFilter: activeFilter.value, progresses: progresses.value, sort: sort.value, pageSize: pageSize.value }));
 onMounted(() => {
   loadAiWorkflow();
   clockTimer = setInterval(() => {
@@ -244,6 +284,18 @@ onBeforeUnmount(() => {
           <filter-select v-model="sort" :items="sortItems" />
         </div>
       </div>
+
+      <div class="page-actions">
+        <v-button small @click="openSummary">
+          <v-icon name="leaderboard" left small />
+          {{ translate(BackendTranslationKeys.rocket_meals_module_feature_wish_summary) }}
+        </v-button>
+        <v-button small secondary kind="danger" :loading="deletingAll" @click="openDeleteAllDialog">
+          <v-icon name="delete_sweep" left small />
+          {{ translate(BackendTranslationKeys.rocket_meals_module_feature_wish_delete_all) }}
+        </v-button>
+      </div>
+      <delete-confirm-dialog v-model="deleteAllDialogOpen" :count="FeatureWishModuleActions.countWishes(deleteAllRows)" :loading="deletingAll" :text="translate(BackendTranslationKeys.rocket_meals_module_feature_wish_delete_all_confirm, { count: FeatureWishModuleActions.countWishes(deleteAllRows) })" @confirm="deleteAll" />
 
       <list-selection-bar v-if="wishes.length > 0" :selected-count="selectedWishes.length" :all-selected="allSelected" :some-selected="someSelected" @toggle-all="toggleSelectAll">
         <v-button v-if="selectedWithSuggestion.length > 0" small :loading="selectedWithSuggestion.some(isUpdating)" @click="acceptSuggestions(selectedWithSuggestion)">
@@ -329,6 +381,13 @@ onBeforeUnmount(() => {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
+}
+
+.page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: space-between;
 }
 
 .toolbar-item {
