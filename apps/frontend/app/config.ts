@@ -80,7 +80,9 @@ export function getBuildNumber() {
 	//      sitting letterboxed in the middle.
 	// 214: Android builds on the large EAS builder, the default one ran out of
 	//      memory since SDK 58. A fresh number so iOS and Android build again.
-	return 214;
+	// 215: google-services.json (EAS file variable GOOGLE_SERVICES_JSON, Firebase project
+	//      rocket-meals) is now part of the Android build, so Android devices get a push token.
+	return 215;
 }
 
 export function getMajorVersion() {
@@ -384,7 +386,8 @@ export function getVersionPatch() {
         // 240: "Noch keine Reaktion" removed again from the own food feedback cards
         // 241: push status row: bell shows the state, neutral text with a small mark, no red and green
         // 243: push status row is a switch like the other boolean settings
-        return 243;
+        // 244: Android build 215 with Firebase (google-services.json) for push tokens
+        return 244;
 }
 
 export function getVersionInternalForAppsettingsScreen() {
