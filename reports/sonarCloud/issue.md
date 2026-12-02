@@ -197,8 +197,8 @@
   https://github.com/rocket-meals/rocket-meals/blob/master/apps/frontend/app/components/AppPlaybook/FoodFeedbackCommentTimelinePlaybook.tsx#L55
 
 - **Review this async function: it has no await expression.**
-  apps/frontend/app/helper/NotificationHelper.ts:87
-  https://github.com/rocket-meals/rocket-meals/blob/master/apps/frontend/app/helper/NotificationHelper.ts#L87
+  apps/frontend/app/helper/NotificationHelper.ts:89
+  https://github.com/rocket-meals/rocket-meals/blob/master/apps/frontend/app/helper/NotificationHelper.ts#L89
 
 - **Review this async function: it has no await expression.**
   apps/frontend/app/hooks/useUniversityStatusTracking.ts:11

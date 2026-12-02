@@ -51,7 +51,7 @@ Key,Message,Component,Line
 "AaEvT3gd58487nkWXLQ0","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/rocket-meals-module/LivePulseHelper.ts",810
 "AaEvELAX1sx8SGAkwjzX","Replace this union type with a type alias.","rocket-meals_rocket-meals:apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/rocket-meals-module/LivePulseHelper.ts",689
 "AaEuxwbKjYRKOPrCbcLx","Refactor this function to reduce its Cognitive Complexity from 18 to the 15 allowed.","rocket-meals_rocket-meals:apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/feature-wishes-hook/index.ts",76
-"AaEtF6PLQhOcqS1tBB_n","Review this async function: it has no await expression.","rocket-meals_rocket-meals:apps/frontend/app/helper/NotificationHelper.ts",87
+"AaEtF6PLQhOcqS1tBB_n","Review this async function: it has no await expression.","rocket-meals_rocket-meals:apps/frontend/app/helper/NotificationHelper.ts",89
 "AaEv5PHqBIquHGRjEP34","Move function 'setCorsHeaders' to the outer scope.","rocket-meals_rocket-meals:apps/maintenance-server/server.mjs",223
 "AaEv5PHqBIquHGRjEP35","Move function 'sendJson' to the outer scope.","rocket-meals_rocket-meals:apps/maintenance-server/server.mjs",235
 "AaGMPaS1Si3bF6oTNtz3","Add a default case (*) to handle unexpected values.","rocket-meals_rocket-meals:.github/actions/stage-changes/action.yml",48
