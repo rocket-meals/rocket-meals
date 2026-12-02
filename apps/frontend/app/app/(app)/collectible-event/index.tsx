@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { SafeAreaView, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import LoadingIndicator from '@/components/LoadingIndicator/LoadingIndicator';
-import { COLLECTABLE_AT_FIELDS, DatabaseTypes, DateHelper } from 'repo-depkit-common';
+import { COLLECTABLE_AT_FIELDS, CollectibleAt, CollectibleAtType, DatabaseTypes, DateHelper } from 'repo-depkit-common';
 
 import useActiveCollectibleEvent from '@/hooks/useActiveCollectibleEvent';
 import useSetPageTitle from '@/hooks/useSetPageTitle';
@@ -75,13 +75,34 @@ const getGroupPosition = (index: number, length: number): GroupPosition => {
         return 'middle';
 };
 
-const formatCollectibleLabel = (key: string) =>
-        key
-                .replace(/^collectible_at_/, '')
-                .split('_')
-                .filter(Boolean)
-                .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-                .join(' ');
+// Where each collectible is hidden, as a translated hint shown in the progress list.
+const COLLECTIBLE_HINT_TRANSLATION_KEYS: Record<CollectibleAtType, TranslationKeys> = {
+        [CollectibleAt.collectible_at_campus]: TranslationKeys.collectible_event_hint_at_campus,
+        [CollectibleAt.collectible_at_canteen_selection]: TranslationKeys.collectible_event_hint_at_canteen_selection,
+        [CollectibleAt.collectible_at_card_balance]: TranslationKeys.collectible_event_hint_at_card_balance,
+        [CollectibleAt.collectible_at_course_timetable]: TranslationKeys.collectible_event_hint_at_course_timetable,
+        [CollectibleAt.collectible_at_data_access]: TranslationKeys.collectible_event_hint_at_data_access,
+        [CollectibleAt.collectible_at_drawer]: TranslationKeys.collectible_event_hint_at_drawer,
+        [CollectibleAt.collectible_at_faq]: TranslationKeys.collectible_event_hint_at_faq,
+        [CollectibleAt.collectible_at_foodoffers]: TranslationKeys.collectible_event_hint_at_foodoffers,
+        [CollectibleAt.collectible_at_foodoffers_details]: TranslationKeys.collectible_event_hint_at_foodoffers_details,
+        [CollectibleAt.collectible_at_foodoffers_details_markings]: TranslationKeys.collectible_event_hint_at_foodoffers_details_markings,
+        [CollectibleAt.collectible_at_foodoffers_details_nutritions]: TranslationKeys.collectible_event_hint_at_foodoffers_details_nutritions,
+        [CollectibleAt.collectible_at_foodoffers_select_date]: TranslationKeys.collectible_event_hint_at_foodoffers_select_date,
+        [CollectibleAt.collectible_at_foodoffers_sort]: TranslationKeys.collectible_event_hint_at_foodoffers_sort,
+        [CollectibleAt.collectible_at_housing]: TranslationKeys.collectible_event_hint_at_housing,
+        [CollectibleAt.collectible_at_license_information]: TranslationKeys.collectible_event_hint_at_license_information,
+        [CollectibleAt.collectible_at_markings]: TranslationKeys.collectible_event_hint_at_markings,
+        [CollectibleAt.collectible_at_markings_details]: TranslationKeys.collectible_event_hint_at_markings_details,
+        [CollectibleAt.collectible_at_news]: TranslationKeys.collectible_event_hint_at_news,
+        [CollectibleAt.collectible_at_notification]: TranslationKeys.collectible_event_hint_at_notification,
+        [CollectibleAt.collectible_at_price_group_selection]: TranslationKeys.collectible_event_hint_at_price_group_selection,
+        [CollectibleAt.collectible_at_settings]: TranslationKeys.collectible_event_hint_at_settings,
+        [CollectibleAt.collectible_at_settings_amount_column]: TranslationKeys.collectible_event_hint_at_settings_amount_column,
+        [CollectibleAt.collectible_at_settings_first_day_of_week]: TranslationKeys.collectible_event_hint_at_settings_first_day_of_week,
+        [CollectibleAt.collectible_at_settings_menuposition]: TranslationKeys.collectible_event_hint_at_settings_menuposition,
+        [CollectibleAt.collectible_at_settings_theme]: TranslationKeys.collectible_event_hint_at_settings_theme,
+};
 
 const DebugSection: React.FC<DebugSectionProps> = ({
                                                            activeCollectibleEvent,
@@ -679,7 +700,7 @@ const CollectibleEventScreen = () => {
 
                                                         const iconBgColor = isCollected ? '#2DBE62' : '#F7D21F';
                                                         const labelText = isHintVisible
-                                                            ? formatCollectibleLabel(key)
+                                                            ? translate(COLLECTIBLE_HINT_TRANSLATION_KEYS[key])
                                                             : translate(TranslationKeys.collectible_event_show_hint);
 
                                                         return (
