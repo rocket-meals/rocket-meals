@@ -30,6 +30,11 @@ const STATUS_COLORS: Partial<Record<PushNotificationStatus, string>> = {
 	not_registered: '#FF3B30',
 };
 
+/** The text and color of a status, e.g. "Aktiv" in green. Also used by the playbook. */
+export function getPushNotificationStatusDisplay(status: PushNotificationStatus, translate: (key: TranslationKeys) => string): { label: string; color: string | undefined } {
+	return { label: translate(STATUS_LABEL_KEYS[status]), color: STATUS_COLORS[status] };
+}
+
 /**
  * Whether push messages can reach this device, for a row in the settings: the system permission
  * (read live) and whether the profile's entry of this device holds a push token (without a token
@@ -75,8 +80,7 @@ export default function usePushNotificationStatus() {
 
 	return {
 		status,
-		label: translate(STATUS_LABEL_KEYS[status]),
-		color: STATUS_COLORS[status],
+		...getPushNotificationStatusDisplay(status, translate),
 		onPress,
 	};
 }
