@@ -132,7 +132,8 @@ export function getVersionPatch() {
 	// 108: common: tenants.housing_parser (types)
 	// 109: common-ui: markdown link buttons full width with arrow, links below each other as a list
 	// 110: housing and campus cards with the food offers margins, drawer logo without frame
-	return 110;
+	// 111: Apple age rating answers for the new questions (dating, shared location, GRAC) in repo-depkit-common
+	return 111;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates

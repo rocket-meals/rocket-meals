@@ -39,6 +39,11 @@ export type AppleAgeRatingDeclarationAttributes = {
 	socialMediaAgeRestricted?: boolean | null;
 	unrestrictedWebAccess?: boolean;
 	userGeneratedContent?: boolean;
+	datingAndRelationships?: boolean;
+	sharedLocation?: boolean;
+	// Classification number of the Korean Game Rating and Administration Committee (GRAC),
+	// only for games rated in Korea.
+	gracRatingClassificationNumber?: string | null;
 	developerAgeRatingInfoUrl?: string | null;
 	ageRatingOverride?: 'NONE' | 'SEVENTEEN_PLUS' | 'UNRATED';
 	ageRatingOverrideV2?: string;
@@ -118,6 +123,11 @@ export const DEFAULT_APPLE_AGE_RATING_DECLARATION: AppleAgeRatingDeclarationAttr
 	socialMediaAgeRestricted: false,
 	unrestrictedWebAccess: false,
 	userGeneratedContent: false,
+	// Added by Apple in late 2026. Canteen visits show friends which canteen someone
+	// plans to eat at, which is not the device location, so sharedLocation stays false
+	// (decided by Nils, 02.12.2026).
+	datingAndRelationships: false,
+	sharedLocation: false,
 	ageRatingOverride: 'NONE',
 	ageRatingOverrideV2: 'NONE',
 	koreaAgeRatingOverride: 'NONE',
@@ -125,4 +135,5 @@ export const DEFAULT_APPLE_AGE_RATING_DECLARATION: AppleAgeRatingDeclarationAttr
 	// these do not count as unanswered questions.
 	kidsAgeBand: null,
 	developerAgeRatingInfoUrl: null,
+	gracRatingClassificationNumber: null,
 };
