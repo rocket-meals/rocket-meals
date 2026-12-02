@@ -767,7 +767,8 @@ const Settings = () => {
 				settingsRow('notification', translate(TranslationKeys.own_food_feedbacks_title), (groupPosition, showSeparator) => (
 					<SettingsList iconBgColor={foods_area_color} leftIcon={<Ionicons name="star" size={24} color={theme.screen.icon} />} label={translate(TranslationKeys.own_food_feedbacks_title)} rightIcon={chevron} handleFunction={() => router.navigate('/notification')} groupPosition={groupPosition} showSeparator={showSeparator} />
 				)),
-				!!profile?.id &&
+				!isWeb &&
+					!!profile?.id &&
 					settingsRow('push-notification-status', translate(TranslationKeys.push_notification_status), (groupPosition, showSeparator) => (
 						<SettingsListBoolean
 							iconBgColor={foods_area_color}
