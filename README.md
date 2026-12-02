@@ -66,7 +66,7 @@ Android als direkte APK, iOS per Ad-hoc-Install über die EAS-Build-Seite (Gerä
 Die Links werden bei jedem Build-Nummern-Bump automatisch aktualisiert.
 
 <!-- dev-client:frontend:start -->
-**Rocket Meals (Frontend) Dev Client v21.215.0:** 🤖 [Android APK](https://expo.dev/artifacts/eas/tc8amirA0Hufba24SSqoLGyBIKub67jOSm8GXgEGENo.apk) · 🍏 [iOS (Ad-hoc Install)](https://expo.dev/accounts/baumgartner-software/projects/rocket-meals-dev/builds/6da455c3-ff20-4a7b-8631-9bc100ac8df7)
+**Rocket Meals (Frontend) Dev Client v21.216.0:** 🤖 [Android APK](https://expo.dev/artifacts/eas/3f7Pom61CC2BAS27gY--rdSf2Qc7VnDl71VFFuSs6l8.apk) · 🍏 [iOS (Ad-hoc Install)](https://expo.dev/accounts/baumgartner-software/projects/rocket-meals-dev/builds/3c1d8b98-e7f8-41e0-9199-c9e2265a51d3)
 <!-- dev-client:frontend:end -->
 
 <!-- dev-client:score-tracker:start -->
