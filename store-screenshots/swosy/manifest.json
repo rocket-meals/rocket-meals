@@ -1,14 +1,14 @@
 {
   "tenant": "swosy",
   "displayName": "SWOSY 2.0",
-  "appVersion": "21.214.0",
+  "appVersion": "21.216.0",
   "source": "local",
   "webUrl": "https://rocket-meals.de/swosy",
-  "simulatedDate": "2026-11-23",
+  "simulatedDate": "2026-11-30",
   "canteen": {
     "id": "125e152b-e20d-4afd-9c2b-aa917fedcd37",
     "alias": "Mensa Vechta",
-    "offers": 13,
+    "offers": 11,
     "offersWithPhoto": 11
   },
   "screens": [

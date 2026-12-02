@@ -1,13 +1,13 @@
 {
   "tenant": "studi-futter",
   "displayName": "Studi|Futter",
-  "appVersion": "21.214.0",
+  "appVersion": "21.216.0",
   "source": "local",
   "webUrl": "https://rocket-meals.de/studi-futter",
-  "simulatedDate": "2026-11-23",
+  "simulatedDate": "2026-11-30",
   "canteen": {
-    "id": "493853e8-8118-4d65-8a87-823bd94d0e94",
-    "alias": "Mensa Große Pause",
+    "id": "28a7f7cb-1d42-411c-bfc9-c89f5116a5ec",
+    "alias": "Mensa TiHo-Tower",
     "offers": 8,
     "offersWithPhoto": 8
   },

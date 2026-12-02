@@ -1,10 +1,16 @@
 {
   "tenant": "test",
   "displayName": "Rocket Meals",
-  "appVersion": "21.214.0",
+  "appVersion": "21.216.0",
   "source": "local",
   "webUrl": "https://rocket-meals.de/rocket-meals",
   "simulatedDate": "2026-11-30",
+  "canteen": {
+    "id": "d10f718b-c274-415b-b963-dbb31e669cc3",
+    "alias": "Stadtmitte Otto-Berndt-Halle",
+    "offers": 29,
+    "offersWithPhoto": 29
+  },
   "screens": [
     {
       "position": 1,
