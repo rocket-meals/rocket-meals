@@ -393,7 +393,8 @@ export function getVersionPatch() {
         // 244: Android build 215 with Firebase (google-services.json) for push tokens
         // 245: build 216 without onnxruntime-react-native (unused native module, broke iOS builds)
         // 246: Apple age rating answers for the new questions (dating, shared location, GRAC) in repo-depkit-common
-        return 246;
+        // 247: experimental screens (giro card, text recognition, markdown, ...) registered in the drawer, unregistered ones bounced back to the food offers
+        return 247;
 }
 
 export function getVersionInternalForAppsettingsScreen() {

@@ -894,6 +894,97 @@ export default function Layout() {
 					}}
 				/>
 				<Drawer.Screen
+					name="experimentell/giro-card-iban/index"
+					options={{
+						header: makeTranslatedStackHeader(TranslationKeys.giro_card_iban_scanner_test, 'giro_card_iban_scanner_test'),
+						title: translate(TranslationKeys.giro_card_iban_scanner_test),
+					}}
+				/>
+				<Drawer.Screen
+					name="experimentell/text-recognition-test/index"
+					options={{
+						header: makeTranslatedStackHeader(TranslationKeys.text_recognition_test, 'text_recognition_test'),
+						title: translate(TranslationKeys.text_recognition_test),
+					}}
+				/>
+				<Drawer.Screen
+					name="experimentell/markdown-test/index"
+					options={{
+						header: makeTranslatedStackHeader(TranslationKeys.markdown_test, 'markdown_test'),
+						title: translate(TranslationKeys.markdown_test),
+					}}
+				/>
+				<Drawer.Screen
+					name="experimentell/haptics/index"
+					options={{
+						header: makeTranslatedStackHeader(TranslationKeys.haptics_test, 'haptics_test'),
+						title: translate(TranslationKeys.haptics_test),
+					}}
+				/>
+				<Drawer.Screen
+					name="experimentell/date-helper/index"
+					options={{
+						header: makeTranslatedStackHeader(TranslationKeys.date_helper_preview, 'date_helper_preview'),
+						title: translate(TranslationKeys.date_helper_preview),
+					}}
+				/>
+				<Drawer.Screen
+					name="experimentell/expo-update-test/index"
+					options={{
+						header: makeTranslatedStackHeader(TranslationKeys.EXPO_UPDATE_TEST, 'EXPO_UPDATE_TEST'),
+						title: translate(TranslationKeys.EXPO_UPDATE_TEST),
+					}}
+				/>
+				<Drawer.Screen
+					name="experimentell/debug-logout/index"
+					options={{
+						header: makeTranslatedStackHeader(TranslationKeys.debug_logout, 'debug_logout'),
+						title: translate(TranslationKeys.debug_logout),
+					}}
+				/>
+				<Drawer.Screen
+					name="experimentell/rate-app/index"
+					options={{
+						header: makeTranslatedStackHeader(TranslationKeys.rate_app, 'rate_app'),
+						title: translate(TranslationKeys.rate_app),
+					}}
+				/>
+				<Drawer.Screen
+					name="experimentell/game-ideas/index"
+					options={{
+						header: makeTranslatedStackHeader(TranslationKeys.game_ideas, 'game_ideas'),
+						title: translate(TranslationKeys.game_ideas),
+					}}
+				/>
+				<Drawer.Screen
+					name="experimentell/food-wishlist/index"
+					options={{
+						header: makeTranslatedStackHeader(TranslationKeys.food_wishlist, 'food_wishlist'),
+						title: translate(TranslationKeys.food_wishlist),
+					}}
+				/>
+				<Drawer.Screen
+					name="experimentell/account-required-example/index"
+					options={{
+						header: makeTranslatedStackHeader(TranslationKeys.account_required_example, 'account_required_example'),
+						title: translate(TranslationKeys.account_required_example),
+					}}
+				/>
+				<Drawer.Screen
+					name="experimentell/avatars/index"
+					options={{
+						header: makeTranslatedStackHeader(TranslationKeys.avatars, 'avatars'),
+						title: translate(TranslationKeys.avatars),
+					}}
+				/>
+				<Drawer.Screen
+					name="experimentell/avatar-scroll-list/index"
+					options={{
+						header: makeTranslatedStackHeader(TranslationKeys.avatar_scroll_list, 'avatar_scroll_list'),
+						title: translate(TranslationKeys.avatar_scroll_list),
+					}}
+				/>
+				<Drawer.Screen
 					name="inventory-items/details/index"
 					options={{
 						header: makeTranslatedStackHeader(TranslationKeys.inventory_item, 'inventory_item'),
