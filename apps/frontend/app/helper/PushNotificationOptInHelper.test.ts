@@ -1,4 +1,4 @@
-import { countPushNotificationOptInSubmission, getPushNotificationOptInAction, getPushNotificationPermissionStep, PushNotificationOptInCategory, readPushNotificationOptInState, recordPushNotificationOptInDecline } from './PushNotificationOptInHelper';
+import { countPushNotificationOptInSubmission, getPushNotificationOptInAction, getPushNotificationPermissionStep, getPushNotificationStatus, PushNotificationOptInCategory, readPushNotificationOptInState, recordPushNotificationOptInDecline } from './PushNotificationOptInHelper';
 
 const undetermined = { granted: false, canAskAgain: true };
 const granted = { granted: true, canAskAgain: true };
@@ -73,5 +73,25 @@ describe('readPushNotificationOptInState', () => {
 		expect(readPushNotificationOptInState({ count: 5, declines: 2, nextAskAt: 8 })).toEqual({ count: 5, declines: 2, nextAskAt: 8 });
 		expect(readPushNotificationOptInState({ count: -1, declines: 'x', nextAskAt: 0 })).toEqual({ count: 0, declines: 0, nextAskAt: 1 });
 		expect(readPushNotificationOptInState('garbage')).toEqual({ count: 0, declines: 0, nextAskAt: 1 });
+	});
+});
+
+describe('getPushNotificationStatus', () => {
+	it('is active with permission and a stored push token', () => {
+		expect(getPushNotificationStatus({ platform: 'android', permission: granted, hasPushToken: true })).toBe('active');
+	});
+
+	it('is not registered with permission but without a push token', () => {
+		expect(getPushNotificationStatus({ platform: 'android', permission: granted, hasPushToken: false })).toBe('not_registered');
+	});
+
+	it('is off without permission, also when the system no longer allows asking', () => {
+		expect(getPushNotificationStatus({ platform: 'ios', permission: undetermined, hasPushToken: false })).toBe('off');
+		expect(getPushNotificationStatus({ platform: 'ios', permission: blocked, hasPushToken: true })).toBe('off');
+	});
+
+	it('is unsupported on web or when the permission could not be read', () => {
+		expect(getPushNotificationStatus({ platform: 'web', permission: granted, hasPushToken: true })).toBe('unsupported');
+		expect(getPushNotificationStatus({ platform: 'android', permission: undefined, hasPushToken: false })).toBe('unsupported');
 	});
 });

@@ -18,6 +18,8 @@ async function getNotificationsModule(): Promise<NotificationsModule | null> {
 export type NotificationObjType = {
 	permission?: NotificationPermissionsStatus;
 	pushtokenObj?: ExpoPushToken;
+	/** Why no push token could be loaded although the permission is granted, e.g. Firebase missing on Android. Stored for support. */
+	pushtokenError?: string;
 };
 
 export type MyPushToken = ExpoPushToken;
@@ -113,13 +115,20 @@ export class NotificationHelper {
 
 	static async loadDeviceNotificationPermission(): Promise<NotificationObjType> {
 		const permission = await NotificationHelper.getDeviceNotificationPermission();
-		let pushtokenObj = undefined;
+		let pushtokenObj: ExpoPushToken | undefined = undefined;
+		let pushtokenError: string | undefined = undefined;
 		if (!!permission && permission.granted) {
-			pushtokenObj = await NotificationHelper.getExpoPushTokenAsync();
+			try {
+				pushtokenObj = await NotificationHelper.loadExpoPushToken();
+			} catch (err) {
+				console.warn('NotificationHelper: could not get Expo push token', err);
+				pushtokenError = err instanceof Error ? err.message : String(err);
+			}
 		}
 		return {
 			permission: permission,
 			pushtokenObj: pushtokenObj,
+			...(pushtokenError ? { pushtokenError } : {}),
 		};
 	}
 
@@ -194,18 +203,27 @@ export class NotificationHelper {
 
 	static async getExpoPushTokenAsync(): Promise<ExpoPushToken | undefined> {
 		try {
-			const Notifications = await getNotificationsModule();
-			if (!Notifications) {
-				return undefined;
-			}
-			const projectId = NotificationHelper.getProjectId();
-			return await Notifications.getExpoPushTokenAsync({
-				projectId: projectId,
-			});
+			return await NotificationHelper.loadExpoPushToken();
 		} catch (err) {
 			console.warn('NotificationHelper: could not get Expo push token (e.g. running on an emulator)', err);
 			return undefined;
 		}
+	}
+
+	/** Like {@link getExpoPushTokenAsync}, but throws, so the caller can keep the reason. */
+	private static async loadExpoPushToken(): Promise<ExpoPushToken | undefined> {
+		const Notifications = await getNotificationsModule();
+		if (!Notifications) {
+			return undefined;
+		}
+		return await Notifications.getExpoPushTokenAsync({
+			projectId: NotificationHelper.getProjectId(),
+		});
+	}
+
+	/** Whether the device entry of the profile holds a push token, so the backend can send a push to it. */
+	static hasPushToken(notificationObj: NotificationObjType | null | undefined): boolean {
+		return !!notificationObj?.pushtokenObj?.data;
 	}
 
 	static async scheduleLocalNotification(title: string, body: string, secondsFromNow: number, customIdentifier?: string) {

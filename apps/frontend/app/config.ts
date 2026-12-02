@@ -378,7 +378,9 @@ export function getVersionPatch() {
         // 235: map without a chosen canteen starts at the middle of the buildings
         // 236: campus and housing card images square (1:1) like the food cards, also the placeholder
         // 237: login draws its photo and background under the status bar and home indicator, insets as padding
-        return 238;
+        // 238: settings show whether push messages reach this device, "Noch keine Reaktion" in the
+        //      own food feedback cards, Android push token via google-services.json (GOOGLE_SERVICES_JSON)
+        return 239;
 }
 
 export function getVersionInternalForAppsettingsScreen() {
@@ -683,6 +685,9 @@ export function getFinalConfig(config?: any, licenses?: unknown[]) {
 				package: customerConfig.bundleIdAndroid,
 				blockedPermissions: ['android.permission.READ_MEDIA_IMAGES', 'android.permission.READ_MEDIA_VIDEO'],
 				versionCode: getBuildNumber(),
+				// Firebase config, needed for push tokens on Android (FCM). Set per EAS project as file
+				// environment variable GOOGLE_SERVICES_JSON. Without it Android devices get no push token.
+				...(process.env.GOOGLE_SERVICES_JSON ? { googleServicesFile: process.env.GOOGLE_SERVICES_JSON } : {}),
 			},
 			web: getWebConfig(`${generatedPath}/favicon.png`),
 			plugins: [
