@@ -83,9 +83,7 @@ export default function usePushNotificationStatus() {
 
 	const hasPushToken = useMemo(() => hasPushTokenForThisDevice(profile), [profile]);
 
-	// TEMPORARY for a screenshot in the web preview, reverted right after: ?pushStatusDemo=active|not_registered|off
-	const demoStatus = Platform.OS === 'web' && typeof window !== 'undefined' ? (new URLSearchParams(window.location.search).get('pushStatusDemo') as PushNotificationStatus | null) : null;
-	const status = demoStatus ?? getPushNotificationStatus({ platform: Platform.OS, permission, hasPushToken });
+	const status = getPushNotificationStatus({ platform: Platform.OS, permission, hasPushToken });
 
 	const onPress = useCallback(async () => {
 		// Registers the push token again when the permission is granted, otherwise asks or opens the system settings.
