@@ -9638,15 +9638,5 @@
     "ru": "Push-уведомления разрешены, но это устройство не удалось зарегистрировать. Попробуй позже.",
     "tr": "Anlık bildirimlere izin verildi, ancak bu cihaz kaydedilemedi. Lütfen daha sonra tekrar dene.",
     "zh": "已允许推送通知，但无法注册此设备。请稍后再试。"
-  },
-  "own_food_feedback_no_reaction": {
-    "de": "Noch keine Reaktion",
-    "en": "No reaction yet",
-    "ar": "لا يوجد تفاعل بعد",
-    "es": "Aún sin reacción",
-    "fr": "Pas encore de réaction",
-    "ru": "Пока нет реакции",
-    "tr": "Henüz tepki yok",
-    "zh": "暂无回应"
   }
 }

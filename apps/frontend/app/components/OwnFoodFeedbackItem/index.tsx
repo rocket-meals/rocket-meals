@@ -29,8 +29,8 @@ const STARS = Array.from({ length: RatingHelper.MAX_RATING }, (_, index) => inde
  * One own food feedback as a card, read like a short conversation:
  * - on top the food (picture, name) and the notification bell,
  * - "Von dir": the own stars and the own comment,
- * - "Von der Mensa": the reaction of the canteen (an emoji, "Noch keine Reaktion" without one) left of
- *   the button to the chat, when there is one (with a dot while it has a new message).
+ * - "Von der Mensa": the reaction of the canteen and the button to the chat, when there is one
+ *   (with a dot while it has a new message).
  * Used by the screen of the own ratings and notifications and by the hint above the food offers.
  */
 const OwnFoodFeedbackItem: React.FC<OwnFoodFeedbackItemProps> = ({ feedback, onPress, onToggleNotify, onBeforeOpenChat }) => {
@@ -100,7 +100,7 @@ const OwnFoodFeedbackItem: React.FC<OwnFoodFeedbackItemProps> = ({ feedback, onP
 								{feedback.support_reaction}
 							</Text>
 						) : (
-							<Text style={[styles.noReaction, { color: theme.screen.placeholder }]}>{translate(TranslationKeys.own_food_feedback_no_reaction)}</Text>
+							<View />
 						)}
 						{chatId ? (
 							<TouchableOpacity
@@ -215,11 +215,6 @@ const styles = StyleSheet.create({
 		borderRadius: 5,
 		backgroundColor: '#FF3B30',
 		borderWidth: 1,
-	},
-	noReaction: {
-		flexShrink: 1,
-		fontSize: 13,
-		fontStyle: 'italic',
 	},
 	noResponse: {
 		fontSize: 13,

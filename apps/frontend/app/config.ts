@@ -381,7 +381,8 @@ export function getVersionPatch() {
         // 238: settings show whether push messages reach this device, "Noch keine Reaktion" in the
         //      own food feedback cards, Android push token via google-services.json (GOOGLE_SERVICES_JSON)
         // 239: playbook page FoodFeedbackResponses (own feedback cards and push status row)
-        return 240;
+        // 240: "Noch keine Reaktion" removed again from the own food feedback cards
+        return 241;
 }
 
 export function getVersionInternalForAppsettingsScreen() {

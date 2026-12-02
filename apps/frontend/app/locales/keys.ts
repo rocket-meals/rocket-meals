@@ -972,7 +972,6 @@ export const TranslationKeys = {
 	own_food_feedback_from_you: 'own_food_feedback_from_you',
 	own_food_feedback_from_canteen: 'own_food_feedback_from_canteen',
 	own_food_feedback_no_response: 'own_food_feedback_no_response',
-	own_food_feedback_no_reaction: 'own_food_feedback_no_reaction',
 	push_notification_status: 'push_notification_status',
 	push_notification_status_active: 'push_notification_status_active',
 	push_notification_status_off: 'push_notification_status_off',
