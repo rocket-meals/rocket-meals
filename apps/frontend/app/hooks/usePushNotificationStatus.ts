@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AppState, Platform } from 'react-native';
+import { AppState, Linking, Platform } from 'react-native';
 import type { NotificationPermissionsStatus } from 'expo-notifications';
 import { DatabaseTypes } from 'repo-depkit-common';
 import { getCurrentDevice, getDeviceIdentifier, getDeviceInformationWithoutPushToken } from '@/helper/DeviceHelper';
@@ -32,25 +32,15 @@ const STATUS_BELL_ICONS: Record<PushNotificationStatus, 'notifications' | 'notif
 	unsupported: 'notifications-off',
 };
 
-/** The small mark left of the chevron, in the icon color like the chevron. */
-const STATUS_MARK_ICONS: Record<PushNotificationStatus, 'check-circle-outline' | 'alert-circle-outline' | 'minus-circle-outline'> = {
-	active: 'check-circle-outline',
-	not_registered: 'alert-circle-outline',
-	off: 'minus-circle-outline',
-	unsupported: 'minus-circle-outline',
-};
-
 export type PushNotificationStatusDisplay = {
 	label: string;
 	/** Ionicons name for the bell on the left. */
 	bellIcon: (typeof STATUS_BELL_ICONS)[PushNotificationStatus];
-	/** MaterialCommunityIcons name for the mark on the right. */
-	markIcon: (typeof STATUS_MARK_ICONS)[PushNotificationStatus];
 };
 
-/** Text and icons of a status, e.g. "Aktiv" with a full bell and a check. Also used by the playbook. */
+/** Text and icons of a status, e.g. "Aktiv" with a full bell. Also used by the playbook. */
 export function getPushNotificationStatusDisplay(status: PushNotificationStatus, translate: (key: TranslationKeys) => string): PushNotificationStatusDisplay {
-	return { label: translate(STATUS_LABEL_KEYS[status]), bellIcon: STATUS_BELL_ICONS[status], markIcon: STATUS_MARK_ICONS[status] };
+	return { label: translate(STATUS_LABEL_KEYS[status]), bellIcon: STATUS_BELL_ICONS[status] };
 }
 
 /**
@@ -84,6 +74,7 @@ export default function usePushNotificationStatus() {
 	const hasPushToken = useMemo(() => hasPushTokenForThisDevice(profile), [profile]);
 
 	const status = getPushNotificationStatus({ platform: Platform.OS, permission, hasPushToken });
+	const isActive = status === 'active';
 
 	const onPress = useCallback(async () => {
 		// Registers the push token again when the permission is granted, otherwise asks or opens the system settings.
@@ -96,9 +87,20 @@ export default function usePushNotificationStatus() {
 		toast(translate(registered ? TranslationKeys.push_notification_status_active_hint : TranslationKeys.push_notification_status_not_registered_hint), registered ? 'success' : 'error');
 	}, [ensurePushNotificationPermission, refreshPermission, toast, translate]);
 
+	// The app cannot take back the system permission itself, so switching off opens the system settings.
+	const onToggle = useCallback(async () => {
+		if (isActive) {
+			await Linking.openSettings();
+			return;
+		}
+		await onPress();
+	}, [isActive, onPress]);
+
 	return {
 		status,
 		...getPushNotificationStatusDisplay(status, translate),
+		isActive,
 		onPress,
+		onToggle,
 	};
 }

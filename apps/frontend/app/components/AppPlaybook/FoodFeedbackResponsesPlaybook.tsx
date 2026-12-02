@@ -1,10 +1,10 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { Ionicons, MaterialCommunityIcons, Octicons } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
 import { DatabaseTypes, FoodFeedbackReaction } from 'repo-depkit-common';
 
 import OwnFoodFeedbackItem from '@/components/OwnFoodFeedbackItem';
-import SettingsList from '@/components/SettingsList';
+import SettingsListBoolean from '@/components/SettingsListBoolean/SettingsListBoolean';
 import { PushNotificationStatus } from '@/helper/PushNotificationOptInHelper';
 import { getPushNotificationStatusDisplay } from '@/hooks/usePushNotificationStatus';
 import { useLanguage } from '@/hooks/useLanguage';
@@ -32,7 +32,7 @@ const STATUSES: readonly PushNotificationStatus[] = ['active', 'not_registered',
 
 /**
  * Playbook page of what comes back on own food feedbacks: the cards of the own ratings (reaction of
- * the canteen left of the chat button) and the row in the settings
+ * the canteen left of the chat button) and the switch in the settings
  * that tells whether push messages reach this device, in each of its states.
  */
 const FoodFeedbackResponsesPlaybook = () => {
@@ -40,7 +40,6 @@ const FoodFeedbackResponsesPlaybook = () => {
 	const { theme } = useTheme();
 	const { primaryColor, appSettings } = useAppSelector(state => state.settings);
 	const iconBgColor = appSettings?.foods_area_color || primaryColor;
-	const chevron = <Octicons name="chevron-right" size={24} color={theme.screen.icon} />;
 
 	return (
 		<View style={styles.container}>
@@ -52,19 +51,15 @@ const FoodFeedbackResponsesPlaybook = () => {
 			{STATUSES.map(status => {
 				const display = getPushNotificationStatusDisplay(status, translate);
 				return (
-					<SettingsList
+					<SettingsListBoolean
 						key={status}
 						iconBgColor={iconBgColor}
 						leftIcon={<Ionicons name={display.bellIcon} size={24} color={theme.screen.icon} />}
 						label={translate(TranslationKeys.push_notification_status)}
-						value={display.label}
-						rightIcon={
-							<View style={styles.rightRow}>
-								<MaterialCommunityIcons name={display.markIcon} size={20} color={theme.screen.icon} />
-								{chevron}
-							</View>
-						}
-						handleFunction={() => {}}
+						isEnabled={status === 'active'}
+						valueActive={display.label}
+						valueInactive={display.label}
+						onToggle={() => {}}
 						groupPosition="single"
 					/>
 				);
@@ -80,11 +75,6 @@ const styles = StyleSheet.create({
 		width: '100%',
 		gap: 12,
 		padding: 10,
-	},
-	rightRow: {
-		flexDirection: 'row',
-		alignItems: 'center',
-		gap: 6,
 	},
 	heading: {
 		fontSize: 20,

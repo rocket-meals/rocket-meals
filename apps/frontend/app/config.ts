@@ -383,7 +383,8 @@ export function getVersionPatch() {
         // 239: playbook page FoodFeedbackResponses (own feedback cards and push status row)
         // 240: "Noch keine Reaktion" removed again from the own food feedback cards
         // 241: push status row: bell shows the state, neutral text with a small mark, no red and green
-        return 242;
+        // 243: push status row is a switch like the other boolean settings
+        return 243;
 }
 
 export function getVersionInternalForAppsettingsScreen() {
