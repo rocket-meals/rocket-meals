@@ -82,7 +82,11 @@ export function getBuildNumber() {
 	//      memory since SDK 58. A fresh number so iOS and Android build again.
 	// 215: google-services.json (EAS file variable GOOGLE_SERVICES_JSON, Firebase project
 	//      rocket-meals) is now part of the Android build, so Android devices get a push token.
-	return 215;
+	// 216: onnxruntime-react-native removed. Text recognition runs on onnxruntime-web in a
+	//      WebView, nothing imported the native module any more, but its pod onnxruntime-c
+	//      still had to be downloaded from download.onnxruntime.ai, which serves a wrong TLS
+	//      certificate since late November 2026 and broke every iOS build.
+	return 216;
 }
 
 export function getMajorVersion() {
@@ -387,7 +391,8 @@ export function getVersionPatch() {
         // 241: push status row: bell shows the state, neutral text with a small mark, no red and green
         // 243: push status row is a switch like the other boolean settings
         // 244: Android build 215 with Firebase (google-services.json) for push tokens
-        return 244;
+        // 245: build 216 without onnxruntime-react-native (unused native module, broke iOS builds)
+        return 245;
 }
 
 export function getVersionInternalForAppsettingsScreen() {

@@ -25675,41 +25675,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"onnxruntime-common@npm:1.24.3":
-  version: 1.24.3
-  resolution: "onnxruntime-common@npm:1.24.3"
-  checksum: 10c0/3160a08a8addf7b1c8f2ff0c12c126c84847d5b36f8c047cf05560d05faf7605fe4c3366c725cfbd305d4399d0930c632a22bd6a600488ac2c6f9ee3e2aebe25
-  languageName: node
-  linkType: hard
-
 "onnxruntime-common@npm:1.30.0":
   version: 1.30.0
   resolution: "onnxruntime-common@npm:1.30.0"
   checksum: 10c0/cfc1bf3d14d3771922db3179ec03c0b59a799c260579c8b934d6cdbc77fd2104b3b961c1d7c626457629eed72d94acbc7d49f8805d0ed35375c4e6ad0dc5e6cc
-  languageName: node
-  linkType: hard
-
-"onnxruntime-react-native@npm:1.24.3":
-  version: 1.24.3
-  resolution: "onnxruntime-react-native@npm:1.24.3"
-  dependencies:
-    onnxruntime-common: "npm:1.24.3"
-  peerDependencies:
-    react: "*"
-    react-native: "*"
-  checksum: 10c0/980f376ec3996385de45e194fee1dc8ab885b70fe5c90ac25ad19f52d0fe27c465d0e68db1024fefe5e36346eebe8d462d468df5d8f642a0c26cb92ff6373640
-  languageName: node
-  linkType: hard
-
-"onnxruntime-react-native@patch:onnxruntime-react-native@npm%3A1.24.3#~/.yarn/patches/onnxruntime-react-native-npm-1.24.3-ac3e341e40.patch":
-  version: 1.24.3
-  resolution: "onnxruntime-react-native@patch:onnxruntime-react-native@npm%3A1.24.3#~/.yarn/patches/onnxruntime-react-native-npm-1.24.3-ac3e341e40.patch::version=1.24.3&hash=d85dd7"
-  dependencies:
-    onnxruntime-common: "npm:1.24.3"
-  peerDependencies:
-    react: "*"
-    react-native: "*"
-  checksum: 10c0/04614f02cc47272c993696c79def5f31e2b0c566d6630152e42bf2758a39145357e044d31ea9744f79fe21abf1d40d7c1603db026a9342ebd2448f2b293c9183
   languageName: node
   linkType: hard
 
@@ -29345,7 +29314,6 @@ __metadata:
     lottie-react-native: "npm:~7.5.0"
     markdown-it: "npm:^14.1.0"
     nanoid: "npm:^5.1.5"
-    onnxruntime-react-native: "patch:onnxruntime-react-native@npm%3A1.24.3#~/.yarn/patches/onnxruntime-react-native-npm-1.24.3-ac3e341e40.patch"
     onnxruntime-web: "npm:^1.30.0"
     playwright: "npm:^1.59.1"
     ppu-paddle-ocr: "npm:^6.6.0"
