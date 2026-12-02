@@ -10,7 +10,7 @@ import MyMarkdownProjectColored from '@/components/MyMarkdownProjectColored';
 import QrCode from '@/components/QrCode';
 import SettingsList from '@/components/SettingsList';
 import { getAppIconInsideExpoLocalSaved } from '@/config';
-import { getImageUrl } from '@/constants/HelperFunctions';
+import { getFileImageUrl } from '@/constants/HelperFunctions';
 import { myContrastColor } from '@/helper/ColorHelper';
 import useCustomerConfig from '@/hooks/useCustomerConfig';
 import { useLanguage } from '@/hooks/useLanguage';
@@ -85,7 +85,7 @@ const InventoryItemDetailsScreen = () => {
 	const publicUrl = itemId ? AppLinks.getPublicWebUrl(customerConfig.baseUrl, `${AppScreens.INVENTORY_ITEMS}/details`, [{ key: 'id', value: itemId }]) : '';
 
 	const imageId = typeof item?.image === 'string' ? item.image : item?.image?.id;
-	const imageUrl = imageId ? getImageUrl(String(imageId)) : null;
+	const imageUrl = imageId ? getFileImageUrl(imageId) : null;
 	const title = item?.alias ? item.alias : translate(TranslationKeys.inventory_item);
 
 	const openImageEditModal = useCallback(() => {

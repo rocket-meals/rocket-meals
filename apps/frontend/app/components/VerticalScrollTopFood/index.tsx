@@ -6,7 +6,7 @@ import { useAppSelector } from '@/redux/hooks';
 import CardDimensionHelper from '@/helper/CardDimensionHelper';
 import AutoImageScroller, { AutoScrollerImage } from '@/components/AutoImageScroller';
 import styles from './styles';
-import { getImageUrl } from '@/constants/HelperFunctions';
+import { getFileImageUrl } from '@/constants/HelperFunctions';
 import { loadMostLikedOrDislikedFoods } from '@/helper/FoodHelper';
 
 const PAGE_SIZE = 20;
@@ -35,7 +35,7 @@ const VerticalScrollTopFood: React.FC = () => {
 		if (offset.current >= MAX_ITEMS) return;
 		const result = await loadMostLikedOrDislikedFoods(Math.min(PAGE_SIZE, MAX_ITEMS - offset.current), offset.current, undefined, true);
 		const items = (result ?? [])
-			.map((food: any) => ({ uri: getImageUrl(String(food.image)), alt: String(food.alias ?? '') }))
+			.map((food: any) => ({ uri: getFileImageUrl(food.image), alt: String(food.alias ?? '') }))
 			.filter((item): item is AutoScrollerImage => Boolean(item.uri));
 		setImages(prev => [...prev, ...items]);
 		offset.current += items.length;

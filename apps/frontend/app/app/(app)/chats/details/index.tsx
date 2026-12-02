@@ -16,7 +16,7 @@ import { AppFeedbackContentHelper, ChatHelper, DatabaseTypes, DateHelper } from 
 import SettingsList from '@/components/SettingsList';
 import MyImage from '@/components/MyImage';
 import { getFoodName } from '@/helper/resourceHelper';
-import { getImageUrl } from '@/constants/HelperFunctions';
+import { getImageUrl, getFileImageUrl } from '@/constants/HelperFunctions';
 import { FoodFeedbackHelper } from '@/redux/actions/FoodFeedbacks/FoodFeedbacks';
 import { AppFeedback } from '@/redux/actions/AppFeedback/AppFeedback';
 import { loadFoodById } from '@/helper/FoodHelper';
@@ -412,7 +412,7 @@ const ChatDetailsScreen = () => {
                 if (food?.image_remote_url) {
                         imageSource = { uri: food.image_remote_url };
                 } else if (food?.image) {
-                        imageSource = { uri: getImageUrl(String(food.image)) };
+                        imageSource = { uri: getFileImageUrl(food.image) };
                 } else if (defaultFoodImage) {
                         imageSource = { uri: defaultFoodImage };
                 } else {

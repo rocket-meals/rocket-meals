@@ -4,7 +4,7 @@ import styles from './styles';
 import { useTheme } from '@/hooks/useTheme';
 import { useDispatch } from 'react-redux';
 import { fetchFoodsByCanteen } from '@/redux/actions/FoodOffers/FoodOffers';
-import { getImageUrl, showDayPlanPrice } from '@/constants/HelperFunctions';
+import { getImageUrl, showDayPlanPrice, getFileImageUrl } from '@/constants/HelperFunctions';
 import { getFoodOfferName, getTextFromTranslation } from '@/helper/resourceHelper';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useLocalSearchParams } from 'expo-router';
@@ -257,7 +257,7 @@ const Index = () => {
 	const [selectedCanteen, setSelectedCanteen] = useState<any>(null);
 	const foods_area_color = appSettings?.foods_area_color ? appSettings?.foods_area_color : projectColor;
 
-	const defaultImage = getImageUrl(String(appSettings.foods_placeholder_image)) || appSettings.foods_placeholder_image_remote_url || getImageUrl(serverInfo?.info?.project?.project_logo);
+	const defaultImage = getFileImageUrl(appSettings.foods_placeholder_image) || appSettings.foods_placeholder_image_remote_url || getImageUrl(serverInfo?.info?.project?.project_logo);
 
 	const showMarkingsOnCard = useMemo(
 		() => resolveBooleanParam(params?.showMarkingsOnCard, bigScreenDefaultValues.showMarkingsOnCard),

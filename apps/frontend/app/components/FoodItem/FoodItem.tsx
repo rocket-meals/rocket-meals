@@ -6,7 +6,7 @@ import { isWeb } from '@/constants/Constants';
 import { useTheme } from '@/hooks/useTheme';
 import { AntDesign, Entypo, MaterialCommunityIcons, MaterialIcons } from '@expo/vector-icons';
 import { FoodItemProps } from './types';
-import { getImageUrl, getpreviousFeedback, numToOneDecimal, showPrice } from '@/constants/HelperFunctions';
+import { getImageUrl, getpreviousFeedback, numToOneDecimal, showPrice, getFileImageUrl } from '@/constants/HelperFunctions';
 import { getDescriptionFromTranslation, getFoodOfferName } from '@/helper/resourceHelper';
 import { applyFunModeTransformation, applyPirateTransformation, getTranslationLanguage } from '@/hooks/useLanguage';
 import { DatabaseTypes, FoodFeedbackPermissionHelper, RatingHelper } from 'repo-depkit-common';
@@ -113,7 +113,7 @@ export const FoodItemBase: React.FC<FoodItemProps> = memo(
     const foods_area_color = appSettings?.foods_area_color || primaryColor;
     const contrastColor = useMyContrastColor(foods_area_color, theme, (theme as any)?.mode === 'dark');
     const defaultImage =
-      getImageUrl(String(appSettings?.foods_placeholder_image)) ||
+      getFileImageUrl(appSettings?.foods_placeholder_image) ||
       appSettings?.foods_placeholder_image_remote_url ||
       getImageUrl(serverInfo?.info?.project?.project_logo);
 

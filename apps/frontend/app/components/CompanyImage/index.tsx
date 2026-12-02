@@ -2,7 +2,7 @@ import React from 'react';
 import { ImageResizeMode, ImageStyle, StyleProp } from 'react-native';
 import MyImage from '@/components/MyImage';
 import useCustomerConfig from '@/hooks/useCustomerConfig';
-import { getImageUrl } from '@/constants/HelperFunctions';
+import { getFileImageUrl } from '@/constants/HelperFunctions';
 import { DatabaseTypes } from 'repo-depkit-common';
 
 interface CompanyImageProps {
@@ -14,7 +14,7 @@ interface CompanyImageProps {
 const CompanyImage: React.FC<CompanyImageProps> = ({ appSettings, style, resizeMode = 'contain' }) => {
 	// The tenant chosen in the settings (store variable), not only the one of the build.
 	const customerConfig = useCustomerConfig();
-	const imageUri = appSettings?.company_image && getImageUrl(String(appSettings.company_image))?.split('?')[0];
+	const imageUri = appSettings?.company_image && getFileImageUrl(appSettings.company_image)?.split('?')[0];
 
 	if (imageUri) {
 		return <MyImage remote_image_url={imageUri} style={style} resizeMode={resizeMode} />;

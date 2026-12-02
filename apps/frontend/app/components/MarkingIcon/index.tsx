@@ -3,7 +3,7 @@ import { Image, Text, View } from 'react-native';
 import { useTheme } from '@/hooks/useTheme';
 import { useMyContrastColor } from '@/helper/ColorHelper';
 import { iconLibraries } from '../Drawer/CustomDrawerContent';
-import { getImageUrl } from '@/constants/HelperFunctions';
+import { getFileImageUrl } from '@/constants/HelperFunctions';
 import styles from './styles';
 import { DatabaseTypes } from 'repo-depkit-common';
 import { useAppSelector } from '@/redux/hooks';
@@ -33,7 +33,7 @@ function resolveMarkingIconPresentation(
 	if (marking.image_remote_url) {
 		markingImage = { uri: marking.image_remote_url };
 	} else if (marking.image) {
-		markingImage = { uri: getImageUrl(String(marking.image)) || undefined };
+		markingImage = { uri: getFileImageUrl(marking.image) || undefined };
 	}
 	const textColor = color || contrast;
 
