@@ -39,6 +39,7 @@ import SettingsListSessionDebug from '@/components/SettingsListSessionDebug';
 import DropdownInput from '@/components/DropdownInput/DropdownInput';
 import { useMyScrollViewModal } from '@/components/GlobalModal/useMyScrollViewModal';
 import useToast from '@/hooks/useToast';
+import usePushNotificationStatus from '@/hooks/usePushNotificationStatus';
 import { useLanguageModal } from '@/hooks/useLanguageModal';
 import useConfirmLogoutModal from '@/hooks/useConfirmLogoutModal';
 import useAccountRequiredModal from '@/hooks/useAccountRequiredModal';
@@ -85,6 +86,7 @@ type SettingsSection = {
 };
 
 const SECTION_STYLE = { gap: 10 } as const;
+
 const GROUP_STYLE = { gap: 0 } as const;
 
 const settingsRow = (key: string, searchText: string, render: SettingsGroupRow['render']): SettingsGroupRow => ({ key, searchText, render });
@@ -132,6 +134,7 @@ const Settings = () => {
         const { theme, setThemeMode } = useTheme();
         const dispatch = useDispatch();
         const toast = useToast();
+        const { label: pushNotificationStatusLabel, bellIcon: pushNotificationBellIcon, isActive: isPushNotificationActive, onToggle: onTogglePushNotificationStatus } = usePushNotificationStatus();
         const { translate, translationLanguage } = useLanguage();
         const [searchQuery, setSearchQuery] = useState('');
         const collectibleSettingsModalRef = useRef<() => void>(() => {});
@@ -764,6 +767,21 @@ const Settings = () => {
 				settingsRow('notification', translate(TranslationKeys.own_food_feedbacks_title), (groupPosition, showSeparator) => (
 					<SettingsList iconBgColor={foods_area_color} leftIcon={<Ionicons name="star" size={24} color={theme.screen.icon} />} label={translate(TranslationKeys.own_food_feedbacks_title)} rightIcon={chevron} handleFunction={() => router.navigate('/notification')} groupPosition={groupPosition} showSeparator={showSeparator} />
 				)),
+				!isWeb &&
+					!!profile?.id &&
+					settingsRow('push-notification-status', translate(TranslationKeys.push_notification_status), (groupPosition, showSeparator) => (
+						<SettingsListBoolean
+							iconBgColor={foods_area_color}
+							leftIcon={<Ionicons name={pushNotificationBellIcon} size={24} color={theme.screen.icon} />}
+							label={translate(TranslationKeys.push_notification_status)}
+							isEnabled={isPushNotificationActive}
+							valueActive={pushNotificationStatusLabel}
+							valueInactive={pushNotificationStatusLabel}
+							onToggle={() => void onTogglePushNotificationStatus()}
+							groupPosition={groupPosition}
+							showSeparator={showSeparator}
+						/>
+					)),
 			],
 		};
 
@@ -1151,6 +1169,7 @@ const Settings = () => {
 		isMigratingStorage, handleMigrateStorage,
 		isClearingAsyncStorage, handleClearAsyncStorage,
 		isGuestUser, logoutButtonHandler, handleDeleteAccount,
+		pushNotificationStatusLabel, pushNotificationBellIcon, isPushNotificationActive, onTogglePushNotificationStatus,
 	]);
 
 	const listData = useMemo(() => {

@@ -48,3 +48,14 @@ describe('NotificationHelper.ensureDeviceNotificationPermission', () => {
 		await expect(NotificationHelper.ensureDeviceNotificationPermission()).resolves.toBe(undetermined);
 	});
 });
+
+describe('NotificationHelper.hasPushToken', () => {
+	it('needs the Expo push token the backend sends to', () => {
+		expect(NotificationHelper.hasPushToken({ pushtokenObj: { type: 'expo', data: 'ExponentPushToken[abc]' } })).toBe(true);
+	});
+
+	it('is false when only the permission is stored, e.g. on Android without Firebase', () => {
+		expect(NotificationHelper.hasPushToken({ permission: buildPermission({ granted: true }) })).toBe(false);
+		expect(NotificationHelper.hasPushToken(undefined)).toBe(false);
+	});
+});

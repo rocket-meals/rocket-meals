@@ -9568,5 +9568,75 @@
     "ru": "Изменить язык",
     "tr": "Dili değiştir",
     "zh": "更改语言"
+  },
+  "push_notification_status": {
+    "de": "Push Nachrichten",
+    "en": "Push notifications",
+    "ar": "الإشعارات الفورية",
+    "es": "Notificaciones push",
+    "fr": "Notifications push",
+    "ru": "Push-уведомления",
+    "tr": "Anlık bildirimler",
+    "zh": "推送通知"
+  },
+  "push_notification_status_active": {
+    "de": "Aktiv",
+    "en": "Active",
+    "ar": "مفعّلة",
+    "es": "Activas",
+    "fr": "Activées",
+    "ru": "Включены",
+    "tr": "Etkin",
+    "zh": "已开启"
+  },
+  "push_notification_status_off": {
+    "de": "Aus",
+    "en": "Off",
+    "ar": "متوقفة",
+    "es": "Desactivadas",
+    "fr": "Désactivées",
+    "ru": "Выключены",
+    "tr": "Kapalı",
+    "zh": "已关闭"
+  },
+  "push_notification_status_not_registered": {
+    "de": "Nicht registriert",
+    "en": "Not registered",
+    "ar": "غير مسجّل",
+    "es": "No registrado",
+    "fr": "Non enregistré",
+    "ru": "Не зарегистрировано",
+    "tr": "Kayıtlı değil",
+    "zh": "未注册"
+  },
+  "push_notification_status_unsupported": {
+    "de": "Nur in der App",
+    "en": "Only in the app",
+    "ar": "في التطبيق فقط",
+    "es": "Solo en la app",
+    "fr": "Uniquement dans l'application",
+    "ru": "Только в приложении",
+    "tr": "Yalnızca uygulamada",
+    "zh": "仅限应用内"
+  },
+  "push_notification_status_active_hint": {
+    "de": "Push Nachrichten sind auf diesem Gerät aktiv.",
+    "en": "Push notifications are active on this device.",
+    "ar": "الإشعارات الفورية مفعّلة على هذا الجهاز.",
+    "es": "Las notificaciones push están activas en este dispositivo.",
+    "fr": "Les notifications push sont activées sur cet appareil.",
+    "ru": "Push-уведомления на этом устройстве включены.",
+    "tr": "Anlık bildirimler bu cihazda etkin.",
+    "zh": "此设备已开启推送通知。"
+  },
+  "push_notification_status_not_registered_hint": {
+    "de": "Push Nachrichten sind erlaubt, aber dieses Gerät konnte nicht registriert werden. Bitte versuche es später noch einmal.",
+    "en": "Push notifications are allowed, but this device could not be registered. Please try again later.",
+    "ar": "الإشعارات الفورية مسموح بها، لكن تعذّر تسجيل هذا الجهاز. يرجى المحاولة مرة أخرى لاحقًا.",
+    "es": "Las notificaciones push están permitidas, pero no se pudo registrar este dispositivo. Inténtalo de nuevo más tarde.",
+    "fr": "Les notifications push sont autorisées, mais cet appareil n'a pas pu être enregistré. Réessaie plus tard.",
+    "ru": "Push-уведомления разрешены, но это устройство не удалось зарегистрировать. Попробуй позже.",
+    "tr": "Anlık bildirimlere izin verildi, ancak bu cihaz kaydedilemedi. Lütfen daha sonra tekrar dene.",
+    "zh": "已允许推送通知，但无法注册此设备。请稍后再试。"
   }
 }

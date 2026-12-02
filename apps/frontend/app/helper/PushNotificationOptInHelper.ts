@@ -103,3 +103,23 @@ export function getPushNotificationOptInAction(opts: { platform: string; permiss
 	}
 	return state.count >= state.nextAskAt ? 'explain' : 'none';
 }
+
+/**
+ * Whether this device can receive push messages, shown in the settings:
+ * - `active`: permission granted and the backend knows the push token of this device,
+ * - `not_registered`: permission granted, but no push token is stored, so no push can arrive,
+ * - `off`: the user did not allow push messages (yet),
+ * - `unsupported`: no push on this platform (web) or the permission could not be read.
+ */
+export type PushNotificationStatus = 'active' | 'not_registered' | 'off' | 'unsupported';
+
+export function getPushNotificationStatus(opts: { platform: string; permission: PermissionState; hasPushToken: boolean }): PushNotificationStatus {
+	const step = getPushNotificationPermissionStep({ platform: opts.platform, permission: opts.permission });
+	if (step === 'unsupported') {
+		return 'unsupported';
+	}
+	if (step !== 'granted') {
+		return 'off';
+	}
+	return opts.hasPushToken ? 'active' : 'not_registered';
+}
