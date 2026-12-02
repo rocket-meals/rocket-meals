@@ -394,7 +394,8 @@ export function getVersionPatch() {
         // 245: build 216 without onnxruntime-react-native (unused native module, broke iOS builds)
         // 246: Apple age rating answers for the new questions (dating, shared location, GRAC) in repo-depkit-common
         // 247: experimental screens (giro card, text recognition, markdown, ...) registered in the drawer, unregistered ones bounced back to the food offers
-        return 247;
+        // 248: collectible event hints are translated place names instead of raw field keys
+        return 248;
 }
 
 export function getVersionInternalForAppsettingsScreen() {
