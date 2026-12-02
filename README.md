@@ -23,7 +23,7 @@ https://github.com/rocket-meals/studi-futter
 ## 📱 Android Preview APK
 
 <!-- android-preview-apk:frontend:start -->
-**Rocket Meals (Frontend):** 📱 [Neueste Android Preview APK herunterladen](https://expo.dev/artifacts/eas/RqclDfjrikEOcSjGkzb6CKu0qn4pRnuc8y7pUNeRHoE.apk)
+**Rocket Meals (Frontend):** 📱 [Neueste Android Preview APK herunterladen](https://expo.dev/artifacts/eas/h7nIqJ0P7LkrW3we8e-aRvVHCyX_ubN05Wy_hckKu_0.apk)
 <!-- android-preview-apk:frontend:end -->
 
 <!-- android-preview-apk:score-tracker:start -->
