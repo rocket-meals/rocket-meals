@@ -392,7 +392,8 @@ export function getVersionPatch() {
         // 243: push status row is a switch like the other boolean settings
         // 244: Android build 215 with Firebase (google-services.json) for push tokens
         // 245: build 216 without onnxruntime-react-native (unused native module, broke iOS builds)
-        return 245;
+        // 246: collectible event hints are translated place names instead of raw field keys
+        return 246;
 }
 
 export function getVersionInternalForAppsettingsScreen() {

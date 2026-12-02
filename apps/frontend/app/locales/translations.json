@@ -9638,5 +9638,255 @@
     "ru": "Push-уведомления разрешены, но это устройство не удалось зарегистрировать. Попробуй позже.",
     "tr": "Anlık bildirimlere izin verildi, ancak bu cihaz kaydedilemedi. Lütfen daha sonra tekrar dene.",
     "zh": "已允许推送通知，但无法注册此设备。请稍后再试。"
+  },
+  "collectible_event_hint_at_campus": {
+    "de": "Campus",
+    "en": "Campus",
+    "ar": "الحرم الجامعي",
+    "es": "Campus",
+    "fr": "Campus",
+    "ru": "Кампус",
+    "tr": "Kampüs",
+    "zh": "校园"
+  },
+  "collectible_event_hint_at_canteen_selection": {
+    "de": "Mensa auswählen",
+    "en": "Choose canteen",
+    "ar": "اختيار المطعم",
+    "es": "Elegir comedor",
+    "fr": "Choisir le restaurant universitaire",
+    "ru": "Выбор столовой",
+    "tr": "Yemekhane seçimi",
+    "zh": "选择食堂"
+  },
+  "collectible_event_hint_at_card_balance": {
+    "de": "Guthaben",
+    "en": "Account balance",
+    "ar": "الرصيد",
+    "es": "Saldo",
+    "fr": "Solde",
+    "ru": "Баланс",
+    "tr": "Bakiye",
+    "zh": "余额"
+  },
+  "collectible_event_hint_at_course_timetable": {
+    "de": "Stundenplan",
+    "en": "Course timetable",
+    "ar": "الجدول الدراسي",
+    "es": "Horario",
+    "fr": "Emploi du temps",
+    "ru": "Расписание занятий",
+    "tr": "Ders programı",
+    "zh": "课程表"
+  },
+  "collectible_event_hint_at_data_access": {
+    "de": "Einstellungen: Datenzugriff",
+    "en": "Settings: data access",
+    "ar": "الإعدادات: الوصول إلى البيانات",
+    "es": "Ajustes: acceso a datos",
+    "fr": "Paramètres : accès aux données",
+    "ru": "Настройки: доступ к данным",
+    "tr": "Ayarlar: veri erişimi",
+    "zh": "设置：数据访问"
+  },
+  "collectible_event_hint_at_drawer": {
+    "de": "Seitenmenü",
+    "en": "Side menu",
+    "ar": "القائمة الجانبية",
+    "es": "Menú lateral",
+    "fr": "Menu latéral",
+    "ru": "Боковое меню",
+    "tr": "Yan menü",
+    "zh": "侧边菜单"
+  },
+  "collectible_event_hint_at_faq": {
+    "de": "Hilfe und FAQ",
+    "en": "Help and FAQ",
+    "ar": "المساعدة والأسئلة الشائعة",
+    "es": "Ayuda y preguntas frecuentes",
+    "fr": "Aide et FAQ",
+    "ru": "Помощь и FAQ",
+    "tr": "Yardım ve SSS",
+    "zh": "帮助和常见问题"
+  },
+  "collectible_event_hint_at_foodoffers": {
+    "de": "Essensangebote",
+    "en": "Food offers",
+    "ar": "عروض الطعام",
+    "es": "Oferta de comidas",
+    "fr": "Offres de repas",
+    "ru": "Меню",
+    "tr": "Yemek menüsü",
+    "zh": "餐品供应"
+  },
+  "collectible_event_hint_at_foodoffers_details": {
+    "de": "Details eines Gerichts",
+    "en": "Details of a dish",
+    "ar": "تفاصيل طبق",
+    "es": "Detalles de un plato",
+    "fr": "Détails d'un plat",
+    "ru": "Подробности блюда",
+    "tr": "Bir yemeğin ayrıntıları",
+    "zh": "菜品详情"
+  },
+  "collectible_event_hint_at_foodoffers_details_markings": {
+    "de": "Details eines Gerichts: Kennzeichnungen",
+    "en": "Details of a dish: labels",
+    "ar": "تفاصيل طبق: العلامات",
+    "es": "Detalles de un plato: etiquetas",
+    "fr": "Détails d'un plat : étiquettes",
+    "ru": "Подробности блюда: маркировки",
+    "tr": "Bir yemeğin ayrıntıları: etiketler",
+    "zh": "菜品详情：标识"
+  },
+  "collectible_event_hint_at_foodoffers_details_nutritions": {
+    "de": "Details eines Gerichts: Nährwerte",
+    "en": "Details of a dish: nutritional values",
+    "ar": "تفاصيل طبق: القيم الغذائية",
+    "es": "Detalles de un plato: valores nutricionales",
+    "fr": "Détails d'un plat : valeurs nutritionnelles",
+    "ru": "Подробности блюда: пищевая ценность",
+    "tr": "Bir yemeğin ayrıntıları: besin değerleri",
+    "zh": "菜品详情：营养成分"
+  },
+  "collectible_event_hint_at_foodoffers_select_date": {
+    "de": "Essensangebote: Datum auswählen",
+    "en": "Food offers: choose a date",
+    "ar": "عروض الطعام: اختيار التاريخ",
+    "es": "Oferta de comidas: elegir fecha",
+    "fr": "Offres de repas : choisir une date",
+    "ru": "Меню: выбор даты",
+    "tr": "Yemek menüsü: tarih seçimi",
+    "zh": "餐品供应：选择日期"
+  },
+  "collectible_event_hint_at_foodoffers_sort": {
+    "de": "Essensangebote: Sortierung",
+    "en": "Food offers: sorting",
+    "ar": "عروض الطعام: الترتيب",
+    "es": "Oferta de comidas: ordenar",
+    "fr": "Offres de repas : tri",
+    "ru": "Меню: сортировка",
+    "tr": "Yemek menüsü: sıralama",
+    "zh": "餐品供应：排序"
+  },
+  "collectible_event_hint_at_housing": {
+    "de": "Wohnen",
+    "en": "Housing",
+    "ar": "السكن",
+    "es": "Alojamiento",
+    "fr": "Logement",
+    "ru": "Жильё",
+    "tr": "Konaklama",
+    "zh": "住宿"
+  },
+  "collectible_event_hint_at_license_information": {
+    "de": "Einstellungen: Lizenzen",
+    "en": "Settings: licenses",
+    "ar": "الإعدادات: التراخيص",
+    "es": "Ajustes: licencias",
+    "fr": "Paramètres : licences",
+    "ru": "Настройки: лицензии",
+    "tr": "Ayarlar: lisanslar",
+    "zh": "设置：许可证"
+  },
+  "collectible_event_hint_at_markings": {
+    "de": "Essgewohnheiten",
+    "en": "Eating habits",
+    "ar": "عادات الأكل",
+    "es": "Hábitos alimentarios",
+    "fr": "Habitudes alimentaires",
+    "ru": "Пищевые привычки",
+    "tr": "Beslenme alışkanlıkları",
+    "zh": "饮食习惯"
+  },
+  "collectible_event_hint_at_markings_details": {
+    "de": "Essgewohnheiten: Details einer Kennzeichnung",
+    "en": "Eating habits: details of a label",
+    "ar": "عادات الأكل: تفاصيل علامة",
+    "es": "Hábitos alimentarios: detalles de una etiqueta",
+    "fr": "Habitudes alimentaires : détails d'une étiquette",
+    "ru": "Пищевые привычки: подробности маркировки",
+    "tr": "Beslenme alışkanlıkları: etiket ayrıntıları",
+    "zh": "饮食习惯：标识详情"
+  },
+  "collectible_event_hint_at_news": {
+    "de": "News",
+    "en": "News",
+    "ar": "الأخبار",
+    "es": "Noticias",
+    "fr": "Actualités",
+    "ru": "Новости",
+    "tr": "Haberler",
+    "zh": "新闻"
+  },
+  "collectible_event_hint_at_notification": {
+    "de": "Benachrichtigungen",
+    "en": "Notifications",
+    "ar": "الإشعارات",
+    "es": "Notificaciones",
+    "fr": "Notifications",
+    "ru": "Уведомления",
+    "tr": "Bildirimler",
+    "zh": "通知"
+  },
+  "collectible_event_hint_at_price_group_selection": {
+    "de": "Einstellungen: Preisgruppe",
+    "en": "Settings: price group",
+    "ar": "الإعدادات: فئة السعر",
+    "es": "Ajustes: grupo de precios",
+    "fr": "Paramètres : catégorie de prix",
+    "ru": "Настройки: ценовая группа",
+    "tr": "Ayarlar: fiyat grubu",
+    "zh": "设置：价格组"
+  },
+  "collectible_event_hint_at_settings": {
+    "de": "Einstellungen",
+    "en": "Settings",
+    "ar": "الإعدادات",
+    "es": "Ajustes",
+    "fr": "Paramètres",
+    "ru": "Настройки",
+    "tr": "Ayarlar",
+    "zh": "设置"
+  },
+  "collectible_event_hint_at_settings_amount_column": {
+    "de": "Einstellungen: Anzahl der Spalten",
+    "en": "Settings: number of columns",
+    "ar": "الإعدادات: عدد الأعمدة",
+    "es": "Ajustes: número de columnas",
+    "fr": "Paramètres : nombre de colonnes",
+    "ru": "Настройки: количество столбцов",
+    "tr": "Ayarlar: sütun sayısı",
+    "zh": "设置：列数"
+  },
+  "collectible_event_hint_at_settings_first_day_of_week": {
+    "de": "Einstellungen: Erster Tag der Woche",
+    "en": "Settings: first day of the week",
+    "ar": "الإعدادات: أول يوم في الأسبوع",
+    "es": "Ajustes: primer día de la semana",
+    "fr": "Paramètres : premier jour de la semaine",
+    "ru": "Настройки: первый день недели",
+    "tr": "Ayarlar: haftanın ilk günü",
+    "zh": "设置：每周第一天"
+  },
+  "collectible_event_hint_at_settings_menuposition": {
+    "de": "Einstellungen: Position des Menüs",
+    "en": "Settings: menu position",
+    "ar": "الإعدادات: موضع القائمة",
+    "es": "Ajustes: posición del menú",
+    "fr": "Paramètres : position du menu",
+    "ru": "Настройки: положение меню",
+    "tr": "Ayarlar: menü konumu",
+    "zh": "设置：菜单位置"
+  },
+  "collectible_event_hint_at_settings_theme": {
+    "de": "Einstellungen: Farbschema",
+    "en": "Settings: color scheme",
+    "ar": "الإعدادات: نظام الألوان",
+    "es": "Ajustes: esquema de colores",
+    "fr": "Paramètres : jeu de couleurs",
+    "ru": "Настройки: цветовая схема",
+    "tr": "Ayarlar: renk şeması",
+    "zh": "设置：配色方案"
   }
 }
