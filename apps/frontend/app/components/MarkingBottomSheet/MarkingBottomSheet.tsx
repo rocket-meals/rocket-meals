@@ -8,7 +8,7 @@ import CollectibleSpot from '../CollectibleItem/CollectibleSpot';
 import MyMarkdownProjectColored from '@/components/MyMarkdownProjectColored';
 import styles from './styles';
 import { isWeb } from '@/constants/Constants';
-import { getImageUrl } from '@/constants/HelperFunctions';
+import { getFileImageUrl } from '@/constants/HelperFunctions';
 import { getDescriptionFromTranslation, getTextFromTranslation } from '@/helper/resourceHelper';
 import { useTheme } from '@/hooks/useTheme';
 import { RootState } from '@/redux/reducer';
@@ -67,7 +67,7 @@ export const MarkingContent: React.FC = () => {
 				<View style={styles.imageContainer}>
 					<Image
 						source={{
-							uri: markingDetails?.image_remote_url || getImageUrl(String(markingDetails?.image)) || undefined,
+							uri: markingDetails?.image_remote_url || getFileImageUrl(markingDetails?.image) || undefined,
 						}}
 						style={{
 							...styles.image,

@@ -7,7 +7,7 @@ import { isWeb } from '@/constants/Constants';
 import Feedbacks from '@/components/Feedbacks';
 import Details from '@/components/Details';
 import Labels from '@/components/Labels';
-import { getImageUrl, getpreviousFeedback } from '@/constants/HelperFunctions';
+import { getImageUrl, getpreviousFeedback, getFileImageUrl } from '@/constants/HelperFunctions';
 import { CollectibleAt, DatabaseTypes, RatingHelper } from 'repo-depkit-common';
 import { FoodFeedbackHelper } from '@/redux/actions/FoodFeedbacks/FoodFeedbacks';
 import { useDispatch, shallowEqual } from 'react-redux';
@@ -129,7 +129,7 @@ const FoodOfferDetailsContent: React.FC<FoodOfferDetailsContentProps> = ({ offer
 
     const foods_area_color = appSettings?.foods_area_color ? appSettings?.foods_area_color : primaryColor;
     const contrastColor = myContrastColor(foods_area_color, theme, mode === 'dark');
-    const defaultImage = getImageUrl(String(appSettings.foods_placeholder_image)) || appSettings.foods_placeholder_image_remote_url || getImageUrl(serverInfo?.info?.project?.project_logo);
+    const defaultImage = getFileImageUrl(appSettings.foods_placeholder_image) || appSettings.foods_placeholder_image_remote_url || getImageUrl(serverInfo?.info?.project?.project_logo);
     const [foodOfferDetails, setFoodOfferDetails] = useState<any>(initialFoodOffer ?? null);
 
     const selectedCanteen = useSelectedCanteen();

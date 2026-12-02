@@ -5,13 +5,13 @@ import { useTheme } from '@/hooks/useTheme';
 import styles from './styles';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { StatisticsCardProps } from './types';
-import { getImageUrl } from '@/constants/HelperFunctions';
+import { getImageUrl, getFileImageUrl } from '@/constants/HelperFunctions';
 import { useAppSelector } from '@/redux/hooks';
 
 const StatisticsCard: React.FC<StatisticsCardProps> = ({ food, handleImageSheet, setSelectedFoodId }) => {
 	const { theme } = useTheme();
 	const { serverInfo, appSettings } = useAppSelector((state) => state.settings);
-	const defaultImage = getImageUrl(String(appSettings.foods_placeholder_image)) || appSettings.foods_placeholder_image_remote_url || getImageUrl(serverInfo?.info?.project?.project_logo);
+	const defaultImage = getFileImageUrl(appSettings.foods_placeholder_image) || appSettings.foods_placeholder_image_remote_url || getImageUrl(serverInfo?.info?.project?.project_logo);
 	const [screenWidth, setScreenWidth] = useState(Dimensions.get('window').width);
 
 	useEffect(() => {

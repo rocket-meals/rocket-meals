@@ -78,6 +78,16 @@ export const getImageUrl = (imageId: string, size: number = 512, version?: strin
 };
 
 /**
+ * Image url of a Directus file field (id or loaded file object). Returns null when the field is
+ * empty: `String(null)` would turn an unset field into the id "null" and a broken image url, so
+ * fallbacks after `||` (remote url, project logo) were never reached.
+ */
+export const getFileImageUrl = (file: string | { id?: string | null } | null | undefined, size: number = 512, version?: string | null) => {
+	const fileId = typeof file === 'object' && file !== null ? file.id : file;
+	return fileId ? getImageUrl(fileId, size, version) : null;
+};
+
+/**
  * The image of a news: the uploaded file (square crop) first, else the remote URL. The URL changes
  * with `date_updated`, because the module saves the news together with a new focal point.
  */
