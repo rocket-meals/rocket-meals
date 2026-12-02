@@ -380,7 +380,8 @@ export function getVersionPatch() {
         // 237: login draws its photo and background under the status bar and home indicator, insets as padding
         // 238: settings show whether push messages reach this device, "Noch keine Reaktion" in the
         //      own food feedback cards, Android push token via google-services.json (GOOGLE_SERVICES_JSON)
-        return 239;
+        // 239: playbook page FoodFeedbackResponses (own feedback cards and push status row)
+        return 240;
 }
 
 export function getVersionInternalForAppsettingsScreen() {
