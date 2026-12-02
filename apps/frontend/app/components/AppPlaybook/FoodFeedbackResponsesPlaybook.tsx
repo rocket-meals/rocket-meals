@@ -30,30 +30,9 @@ const SAMPLE_FEEDBACKS = [buildSampleFeedback('1', 'Thymiankartoffeln', 'Toll', 
 
 const STATUSES: readonly PushNotificationStatus[] = ['active', 'not_registered', 'off'];
 
-/** Design B: the bell itself tells the state. */
-const STATUS_BELLS: Record<PushNotificationStatus, React.ComponentProps<typeof Ionicons>['name']> = {
-	active: 'notifications',
-	not_registered: 'notifications-outline',
-	off: 'notifications-off',
-	unsupported: 'notifications-off',
-};
-
-/** Design C: a small mark left of the chevron. */
-const STATUS_MARKS: Record<PushNotificationStatus, React.ComponentProps<typeof MaterialCommunityIcons>['name']> = {
-	active: 'check-circle',
-	not_registered: 'alert-circle-outline',
-	off: 'minus-circle-outline',
-	unsupported: 'minus-circle-outline',
-};
-
-function groupPosition(index: number): 'top' | 'middle' | 'bottom' {
-	if (index === 0) return 'top';
-	return index === STATUSES.length - 1 ? 'bottom' : 'middle';
-}
-
 /**
  * Playbook page of what comes back on own food feedbacks: the cards of the own ratings (reaction of
- * the canteen left of the chat button, "Noch keine Reaktion" without one) and the row in the settings
+ * the canteen left of the chat button) and the row in the settings
  * that tells whether push messages reach this device, in each of its states.
  */
 const FoodFeedbackResponsesPlaybook = () => {
@@ -76,80 +55,20 @@ const FoodFeedbackResponsesPlaybook = () => {
 					<SettingsList
 						key={status}
 						iconBgColor={iconBgColor}
-						leftIcon={<Ionicons name="notifications" size={24} color={theme.screen.icon} />}
+						leftIcon={<Ionicons name={display.bellIcon} size={24} color={theme.screen.icon} />}
 						label={translate(TranslationKeys.push_notification_status)}
 						value={display.label}
-						valueColor={display.color}
-						rightIcon={chevron}
+						rightIcon={
+							<View style={styles.rightRow}>
+								<MaterialCommunityIcons name={display.markIcon} size={20} color={theme.screen.icon} />
+								{chevron}
+							</View>
+						}
 						handleFunction={() => {}}
 						groupPosition="single"
 					/>
 				);
 			})}
-			{/* Design ideas for the push status row, to choose one */}
-			<Text style={[styles.heading, { color: theme.screen.text }]}>A</Text>
-			{STATUSES.map((status, index) => (
-				<SettingsList
-					key={status}
-					iconBgColor={iconBgColor}
-					leftIcon={<Ionicons name="notifications" size={24} color={theme.screen.icon} />}
-					label={translate(TranslationKeys.push_notification_status)}
-					value={getPushNotificationStatusDisplay(status, translate).label}
-					rightIcon={chevron}
-					handleFunction={() => {}}
-					groupPosition={groupPosition(index)}
-					showSeparator={index < STATUSES.length - 1}
-				/>
-			))}
-			<Text style={[styles.heading, { color: theme.screen.text }]}>B</Text>
-			{STATUSES.map((status, index) => (
-				<SettingsList
-					key={status}
-					iconBgColor={iconBgColor}
-					leftIcon={<Ionicons name={STATUS_BELLS[status]} size={24} color={theme.screen.icon} />}
-					label={translate(TranslationKeys.push_notification_status)}
-					value={getPushNotificationStatusDisplay(status, translate).label}
-					rightIcon={chevron}
-					handleFunction={() => {}}
-					groupPosition={groupPosition(index)}
-					showSeparator={index < STATUSES.length - 1}
-				/>
-			))}
-			<Text style={[styles.heading, { color: theme.screen.text }]}>C</Text>
-			{STATUSES.map((status, index) => (
-				<SettingsList
-					key={status}
-					iconBgColor={iconBgColor}
-					leftIcon={<Ionicons name="notifications" size={24} color={theme.screen.icon} />}
-					label={translate(TranslationKeys.push_notification_status)}
-					value={getPushNotificationStatusDisplay(status, translate).label}
-					rightIcon={
-						<View style={styles.rightRow}>
-							<MaterialCommunityIcons name={STATUS_MARKS[status]} size={20} color={status === 'active' ? primaryColor : theme.screen.placeholder} />
-							{chevron}
-						</View>
-					}
-					handleFunction={() => {}}
-					groupPosition={groupPosition(index)}
-					showSeparator={index < STATUSES.length - 1}
-				/>
-			))}
-			<Text style={[styles.heading, { color: theme.screen.text }]}>D</Text>
-			{STATUSES.map((status, index) => (
-				<SettingsList
-					key={status}
-					iconBgColor={iconBgColor}
-					leftIcon={<Ionicons name="notifications" size={24} color={theme.screen.icon} />}
-					label={translate(TranslationKeys.push_notification_status)}
-					value={status === 'not_registered' ? translate(TranslationKeys.push_notification_status_not_registered_hint) : getPushNotificationStatusDisplay(status, translate).label}
-					stackedValue={status === 'not_registered'}
-					valueFontSize={status === 'not_registered' ? 12 : undefined}
-					rightIcon={chevron}
-					handleFunction={() => {}}
-					groupPosition={groupPosition(index)}
-					showSeparator={index < STATUSES.length - 1}
-				/>
-			))}
 		</View>
 	);
 };

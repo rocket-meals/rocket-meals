@@ -24,15 +24,33 @@ const STATUS_LABEL_KEYS: Record<PushNotificationStatus, TranslationKeys> = {
 	unsupported: TranslationKeys.push_notification_status_unsupported,
 };
 
-/** Green for active, red when allowed but not registered, otherwise the normal text color. */
-const STATUS_COLORS: Partial<Record<PushNotificationStatus, string>> = {
-	active: '#34C759',
-	not_registered: '#FF3B30',
+/** The bell on the left tells the state: full, outline (allowed but not registered) or crossed out. */
+const STATUS_BELL_ICONS: Record<PushNotificationStatus, 'notifications' | 'notifications-outline' | 'notifications-off'> = {
+	active: 'notifications',
+	not_registered: 'notifications-outline',
+	off: 'notifications-off',
+	unsupported: 'notifications-off',
 };
 
-/** The text and color of a status, e.g. "Aktiv" in green. Also used by the playbook. */
-export function getPushNotificationStatusDisplay(status: PushNotificationStatus, translate: (key: TranslationKeys) => string): { label: string; color: string | undefined } {
-	return { label: translate(STATUS_LABEL_KEYS[status]), color: STATUS_COLORS[status] };
+/** The small mark left of the chevron, in the icon color like the chevron. */
+const STATUS_MARK_ICONS: Record<PushNotificationStatus, 'check-circle-outline' | 'alert-circle-outline' | 'minus-circle-outline'> = {
+	active: 'check-circle-outline',
+	not_registered: 'alert-circle-outline',
+	off: 'minus-circle-outline',
+	unsupported: 'minus-circle-outline',
+};
+
+export type PushNotificationStatusDisplay = {
+	label: string;
+	/** Ionicons name for the bell on the left. */
+	bellIcon: (typeof STATUS_BELL_ICONS)[PushNotificationStatus];
+	/** MaterialCommunityIcons name for the mark on the right. */
+	markIcon: (typeof STATUS_MARK_ICONS)[PushNotificationStatus];
+};
+
+/** Text and icons of a status, e.g. "Aktiv" with a full bell and a check. Also used by the playbook. */
+export function getPushNotificationStatusDisplay(status: PushNotificationStatus, translate: (key: TranslationKeys) => string): PushNotificationStatusDisplay {
+	return { label: translate(STATUS_LABEL_KEYS[status]), bellIcon: STATUS_BELL_ICONS[status], markIcon: STATUS_MARK_ICONS[status] };
 }
 
 /**

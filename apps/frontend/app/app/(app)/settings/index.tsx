@@ -86,6 +86,10 @@ type SettingsSection = {
 };
 
 const SECTION_STYLE = { gap: 10 } as const;
+
+const pushStatusStyles = StyleSheet.create({
+	rightRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+});
 const GROUP_STYLE = { gap: 0 } as const;
 
 const settingsRow = (key: string, searchText: string, render: SettingsGroupRow['render']): SettingsGroupRow => ({ key, searchText, render });
@@ -133,7 +137,7 @@ const Settings = () => {
         const { theme, setThemeMode } = useTheme();
         const dispatch = useDispatch();
         const toast = useToast();
-        const { label: pushNotificationStatusLabel, color: pushNotificationStatusColor, onPress: onPressPushNotificationStatus } = usePushNotificationStatus();
+        const { label: pushNotificationStatusLabel, bellIcon: pushNotificationBellIcon, markIcon: pushNotificationMarkIcon, onPress: onPressPushNotificationStatus } = usePushNotificationStatus();
         const { translate, translationLanguage } = useLanguage();
         const [searchQuery, setSearchQuery] = useState('');
         const collectibleSettingsModalRef = useRef<() => void>(() => {});
@@ -771,11 +775,15 @@ const Settings = () => {
 					settingsRow('push-notification-status', translate(TranslationKeys.push_notification_status), (groupPosition, showSeparator) => (
 						<SettingsList
 							iconBgColor={foods_area_color}
-							leftIcon={<Ionicons name="notifications" size={24} color={theme.screen.icon} />}
+							leftIcon={<Ionicons name={pushNotificationBellIcon} size={24} color={theme.screen.icon} />}
 							label={translate(TranslationKeys.push_notification_status)}
 							value={pushNotificationStatusLabel}
-							valueColor={pushNotificationStatusColor}
-							rightIcon={chevron}
+							rightIcon={
+								<View style={pushStatusStyles.rightRow}>
+									<MaterialCommunityIcons name={pushNotificationMarkIcon} size={20} color={theme.screen.icon} />
+									{chevron}
+								</View>
+							}
 							handleFunction={() => void onPressPushNotificationStatus()}
 							groupPosition={groupPosition}
 							showSeparator={showSeparator}
@@ -1168,7 +1176,7 @@ const Settings = () => {
 		isMigratingStorage, handleMigrateStorage,
 		isClearingAsyncStorage, handleClearAsyncStorage,
 		isGuestUser, logoutButtonHandler, handleDeleteAccount,
-		pushNotificationStatusLabel, pushNotificationStatusColor, onPressPushNotificationStatus,
+		pushNotificationStatusLabel, pushNotificationBellIcon, pushNotificationMarkIcon, onPressPushNotificationStatus,
 	]);
 
 	const listData = useMemo(() => {

@@ -382,7 +382,8 @@ export function getVersionPatch() {
         //      own food feedback cards, Android push token via google-services.json (GOOGLE_SERVICES_JSON)
         // 239: playbook page FoodFeedbackResponses (own feedback cards and push status row)
         // 240: "Noch keine Reaktion" removed again from the own food feedback cards
-        return 241;
+        // 241: push status row: bell shows the state, neutral text with a small mark, no red and green
+        return 242;
 }
 
 export function getVersionInternalForAppsettingsScreen() {
