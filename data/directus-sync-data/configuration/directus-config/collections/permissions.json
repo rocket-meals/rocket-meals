@@ -3045,7 +3045,24 @@
     ],
     "presets": null,
     "validation": null,
-    "permissions": null,
+    "permissions": {
+      "_and": [
+        {
+          "_or": [
+            {
+              "status": {
+                "_null": true
+              }
+            },
+            {
+              "status": {
+                "_neq": "draft"
+              }
+            }
+          ]
+        }
+      ]
+    },
     "action": "read",
     "collection": "buildings",
     "policy": "edf04ec1-3c5f-4ac7-8c88-b7c1a62ea615",

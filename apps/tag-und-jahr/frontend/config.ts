@@ -118,7 +118,8 @@ export function getVersionPatch() {
 	// 91: common-ui: markdown link buttons full width with arrow, links below each other as a list
 	// 92: housing and campus cards with the food offers margins, drawer logo without frame
 	// 93: Apple age rating answers for the new questions (dating, shared location, GRAC) in repo-depkit-common
-	return 93;
+	// 94: BuildingSuggestionHelper added to repo-depkit-common
+	return 94;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates

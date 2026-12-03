@@ -21,6 +21,8 @@ import DebugView from '@/components/DebugView';
 import { TranslationKeys } from '@/locales/keys';
 import { CampusDetailTab } from '@/constants/TabEnums';
 import { trackBuildingDetailsOpened } from '@/helper/AppUsageEventHelper';
+import { MaterialCommunityIcons, Octicons } from '@expo/vector-icons';
+import { useBuildingSuggestionModal } from '@/components/BuildingSuggestion/useBuildingSuggestionModal';
 
 export interface BuildingDetailsContentProps {
     id?: string;
@@ -30,6 +32,7 @@ const BuildingDetailsContent: React.FC<BuildingDetailsContentProps> = ({ id }) =
     const { theme } = useTheme();
     const { translate } = useLanguage();
     const { openLinkCoordinateModal } = useLinkCoordinateModal();
+    const { openBuildingSuggestion } = useBuildingSuggestionModal();
 
     const { serverInfo, appSettings, primaryColor, selectedTheme: mode } = useAppSelector((state) => ({
         serverInfo: state.settings.serverInfo,
@@ -81,6 +84,8 @@ const BuildingDetailsContent: React.FC<BuildingDetailsContentProps> = ({ id }) =
     const projectLogo = serverInfo?.info?.project?.project_logo;
     const defaultImage = useMemo(() => getImageUrl(projectLogo), [projectLogo]);
     const [activeTab, setActiveTab] = useState<CampusDetailTab>(CampusDetailTab.INFORMATION);
+
+    const hasNoImage = !campusDetails?.image && !campusDetails?.image_remote_url;
 
     const campus_area_color = appSettings?.campus_area_color ? appSettings?.campus_area_color : primaryColor;
     const contrastColor = myContrastColor(campus_area_color, theme, mode === 'dark');
@@ -176,6 +181,30 @@ const BuildingDetailsContent: React.FC<BuildingDetailsContentProps> = ({ id }) =
                         })}
                     </View>
                 )}
+
+                {campusDetails ? (
+                    <View style={{ width: '100%', marginTop: 10 }}>
+                        {hasNoImage ? (
+                            <SettingsList
+                                iconBgColor={primaryColor}
+                                leftIcon={<MaterialCommunityIcons name="camera-plus-outline" size={24} color={theme.screen.icon} />}
+                                label={translate(TranslationKeys.building_suggestion_add_photo)}
+                                rightIcon={<Octicons name="chevron-right" size={24} color={theme.screen.icon} />}
+                                handleFunction={() => openBuildingSuggestion({ building: campusDetails, focusPhoto: true })}
+                                groupPosition="top"
+                                showSeparator
+                            />
+                        ) : null}
+                        <SettingsList
+                            iconBgColor={primaryColor}
+                            leftIcon={<MaterialCommunityIcons name="pencil-outline" size={24} color={theme.screen.icon} />}
+                            label={translate(TranslationKeys.building_suggestion_change_title)}
+                            rightIcon={<Octicons name="chevron-right" size={24} color={theme.screen.icon} />}
+                            handleFunction={() => openBuildingSuggestion({ building: campusDetails })}
+                            groupPosition={hasNoImage ? 'bottom' : 'single'}
+                        />
+                    </View>
+                ) : null}
 
                 <DebugView title="Building">
                     <Text style={{ color: theme.screen.text }}>{JSON.stringify(campusDetails, null, 2)}</Text>

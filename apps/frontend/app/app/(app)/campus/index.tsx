@@ -35,6 +35,7 @@ import CampusHeader from './components/CampusHeader';
 import CampusListHeader from './components/CampusListHeader';
 import CampusEmptyState from './components/CampusEmptyState';
 import CardDimensionHelper from '@/helper/CardDimensionHelper';
+import { useBuildingSuggestionModal } from '@/components/BuildingSuggestion/useBuildingSuggestionModal';
 
 // Types
 type BuildingWithDistance = DatabaseTypes.Buildings & { distance?: number };
@@ -112,6 +113,8 @@ const Index: React.FC = () => {
 	const openDistanceSheet = useCallback(() => setDistanceModalVisible(true), []);
 	const closeDistanceSheet = useCallback(() => setDistanceModalVisible(false), []);
 	const toggleDrawer = useCallback(() => drawerNavigation.toggleDrawer(), [drawerNavigation]);
+	const { openBuildingSuggestion } = useBuildingSuggestionModal();
+	const openNewBuildingSuggestion = useCallback(() => openBuildingSuggestion(), [openBuildingSuggestion]);
 
 	// Grid Layout Logic
 	const numColumns = useMemo(() => {
@@ -425,6 +428,7 @@ const Index: React.FC = () => {
 					translate={translate}
 					onToggleDrawer={toggleDrawer}
 					onSort={openCampusSortingModal}
+					onSuggestBuilding={openNewBuildingSuggestion}
 					drawerPosition={drawerPosition}
 				/>
 

@@ -9888,5 +9888,195 @@
     "ru": "Настройки: цветовая схема",
     "tr": "Ayarlar: renk şeması",
     "zh": "设置：配色方案"
+  },
+  "building_suggestion_new_title": {
+    "de": "Gebäude vorschlagen",
+    "en": "Suggest a building",
+    "ar": "اقتراح مبنى",
+    "es": "Sugerir un edificio",
+    "fr": "Proposer un bâtiment",
+    "ru": "Предложить здание",
+    "tr": "Bina öner",
+    "zh": "建议建筑"
+  },
+  "building_suggestion_change_title": {
+    "de": "Änderung vorschlagen",
+    "en": "Suggest a change",
+    "ar": "اقتراح تغيير",
+    "es": "Sugerir un cambio",
+    "fr": "Proposer une modification",
+    "ru": "Предложить изменение",
+    "tr": "Değişiklik öner",
+    "zh": "建议更改"
+  },
+  "building_suggestion_add_photo": {
+    "de": "Foto hinzufügen",
+    "en": "Add a photo",
+    "ar": "إضافة صورة",
+    "es": "Añadir una foto",
+    "fr": "Ajouter une photo",
+    "ru": "Добавить фото",
+    "tr": "Fotoğraf ekle",
+    "zh": "添加照片"
+  },
+  "building_suggestion_new_intro": {
+    "de": "Fehlt ein Gebäude im Plan? Schlag es hier vor. Das Team prüft deinen Vorschlag, danach erscheint das Gebäude in der App.",
+    "en": "Is a building missing? Suggest it here. The team checks your suggestion, then the building appears in the app.",
+    "ar": "هل هناك مبنى مفقود؟ اقترحه هنا. يراجع الفريق اقتراحك، ثم يظهر المبنى في التطبيق.",
+    "es": "¿Falta un edificio? Sugiérelo aquí. El equipo revisa tu sugerencia y después el edificio aparece en la app.",
+    "fr": "Il manque un bâtiment ? Propose-le ici. L’équipe vérifie ta proposition, puis le bâtiment apparaît dans l’app.",
+    "ru": "Не хватает здания? Предложи его здесь. Команда проверит предложение, после чего здание появится в приложении.",
+    "tr": "Bir bina mı eksik? Buradan öner. Ekip önerini inceler, ardından bina uygulamada görünür.",
+    "zh": "缺少某栋建筑？在这里提出建议。团队审核后，该建筑会出现在应用中。"
+  },
+  "building_suggestion_change_intro": {
+    "de": "Stimmt etwas nicht oder fehlt ein Foto? Schlag eine Änderung vor. Das Team prüft sie, bevor sie übernommen wird.",
+    "en": "Is something wrong or is a photo missing? Suggest a change. The team checks it before it is applied.",
+    "ar": "هل هناك خطأ أو صورة مفقودة؟ اقترح تغييرًا. يراجعه الفريق قبل تطبيقه.",
+    "es": "¿Algo no es correcto o falta una foto? Sugiere un cambio. El equipo lo revisa antes de aplicarlo.",
+    "fr": "Quelque chose ne va pas ou une photo manque ? Propose une modification. L’équipe la vérifie avant de l’appliquer.",
+    "ru": "Что-то неверно или нет фото? Предложи изменение. Команда проверит его перед применением.",
+    "tr": "Bir şey yanlış mı ya da fotoğraf mı eksik? Bir değişiklik öner. Ekip uygulamadan önce kontrol eder.",
+    "zh": "信息有误或缺少照片？提出更改建议。团队会在应用前进行审核。"
+  },
+  "building_suggestion_name": {
+    "de": "Name des Gebäudes",
+    "en": "Name of the building",
+    "ar": "اسم المبنى",
+    "es": "Nombre del edificio",
+    "fr": "Nom du bâtiment",
+    "ru": "Название здания",
+    "tr": "Binanın adı",
+    "zh": "建筑名称"
+  },
+  "building_suggestion_website": {
+    "de": "Webseite (optional)",
+    "en": "Website (optional)",
+    "ar": "الموقع الإلكتروني (اختياري)",
+    "es": "Sitio web (opcional)",
+    "fr": "Site web (facultatif)",
+    "ru": "Сайт (необязательно)",
+    "tr": "Web sitesi (isteğe bağlı)",
+    "zh": "网站（可选）"
+  },
+  "building_suggestion_position": {
+    "de": "Position",
+    "en": "Position",
+    "ar": "الموقع",
+    "es": "Ubicación",
+    "fr": "Position",
+    "ru": "Местоположение",
+    "tr": "Konum",
+    "zh": "位置"
+  },
+  "building_suggestion_use_current_location": {
+    "de": "Aktuellen Standort verwenden",
+    "en": "Use my current location",
+    "ar": "استخدام موقعي الحالي",
+    "es": "Usar mi ubicación actual",
+    "fr": "Utiliser ma position actuelle",
+    "ru": "Использовать текущее местоположение",
+    "tr": "Mevcut konumumu kullan",
+    "zh": "使用我的当前位置"
+  },
+  "building_suggestion_location_error": {
+    "de": "Der Standort konnte nicht ermittelt werden.",
+    "en": "Your location could not be determined.",
+    "ar": "تعذر تحديد موقعك.",
+    "es": "No se pudo determinar tu ubicación.",
+    "fr": "Ta position n’a pas pu être déterminée.",
+    "ru": "Не удалось определить местоположение.",
+    "tr": "Konumun belirlenemedi.",
+    "zh": "无法确定你的位置。"
+  },
+  "building_suggestion_photo": {
+    "de": "Foto",
+    "en": "Photo",
+    "ar": "صورة",
+    "es": "Foto",
+    "fr": "Photo",
+    "ru": "Фото",
+    "tr": "Fotoğraf",
+    "zh": "照片"
+  },
+  "building_suggestion_comment": {
+    "de": "Kommentar (optional)",
+    "en": "Comment (optional)",
+    "ar": "تعليق (اختياري)",
+    "es": "Comentario (opcional)",
+    "fr": "Commentaire (facultatif)",
+    "ru": "Комментарий (необязательно)",
+    "tr": "Yorum (isteğe bağlı)",
+    "zh": "备注（可选）"
+  },
+  "building_suggestion_submitted": {
+    "de": "Danke! Dein Vorschlag wird geprüft.",
+    "en": "Thank you! Your suggestion will be checked.",
+    "ar": "شكرًا! سيتم مراجعة اقتراحك.",
+    "es": "¡Gracias! Revisaremos tu sugerencia.",
+    "fr": "Merci ! Ta proposition sera vérifiée.",
+    "ru": "Спасибо! Твоё предложение будет проверено.",
+    "tr": "Teşekkürler! Önerin incelenecek.",
+    "zh": "谢谢！你的建议将被审核。"
+  },
+  "building_suggestion_error": {
+    "de": "Der Vorschlag konnte nicht gesendet werden.",
+    "en": "The suggestion could not be sent.",
+    "ar": "تعذر إرسال الاقتراح.",
+    "es": "No se pudo enviar la sugerencia.",
+    "fr": "La proposition n’a pas pu être envoyée.",
+    "ru": "Не удалось отправить предложение.",
+    "tr": "Öneri gönderilemedi.",
+    "zh": "无法发送建议。"
+  },
+  "building_suggestion_name_missing": {
+    "de": "Bitte gib einen Namen an.",
+    "en": "Please enter a name.",
+    "ar": "يرجى إدخال اسم.",
+    "es": "Introduce un nombre.",
+    "fr": "Indique un nom.",
+    "ru": "Пожалуйста, укажи название.",
+    "tr": "Lütfen bir ad gir.",
+    "zh": "请输入名称。"
+  },
+  "building_suggestion_nothing_changed": {
+    "de": "Bitte ändere mindestens eine Angabe oder schreib einen Kommentar.",
+    "en": "Please change at least one detail or write a comment.",
+    "ar": "يرجى تغيير معلومة واحدة على الأقل أو كتابة تعليق.",
+    "es": "Cambia al menos un dato o escribe un comentario.",
+    "fr": "Modifie au moins une information ou écris un commentaire.",
+    "ru": "Измени хотя бы одно поле или напиши комментарий.",
+    "tr": "Lütfen en az bir bilgiyi değiştir veya bir yorum yaz.",
+    "zh": "请至少修改一项信息或填写备注。"
+  },
+  "building_suggestion_invalid_url": {
+    "de": "Die Webseite ist ungültig.",
+    "en": "The website is not valid.",
+    "ar": "الموقع الإلكتروني غير صالح.",
+    "es": "El sitio web no es válido.",
+    "fr": "Le site web n’est pas valide.",
+    "ru": "Сайт указан неверно.",
+    "tr": "Web sitesi geçersiz.",
+    "zh": "网站无效。"
+  },
+  "building_suggestion_daily_limit": {
+    "de": "Du hast heute schon viele Vorschläge gesendet. Versuch es morgen wieder.",
+    "en": "You have already sent many suggestions today. Please try again tomorrow.",
+    "ar": "لقد أرسلت اليوم العديد من الاقتراحات. حاول مرة أخرى غدًا.",
+    "es": "Hoy ya has enviado muchas sugerencias. Vuelve a intentarlo mañana.",
+    "fr": "Tu as déjà envoyé beaucoup de propositions aujourd’hui. Réessaie demain.",
+    "ru": "Сегодня ты уже отправил много предложений. Попробуй завтра.",
+    "tr": "Bugün zaten çok sayıda öneri gönderdin. Yarın tekrar dene.",
+    "zh": "你今天已发送了很多建议。请明天再试。"
+  },
+  "building_suggestion_account_required": {
+    "de": "Für Vorschläge brauchst du ein Konto. Du kannst dich auch als Gast anmelden.",
+    "en": "You need an account to send suggestions. You can also sign in as a guest.",
+    "ar": "تحتاج إلى حساب لإرسال الاقتراحات. يمكنك أيضًا تسجيل الدخول كضيف.",
+    "es": "Necesitas una cuenta para enviar sugerencias. También puedes entrar como invitado.",
+    "fr": "Il te faut un compte pour envoyer des propositions. Tu peux aussi te connecter en tant qu’invité.",
+    "ru": "Для предложений нужна учётная запись. Можно также войти как гость.",
+    "tr": "Öneri göndermek için bir hesaba ihtiyacın var. Misafir olarak da giriş yapabilirsin.",
+    "zh": "发送建议需要账户。你也可以以访客身份登录。"
   }
 }

@@ -26,6 +26,14 @@
         {
           "text": "Als Erledigt markieren",
           "value": "mark_resolved"
+        },
+        {
+          "text": "Gebäude veröffentlichen",
+          "value": "publish_building"
+        },
+        {
+          "text": "Gebäude-Änderung übernehmen",
+          "value": "apply_building_changes"
         }
       ]
     },

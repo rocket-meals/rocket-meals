@@ -13,6 +13,7 @@ interface CampusHeaderProps {
     translate: (key: string) => string;
     onToggleDrawer: () => void;
     onSort: () => void;
+    onSuggestBuilding: () => void;
     drawerPosition: 'left' | 'right' | 'system' | undefined; // Added 'system'
 }
 
@@ -50,11 +51,20 @@ function makeSortTrigger(onSort: () => void, iconColor: string) {
     );
 }
 
+function makeSuggestBuildingTrigger(onSuggestBuilding: () => void, iconColor: string) {
+    return (triggerProps: object) => (
+        <HeaderIconButton triggerProps={triggerProps} onPress={onSuggestBuilding}>
+            <MaterialIcons name="add-business" size={24} color={iconColor} />
+        </HeaderIconButton>
+    );
+}
+
 const CampusHeader: React.FC<CampusHeaderProps> = ({
     theme,
     translate,
     onToggleDrawer,
     onSort,
+    onSuggestBuilding,
     drawerPosition,
 }) => {
     // 'system' usually defaults to 'left' for LTR languages, but let's check how it's used.
@@ -80,6 +90,16 @@ const CampusHeader: React.FC<CampusHeaderProps> = ({
                 </View>
 
                 <View style={{ ...styles.col2, gap: isWeb ? 30 : 15 }}>
+                    <CustomTooltip
+                        placement="top"
+                        trigger={makeSuggestBuildingTrigger(onSuggestBuilding, theme.header.text)}
+                    >
+                        <TooltipContent bg={theme.tooltip.background} py="$1" px="$2">
+                            <TooltipText fontSize="$sm" color={theme.tooltip.text}>
+                                {translate(TranslationKeys.building_suggestion_new_title)}
+                            </TooltipText>
+                        </TooltipContent>
+                    </CustomTooltip>
                     <CustomTooltip
                         placement="top"
                         trigger={makeSortTrigger(onSort, theme.header.text)}
