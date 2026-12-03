@@ -78,7 +78,7 @@ type BuildingSuggestionFormProps = {
 	onSubmitted: () => void;
 };
 
-const BuildingSuggestionForm: React.FC<BuildingSuggestionFormProps> = ({ building, focusPhoto, onSubmitted }) => {
+export const BuildingSuggestionForm: React.FC<BuildingSuggestionFormProps> = ({ building, focusPhoto, onSubmitted }) => {
 	const { theme } = useTheme();
 	const { translate } = useLanguage();
 	const showToast = useToast();
