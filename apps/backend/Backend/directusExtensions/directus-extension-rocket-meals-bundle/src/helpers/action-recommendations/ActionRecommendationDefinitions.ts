@@ -19,6 +19,10 @@ import { BackendTranslationKeys } from '../translations/BackendTranslationKeys';
 export enum ActionRecommendationAction {
   REPLY = 'reply',
   MARK_RESOLVED = 'mark_resolved',
+  /** A building an app user suggested, created as draft: publish it (see `BuildingSuggestionHelper`). Never asked from the AI. */
+  PUBLISH_BUILDING = 'publish_building',
+  /** Changes an app user suggested for a building, waiting in `action_payload`. Never asked from the AI. */
+  APPLY_BUILDING_CHANGES = 'apply_building_changes',
 }
 
 /**
@@ -58,6 +62,16 @@ export const ACTION_RECOMMENDATION_ACTIONS: Record<ActionRecommendationAction, A
     promptDescription: 'Als erledigt markieren, ohne zu antworten: kein konkreter Inhalt, reines Lob, Unsinn, Spam oder Beleidigung, eine Antwort bringt niemandem etwas. Passt eine Reaktion (z. B. bei Lob), empfiehl sie zusätzlich: sie ist dann die Rückmeldung an die Person.',
     labelKey: BackendTranslationKeys.rocket_meals_module_mark_resolved,
     icon: 'task_alt',
+  },
+  [ActionRecommendationAction.PUBLISH_BUILDING]: {
+    promptDescription: 'Gebäude veröffentlichen: ein Gebäude, das eine Person aus der App vorgeschlagen hat und das als Entwurf angelegt ist.',
+    labelKey: BackendTranslationKeys.rocket_meals_module_action_recommendation_action_publish_building,
+    icon: 'add_business',
+  },
+  [ActionRecommendationAction.APPLY_BUILDING_CHANGES]: {
+    promptDescription: 'Gebäude-Änderung übernehmen: Name, Webseite, Position oder Bild, die eine Person aus der App für ein Gebäude vorgeschlagen hat.',
+    labelKey: BackendTranslationKeys.rocket_meals_module_action_recommendation_action_apply_building_changes,
+    icon: 'edit_location_alt',
   },
 };
 

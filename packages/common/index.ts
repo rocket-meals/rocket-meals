@@ -59,5 +59,6 @@ export * from './src/BoxplotHelper';
 export * from './src/CompressionHelper';
 export * from './src/WeatherHelper';
 export * from './src/FeatureWishHelper';
+export * from './src/BuildingSuggestionHelper';
 export * from './src/AppUsageEventNames';
 export * from './src/translations';

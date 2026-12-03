@@ -135,6 +135,16 @@
       },
       {
         "type": "endpoint",
+        "name": "building-suggestions-endpoint",
+        "source": "src/building-suggestions-endpoint/index.ts"
+      },
+      {
+        "type": "hook",
+        "name": "building-suggestions-hook",
+        "source": "src/building-suggestions-hook/index.ts"
+      },
+      {
+        "type": "endpoint",
         "name": "app-store-ratings-endpoint",
         "source": "src/app-store-ratings-endpoint/index.ts"
       },
