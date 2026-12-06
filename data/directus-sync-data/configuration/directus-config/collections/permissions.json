@@ -1111,7 +1111,8 @@
       "points",
       "collectible_event",
       "sort",
-      "status"
+      "status",
+      "data"
     ],
     "presets": null,
     "validation": {
@@ -1162,7 +1163,8 @@
       "email",
       "phone_number",
       "points",
-      "collectible_event"
+      "collectible_event",
+      "data"
     ],
     "presets": null,
     "validation": null,
@@ -1187,7 +1189,8 @@
       "email",
       "phone_number",
       "points",
-      "date_updated"
+      "date_updated",
+      "data"
     ],
     "presets": null,
     "validation": {
