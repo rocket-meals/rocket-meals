@@ -12,7 +12,7 @@ Darmstadt als Tenant auf dem Testserver, erreichbar als Web-App unter
 | `app_settings` | War ein Singleton, ist jetzt eine Tabelle: die Zeile **ohne** Tenant sind die Einstellungen des Servers (wie bisher), dazu höchstens eine Zeile **pro Tenant**. Neue Felder `project_name`, `project_descriptor`, `project_logo`, `project_color` ersetzen in der App Name, Logo und Farbe aus den Directus-Einstellungen. |
 
 Ein M2O-Feld `tenant` (auf `tenants`) haben: `canteens`, `foods`, `markings`, `buildings`,
-`apartments`, `news`, `forms`, dazu `wikis` und `app_feedbacks` (siehe unten).
+`apartments`, `news`, `forms`, `collectible_events`, dazu `wikis` und `app_feedbacks` (siehe unten).
 Tabellen, die an diesen hängen (Speiseangebote, Speise-Feedback, Mensa-Feedback, Auslastung, …),
 brauchen kein eigenes Feld: der Tenant ergibt sich über die Verknüpfung, z. B. Speise-Feedback
 mit `food.tenant.alias = darmstadt`. Weil es eine Relation ist und kein Textfeld, kann ein Tenant
@@ -131,6 +131,15 @@ Wartung des Servers (Aufräumen von Logs, Dateien, Nutzern) brauchen keine Fassu
   `wohnservice/wohnheime/`, eine Übersichtsseite mit Unterseiten (Karlshof) zählt nur über ihre
   Unterseiten. Name aus dem Seitentitel, erstes Foto, „rollstuhlgerecht“, „Familienwohnung“,
   „Einzelappartement“ und „Erstbezug <Jahr>“ aus dem Text. Freie Plätze nennt die Seite nicht.
+
+## Sammel Events
+
+- `collectible_events` hat ein `tenant`-Feld. Die App eines Tenants zeigt nur dessen Sammel Events.
+  Die Teilnahmen (`collectible_event_participants`) brauchen kein eigenes Feld, der Tenant ergibt
+  sich über `collectible_event`.
+- Der Workflow `collectible-events-repeat` übernimmt beim Kopieren ins neue Jahr den Tenant und
+  prüft Überschneidungen nur mit Events desselben Tenants. Ein Event von Darmstadt blockiert so
+  nie das des Servers.
 
 ## KI-Bilder für Speisen
 

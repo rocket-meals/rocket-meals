@@ -629,6 +629,7 @@ export type CollectibleEvents = {
   repeat_every_year?: boolean | null;
   sort?: number | null;
   status: string;
+  tenant?: string | Tenants | null;
   translations: any[] | CollectibleEventsTranslations[];
   user_created?: string | DirectusUsers | null;
   user_updated?: string | DirectusUsers | null;
