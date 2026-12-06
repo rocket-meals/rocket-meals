@@ -1,6 +1,6 @@
 {
   "report_version": "^0.1.103",
-  "report_timestamp": "2026-12-02T23:06:48.483Z",
+  "report_timestamp": "2026-12-06T08:46:24.364Z",
   "target_language": "typescript",
   "report_summary": {
     "additional": {
@@ -28,18 +28,18 @@
         }
       },
       "timer_information": {
-        "ast_generation_time_ms": 5501,
-        "detection_time_ms": 163,
+        "ast_generation_time_ms": 3441,
+        "detection_time_ms": 90,
         "machine_information": {
           "os": "Linux",
           "os_release": "7.0.0-1020-azure",
           "os_platform": "linux",
           "os_arch": "x64",
-          "os_uptime": 251.45,
-          "os_memory_free": 14634864640,
-          "os_memory_total": 16759431168,
+          "os_uptime": 101.06,
+          "os_memory_free": 14669352960,
+          "os_memory_total": 16759414784,
           "os_cpu_cores": 4,
-          "os_cpu_model": "AMD EPYC 7763 64-Core Processor",
+          "os_cpu_model": "AMD EPYC 9V45 96-Core Processor",
           "os_cpu_speed": 0
         }
       }
@@ -55,10 +55,10 @@
   "project_info": {
     "project_url": "https://github.com/rocket-meals/rocket-meals",
     "project_name": "rocket-meals",
-    "project_version": "d75b5674b7c358a8388a64686e2bcca6d3a863ea",
-    "project_commit_hash": "d75b5674b7c358a8388a64686e2bcca6d3a863ea",
+    "project_version": "c06e5cb7bfa24f7849bf5a577a1f103a2accd0e4",
+    "project_commit_hash": "c06e5cb7bfa24f7849bf5a577a1f103a2accd0e4",
     "project_tag": null,
-    "project_commit_date": "1796252679",
+    "project_commit_date": "1796546689",
     "additional": {
       "relative_path_to_source_folder_in_project": ""
     },
