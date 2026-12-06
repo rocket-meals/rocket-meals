@@ -23,7 +23,7 @@ export const CookieNoticeCard: React.FC<CookieNoticeCardProps> = ({ onDismiss })
 			<View style={styles.header}>
 				<Text style={[styles.title, { color: theme.screen.text }]}>{translate(TranslationKeys.cookie_notice_title)}</Text>
 				<TouchableOpacity onPress={onDismiss} accessibilityRole="button" accessibilityLabel={translate(TranslationKeys.cookie_notice_close)} hitSlop={10}>
-					<MaterialCommunityIcons name="close" size={22} color={theme.screen.icon} />
+					<MaterialCommunityIcons name="close" size={16} color={theme.screen.icon} />
 				</TouchableOpacity>
 			</View>
 			<Text style={[styles.message, { color: theme.screen.text }]}>{translate(TranslationKeys.cookie_notice_no_cookies)}</Text>
@@ -37,6 +37,14 @@ export const CookieNoticeCard: React.FC<CookieNoticeCardProps> = ({ onDismiss })
 	);
 };
 
+const isOpenedInKioskMode = (): boolean => {
+	try {
+		return typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('kioskMode') === 'true';
+	} catch {
+		return false;
+	}
+};
+
 /**
  * Playful "legally required cookie banner" for the web app. The app sets no
  * cookies and stores only what it needs to work (login, settings, cache) in
@@ -46,6 +54,9 @@ export const CookieNoticeCard: React.FC<CookieNoticeCardProps> = ({ onDismiss })
  */
 const CookieNotice: React.FC = () => {
 	const kioskMode = useKioskMode();
+	// A kiosk screen may be redirected (e.g. to the login) and lose the query
+	// parameter, so the URL the page was opened with counts too.
+	const [openedInKioskMode] = useState<boolean>(() => isOpenedInKioskMode());
 	const [dismissed, setDismissed] = useState<boolean>(() => isCookieNoticeDismissed());
 
 	const handleDismiss = useCallback(() => {
@@ -53,7 +64,7 @@ const CookieNotice: React.FC = () => {
 		dismissCookieNotice();
 	}, []);
 
-	if (Platform.OS !== 'web' || kioskMode || dismissed) {
+	if (Platform.OS !== 'web' || kioskMode || openedInKioskMode || dismissed) {
 		return null;
 	}
 
@@ -75,14 +86,14 @@ const styles = StyleSheet.create({
 	},
 	card: {
 		width: '100%',
-		maxWidth: 400,
+		maxWidth: 340,
 		borderRadius: 16,
 		borderWidth: StyleSheet.hairlineWidth,
 		borderColor: 'rgba(127, 127, 127, 0.35)',
-		paddingHorizontal: 20,
-		paddingTop: 18,
-		paddingBottom: 16,
-		gap: 10,
+		paddingHorizontal: 14,
+		paddingTop: 12,
+		paddingBottom: 12,
+		gap: 6,
 		shadowColor: '#000',
 		shadowOpacity: 0.18,
 		shadowRadius: 16,
@@ -96,12 +107,12 @@ const styles = StyleSheet.create({
 	},
 	title: {
 		flex: 1,
-		fontSize: 18,
+		fontSize: 13,
 		fontFamily: 'Poppins_700Bold',
 	},
 	message: {
-		fontSize: 15,
-		lineHeight: 22,
+		fontSize: 11,
+		lineHeight: 16,
 		fontFamily: 'Poppins_400Regular',
 	},
 	footer: {
@@ -113,7 +124,7 @@ const styles = StyleSheet.create({
 		flex: 1,
 	},
 	emoji: {
-		fontSize: 34,
+		fontSize: 24,
 	},
 });
 
