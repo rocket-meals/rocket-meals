@@ -399,7 +399,8 @@ export function getVersionPatch() {
         // 250: collectible events have a tenant, a tenant app only shows the events of its tenant
         // 251: developer switch "Simulate collectible event" in the settings and in the collectible events list
         // 252: food details: collectible at the end no longer cut off (wrapper had height 100%)
-        return 252;
+        // 253: food details: one collectible per tab, the feedbacks tab holds the general one
+        return 253;
 }
 
 export function getVersionInternalForAppsettingsScreen() {
