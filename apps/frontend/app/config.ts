@@ -397,7 +397,8 @@ export function getVersionPatch() {
         // 248: collectible event hints are translated place names instead of raw field keys
         // 249: food without image shows the project logo when no placeholder is set (String(null) built a broken image url)
         // 250: developer switch "Simulate collectible event" in the settings and in the collectible events list
-        return 250;
+        // 251: food details: collectible at the end no longer cut off (wrapper had height 100%)
+        return 251;
 }
 
 export function getVersionInternalForAppsettingsScreen() {

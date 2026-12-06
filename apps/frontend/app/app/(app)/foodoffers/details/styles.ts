@@ -246,9 +246,10 @@ export default StyleSheet.create({
     scrollViewContent: {
         width: '100%',
     },
+    // No height: '100%' here: inside the scroll view it stretched the wrapper to an old content
+    // height, left an empty gap below the tabs and pushed the collectible at the end out of view.
     mainWrapper: {
         width: '100%',
-        height: '100%',
         alignItems: 'center',
     },
     bellIconPaddingWeb: {
