@@ -29,25 +29,7 @@ import CollectibleSpot from '@/components/CollectibleItem/CollectibleSpot';
 import DebugView from "@/components/DebugView";
 import useCollectibleEventCongratulationsModal from '@/hooks/useCollectibleEventCongratulationsModal';
 import useDebugMode from '@/hooks/useDebugMode';
-
-const DEBUG_COLLECTIBLE_EVENT_ID = 'debug-event';
-
-const DEBUG_COLLECTIBLE_EVENT: DatabaseTypes.CollectibleEvents = {
-        id: DEBUG_COLLECTIBLE_EVENT_ID,
-        alias: 'Debug Event',
-        status: 'published',
-        date_start: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString(),
-        date_end: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
-        collectable_at: '{}',
-        collectible_item_settings: '{}',
-        collectible_settings: '{}',
-        date_settings: '{}',
-        monitor_settings: '{}',
-        points_settings: '{}',
-        translations: [],
-        participants: [],
-        ...Object.fromEntries(COLLECTABLE_AT_FIELDS.slice(0, 12).map(key => [key, true])),
-};
+import { SimulatedCollectibleEvent } from '@/helper/SimulatedCollectibleEvent';
 
 type DebugSectionProps = {
         activeCollectibleEvent: DatabaseTypes.CollectibleEvents;
@@ -229,8 +211,10 @@ const CollectibleEventScreen = () => {
         const buttonColor = primaryColor || theme.primary;
         const { activeCollectibleEvent: realCollectibleEvent } = useActiveCollectibleEvent();
         const debugMode = useDebugMode();
-        const activeCollectibleEvent = (debugMode && !realCollectibleEvent ? DEBUG_COLLECTIBLE_EVENT : realCollectibleEvent) ?? null;
-        const isDebugEvent = activeCollectibleEvent?.id === DEBUG_COLLECTIBLE_EVENT_ID;
+        const debugCollectibleEvent = useMemo(() => SimulatedCollectibleEvent.create(), []);
+        const activeCollectibleEvent = SimulatedCollectibleEvent.resolveActiveEvent(realCollectibleEvent, debugMode, debugCollectibleEvent) ?? null;
+        // The simulated event only lives in the app, so nothing about it is loaded from or saved to the server.
+        const isDebugEvent = SimulatedCollectibleEvent.isSimulated(activeCollectibleEvent);
         const participantsHelper = useMemo(() => new CollectibleEventParticipantsHelper(), []);
         const { collectedCount, collectibleDict } = useCollectibleDict(activeCollectibleEvent?.id);
         const [debugLogs, setDebugLogs] = useState<string[]>([]);
@@ -446,6 +430,12 @@ const CollectibleEventScreen = () => {
                         return;
                 }
 
+                if (isDebugEvent) {
+                        appendDebugLog('Simulated event: participation not sent to the server');
+                        toast(translate(TranslationKeys.collectible_event_save_success), 'success');
+                        return;
+                }
+
                 if (!loggedIn || !profile?.id) {
                         setIsPermissionModalVisible(true);
                         return;
@@ -502,7 +492,7 @@ const CollectibleEventScreen = () => {
                 dispatch({ type: RESET_COLLECTIBLE_EVENT_DICT, payload: { eventId: activeCollectibleEvent.id } });
                 toast(translate(TranslationKeys.reset), 'success');
 
-                if (loggedIn && profile?.id) {
+                if (loggedIn && profile?.id && !isDebugEvent) {
                         try {
                                 const existing = await participantsHelper.fetchParticipationByProfileAndEvent(
                                     profile.id,
@@ -521,7 +511,7 @@ const CollectibleEventScreen = () => {
                                 toast(translate(TranslationKeys.collectible_event_save_error), 'error');
                         }
                 }
-        }, [activeCollectibleEvent?.id, appendDebugLog, collectedCount, dispatch, loggedIn, participantsHelper, profile?.id, toast, translate]);
+        }, [activeCollectibleEvent?.id, appendDebugLog, collectedCount, dispatch, isDebugEvent, loggedIn, participantsHelper, profile?.id, toast, translate]);
 
         const resetAllParticipations = useCallback(async () => {
                 dispatch({ type: RESET_ALL_COLLECTIBLE_EVENT_DICTS });

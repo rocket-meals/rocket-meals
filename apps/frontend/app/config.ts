@@ -397,7 +397,10 @@ export function getVersionPatch() {
         // 248: collectible event hints are translated place names instead of raw field keys
         // 249: food without image shows the project logo when no placeholder is set (String(null) built a broken image url)
         // 250: collectible events have a tenant, a tenant app only shows the events of its tenant
-        return 250;
+        // 251: developer switch "Simulate collectible event" in the settings and in the collectible events list
+        // 252: food details: collectible at the end no longer cut off (wrapper had height 100%)
+        // 253: food details: one collectible per tab, the feedbacks tab holds the general one
+        return 253;
 }
 
 export function getVersionInternalForAppsettingsScreen() {

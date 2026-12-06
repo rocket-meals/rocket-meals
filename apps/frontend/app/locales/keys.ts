@@ -49,6 +49,7 @@ export const TranslationKeys = {
 	debug_mode: 'debug_mode',
 	simulate_expo_update_available: 'simulate_expo_update_available',
 	simulate_feature_wishes_enabled: 'simulate_feature_wishes_enabled',
+	simulate_collectible_event: 'simulate_collectible_event',
 	show_food_feedback_chats_in_chats: 'show_food_feedback_chats_in_chats',
 	reset_food_feedback_reactions_seen: 'reset_food_feedback_reactions_seen',
 	cached_foodoffers_days: 'cached_foodoffers_days',

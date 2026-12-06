@@ -219,6 +219,16 @@
     "tr": "Özellik isteklerini simüle et",
     "zh": "模拟功能建议"
   },
+  "simulate_collectible_event": {
+    "de": "Sammel Event simulieren",
+    "en": "Simulate collectible event",
+    "ar": "محاكاة حدث الجمع",
+    "es": "Simular evento de coleccionables",
+    "fr": "Simuler un événement de collection",
+    "ru": "Имитировать событие сбора",
+    "tr": "Toplama etkinliğini simüle et",
+    "zh": "模拟收集活动"
+  },
   "show_food_feedback_chats_in_chats": {
     "de": "Speise-Feedback-Chats unter Chats anzeigen",
     "en": "Show food feedback chats in chats",
@@ -9720,14 +9730,14 @@
     "zh": "餐品供应"
   },
   "collectible_event_hint_at_foodoffers_details": {
-    "de": "Details eines Gerichts",
-    "en": "Details of a dish",
-    "ar": "تفاصيل طبق",
-    "es": "Detalles de un plato",
-    "fr": "Détails d'un plat",
-    "ru": "Подробности блюда",
-    "tr": "Bir yemeğin ayrıntıları",
-    "zh": "菜品详情"
+    "de": "Details eines Gerichts: Essensbewertungen",
+    "en": "Details of a dish: food feedbacks",
+    "ar": "تفاصيل طبق: تعليقات الطعام",
+    "es": "Detalles de un plato: comentarios sobre la comida",
+    "fr": "Détails d'un plat : commentaires sur les aliments",
+    "ru": "Подробности блюда: отзывы о еде",
+    "tr": "Bir yemeğin ayrıntıları: yemek geri bildirimleri",
+    "zh": "菜品详情：食品反馈"
   },
   "collectible_event_hint_at_foodoffers_details_markings": {
     "de": "Details eines Gerichts: Kennzeichnungen",

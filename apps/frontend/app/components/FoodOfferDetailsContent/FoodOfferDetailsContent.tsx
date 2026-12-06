@@ -408,11 +408,14 @@ const FoodOfferDetailsContent: React.FC<FoodOfferDetailsContentProps> = ({ offer
 
                     <View style={pagerViewStyle}>
                         {foodDetails?.id && renderContent()}
+                        {/* One collectible per tab: details and labels bring their own, this one belongs to the feedbacks tab. */}
+                        {activeTab === FoodOfferDetailTab.FEEDBACKS && (
+                            <CollectibleSpot collectibleKey={CollectibleAt.collectible_at_foodoffers_details} />
+                        )}
                     </View>
                     </>
                     )}
                 </View>
-                {showBelowHeader && <CollectibleSpot collectibleKey={CollectibleAt.collectible_at_foodoffers_details} />}
             </ScrollView>
         </View>
     );
