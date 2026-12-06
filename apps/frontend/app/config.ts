@@ -400,7 +400,8 @@ export function getVersionPatch() {
         // 251: developer switch "Simulate collectible event" in the settings and in the collectible events list
         // 252: food details: collectible at the end no longer cut off (wrapper had height 100%)
         // 253: food details: one collectible per tab, the feedbacks tab holds the general one
-        return 253;
+        // 254: campus cards: the management button to change the image shows its icon again
+        return 254;
 }
 
 export function getVersionInternalForAppsettingsScreen() {

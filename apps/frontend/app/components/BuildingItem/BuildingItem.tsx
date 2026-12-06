@@ -199,7 +199,7 @@ const BuildingItem: React.FC<BuildingItemPropsOptimized> = ({
 									onEditImage?.(campus);
 								}}
 							>
-								<View />
+								<MaterialCommunityIcons name="image-edit" size={20} color="white" />
 							</TouchableOpacity>
 						)}
 						{!isManagement && isLastOpened && (
