@@ -28,7 +28,7 @@ type AppSettingsRow = Partial<DatabaseTypes.AppSettings> & Record<string, unknow
  */
 export class TenantScope {
 	/** Collections with a "tenant" field. Keep in sync with the backend schema. */
-	static readonly SCOPED_COLLECTIONS: ReadonlySet<string> = new Set(['canteens', 'foods', 'markings', 'buildings', 'apartments', 'news', 'forms']);
+	static readonly SCOPED_COLLECTIONS: ReadonlySet<string> = new Set(['canteens', 'foods', 'markings', 'buildings', 'apartments', 'news', 'forms', 'collectible_events']);
 
 	private static alias: string | null = TenantScope.getAliasOfConfig(getCustomerConfig());
 

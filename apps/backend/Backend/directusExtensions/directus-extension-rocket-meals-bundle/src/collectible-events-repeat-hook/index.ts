@@ -5,6 +5,7 @@ import { WorkflowRunContext } from '../helpers/WorkflowRunContext';
 import { WORKFLOW_RUN_STATE } from '../helpers/itemServiceHelpers/WorkflowsRunEnum';
 import { SingleWorkflowRun } from '../workflows-runs-hook/WorkflowRunJobInterface';
 import { WorkflowScheduleHelper } from '../workflows-runs-hook';
+import { CollectibleEventTenant } from './CollectibleEventTenant';
 
 type CollectibleEventWithTranslations = DatabaseTypes.CollectibleEvents & {
   translations?: DatabaseTypes.CollectibleEventsTranslations[];
@@ -57,6 +58,7 @@ function cloneCollectibleEvent(
 
   const clonedEvent: Partial<DatabaseTypes.CollectibleEvents> = {
     ...rest,
+    tenant: CollectibleEventTenant.getTenantId(event),
     date_start: dateStart,
     date_end: dateEnd,
   };
@@ -119,6 +121,7 @@ class CollectibleEventsRepeatWorkflow extends SingleWorkflowRun {
             { date_end: { _gte: newDateStart } },
             { date_end: { _gte: toISOString(currentYearStart) } },
             { date_start: { _lte: toISOString(currentYearEnd) } },
+            CollectibleEventTenant.getSameTenantFilter(CollectibleEventTenant.getTenantId(event)),
           ],
         },
         fields: ['id', 'date_start', 'date_end'],

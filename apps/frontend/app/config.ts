@@ -396,7 +396,8 @@ export function getVersionPatch() {
         // 247: experimental screens (giro card, text recognition, markdown, ...) registered in the drawer, unregistered ones bounced back to the food offers
         // 248: collectible event hints are translated place names instead of raw field keys
         // 249: food without image shows the project logo when no placeholder is set (String(null) built a broken image url)
-        return 249;
+        // 250: collectible events have a tenant, a tenant app only shows the events of its tenant
+        return 250;
 }
 
 export function getVersionInternalForAppsettingsScreen() {
