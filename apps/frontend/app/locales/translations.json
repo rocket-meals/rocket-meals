@@ -219,6 +219,16 @@
     "tr": "Özellik isteklerini simüle et",
     "zh": "模拟功能建议"
   },
+  "simulate_collectible_event": {
+    "de": "Sammel Event simulieren",
+    "en": "Simulate collectible event",
+    "ar": "محاكاة حدث الجمع",
+    "es": "Simular evento de coleccionables",
+    "fr": "Simuler un événement de collection",
+    "ru": "Имитировать событие сбора",
+    "tr": "Toplama etkinliğini simüle et",
+    "zh": "模拟收集活动"
+  },
   "show_food_feedback_chats_in_chats": {
     "de": "Speise-Feedback-Chats unter Chats anzeigen",
     "en": "Show food feedback chats in chats",

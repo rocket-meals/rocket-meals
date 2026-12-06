@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useAppSelector } from '@/redux/hooks';
 import { DatabaseTypes } from 'repo-depkit-common';
+import { SimulatedCollectibleEvent } from '@/helper/SimulatedCollectibleEvent';
 
 
 export const isCollectibleEventActive = (
@@ -33,15 +34,34 @@ export const isCollectibleEventActive = (
         return true;
 };
 
+/**
+ * The collectible event that is running right now. While no real event runs, the developer
+ * switch "Simulate collectible event" (only shown in developer mode) puts a simulated event in
+ * its place, so drawer entry, header icon and collectible items show up as in a real event.
+ */
 const useActiveCollectibleEvent = () => {
         const { collectibleEvents = [] } = useAppSelector((state) => state.collectibleEvents ?? {});
+        const simulateCollectibleEvent = useAppSelector((state) => state.settings.simulateCollectibleEvent);
+        const isDevMode = useAppSelector((state) => state.authReducer.isDevMode);
+        const simulate = Boolean(simulateCollectibleEvent && isDevMode);
+
+        const simulatedEvent = useMemo(() => SimulatedCollectibleEvent.create(), []);
 
         const activeCollectibleEvent = useMemo(
-                () => collectibleEvents.find(event => isCollectibleEventActive(event)),
-                [collectibleEvents]
+                () =>
+                        SimulatedCollectibleEvent.resolveActiveEvent(
+                                collectibleEvents.find(event => isCollectibleEventActive(event)),
+                                simulate,
+                                simulatedEvent
+                        ),
+                [collectibleEvents, simulate, simulatedEvent]
         );
 
-        return { activeCollectibleEvent, hasActiveCollectibleEvent: Boolean(activeCollectibleEvent) };
+        return {
+                activeCollectibleEvent,
+                hasActiveCollectibleEvent: Boolean(activeCollectibleEvent),
+                isSimulatedCollectibleEvent: SimulatedCollectibleEvent.isSimulated(activeCollectibleEvent),
+        };
 };
 
 export default useActiveCollectibleEvent;

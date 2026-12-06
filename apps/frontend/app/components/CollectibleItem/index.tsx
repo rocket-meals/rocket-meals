@@ -33,7 +33,7 @@ const CollectibleItem: React.FC<CollectibleItemProps> = ({
         const { theme } = useTheme();
         const toast = useToast();
         const { translate } = useLanguage();
-        const { activeCollectibleEvent } = useActiveCollectibleEvent();
+        const { activeCollectibleEvent, isSimulatedCollectibleEvent } = useActiveCollectibleEvent();
         const { profile, loggedIn } = useAppSelector((state) => state.authReducer);
         const { primaryColor: projectColor, collectibleItemSize, collectibleRandomPosition } = useAppSelector(
                 (state) => state.settings
@@ -111,7 +111,8 @@ const CollectibleItem: React.FC<CollectibleItemProps> = ({
                         openCongratulationsModal();
                 }
 
-                if (!loggedIn || !profile?.id) {
+                // A simulated event (developer switch) only lives in the app, so nothing is saved on the server.
+                if (!loggedIn || !profile?.id || isSimulatedCollectibleEvent) {
                         return;
                 }
 
