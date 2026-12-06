@@ -42,6 +42,7 @@ import ExpoUpdateLoader from '@/components/ExpoUpdateLoader/ExpoUpdateLoader';
 import ExpoUpdateChecker from '@/components/ExpoUpdateChecker/ExpoUpdateChecker';
 import {ModalContextProvider, ModalRenderer} from '@/components/GlobalModal/ModalProvider';
 import AppDownloadBanner from '@/components/AppDownloadBanner';
+import CookieNotice from '@/components/CookieNotice';
 import MaintenanceBanner from '@/components/MaintenanceBanner';
 import TextRecognitionWebViewHost from '@/components/TextRecognitionWebView';
 import { ConfigCustomerEnum, getCompanyLogoLocalSaved, getCustomerConfig, getCustomerConfigsDict, getCustomerEnumForConfig } from '@/config';
@@ -298,6 +299,7 @@ export default function Layout() {
 																	<AppDownloadBanner />
 																	<MaintenanceBanner />
 																	<Slot />
+																	<CookieNotice />
 																</View>
 																{/* The WebView the text recognition runs in on a device; renders nothing until a scan asks for it. */}
 																<TextRecognitionWebViewHost />
