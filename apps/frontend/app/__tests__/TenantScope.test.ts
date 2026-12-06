@@ -28,6 +28,10 @@ describe('TenantScope', () => {
 		expect(TenantScope.applyToQuery('markings', undefined, 'darmstadt')).toEqual({
 			filter: { tenant: { alias: { _eq: 'darmstadt' } } },
 		});
+		expect(TenantScope.applyToQuery('collectible_events', { sort: ['sort'] }, 'darmstadt')).toEqual({
+			sort: ['sort'],
+			filter: { tenant: { alias: { _eq: 'darmstadt' } } },
+		});
 	});
 
 	it('merges the app settings row of the tenant over the row of the server', () => {
