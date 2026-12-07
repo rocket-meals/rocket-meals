@@ -146,7 +146,9 @@ Wartung des Servers (Aufräumen von Logs, Dateien, Nutzern) brauchen keine Fassu
 Der Workflow `food-image-ai-generation` erzeugt wie bisher Bilder für alle Speisen ohne Bild, wenn
 `foods_image_ai_generation_enabled` in den Einstellungen des Servers an ist. Ist es dort aus, aber in
 der `app_settings`-Zeile eines Tenants an, bekommen nur die Speisen dieses Tenants Bilder (OpenAI,
-`OPENAI_API_KEY`).
+`OPENAI_API_KEY`). Das Bildmodell ist `gpt-image-2.6-flare` und lässt sich mit `OPENAI_IMAGE_MODEL`
+überschreiben, z. B. `gpt-image-2.6-sunburst`. Nach jedem Import mit neuem Speiseplan startet der Workflow
+sofort, sonst täglich um 4 Uhr.
 
 ## Neuen Tenant einrichten
 

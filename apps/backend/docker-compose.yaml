@@ -130,6 +130,7 @@ services:
 
       # OpenAI configuration
       OPENAI_API_KEY: "${OPENAI_API_KEY}"
+      OPENAI_IMAGE_MODEL: "${OPENAI_IMAGE_MODEL:-}"
 
       # Directus Database configuration
       KEY: "${DATABASE_KEY}"

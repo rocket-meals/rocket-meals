@@ -1,11 +1,24 @@
 import OpenAI from 'openai';
 import {ImageRawGeneratorInterface} from "./ImageRawGenerator";
 
-enum ChatGptImage_MODEL {
-    GPT_IMAGE_1 = "gpt-image-1",
-    GPT_IMAGE_1_MINI = "gpt-image-1-mini",
-    DALL_E_2 = "dall-e-2",
-    DALL_E_3 = "dall-e-3"
+/**
+ * OpenAI shut down gpt-image-1 (Oct 23, 2026), gpt-image-1-mini (Dec 1, 2026) and dall-e-2/3 (May 12, 2026),
+ * see https://developers.openai.com/api/docs/deprecations. Since then every call with gpt-image-1-mini
+ * answered "400 The model 'gpt-image-1-mini' does not exist" and no food got an image.
+ * Flare is OpenAI's fast replacement for gpt-image-1-mini, sunburst the one for higher quality.
+ */
+export enum ChatGptImage_MODEL {
+    GPT_IMAGE_2_6_FLARE = "gpt-image-2.6-flare",
+    GPT_IMAGE_2_6_SUNBURST = "gpt-image-2.6-sunburst",
+}
+
+export const CHAT_GPT_IMAGE_DEFAULT_MODEL = ChatGptImage_MODEL.GPT_IMAGE_2_6_FLARE;
+
+/** Whether an error of the OpenAI API says that the model is unknown or shut down, so every further call fails too. */
+export function isChatGptModelNotFoundError(err: unknown): boolean {
+    const message = (err as { message?: unknown })?.message;
+    const code = (err as { code?: unknown })?.code;
+    return code === 'model_not_found' || (typeof message === 'string' && /model .* does not exist/i.test(message));
 }
 
 /**
@@ -65,7 +78,8 @@ export enum ChatGptImageQuality {
 
 export type FoodImageGeneratorChatGptProps = {
     apiKey: string;
-    model?: ChatGptImage_MODEL;
+    /** Any OpenAI image model id, defaults to CHAT_GPT_IMAGE_DEFAULT_MODEL. */
+    model?: string;
     quality?: ChatGptImageQuality
 }
 export class ImageRawGeneratorChatGpt implements ImageRawGeneratorInterface{
@@ -84,7 +98,7 @@ export class ImageRawGeneratorChatGpt implements ImageRawGeneratorInterface{
    * @param food_description
    */
   async generateImage(prompt: string): Promise<Buffer<ArrayBuffer>> {
-      let model = this.props.model || ChatGptImage_MODEL.GPT_IMAGE_1_MINI;
+      const model = this.props.model || CHAT_GPT_IMAGE_DEFAULT_MODEL;
       const quality = this.props.quality || ChatGptImageQuality.MEDIUM;
 
     const result = await this.openai.images.generate({
