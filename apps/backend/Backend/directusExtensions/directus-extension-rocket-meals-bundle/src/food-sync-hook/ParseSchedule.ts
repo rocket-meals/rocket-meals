@@ -1,3 +1,4 @@
+import {FoodImageAiGenerationStarter} from '../food-image-ai-generation-hook/FoodImageAiGenerationStarter';
 import {
   CanteensTypeForParser,
   FoodComponentForParser,
@@ -180,6 +181,9 @@ export class ParseSchedule {
 
           await this.context.logger.appendLog('Sync food offers via result hash');
           await this.syncFoodOffers(foodofferListForParser, helperObject);
+
+          // New menu: generate the missing food images now, not only at the next daily run
+          await FoodImageAiGenerationStarter.startAfterFoodImport(this.context);
 
           return this.context.logger.getFinalLogWithStateAndParams({
             state: WORKFLOW_RUN_STATE.SUCCESS,

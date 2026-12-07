@@ -12,8 +12,9 @@ import { ImageRawGeneratorChatGpt } from '../helpers/ai/image/ImageRawGeneratorC
 import { MyFileTypes, FilesServiceHelper } from '../helpers/FilesServiceHelper';
 import { ItemsServiceHelper } from '../helpers/ItemsServiceHelper';
 import {MyDefineHook} from "../helpers/MyDefineHook";
+import { FOOD_IMAGE_AI_GENERATION_WORKFLOW_ID } from './FoodImageAiGenerationStarter';
 
-const WORKFLOW_ID = 'food-image-ai-generation';
+const WORKFLOW_ID = FOOD_IMAGE_AI_GENERATION_WORKFLOW_ID;
 const HOOK_NAME = 'food-image-ai-generation-hook';
 
 function getFileId(image: DatabaseTypes.Foods['image']): string | undefined {
