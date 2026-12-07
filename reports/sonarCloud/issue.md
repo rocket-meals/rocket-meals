@@ -5,10 +5,10 @@
 | Category | Total Issues | Shown |
 |----------|-------------|-------|
 | 🔒 Security | 11 | 11 |
-| 🐛 Reliability | 42 | 39 |
-| 🔧 Maintainability | 67 | 0 |
+| 🐛 Reliability | 43 | 39 |
+| 🔧 Maintainability | 68 | 0 |
 
-**Total issues:** 120 (showing top 50 prioritized by: Security > Reliability > Maintainability)
+**Total issues:** 122 (showing top 50 prioritized by: Security > Reliability > Maintainability)
 
 ---
 
@@ -58,11 +58,15 @@
   apps/scripts/store-screenshots-load.ts:55
   https://github.com/rocket-meals/rocket-meals/blob/master/apps/scripts/store-screenshots-load.ts#L55
 
-## 🐛 Reliability (39/42)
+## 🐛 Reliability (39/43)
 
 - **Review this async function: it has no await expression.**
   apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/food-feedback-comment-history-hook/index.ts:24
   https://github.com/rocket-meals/rocket-meals/blob/master/apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/food-feedback-comment-history-hook/index.ts#L24
+
+- **Review this async function: it has no await expression.**
+  apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/ai/image/ImageRawGeneratorChatGpt.ts:133
+  https://github.com/rocket-meals/rocket-meals/blob/master/apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/ai/image/ImageRawGeneratorChatGpt.ts#L133
 
 - **Prefer `String.fromCodePoint()` over `String.fromCharCode()`.**
   apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/rocket-meals-module/FeatureWishSummaryHelper.ts:112
@@ -211,8 +215,4 @@
 - **Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.**
   apps/maintenance-server/server.mjs:333
   https://github.com/rocket-meals/rocket-meals/blob/master/apps/maintenance-server/server.mjs#L333
-
-- **Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.**
-  packages/common/src/MarkdownSectionHelper.ts:71
-  https://github.com/rocket-meals/rocket-meals/blob/master/packages/common/src/MarkdownSectionHelper.ts#L71
 
