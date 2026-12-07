@@ -1,6 +1,6 @@
 {
   "report_version": "^0.1.103",
-  "report_timestamp": "2026-12-06T11:15:48.061Z",
+  "report_timestamp": "2026-12-07T14:38:27.429Z",
   "target_language": "typescript",
   "report_summary": {
     "additional": {
@@ -15,8 +15,8 @@
         "invertedParameterToMethods": {
           "median": 1,
           "maximum": 83,
-          "average": 2.244314013206163,
-          "amountSavedValuesForKeys": 3059,
+          "average": 2.2450476889214968,
+          "amountSavedValuesForKeys": 3060,
           "amountKeys": 27
         },
         "invertedParameterToClasses": {
@@ -28,18 +28,18 @@
         }
       },
       "timer_information": {
-        "ast_generation_time_ms": 3271,
-        "detection_time_ms": 102,
+        "ast_generation_time_ms": 5611,
+        "detection_time_ms": 143,
         "machine_information": {
           "os": "Linux",
           "os_release": "7.0.0-1020-azure",
           "os_platform": "linux",
           "os_arch": "x64",
-          "os_uptime": 92.12,
-          "os_memory_free": 14723850240,
-          "os_memory_total": 16759431168,
+          "os_uptime": 193.39,
+          "os_memory_free": 14709436416,
+          "os_memory_total": 16759427072,
           "os_cpu_cores": 4,
-          "os_cpu_model": "AMD EPYC 9V45 96-Core Processor",
+          "os_cpu_model": "AMD EPYC 7763 64-Core Processor",
           "os_cpu_speed": 0
         }
       }
@@ -55,18 +55,18 @@
   "project_info": {
     "project_url": "https://github.com/rocket-meals/rocket-meals",
     "project_name": "rocket-meals",
-    "project_version": "a72769b25b8c903ce7380e93ed4240f7a9d8243e",
-    "project_commit_hash": "a72769b25b8c903ce7380e93ed4240f7a9d8243e",
+    "project_version": "3ebabc31dd43cd92d1c414ad856f5ad247f4e25a",
+    "project_commit_hash": "3ebabc31dd43cd92d1c414ad856f5ad247f4e25a",
     "project_tag": null,
-    "project_commit_date": "1796555657",
+    "project_commit_date": "1796654178",
     "additional": {
       "relative_path_to_source_folder_in_project": ""
     },
-    "number_of_files": 858,
-    "number_of_classes_or_interfaces": 1987,
-    "number_of_methods": 2569,
+    "number_of_files": 859,
+    "number_of_classes_or_interfaces": 1989,
+    "number_of_methods": 2570,
     "number_of_data_fields": 6099,
-    "number_of_method_parameters": 3059
+    "number_of_method_parameters": 3060
   },
   "detector": {
     "name": "data-clumps-doctor",
