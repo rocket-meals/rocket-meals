@@ -444,9 +444,9 @@ export class WorkflowsPageHelper {
     return { workflow: workflowId, state: WORKFLOW_RUN_STATE.RUNNING, ...(input ? { input } : {}) };
   }
 
-  /** Empty is fine (no input), anything else has to be valid JSON. */
-  static parseInput(text: string): { ok: true; input: string | null } | { ok: false } {
-    const trimmed = text.trim();
+  /** Empty is fine (no input), anything else has to be valid JSON. The text field gives `null` once it was cleared. */
+  static parseInput(text: string | null | undefined): { ok: true; input: string | null } | { ok: false } {
+    const trimmed = (text ?? '').trim();
     if (!trimmed) {
       return { ok: true, input: null };
     }
