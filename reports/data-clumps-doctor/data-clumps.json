@@ -1,6 +1,6 @@
 {
   "report_version": "^0.1.103",
-  "report_timestamp": "2026-12-07T14:38:27.429Z",
+  "report_timestamp": "2026-12-07T16:40:42.880Z",
   "target_language": "typescript",
   "report_summary": {
     "additional": {
@@ -20,26 +20,26 @@
           "amountKeys": 27
         },
         "invertedParameterToClasses": {
-          "median": 1.5,
+          "median": 1,
           "maximum": 143,
-          "average": 1.514903129657228,
+          "average": 1.5152795031055901,
           "amountSavedValuesForKeys": 6099,
           "amountKeys": 32
         }
       },
       "timer_information": {
-        "ast_generation_time_ms": 5611,
-        "detection_time_ms": 143,
+        "ast_generation_time_ms": 4645,
+        "detection_time_ms": 125,
         "machine_information": {
           "os": "Linux",
           "os_release": "7.0.0-1020-azure",
           "os_platform": "linux",
           "os_arch": "x64",
-          "os_uptime": 193.39,
-          "os_memory_free": 14709436416,
-          "os_memory_total": 16759427072,
+          "os_uptime": 120.22,
+          "os_memory_free": 14751440896,
+          "os_memory_total": 16759431168,
           "os_cpu_cores": 4,
-          "os_cpu_model": "AMD EPYC 7763 64-Core Processor",
+          "os_cpu_model": "AMD EPYC 9V74 80-Core Processor",
           "os_cpu_speed": 0
         }
       }
@@ -55,16 +55,16 @@
   "project_info": {
     "project_url": "https://github.com/rocket-meals/rocket-meals",
     "project_name": "rocket-meals",
-    "project_version": "3ebabc31dd43cd92d1c414ad856f5ad247f4e25a",
-    "project_commit_hash": "3ebabc31dd43cd92d1c414ad856f5ad247f4e25a",
+    "project_version": "e278e40fdcf2f7afb5acbec688ad5ae7421aed59",
+    "project_commit_hash": "e278e40fdcf2f7afb5acbec688ad5ae7421aed59",
     "project_tag": null,
-    "project_commit_date": "1796654178",
+    "project_commit_date": "1796661521",
     "additional": {
       "relative_path_to_source_folder_in_project": ""
     },
     "number_of_files": 859,
     "number_of_classes_or_interfaces": 1989,
-    "number_of_methods": 2570,
+    "number_of_methods": 2571,
     "number_of_data_fields": 6099,
     "number_of_method_parameters": 3060
   },
