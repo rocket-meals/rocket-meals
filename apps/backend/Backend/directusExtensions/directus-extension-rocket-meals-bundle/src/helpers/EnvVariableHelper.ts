@@ -84,7 +84,7 @@ export class EnvVariableHelper {
     return this.getEnvVariable('OPENAI_API_KEY');
   }
 
-  /** Optional: OpenAI image model for the AI food images, e.g. "gpt-image-2.6-sunburst". Empty uses the default of ImageRawGeneratorChatGpt. */
+  /** Optional: OpenAI image model for the AI food images, e.g. "gpt-image-2.6-flare". Tried first, the defaults of ImageRawGeneratorChatGpt follow as fallback. */
   static getOpenAiImageModel() {
     return this.getEnvVariable('OPENAI_IMAGE_MODEL');
   }
