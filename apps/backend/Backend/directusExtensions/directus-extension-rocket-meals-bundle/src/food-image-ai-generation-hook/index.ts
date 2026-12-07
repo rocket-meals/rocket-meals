@@ -8,7 +8,7 @@ import { EnvVariableHelper } from '../helpers/EnvVariableHelper';
 import { ItemsServiceCreator, ItemsService } from '../helpers/ItemsServiceCreator';
 import { ImageSafeGeneratorFood } from '../helpers/ai/image/ImageSafeGeneratorFood';
 import { ModerationCheckChatGpt } from '../helpers/ai/moderation/ModerationCheckChatGpt';
-import { ImageRawGeneratorChatGpt } from '../helpers/ai/image/ImageRawGeneratorChatGpt';
+import { CHAT_GPT_IMAGE_DEFAULT_MODEL, ImageRawGeneratorChatGpt, isChatGptModelNotFoundError } from '../helpers/ai/image/ImageRawGeneratorChatGpt';
 import { MyFileTypes, FilesServiceHelper } from '../helpers/FilesServiceHelper';
 import { ItemsServiceHelper } from '../helpers/ItemsServiceHelper';
 import {MyDefineHook} from "../helpers/MyDefineHook";
@@ -80,6 +80,10 @@ class FoodImageAiGenerationWorkflow extends SingleWorkflowRun {
       await context.logger.appendLog(`Generated image for food ${foodId} (${processedCount}/${totalFoodsToProcess})`);
       return 'generated';
     } catch (err: any) {
+      if (isChatGptModelNotFoundError(err)) {
+        // Every further food would fail the same way, stop the run instead of calling the API for each one
+        throw err;
+      }
       const message = err?.message || String(err);
       await context.logger.appendLog(`Failed to process food ${foodId}: ${message} (${processedCount}/${totalFoodsToProcess})`);
       return 'error';
@@ -191,7 +195,9 @@ class FoodImageAiGenerationWorkflow extends SingleWorkflowRun {
       await context.logger.appendLog(`Found ${totalFoodsToProcess} foods without images`);
 
       const moderationCheck = new ModerationCheckChatGpt({ apiKey: openAiToken });
-      const imageGenerator = new ImageRawGeneratorChatGpt({ apiKey: openAiToken });
+      const imageModel = EnvVariableHelper.getOpenAiImageModel() || CHAT_GPT_IMAGE_DEFAULT_MODEL;
+      await context.logger.appendLog(`Using image model: ${imageModel}`);
+      const imageGenerator = new ImageRawGeneratorChatGpt({ apiKey: openAiToken, model: imageModel });
       const imageSafeGenerator = new ImageSafeGeneratorFood({ moderationCheck, imageGenerator });
       const filesHelper = context.myDatabaseHelper.getFilesHelper();
 
