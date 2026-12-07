@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T03:15:14.371Z",
+  "generatedAt": "2026-12-07T03:15:35.589Z",
   "baseUrl": "http://localhost:8081/rocket-meals",
   "axeCoreVersion": "4.12.1",
   "tags": [
@@ -15,10 +15,10 @@
   },
   "totals": {
     "critical": 0,
-    "serious": 2,
+    "serious": 4,
     "moderate": 0,
     "minor": 0,
-    "violations": 2,
+    "violations": 4,
     "screensWithErrors": 0
   },
   "screens": [
@@ -26,14 +26,14 @@
       "screen": "login",
       "url": "http://localhost:8081/rocket-meals/login?kioskMode=true",
       "violations": [],
-      "passCount": 33,
+      "passCount": 32,
       "incompleteCount": 1
     },
     {
       "screen": "foodoffers",
       "url": "http://localhost:8081/rocket-meals/foodoffers?kioskMode=true",
       "violations": [],
-      "passCount": 30,
+      "passCount": 31,
       "incompleteCount": 2
     },
     {
@@ -61,7 +61,7 @@
       "screen": "housing",
       "url": "http://localhost:8081/rocket-meals/housing?kioskMode=true",
       "violations": [],
-      "passCount": 33,
+      "passCount": 34,
       "incompleteCount": 2
     },
     {
@@ -124,7 +124,7 @@
       "screen": "labels",
       "url": "http://localhost:8081/rocket-meals/labels?kioskMode=true",
       "violations": [],
-      "passCount": 21,
+      "passCount": 22,
       "incompleteCount": 1
     },
     {
@@ -201,7 +201,7 @@
       "screen": "inventory-items",
       "url": "http://localhost:8081/rocket-meals/inventory-items?kioskMode=true",
       "violations": [],
-      "passCount": 30,
+      "passCount": 31,
       "incompleteCount": 2
     },
     {
@@ -299,7 +299,7 @@
       "screen": "start (index)",
       "url": "http://localhost:8081/rocket-meals/?kioskMode=true",
       "violations": [],
-      "passCount": 30,
+      "passCount": 31,
       "incompleteCount": 2
     },
     {
@@ -311,7 +311,7 @@
     },
     {
       "screen": "foodoffers/details",
-      "url": "http://localhost:8081/rocket-meals/foodoffers/details?foodId=Test-2&kioskMode=true",
+      "url": "http://localhost:8081/rocket-meals/foodoffers/details?foodId=darmstadt_9a537562717419ec58e078adff5fcda8&kioskMode=true",
       "violations": [
         {
           "id": "aria-prohibited-attr",
@@ -338,7 +338,7 @@
     },
     {
       "screen": "campus/details",
-      "url": "http://localhost:8081/rocket-meals/campus/details?id=c75c0fe6-827b-4e23-856a-674eaff48958&kioskMode=true",
+      "url": "http://localhost:8081/rocket-meals/campus/details?id=12cdc940-a55a-44d7-ae5f-f59ade1120d2&kioskMode=true",
       "violations": [
         {
           "id": "aria-prohibited-attr",
@@ -416,13 +416,34 @@
       "screen": "collectible-event",
       "url": "http://localhost:8081/rocket-meals/collectible-event?kioskMode=true",
       "violations": [],
-      "passCount": 23,
+      "passCount": 28,
       "incompleteCount": 2
     },
     {
       "screen": "collectible-event-monitor",
       "url": "http://localhost:8081/rocket-meals/collectible-event-monitor?kioskMode=true",
-      "violations": [],
+      "violations": [
+        {
+          "id": "scrollable-region-focusable",
+          "impact": "serious",
+          "description": "Ensure elements that have scrollable content are accessible by keyboard in Safari",
+          "help": "Scrollable region must have keyboard access",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.12/scrollable-region-focusable?application=axe-puppeteer",
+          "wcagTags": [
+            "wcag2a",
+            "wcag211",
+            "wcag213"
+          ],
+          "nodeCount": 1,
+          "nodes": [
+            {
+              "target": ".r-150rngu",
+              "html": "<div class=\"css-g5y9jx r-150rngu r-eqz5dr r-16y2uox r-1wbh5a2 r-11yh6sk r-1rnoaur r-agouwx r-13awgt0\">",
+              "failureSummary": "Fix any of the following:\n  Element should have focusable content\n  Element should be focusable"
+            }
+          ]
+        }
+      ],
       "passCount": 19,
       "incompleteCount": 1
     },
@@ -444,7 +465,7 @@
       "screen": "list-week-screen/details",
       "url": "http://localhost:8081/rocket-meals/list-week-screen/details?canteens_id=44d6dcb9-dad4-414d-988d-1a3c5943b4d3&kioskMode=true",
       "violations": [],
-      "passCount": 19,
+      "passCount": 26,
       "incompleteCount": 1
     },
     {
@@ -479,7 +500,7 @@
       "screen": "experimentell/account-required-example",
       "url": "http://localhost:8081/rocket-meals/experimentell/account-required-example?kioskMode=true",
       "violations": [],
-      "passCount": 30,
+      "passCount": 23,
       "incompleteCount": 2
     },
     {
@@ -492,64 +513,85 @@
     {
       "screen": "experimentell/avatar-scroll-list",
       "url": "http://localhost:8081/rocket-meals/experimentell/avatar-scroll-list?kioskMode=true",
-      "violations": [],
-      "passCount": 30,
+      "violations": [
+        {
+          "id": "scrollable-region-focusable",
+          "impact": "serious",
+          "description": "Ensure elements that have scrollable content are accessible by keyboard in Safari",
+          "help": "Scrollable region must have keyboard access",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.12/scrollable-region-focusable?application=axe-puppeteer",
+          "wcagTags": [
+            "wcag2a",
+            "wcag211",
+            "wcag213"
+          ],
+          "nodeCount": 1,
+          "nodes": [
+            {
+              "target": ".r-150rngu.r-eqz5dr.r-16y2uox > .r-150rngu.r-eqz5dr.r-16y2uox",
+              "html": "<div class=\"css-g5y9jx r-150rngu r-eqz5dr r-16y2uox r-1wbh5a2 r-11yh6sk r-1rnoaur r-agouwx\" style=\"flex: 1 1 0%; background-color: rgb(255, 255, 255);\">",
+              "failureSummary": "Fix any of the following:\n  Element should have focusable content\n  Element should be focusable"
+            }
+          ]
+        }
+      ],
+      "passCount": 23,
       "incompleteCount": 2
     },
     {
       "screen": "experimentell/avatars",
       "url": "http://localhost:8081/rocket-meals/experimentell/avatars?kioskMode=true",
       "violations": [],
-      "passCount": 30,
+      "passCount": 23,
       "incompleteCount": 2
     },
     {
       "screen": "experimentell/date-helper",
       "url": "http://localhost:8081/rocket-meals/experimentell/date-helper?kioskMode=true",
       "violations": [],
-      "passCount": 30,
+      "passCount": 23,
       "incompleteCount": 2
     },
     {
       "screen": "experimentell/debug-logout",
       "url": "http://localhost:8081/rocket-meals/experimentell/debug-logout?kioskMode=true",
       "violations": [],
-      "passCount": 30,
+      "passCount": 23,
       "incompleteCount": 2
     },
     {
       "screen": "experimentell/expo-update-test",
       "url": "http://localhost:8081/rocket-meals/experimentell/expo-update-test?kioskMode=true",
       "violations": [],
-      "passCount": 30,
+      "passCount": 23,
       "incompleteCount": 2
     },
     {
       "screen": "experimentell/food-wishlist",
       "url": "http://localhost:8081/rocket-meals/experimentell/food-wishlist?kioskMode=true",
       "violations": [],
-      "passCount": 30,
+      "passCount": 23,
       "incompleteCount": 2
     },
     {
       "screen": "experimentell/game-ideas",
       "url": "http://localhost:8081/rocket-meals/experimentell/game-ideas?kioskMode=true",
       "violations": [],
-      "passCount": 30,
+      "passCount": 23,
       "incompleteCount": 2
     },
     {
       "screen": "experimentell/giro-card-iban",
       "url": "http://localhost:8081/rocket-meals/experimentell/giro-card-iban?kioskMode=true",
       "violations": [],
-      "passCount": 30,
+      "passCount": 34,
       "incompleteCount": 2
     },
     {
       "screen": "experimentell/haptics",
       "url": "http://localhost:8081/rocket-meals/experimentell/haptics?kioskMode=true",
       "violations": [],
-      "passCount": 30,
+      "passCount": 23,
       "incompleteCount": 2
     },
     {
@@ -570,14 +612,14 @@
       "screen": "experimentell/map-with-custom-images-and-buildings",
       "url": "http://localhost:8081/rocket-meals/experimentell/map-with-custom-images-and-buildings?kioskMode=true",
       "violations": [],
-      "passCount": 30,
+      "passCount": 31,
       "incompleteCount": 2
     },
     {
       "screen": "experimentell/markdown-test",
       "url": "http://localhost:8081/rocket-meals/experimentell/markdown-test?kioskMode=true",
       "violations": [],
-      "passCount": 30,
+      "passCount": 31,
       "incompleteCount": 2
     },
     {
@@ -605,7 +647,7 @@
       "screen": "experimentell/rate-app",
       "url": "http://localhost:8081/rocket-meals/experimentell/rate-app?kioskMode=true",
       "violations": [],
-      "passCount": 30,
+      "passCount": 32,
       "incompleteCount": 2
     },
     {
@@ -619,7 +661,7 @@
       "screen": "experimentell/text-recognition-test",
       "url": "http://localhost:8081/rocket-meals/experimentell/text-recognition-test?kioskMode=true",
       "violations": [],
-      "passCount": 30,
+      "passCount": 23,
       "incompleteCount": 2
     }
   ]

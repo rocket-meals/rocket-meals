@@ -1,22 +1,24 @@
 # Accessibility Report
 
-> Generated: 2026-11-30T03:15:14.371Z | axe-core 4.12.1 | Rules: wcag2a, wcag2aa, wcag21a, wcag21aa, best-practice | Viewport: 1280x900
+> Generated: 2026-12-07T03:15:35.589Z | axe-core 4.12.1 | Rules: wcag2a, wcag2aa, wcag21a, wcag21aa, best-practice | Viewport: 1280x900
 > Base URL: http://localhost:8081/rocket-meals
 
 ## Summary
 
-Total violations (affected elements): **2** — 🟥 Critical: 0, 🟧 Serious: 2, 🟨 Moderate: 0, 🟦 Minor: 0
+Total violations (affected elements): **4** — 🟥 Critical: 0, 🟧 Serious: 4, 🟨 Moderate: 0, 🟦 Minor: 0
 
 | Screen | 🟥 Critical | 🟧 Serious | 🟨 Moderate | 🟦 Minor | Total | Passes |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | foodoffers/details | 0 | 1 | 0 | 0 | 1 | 33 |
 | campus/details | 0 | 1 | 0 | 0 | 1 | 30 |
-| login | 0 | 0 | 0 | 0 | 0 | 33 |
-| foodoffers | 0 | 0 | 0 | 0 | 0 | 30 |
+| collectible-event-monitor | 0 | 1 | 0 | 0 | 1 | 19 |
+| experimentell/avatar-scroll-list | 0 | 1 | 0 | 0 | 1 | 23 |
+| login | 0 | 0 | 0 | 0 | 0 | 32 |
+| foodoffers | 0 | 0 | 0 | 0 | 0 | 31 |
 | eating-habits | 0 | 0 | 0 | 0 | 0 | 23 |
 | account-balance | 0 | 0 | 0 | 0 | 0 | 23 |
 | campus | 0 | 0 | 0 | 0 | 0 | 28 |
-| housing | 0 | 0 | 0 | 0 | 0 | 33 |
+| housing | 0 | 0 | 0 | 0 | 0 | 34 |
 | news | 0 | 0 | 0 | 0 | 0 | 23 |
 | course-timetable | 0 | 0 | 0 | 0 | 0 | 31 |
 | settings | 0 | 0 | 0 | 0 | 0 | 33 |
@@ -25,7 +27,7 @@ Total violations (affected elements): **2** — 🟥 Critical: 0, 🟧 Serious: 
 | licenseInformation | 0 | 0 | 0 | 0 | 0 | 25 |
 | management | 0 | 0 | 0 | 0 | 0 | 23 |
 | statistics | 0 | 0 | 0 | 0 | 0 | 23 |
-| labels | 0 | 0 | 0 | 0 | 0 | 21 |
+| labels | 0 | 0 | 0 | 0 | 0 | 22 |
 | events | 0 | 0 | 0 | 0 | 0 | 23 |
 | experimentell | 0 | 0 | 0 | 0 | 0 | 23 |
 | faq-food | 0 | 0 | 0 | 0 | 0 | 32 |
@@ -36,7 +38,7 @@ Total violations (affected elements): **2** — 🟥 Critical: 0, 🟧 Serious: 
 | form-submissions | 0 | 0 | 0 | 0 | 0 | 34 |
 | form-submission | 0 | 0 | 0 | 0 | 0 | 23 |
 | delete-user | 0 | 0 | 0 | 0 | 0 | 19 |
-| inventory-items | 0 | 0 | 0 | 0 | 0 | 30 |
+| inventory-items | 0 | 0 | 0 | 0 | 0 | 31 |
 | map | 0 | 0 | 0 | 0 | 0 | 27 |
 | notification | 0 | 0 | 0 | 0 | 0 | 36 |
 | support-ticket | 0 | 0 | 0 | 0 | 0 | 30 |
@@ -50,7 +52,7 @@ Total violations (affected elements): **2** — 🟥 Critical: 0, 🟧 Serious: 
 | list-week-screen | 0 | 0 | 0 | 0 | 0 | 20 |
 | rss-feed | 0 | 0 | 0 | 0 | 0 | 25 |
 | rss-feed-config | 0 | 0 | 0 | 0 | 0 | 30 |
-| start (index) | 0 | 0 | 0 | 0 | 0 | 30 |
+| start (index) | 0 | 0 | 0 | 0 | 0 | 31 |
 | not-found | 0 | 0 | 0 | 0 | 0 | 27 |
 | housing/details | 0 | 0 | 0 | 0 | 0 | 30 |
 | housing-analytics | 0 | 0 | 0 | 0 | 0 | 23 |
@@ -59,48 +61,47 @@ Total violations (affected elements): **2** — 🟥 Critical: 0, 🟧 Serious: 
 | chats | 0 | 0 | 0 | 0 | 0 | 23 |
 | chats/details | 0 | 0 | 0 | 0 | 0 | 32 |
 | collectible-events | 0 | 0 | 0 | 0 | 0 | 23 |
-| collectible-event | 0 | 0 | 0 | 0 | 0 | 23 |
-| collectible-event-monitor | 0 | 0 | 0 | 0 | 0 | 19 |
+| collectible-event | 0 | 0 | 0 | 0 | 0 | 28 |
 | form-queue | 0 | 0 | 0 | 0 | 0 | 23 |
 | image-full-screen | 0 | 0 | 0 | 0 | 0 | 22 |
-| list-week-screen/details | 0 | 0 | 0 | 0 | 0 | 19 |
+| list-week-screen/details | 0 | 0 | 0 | 0 | 0 | 26 |
 | public/app-download | 0 | 0 | 0 | 0 | 0 | 22 |
 | public/app-download-management | 0 | 0 | 0 | 0 | 0 | 22 |
 | public/give-feedback | 0 | 0 | 0 | 0 | 0 | 19 |
 | public/mcp-instruction | 0 | 0 | 0 | 0 | 0 | 19 |
-| experimentell/account-required-example | 0 | 0 | 0 | 0 | 0 | 30 |
+| experimentell/account-required-example | 0 | 0 | 0 | 0 | 0 | 23 |
 | experimentell/api-request | 0 | 0 | 0 | 0 | 0 | 32 |
-| experimentell/avatar-scroll-list | 0 | 0 | 0 | 0 | 0 | 30 |
-| experimentell/avatars | 0 | 0 | 0 | 0 | 0 | 30 |
-| experimentell/date-helper | 0 | 0 | 0 | 0 | 0 | 30 |
-| experimentell/debug-logout | 0 | 0 | 0 | 0 | 0 | 30 |
-| experimentell/expo-update-test | 0 | 0 | 0 | 0 | 0 | 30 |
-| experimentell/food-wishlist | 0 | 0 | 0 | 0 | 0 | 30 |
-| experimentell/game-ideas | 0 | 0 | 0 | 0 | 0 | 30 |
-| experimentell/giro-card-iban | 0 | 0 | 0 | 0 | 0 | 30 |
-| experimentell/haptics | 0 | 0 | 0 | 0 | 0 | 30 |
+| experimentell/avatars | 0 | 0 | 0 | 0 | 0 | 23 |
+| experimentell/date-helper | 0 | 0 | 0 | 0 | 0 | 23 |
+| experimentell/debug-logout | 0 | 0 | 0 | 0 | 0 | 23 |
+| experimentell/expo-update-test | 0 | 0 | 0 | 0 | 0 | 23 |
+| experimentell/food-wishlist | 0 | 0 | 0 | 0 | 0 | 23 |
+| experimentell/game-ideas | 0 | 0 | 0 | 0 | 0 | 23 |
+| experimentell/giro-card-iban | 0 | 0 | 0 | 0 | 0 | 34 |
+| experimentell/haptics | 0 | 0 | 0 | 0 | 0 | 23 |
 | experimentell/inventory-items | 0 | 0 | 0 | 0 | 0 | 23 |
 | experimentell/inventory-items/create | 0 | 0 | 0 | 0 | 0 | 27 |
-| experimentell/map-with-custom-images-and-buildings | 0 | 0 | 0 | 0 | 0 | 30 |
-| experimentell/markdown-test | 0 | 0 | 0 | 0 | 0 | 30 |
+| experimentell/map-with-custom-images-and-buildings | 0 | 0 | 0 | 0 | 0 | 31 |
+| experimentell/markdown-test | 0 | 0 | 0 | 0 | 0 | 31 |
 | experimentell/onboarding | 0 | 0 | 0 | 0 | 0 | 23 |
 | experimentell/playbook | 0 | 0 | 0 | 0 | 0 | 23 |
 | experimentell/playbook/[component] | 0 | 0 | 0 | 0 | 0 | 32 |
-| experimentell/rate-app | 0 | 0 | 0 | 0 | 0 | 30 |
+| experimentell/rate-app | 0 | 0 | 0 | 0 | 0 | 32 |
 | experimentell/store-versions | 0 | 0 | 0 | 0 | 0 | 23 |
-| experimentell/text-recognition-test | 0 | 0 | 0 | 0 | 0 | 30 |
+| experimentell/text-recognition-test | 0 | 0 | 0 | 0 | 0 | 23 |
 
 ## Most common rule violations
 
 | Rule | Impact | Elements | Screens | Help |
 | --- | --- | ---: | ---: | --- |
 | `aria-prohibited-attr` | 🟧 serious | 2 | 2 | [Elements must only use permitted ARIA attributes](https://dequeuniversity.com/rules/axe/4.12/aria-prohibited-attr?application=axe-puppeteer) |
+| `scrollable-region-focusable` | 🟧 serious | 2 | 2 | [Scrollable region must have keyboard access](https://dequeuniversity.com/rules/axe/4.12/scrollable-region-focusable?application=axe-puppeteer) |
 
 ## Details per screen
 
 ### foodoffers/details
 
-URL: `http://localhost:8081/rocket-meals/foodoffers/details?foodId=Test-2&kioskMode=true`
+URL: `http://localhost:8081/rocket-meals/foodoffers/details?foodId=darmstadt_9a537562717419ec58e078adff5fcda8&kioskMode=true`
 
 - 🟧 **aria-prohibited-attr** (serious) — 1 element(s)
   - Elements must only use permitted ARIA attributes ([docs](https://dequeuniversity.com/rules/axe/4.12/aria-prohibited-attr?application=axe-puppeteer))
@@ -108,11 +109,27 @@ URL: `http://localhost:8081/rocket-meals/foodoffers/details?foodId=Test-2&kioskM
 
 ### campus/details
 
-URL: `http://localhost:8081/rocket-meals/campus/details?id=c75c0fe6-827b-4e23-856a-674eaff48958&kioskMode=true`
+URL: `http://localhost:8081/rocket-meals/campus/details?id=12cdc940-a55a-44d7-ae5f-f59ade1120d2&kioskMode=true`
 
 - 🟧 **aria-prohibited-attr** (serious) — 1 element(s)
   - Elements must only use permitted ARIA attributes ([docs](https://dequeuniversity.com/rules/axe/4.12/aria-prohibited-attr?application=axe-puppeteer))
   - `.r-1d2f490.r-zchlnj[aria-label="Bild vergrößern"]`
+
+### collectible-event-monitor
+
+URL: `http://localhost:8081/rocket-meals/collectible-event-monitor?kioskMode=true`
+
+- 🟧 **scrollable-region-focusable** (serious) — 1 element(s)
+  - Scrollable region must have keyboard access ([docs](https://dequeuniversity.com/rules/axe/4.12/scrollable-region-focusable?application=axe-puppeteer))
+  - `.r-150rngu`
+
+### experimentell/avatar-scroll-list
+
+URL: `http://localhost:8081/rocket-meals/experimentell/avatar-scroll-list?kioskMode=true`
+
+- 🟧 **scrollable-region-focusable** (serious) — 1 element(s)
+  - Scrollable region must have keyboard access ([docs](https://dequeuniversity.com/rules/axe/4.12/scrollable-region-focusable?application=axe-puppeteer))
+  - `.r-150rngu.r-eqz5dr.r-16y2uox > .r-150rngu.r-eqz5dr.r-16y2uox`
 
 ### login
 
@@ -408,12 +425,6 @@ URL: `http://localhost:8081/rocket-meals/collectible-event?kioskMode=true`
 
 No violations found. 🎉
 
-### collectible-event-monitor
-
-URL: `http://localhost:8081/rocket-meals/collectible-event-monitor?kioskMode=true`
-
-No violations found. 🎉
-
 ### form-queue
 
 URL: `http://localhost:8081/rocket-meals/form-queue?kioskMode=true`
@@ -465,12 +476,6 @@ No violations found. 🎉
 ### experimentell/api-request
 
 URL: `http://localhost:8081/rocket-meals/experimentell/api-request?kioskMode=true`
-
-No violations found. 🎉
-
-### experimentell/avatar-scroll-list
-
-URL: `http://localhost:8081/rocket-meals/experimentell/avatar-scroll-list?kioskMode=true`
 
 No violations found. 🎉
 
