@@ -132,7 +132,8 @@ const styles = StyleSheet.create({
 		gap: 10,
 	},
 	bulletIcon: {
-		marginTop: 2,
+		// Markdown puts a margin above its paragraph, the icon follows the first line.
+		marginTop: 14,
 	},
 	bulletText: {
 		flex: 1,
