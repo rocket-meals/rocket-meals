@@ -1,0 +1,118 @@
+/**
+ * The announcement queue must hand the audio session back as soon as it has
+ * nothing left to say, otherwise other apps' music stays ducked longer than
+ * the spoken text. iOS only, see helpers/SpeechAudioSession.ts.
+ */
+type SpeakOptions = { onDone?: () => void; onError?: (err: Error) => void; onStopped?: () => void };
+
+const mockSpeak = jest.fn<void, [string, SpeakOptions]>();
+const mockStop = jest.fn();
+const mockSetIsAudioActiveAsync = jest.fn<Promise<void>, [boolean]>();
+
+jest.mock('expo-speech', () => ({
+	speak: (text: string, options: SpeakOptions) => mockSpeak(text, options),
+	stop: () => mockStop(),
+}));
+jest.mock('expo-audio', () => ({
+	setIsAudioActiveAsync: (active: boolean) => mockSetIsAudioActiveAsync(active),
+}));
+jest.mock('../helpers/TTSLogStorage', () => ({ appendTTSLogEntry: jest.fn(async () => {}) }));
+jest.mock('react-native', () => ({ Platform: { OS: 'ios' } }));
+
+import { enqueueAnnouncement, clearAudioQueue } from '../helpers/AudioQueueHelper';
+import { SpeechAudioSession } from '../helpers/SpeechAudioSession';
+
+function lastSpeakOptions(): SpeakOptions {
+	const call = mockSpeak.mock.calls.at(-1);
+	if (!call) throw new Error('Speech.speak was not called');
+	return call[1];
+}
+
+async function flush(): Promise<void> {
+	await Promise.resolve();
+	await Promise.resolve();
+}
+
+describe('AudioQueueHelper releases the audio session', () => {
+	beforeEach(() => {
+		jest.useFakeTimers();
+		mockSpeak.mockClear();
+		mockStop.mockClear();
+		mockSetIsAudioActiveAsync.mockReset();
+		mockSetIsAudioActiveAsync.mockResolvedValue(undefined);
+	});
+
+	afterEach(() => {
+		jest.runOnlyPendingTimers();
+		jest.useRealTimers();
+	});
+
+	it('does not release while an announcement is being spoken', () => {
+		enqueueAnnouncement('eins', 'de');
+		jest.advanceTimersByTime(10_000);
+		expect(mockSetIsAudioActiveAsync).not.toHaveBeenCalled();
+		lastSpeakOptions().onDone?.();
+	});
+
+	it('releases right after the last announcement finished', () => {
+		enqueueAnnouncement('eins', 'de');
+		lastSpeakOptions().onDone?.();
+		expect(mockSetIsAudioActiveAsync).not.toHaveBeenCalled();
+		jest.advanceTimersByTime(SpeechAudioSession.RELEASE_DELAY_MS);
+		expect(mockSetIsAudioActiveAsync).toHaveBeenCalledTimes(1);
+		expect(mockSetIsAudioActiveAsync).toHaveBeenCalledWith(false);
+	});
+
+	it('keeps the session between two queued announcements', () => {
+		enqueueAnnouncement('eins', 'de');
+		enqueueAnnouncement('zwei', 'de');
+		expect(mockSpeak).toHaveBeenCalledTimes(1);
+		lastSpeakOptions().onDone?.();
+		expect(mockSpeak).toHaveBeenCalledTimes(2);
+		jest.advanceTimersByTime(10_000);
+		expect(mockSetIsAudioActiveAsync).not.toHaveBeenCalled();
+		lastSpeakOptions().onDone?.();
+		jest.advanceTimersByTime(SpeechAudioSession.RELEASE_DELAY_MS);
+		expect(mockSetIsAudioActiveAsync).toHaveBeenCalledTimes(1);
+	});
+
+	it('cancels a pending release when a new announcement starts', () => {
+		enqueueAnnouncement('eins', 'de');
+		lastSpeakOptions().onDone?.();
+		enqueueAnnouncement('zwei', 'de');
+		jest.advanceTimersByTime(10_000);
+		expect(mockSetIsAudioActiveAsync).not.toHaveBeenCalled();
+		lastSpeakOptions().onDone?.();
+	});
+
+	it('retries when iOS refuses to deactivate, then gives up quietly', async () => {
+		const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+		mockSetIsAudioActiveAsync.mockRejectedValue(new Error('busy'));
+		enqueueAnnouncement('eins', 'de');
+		lastSpeakOptions().onDone?.();
+		jest.advanceTimersByTime(SpeechAudioSession.RELEASE_DELAY_MS);
+		for (const _ of Array.from({ length: SpeechAudioSession.MAX_RETRIES })) {
+			await flush();
+			jest.advanceTimersByTime(SpeechAudioSession.RETRY_DELAY_MS);
+		}
+		await flush();
+		expect(mockSetIsAudioActiveAsync).toHaveBeenCalledTimes(SpeechAudioSession.MAX_RETRIES);
+		warn.mockRestore();
+	});
+
+	it('releases after a failed announcement and after a manual stop', () => {
+		const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+		enqueueAnnouncement('eins', 'de');
+		lastSpeakOptions().onError?.(new Error('kaputt'));
+		jest.advanceTimersByTime(SpeechAudioSession.RELEASE_DELAY_MS);
+		expect(mockSetIsAudioActiveAsync).toHaveBeenCalledTimes(1);
+
+		enqueueAnnouncement('zwei', 'de');
+		clearAudioQueue();
+		expect(mockStop).toHaveBeenCalled();
+		lastSpeakOptions().onStopped?.();
+		jest.advanceTimersByTime(SpeechAudioSession.RELEASE_DELAY_MS);
+		expect(mockSetIsAudioActiveAsync).toHaveBeenCalledTimes(2);
+		warn.mockRestore();
+	});
+});

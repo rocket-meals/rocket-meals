@@ -864,6 +864,58 @@ TaskManager.defineTask(ACTIVITY_LOCATION_TASK, async ({ data, error }: TaskManag
 	}
 });
 
+/**
+ * Ask for the "Always" location permission without ever failing the recording
+ * start. Returns null when the request is not supported (web) or throws.
+ */
+async function requestBackgroundLocationPermissionSafely(): Promise<Location.PermissionStatus | null> {
+	if (Platform.OS === 'web') return null;
+	try {
+		const result = await Location.requestBackgroundPermissionsAsync();
+		return result.status;
+	} catch (err) {
+		console.warn('[RecordScreen] Background permission request failed (may not be supported):', err);
+		return null;
+	}
+}
+
+/**
+ * Start the task-based location updates that keep delivering GPS fixes while
+ * the app is in the background or the screen is locked. Only the foreground
+ * permission is required, the call must happen while the app is in the
+ * foreground. Returns false when the platform cannot do this (web) or the
+ * start failed, so the caller can fall back to a foreground watcher.
+ */
+async function startBackgroundCapableLocationUpdates(gpsTimeIntervalMs: number, onPoint: (point: RoutePoint) => void): Promise<boolean> {
+	if (Platform.OS === 'web') return false;
+	try {
+		_onLocationUpdate = onPoint;
+		await Location.startLocationUpdatesAsync(ACTIVITY_LOCATION_TASK, {
+			accuracy: Location.Accuracy.BestForNavigation,
+			timeInterval: gpsTimeIntervalMs,
+			distanceInterval: GPS_DISTANCE_INTERVAL_METERS,
+			// iOS must never pause the updates on its own (e.g. while waiting at a
+			// traffic light), a paused manager does not resume in the background.
+			pausesUpdatesAutomatically: false,
+			activityType: Location.ActivityType.Fitness,
+			showsBackgroundLocationIndicator: true,
+			foregroundService: {
+				notificationTitle: 'Activity Recording',
+				notificationBody: 'Geonexia is recording your activity in the background.',
+				notificationColor: PRIMARY_COLOR,
+				// Stop the Android foreground service (and GPS) when the user
+				// closes the app, tracking may only continue in the background.
+				killServiceOnDestroy: true,
+			},
+		});
+		return true;
+	} catch (err) {
+		console.warn('[RecordScreen] Background-capable location updates could not be started:', err);
+		_onLocationUpdate = null;
+		return false;
+	}
+}
+
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
 function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
@@ -3496,8 +3548,11 @@ function applyPausedLocationUpdate(
 	if (!fromJoystick && movedPlayerManuallyRef.current) return;
 
 	debugPlayerPositionRef.current = { lat: point.lat, lng: point.lng };
-	mapRef.current?.sendToMap({ userLocation: { lat: point.lat, lng: point.lng } });
-	centerMapOnPosition({ lat: point.lat, lng: point.lng });
+	// The map WebView is suspended in the background, do not queue messages for it.
+	if (AppState.currentState !== 'background') {
+		mapRef.current?.sendToMap({ userLocation: { lat: point.lat, lng: point.lng } });
+		centerMapOnPosition({ lat: point.lat, lng: point.lng });
+	}
 	// Advance the accepted-point ref for real GPS so the speed filter works
 	// correctly on the first GPS point recorded after resume.
 	if (!fromJoystick) {
@@ -4615,40 +4670,6 @@ export default function RecordScreen() {
 		loadAndSendCustomizations();
 	}, [hexTextureOpacity, hexTextureAdaptionOpacity, hexObjectOpacity, loadAndSendCustomizations]);
 
-	// Re-apply display settings when the screen comes back into focus.
-	// While the recording screen is hidden behind a drawer screen (e.g. Settings),
-	// the WebView does not process injected JavaScript messages, so any opacity
-	// changes dispatched from the settings screen are silently dropped.
-	// Re-sending them on focus ensures the map is always in sync with the current settings.
-	useFocusEffect(
-		useCallback(() => {
-			if (!mapWebViewReadyRef.current) return;
-			const { hexLineOpacity: currentHexLineOpacity, hexLineWidth: currentHexLineWidth } = store.getState().displaySettings;
-			mapRef.current?.sendToMap({ hexLineOpacity: currentHexLineOpacity });
-			mapRef.current?.sendToMap({ hexLineWidth: currentHexLineWidth });
-			loadAndSendCustomizations();
-			// Refresh hex tile data and route track so the map shows the latest state
-			// when returning from a drawer screen (e.g. Settings).  The WebView may not
-			// have processed messages while it was covered, so re-send everything.
-			const vp = debugViewportRef.current;
-			if (vp) {
-				refreshNormalTileDisplay(vp);
-			}
-			if (isRecordingRef.current && routePointsRef.current.length > 0) {
-				sendRouteToMap(routePointsRef.current);
-			}
-			// Center the map on the current player position so it snaps back after
-			// the user returns from another screen.
-			const pos = debugPlayerPositionRef.current
-				?? (routePointsRef.current.length > 0
-					? routePointsRef.current[routePointsRef.current.length - 1]
-					: null);
-			if (pos) {
-				centerMapOnPosition({ lat: pos.lat, lng: pos.lng });
-			}
-		}, [loadAndSendCustomizations, refreshNormalTileDisplay, sendRouteToMap, centerMapOnPosition]),
-	);
-
 	useLayoutEffect(() => {
 		navigation.setOptions({
 			title: `${activeTileCount} Felder`,
@@ -4888,36 +4909,6 @@ export default function RecordScreen() {
 		return () => subscription.remove();
 	}, []);
 
-	// ── Refresh map display when returning from background during a recording ──
-	// While the screen is off the WebView may not process messages, so hex tiles,
-	// walk paths and the route line can be stale.  Re-send them once the app
-	// becomes active again.  Also re-centre the camera on the current player
-	// position so the map snaps back to the user after the screen was off.
-	useEffect(() => {
-		const subscription = AppState.addEventListener('change', (nextAppState) => {
-			if (nextAppState === 'active' && isRecordingRef.current && mapRef.current) {
-				// Re-send the GPS track line
-				if (routePointsRef.current.length > 0) {
-					sendRouteToMap(routePointsRef.current);
-				}
-				// Re-send hex tile grid and walk path
-				const vp = debugViewportRef.current;
-				if (vp) {
-					refreshNormalTileDisplay(vp);
-				}
-				// Re-centre the map on the current player position
-				const pos = debugPlayerPositionRef.current
-					?? (routePointsRef.current.length > 0
-						? routePointsRef.current[routePointsRef.current.length - 1]
-						: null);
-				if (pos) {
-					centerMapOnPosition({ lat: pos.lat, lng: pos.lng });
-				}
-			}
-		});
-		return () => subscription.remove();
-	}, [sendRouteToMap, refreshNormalTileDisplay, centerMapOnPosition]);
-
 	// ── Route preview: when a route is selected before recording, show only the
 	// route's hex tiles and walk path on the map (hiding all other visited tiles).
 	// This gives the same view as the route detail screen (routes/[id]).
@@ -5019,6 +5010,74 @@ export default function RecordScreen() {
 		const coords = points.map((p) => [p.lng, p.lat]);
 		mapRef.current.sendToMap({ routeCoordinates: coords });
 	}, []);
+
+	// The two effects below use sendRouteToMap, refreshNormalTileDisplay and
+	// centerMapOnPosition in their dependency arrays, so they must come after
+	// those declarations. Declared earlier they throw on the web (temporal dead
+	// zone), which Hermes on the phone silently tolerated.
+	// Re-apply display settings when the screen comes back into focus.
+	// While the recording screen is hidden behind a drawer screen (e.g. Settings),
+	// the WebView does not process injected JavaScript messages, so any opacity
+	// changes dispatched from the settings screen are silently dropped.
+	// Re-sending them on focus ensures the map is always in sync with the current settings.
+	useFocusEffect(
+		useCallback(() => {
+			if (!mapWebViewReadyRef.current) return;
+			const { hexLineOpacity: currentHexLineOpacity, hexLineWidth: currentHexLineWidth } = store.getState().displaySettings;
+			mapRef.current?.sendToMap({ hexLineOpacity: currentHexLineOpacity });
+			mapRef.current?.sendToMap({ hexLineWidth: currentHexLineWidth });
+			loadAndSendCustomizations();
+			// Refresh hex tile data and route track so the map shows the latest state
+			// when returning from a drawer screen (e.g. Settings).  The WebView may not
+			// have processed messages while it was covered, so re-send everything.
+			const vp = debugViewportRef.current;
+			if (vp) {
+				refreshNormalTileDisplay(vp);
+			}
+			if (isRecordingRef.current && routePointsRef.current.length > 0) {
+				sendRouteToMap(routePointsRef.current);
+			}
+			// Center the map on the current player position so it snaps back after
+			// the user returns from another screen.
+			const pos = debugPlayerPositionRef.current
+				?? (routePointsRef.current.length > 0
+					? routePointsRef.current[routePointsRef.current.length - 1]
+					: null);
+			if (pos) {
+				centerMapOnPosition({ lat: pos.lat, lng: pos.lng });
+			}
+		}, [loadAndSendCustomizations, refreshNormalTileDisplay, sendRouteToMap, centerMapOnPosition]),
+	);
+
+	// ── Refresh map display when returning from background during a recording ──
+	// While the screen is off the WebView may not process messages, so hex tiles,
+	// walk paths and the route line can be stale.  Re-send them once the app
+	// becomes active again.  Also re-centre the camera on the current player
+	// position so the map snaps back to the user after the screen was off.
+	useEffect(() => {
+		const subscription = AppState.addEventListener('change', (nextAppState) => {
+			if (nextAppState === 'active' && isRecordingRef.current && mapRef.current) {
+				// Re-send the GPS track line
+				if (routePointsRef.current.length > 0) {
+					sendRouteToMap(routePointsRef.current);
+				}
+				// Re-send hex tile grid and walk path
+				const vp = debugViewportRef.current;
+				if (vp) {
+					refreshNormalTileDisplay(vp);
+				}
+				// Re-centre the map on the current player position
+				const pos = debugPlayerPositionRef.current
+					?? (routePointsRef.current.length > 0
+						? routePointsRef.current[routePointsRef.current.length - 1]
+						: null);
+				if (pos) {
+					centerMapOnPosition({ lat: pos.lat, lng: pos.lng });
+				}
+			}
+		});
+		return () => subscription.remove();
+	}, [sendRouteToMap, refreshNormalTileDisplay, centerMapOnPosition]);
 
 	const recomputeH3 = useCallback(() => {
 		const vp = debugViewportRef.current;
@@ -5483,8 +5542,15 @@ export default function RecordScreen() {
 		// Track the visited H3 cell and dispatch to Redux for persistent storage
 		trackVisitedHexCells(point, h3ResolutionRef, lastCellRef, visitedHexIdsRef, orderedHexTilesRef, lastRedLineCellRef, dispatch);
 
+		// While the app is in the background (screen locked, other app in front)
+		// the map WebView is suspended. Messages sent to it only pile up in
+		// memory: every GPS fix would queue the full route and hex grid again,
+		// until iOS kills the app for its memory use in the middle of a run.
+		// The map is refreshed in one go when the app becomes active again.
+		const mapVisible = AppState.currentState !== 'background';
+
 		// If heading mode is active, rotate the map smoothly to face movement direction.
-		const previousPoint = isHeadingModeRef.current ? next.at(-2) : undefined;
+		const previousPoint = isHeadingModeRef.current && mapVisible ? next.at(-2) : undefined;
 		if (previousPoint) {
 			const bearing = computeBearing(previousPoint.lat, previousPoint.lng, point.lat, point.lng);
 			mapRef.current?.sendToMap({ bearing, easeAnimation: true, easeDuration: 500 });
@@ -5509,24 +5575,26 @@ export default function RecordScreen() {
 			liveSpeedKmhRef.current = point.speed * 3.6;
 		}
 
-		sendRouteToMap(next);
+		if (mapVisible) {
+			sendRouteToMap(next);
 
-		// Centre the map on the new position:
-		//  – Joystick updates always re-centre (the user is actively navigating).
-		//  – GPS updates only re-centre when the user has not overridden with the joystick.
-		if (fromJoystick || !movedPlayerManuallyRef.current) {
-			centerMapOnPosition({ lat: point.lat, lng: point.lng });
+			// Centre the map on the new position:
+			//  – Joystick updates always re-centre (the user is actively navigating).
+			//  – GPS updates only re-centre when the user has not overridden with the joystick.
+			if (fromJoystick || !movedPlayerManuallyRef.current) {
+				centerMapOnPosition({ lat: point.lat, lng: point.lng });
+			}
+
+			// Refresh hex GeoJSON to show updated tile levels (includes the just-dispatched visit)
+			refreshHexTilesForViewport({
+				debugViewportRef,
+				mapRef,
+				h3ResolutionRef,
+				showGridAlwaysRef,
+				h3MinZoomRef,
+				refreshSearchHighlight,
+			});
 		}
-
-		// Refresh hex GeoJSON to show updated tile levels (includes the just-dispatched visit)
-		refreshHexTilesForViewport({
-			debugViewportRef,
-			mapRef,
-			h3ResolutionRef,
-			showGridAlwaysRef,
-			h3MinZoomRef,
-			refreshSearchHighlight,
-		});
 
 		// ── Periodically persist a recording snapshot for crash recovery ──
 		persistRecordingSnapshotIfDue({
@@ -5766,37 +5834,22 @@ export default function RecordScreen() {
 				return;
 			}
 
-			console.log('[RecordScreen] Requesting background location permission...');
-			let bgStatus: Location.PermissionStatus | null = null;
-			try {
-				const bgResult = await Location.requestBackgroundPermissionsAsync();
-				bgStatus = bgResult.status;
-				console.log('[RecordScreen] Background permission status:', bgStatus);
-			} catch (bgErr) {
-				console.warn('[RecordScreen] Background permission request failed (may not be supported):', bgErr);
-			}
-			const useBackground = bgStatus === 'granted';
+			// "Always" permission is only a bonus: it lets the OS relaunch the app if
+			// it was killed mid-recording. Recording in the background must NOT depend
+			// on it. With "While Using the App" the task-based updates below keep
+			// running in the background too (iOS: blue location indicator, Android:
+			// foreground service), as long as they are started while the app is in the
+			// foreground. An earlier version fell back to a plain foreground watcher
+			// whenever "Always" was missing. That watcher is suspended as soon as the
+			// screen locks, which left activities with only a handful of GPS points.
+			const bgStatus = await requestBackgroundLocationPermissionSafely();
+			console.log('[RecordScreen] Background permission status:', bgStatus);
 
-			if (useBackground) {
-				console.log('[RecordScreen] Starting background location updates via TaskManager...');
-				_onLocationUpdate = handleLocationUpdate;
-				await Location.startLocationUpdatesAsync(ACTIVITY_LOCATION_TASK, {
-					accuracy: Location.Accuracy.BestForNavigation,
-					timeInterval: gpsTimeIntervalMs,
-					distanceInterval: GPS_DISTANCE_INTERVAL_METERS,
-					showsBackgroundLocationIndicator: true,
-					foregroundService: {
-						notificationTitle: 'Activity Recording',
-						notificationBody: 'Geonexia is recording your activity in the background.',
-						notificationColor: PRIMARY_COLOR,
-						// Stop the Android foreground service (and GPS) when the user
-						// closes the app; tracking may only continue in the background.
-						killServiceOnDestroy: true,
-					},
-				});
-				console.log('[RecordScreen] Background location updates started.');
+			const backgroundCapableStarted = await startBackgroundCapableLocationUpdates(gpsTimeIntervalMs, handleLocationUpdate);
+			if (backgroundCapableStarted) {
+				console.log('[RecordScreen] Background-capable location updates started.');
 			} else {
-				console.log('[RecordScreen] Background permission denied – falling back to foreground-only tracking.');
+				console.log('[RecordScreen] Background-capable updates unavailable, falling back to foreground-only tracking.');
 				const sub = await Location.watchPositionAsync(
 					{
 						accuracy: Location.Accuracy.BestForNavigation,
@@ -5804,7 +5857,6 @@ export default function RecordScreen() {
 						distanceInterval: GPS_DISTANCE_INTERVAL_METERS,
 					},
 					(loc) => {
-						console.log('[RecordScreen] Foreground location update:', loc.coords.latitude, loc.coords.longitude);
 						handleLocationUpdate({
 							lat: loc.coords.latitude,
 							lng: loc.coords.longitude,

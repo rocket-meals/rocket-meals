@@ -1,5 +1,6 @@
 import * as Speech from 'expo-speech';
 import { appendTTSLogEntry, SpokenTextFields } from './TTSLogStorage';
+import { SpeechAudioSession } from './SpeechAudioSession';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -15,10 +16,17 @@ let _isPlaying = false;
 // ─── Internal helpers ─────────────────────────────────────────────────────────
 
 function processNext(): void {
-	if (_isPlaying || _queue.length === 0) return;
+	if (_isPlaying) return;
+	if (_queue.length === 0) {
+		// Nothing left to say: hand the audio session back so other apps' music
+		// returns to full volume right away instead of staying ducked.
+		SpeechAudioSession.scheduleRelease();
+		return;
+	}
 	const item = _queue.shift();
 	if (item == null) return;
 	_isPlaying = true;
+	SpeechAudioSession.keep();
 
 	try {
 		Speech.speak(item.text, {
@@ -53,6 +61,7 @@ function processNext(): void {
 			onStopped: () => {
 				// Manual stop via clearAudioQueue – do not advance to next item.
 				_isPlaying = false;
+				SpeechAudioSession.scheduleRelease();
 			},
 		});
 	} catch (err) {

@@ -53,6 +53,8 @@ const MOVE_SPEED_M_PER_S = 0.1 * H3_RES4_HEX_WIDTH_M; // ≈ 3 914 m/s
 const MOVE_INTERVAL_MS = 100;
 const MOVE_M_PER_TICK = MOVE_SPEED_M_PER_S * (MOVE_INTERVAL_MS / 1000); // ≈ 391 m per tick
 
+// Meters per degree of latitude (constant at all latitudes)
+const METERS_PER_LAT_DEGREE = 111320;
 const LAT_DEG_PER_METER = 1 / METERS_PER_LAT_DEGREE;
 
 const INITIAL_ZOOM = 6;
@@ -65,8 +67,6 @@ const JOYSTICK_MAX_DISPLACEMENT = JOYSTICK_OUTER_RADIUS - JOYSTICK_KNOB_RADIUS;
 // Minimum pixel displacement before joystick movement is applied
 const JOYSTICK_MIN_DISPLACEMENT = 2;
 
-// Meters per degree of latitude (constant at all latitudes)
-const METERS_PER_LAT_DEGREE = 111320;
 // Minimum cosine-of-latitude before falling back to equator approximation
 const MIN_COS_LAT = 0.001;
 
