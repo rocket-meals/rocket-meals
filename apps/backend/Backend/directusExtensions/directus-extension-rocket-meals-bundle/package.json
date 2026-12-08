@@ -30,6 +30,16 @@
     "entries": [
       {
         "type": "hook",
+        "name": "ai-connect-auth-hook",
+        "source": "src/ai-connect-auth-hook/index.ts"
+      },
+      {
+        "type": "endpoint",
+        "name": "ai-connect-endpoint",
+        "source": "src/ai-connect-endpoint/index.ts"
+      },
+      {
+        "type": "hook",
         "name": "action-recommendations-hook",
         "source": "src/action-recommendations-hook/index.ts"
       },

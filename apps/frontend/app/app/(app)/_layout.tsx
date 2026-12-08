@@ -5,7 +5,7 @@ import { useTheme } from '@/hooks/useTheme';
 import { useDispatch } from 'react-redux';
 import { useAppSelector } from '@/redux/hooks';
 import useSelectedCanteen from '@/hooks/useSelectedCanteen';
-import { Redirect, useGlobalSearchParams } from 'expo-router';
+import { Redirect, router, useGlobalSearchParams } from 'expo-router';
 import useKioskMode from '@/hooks/useKioskMode';
 import { ProfileHelper } from '@/redux/actions/Profile/Profile';
 import {AppScreens, DatabaseTypes, filterNewsShownOutsideNewsList, isNewsVisibleAtTime, sortBySortField, sortMarkingsByGroup} from 'repo-depkit-common';
@@ -55,6 +55,8 @@ import { loadChatReadStatus, mergeServerChatReadStatus, persistChatReadStatus } 
 import { FriendshipsHelper } from '@/redux/actions/Friendships/Friendships';
 import { PriceGroupKey } from '@/app/(app)/settings/types';
 import { UserHelper } from '@/helper/UserHelper';
+import { consumePendingAiConnectRequest } from '@/helper/aiConnectPendingRequest';
+import { PUBLIC_ROUTES } from '@/helper/publicRoutes';
 import useAuthSessionGuard from '@/hooks/useAuthSessionGuard';
 import { buildProfileRestoreAfterSessionExpiry } from '@/helper/authSessionHelper';
 import { useProfileActivityTouch } from '@/hooks/useProfileActivityTouch';
@@ -154,6 +156,16 @@ export default function Layout() {
 	}, []);
 	// Keeps profiles.date_updated current (app start and every return to the foreground) for the backend page "Live-Puls".
 	useProfileActivityTouch(loggedIn ? user : null, user?.profile);
+	// A KI assistant asked for access while the user was not logged in (see `/public/ai-connect`): back to its consent page.
+	useEffect(() => {
+		if (!loggedIn || !user || UserHelper.isAnonymousUser(user)) {
+			return;
+		}
+		const requestId = consumePendingAiConnectRequest();
+		if (requestId) {
+			router.replace({ pathname: PUBLIC_ROUTES.AI_CONNECT, params: { request: requestId } });
+		}
+	}, [loggedIn, user?.id]);
 	const { selectedCanteen: persistedCanteen } = useAppSelector((state) => state.canteenReducer);
 	const selectedCanteen = useSelectedCanteen();
 
@@ -1082,6 +1094,14 @@ export default function Layout() {
 					options={{
 						title: 'Data Access',
 						header: makeTranslatedStackHeader(TranslationKeys.dataAccess, 'Data Access'),
+					}}
+				/>
+
+				<Drawer.Screen
+					name="ai-assistants/index"
+					options={{
+						title: 'AI Assistants',
+						header: makeTranslatedStackHeader(TranslationKeys.ai_assistants, 'AI Assistants'),
 					}}
 				/>
 

@@ -886,6 +886,9 @@ const Settings = () => {
 				settingsRow('data-access', translate(TranslationKeys.dataAccess), groupPosition => (
 					<SettingsList iconBgColor={primaryColor} leftIcon={<MaterialCommunityIcons name="database-eye" size={24} color={theme.screen.icon} />} label={translate(TranslationKeys.dataAccess)} rightIcon={chevron} handleFunction={() => router.navigate('/data-access')} groupPosition={groupPosition} />
 				)),
+				settingsRow('ai-assistants', translate(TranslationKeys.ai_assistants), groupPosition => (
+					<SettingsList iconBgColor={primaryColor} leftIcon={<MaterialCommunityIcons name="robot-outline" size={24} color={theme.screen.icon} />} label={translate(TranslationKeys.ai_assistants)} rightIcon={chevron} handleFunction={() => router.navigate('/ai-assistants')} groupPosition={groupPosition} />
+				)),
 				settingsRow('events', translate(TranslationKeys.events), groupPosition => (
 					<SettingsList iconBgColor={primaryColor} leftIcon={<MaterialIcons name="event" size={24} color={theme.screen.icon} />} label={translate(TranslationKeys.events)} rightIcon={chevron} handleFunction={() => router.navigate('/events')} groupPosition={groupPosition} />
 				)),

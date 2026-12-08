@@ -119,7 +119,8 @@ export function getVersionPatch() {
 	// 92: housing and campus cards with the food offers margins, drawer logo without frame
 	// 93: Apple age rating answers for the new questions (dating, shared location, GRAC) in repo-depkit-common
 	// 94: common: collectible events have a tenant field (database types)
-	return 94;
+	// 95: common: AiConnectHelper and ai_connections database type
+	return 95;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates

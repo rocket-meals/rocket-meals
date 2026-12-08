@@ -138,7 +138,8 @@ export function getVersionPatch() {
 	//      location permission (task-based updates instead of a foreground
 	//      watcher), no map updates while backgrounded, music ducking ends
 	//      with the announcement, record screen and Seaphara load on the web
-	return 113;
+	// 114: common: AiConnectHelper and ai_connections database type
+	return 114;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates
