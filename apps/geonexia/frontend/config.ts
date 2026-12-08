@@ -133,15 +133,12 @@ export function getVersionPatch() {
 	// 109: common-ui: markdown link buttons full width with arrow, links below each other as a list
 	// 110: housing and campus cards with the food offers margins, drawer logo without frame
 	// 111: Apple age rating answers for the new questions (dating, shared location, GRAC) in repo-depkit-common
-<<<<<<< Updated upstream
 	// 112: common: collectible events have a tenant field (database types)
-=======
-	// 112: recording keeps running in the background without the "Always"
+	// 113: recording keeps running in the background without the "Always"
 	//      location permission (task-based updates instead of a foreground
 	//      watcher), no map updates while backgrounded, music ducking ends
 	//      with the announcement, record screen and Seaphara load on the web
->>>>>>> Stashed changes
-	return 112;
+	return 113;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates
