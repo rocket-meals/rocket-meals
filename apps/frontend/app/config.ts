@@ -402,7 +402,8 @@ export function getVersionPatch() {
         // 253: food details: one collectible per tab, the feedbacks tab holds the general one
         // 254: campus cards: the management button to change the image shows its icon again
         // 255: AI assistants: connect via own OAuth (ai-connect), consent page and settings list
-        return 255;
+        // 256: AI assistants consent page: bullet icons aligned with the text
+        return 256;
 }
 
 export function getVersionInternalForAppsettingsScreen() {
