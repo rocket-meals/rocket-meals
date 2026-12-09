@@ -403,7 +403,8 @@ export function getVersionPatch() {
         // 254: campus cards: the management button to change the image shows its icon again
         // 255: AI assistants: connect via own OAuth (ai-connect), consent page and settings list
         // 256: AI assistants consent page: bullet icons aligned with the text
-        return 256;
+        // 257: screenshots of the AI assistants feature added to docs/images
+        return 257;
 }
 
 export function getVersionInternalForAppsettingsScreen() {
