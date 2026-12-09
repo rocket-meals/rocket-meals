@@ -97,6 +97,11 @@ function oauthError(status: number, error: string, description: string): OAuthJs
 export class AiConnectOAuthService {
   constructor(private readonly deps: AiConnectServiceDeps) {}
 
+  /** Adresse des Backends (`PUBLIC_URL`). */
+  get publicUrl(): string {
+    return this.deps.publicUrl;
+  }
+
   get baseUrl(): string {
     return AiConnectHelper.buildBaseUrl(this.deps.publicUrl);
   }
@@ -182,8 +187,7 @@ export class AiConnectOAuthService {
 
   /** RFC 7009: Antwortet immer mit 200, auch für unbekannte Tokens. */
   async revoke(body: Record<string, unknown>): Promise<OAuthJsonResult> {
-    const parsed =
-      AiConnectOAuthHelper.parseToken(body['token'], AiConnectHelper.REFRESH_TOKEN_PREFIX) ?? AiConnectOAuthHelper.parseToken(body['token'], AiConnectHelper.ACCESS_TOKEN_PREFIX);
+    const parsed = AiConnectOAuthHelper.parseToken(body['token'], AiConnectHelper.REFRESH_TOKEN_PREFIX) ?? AiConnectOAuthHelper.parseToken(body['token'], AiConnectHelper.ACCESS_TOKEN_PREFIX);
     if (parsed) {
       const connection = await this.deps.connections.findById(parsed.connectionId);
       const hash = AiConnectOAuthHelper.hashSecret(parsed.secret);
@@ -250,11 +254,7 @@ export class AiConnectOAuthService {
       return oauthError(400, 'invalid_grant', 'Unknown refresh_token.');
     }
     const connection = await this.deps.connections.findById(parsed.connectionId);
-    if (
-      !connection ||
-      !this.hashMatches(connection.refresh_token_hash, AiConnectOAuthHelper.hashSecret(parsed.secret)) ||
-      this.isExpired(connection.refresh_token_expires, this.deps.now())
-    ) {
+    if (!connection || !this.hashMatches(connection.refresh_token_hash, AiConnectOAuthHelper.hashSecret(parsed.secret)) || this.isExpired(connection.refresh_token_expires, this.deps.now())) {
       return oauthError(400, 'invalid_grant', 'The refresh_token is invalid, expired or the connection was removed.');
     }
     return this.issueTokens(connection.id, AiConnectHelper.SCOPE_ACCOUNT);

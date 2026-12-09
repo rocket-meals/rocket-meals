@@ -1,20 +1,21 @@
 /**
- * KI-Assistenten (Claude, ChatGPT, …) mit dem eigenen Rocket-Meals-Konto verbinden – ohne Token kopieren.
+ * KI-Assistenten (Claude, ChatGPT, …) mit dem eigenen Rocket-Meals-Konto verbinden, ohne Token kopieren.
  *
- * Das Backend-Bundle bringt dafür einen eigenen OAuth-2.1-Server und einen eigenen MCP-Server mit
- * (Endpoint `ai-connect`, Directus bleibt auf Version 11). Der Ablauf:
+ * Der Assistent nutzt den eingebauten MCP-Server von Directus (`<Backend>/mcp`). Directus 11 kann dort nur
+ * statische Tokens, kein OAuth (erst ab 12, und wir bleiben bei 11). Deshalb bringt das Backend-Bundle einen
+ * eigenen OAuth-2.1-Server mit (Endpoint `ai-connect`). Der Ablauf:
  *
- * 1. Der Nutzer trägt im KI-Assistenten nur die MCP-Adresse ein: `<Backend>/ai-connect/mcp`.
- * 2. Der Assistent registriert sich (`/register`) und schickt den Nutzer zu `/authorize`.
- * 3. `/authorize` merkt sich die Anfrage kurz und leitet zur Zustimmungsseite der Web-App weiter
- *    (`/public/ai-connect?request=<id>`). Dort ist der Nutzer angemeldet – auch per SSO oder als Gast.
- * 4. Tippt er auf „Erlauben“, schickt die App `POST /ai-connect/consent` mit ihrer normalen Sitzung.
- *    Das Backend antwortet mit der Adresse, zu der die App zurück zum Assistenten leitet.
- * 5. Der Assistent tauscht den Code gegen ein Token (`/token`) und ruft damit `/mcp` auf.
+ * 1. Der Nutzer trägt im KI-Assistenten nur die MCP-Adresse ein: `<Backend>/mcp`.
+ * 2. Ohne Token antwortet `/mcp` mit 401 und verweist auf unsere OAuth-Metadaten (`ai-connect-auth-hook`).
+ * 3. Der Assistent registriert sich (`/ai-connect/register`) und schickt den Nutzer zu `/ai-connect/authorize`.
+ * 4. Das Backend leitet zur Zustimmungsseite der Web-App (`/public/ai-connect?request=<id>`). Dort ist der
+ *    Nutzer angemeldet, auch per SSO oder als Gast. „Erlauben“ schickt `POST /ai-connect/consent`.
+ * 5. Der Assistent tauscht den Code gegen ein Token (`/ai-connect/token`) und ruft damit `/mcp` auf. Der
+ *    Hook macht daraus die Accountability des Nutzers: Der Assistent darf genau, was der Nutzer darf.
+ *    Systemcollections (Konto, Passwort, E-Mail) lässt der MCP von Directus ohnehin nicht zu.
  *
  * Jede Verbindung ist eine Zeile in `ai_connections`. Der Nutzer sieht seine Verbindungen in der App und
- * kann sie dort trennen (löschen). Der MCP-Server gibt nur Speiseplan, Mensen und die eigenen Vorlieben
- * heraus, nie E-Mail, Passwort, Chats oder Freundschaften.
+ * kann sie dort trennen (löschen).
  *
  * Diese Datei teilen sich App und Backend: Pfade, Parameter und das Parsen der Antworten.
  */
@@ -37,7 +38,8 @@ export class AiConnectHelper {
   /** Id des Endpoints im Backend-Bundle, gleichzeitig der Pfad unter der Backend-Adresse. */
   static readonly ENDPOINT_ID = 'ai-connect';
 
-  static readonly MCP_SUB_PATH = '/mcp';
+  /** Pfad des eingebauten MCP-Servers von Directus, relativ zur Backend-Adresse. */
+  static readonly DIRECTUS_MCP_PATH = '/mcp';
   static readonly REGISTER_SUB_PATH = '/register';
   static readonly AUTHORIZE_SUB_PATH = '/authorize';
   static readonly TOKEN_SUB_PATH = '/token';
@@ -78,9 +80,9 @@ export class AiConnectHelper {
     return AiConnectHelper.normalizeBackendUrl(backendUrl) + '/' + AiConnectHelper.ENDPOINT_ID;
   }
 
-  /** Die Adresse, die der Nutzer im KI-Assistenten einträgt. */
+  /** Die Adresse, die der Nutzer im KI-Assistenten einträgt: der MCP-Server von Directus. */
   static buildMcpServerUrl(backendUrl: string): string {
-    return AiConnectHelper.buildBaseUrl(backendUrl) + AiConnectHelper.MCP_SUB_PATH;
+    return AiConnectHelper.normalizeBackendUrl(backendUrl) + AiConnectHelper.DIRECTUS_MCP_PATH;
   }
 
   /** Pfad relativ zur Backend-Adresse, z. B. `/ai-connect/consent`. */

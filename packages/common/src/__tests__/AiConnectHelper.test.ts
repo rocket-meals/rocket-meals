@@ -2,8 +2,8 @@ import { AiConnectHelper } from '../AiConnectHelper';
 
 describe('AiConnectHelper', () => {
   it('builds the MCP server url below the backend url', () => {
-    expect(AiConnectHelper.buildMcpServerUrl('https://test.rocket-meals.de/rocket-meals/api')).toBe('https://test.rocket-meals.de/rocket-meals/api/ai-connect/mcp');
-    expect(AiConnectHelper.buildMcpServerUrl(' https://example.com/api// ')).toBe('https://example.com/api/ai-connect/mcp');
+    expect(AiConnectHelper.buildMcpServerUrl('https://test.rocket-meals.de/rocket-meals/api')).toBe('https://test.rocket-meals.de/rocket-meals/api/mcp');
+    expect(AiConnectHelper.buildMcpServerUrl(' https://example.com/api// ')).toBe('https://example.com/api/mcp');
     expect(AiConnectHelper.buildBaseUrl('https://example.com')).toBe('https://example.com/ai-connect');
   });
 

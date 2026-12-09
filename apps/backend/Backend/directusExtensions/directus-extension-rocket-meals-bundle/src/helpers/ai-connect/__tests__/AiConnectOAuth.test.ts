@@ -40,7 +40,7 @@ function createService(options: { consentPageUrl?: string | null } = {}) {
   const service = new AiConnectOAuthService({
     store: new MemoryKeyValueStore(() => clock.now.getTime()),
     connections,
-    randomString: async (length) => {
+    randomString: async length => {
       random.counter += 1;
       return ('r' + random.counter).padEnd(length, 'x');
     },
@@ -132,7 +132,7 @@ describe('AiConnectOAuthHelper', () => {
     expect(metadata.issuer).toBe(PUBLIC_URL + '/ai-connect');
     expect(metadata.token_endpoint).toBe(PUBLIC_URL + '/ai-connect/token');
     expect(metadata.code_challenge_methods_supported).toEqual(['S256']);
-    expect(AiConnectOAuthHelper.buildProtectedResourceMetadata(PUBLIC_URL + '/ai-connect', 'Rocket Meals').resource).toBe(PUBLIC_URL + '/ai-connect/mcp');
+    expect(AiConnectOAuthHelper.buildProtectedResourceMetadata(PUBLIC_URL + '/ai-connect', PUBLIC_URL + '/mcp', 'Rocket Meals')).toEqual(expect.objectContaining({ resource: PUBLIC_URL + '/mcp', authorization_servers: [PUBLIC_URL + '/ai-connect'] }));
     expect(AiConnectOAuthHelper.buildWwwAuthenticateHeader(PUBLIC_URL + '/ai-connect')).toContain('resource_metadata="' + PUBLIC_URL + '/ai-connect/.well-known/oauth-protected-resource"');
   });
 });

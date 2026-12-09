@@ -133,7 +133,8 @@ export function getVersionPatch() {
 	// 106: common: collectible events have a tenant field (database types)
 	// 107: common: AiConnectHelper and ai_connections database type
 	// 108: common: AiConnectHelper scope rocket-meals:account
-	return 108;
+	// 109: common: AiConnectHelper uses the built-in Directus MCP, more CollectionNames for directus tables
+	return 109;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates

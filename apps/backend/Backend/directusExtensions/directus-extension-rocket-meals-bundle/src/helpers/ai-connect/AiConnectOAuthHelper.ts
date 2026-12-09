@@ -44,13 +44,13 @@ export class AiConnectOAuthHelper {
   /** Liest die Liste erlaubter Hosts aus einem Env-Wert (Komma-getrennt oder Array), sonst die Standardliste. */
   static parseRedirectHosts(raw: unknown): string[] {
     const entries = Array.isArray(raw) ? raw.map(String) : typeof raw === 'string' ? raw.split(',') : [];
-    const hosts = entries.map((entry) => entry.trim().toLowerCase()).filter((entry) => entry.length > 0);
+    const hosts = entries.map(entry => entry.trim().toLowerCase()).filter(entry => entry.length > 0);
     return hosts.length > 0 ? hosts : [...AI_CONNECT_DEFAULT_REDIRECT_HOSTS];
   }
 
   static isHostAllowed(host: string, allowedHosts: readonly string[]): boolean {
     const lowerHost = host.toLowerCase();
-    return allowedHosts.some((allowed) => {
+    return allowedHosts.some(allowed => {
       if (allowed.startsWith('*.')) {
         const suffix = allowed.slice(1);
         return lowerHost.endsWith(suffix) && lowerHost.length > suffix.length;
@@ -98,7 +98,7 @@ export class AiConnectOAuthHelper {
     try {
       const json = Buffer.from(clientId.slice(AiConnectHelper.CLIENT_ID_PREFIX.length), 'base64url').toString('utf8');
       const parsed = JSON.parse(json) as { n?: unknown; r?: unknown };
-      if (typeof parsed.n !== 'string' || !Array.isArray(parsed.r) || !parsed.r.every((uri) => typeof uri === 'string')) {
+      if (typeof parsed.n !== 'string' || !Array.isArray(parsed.r) || !parsed.r.every(uri => typeof uri === 'string')) {
         return null;
       }
       return { clientName: parsed.n, redirectUris: parsed.r as string[] };
@@ -117,7 +117,7 @@ export class AiConnectOAuthHelper {
     if (redirectUris.length === 0 || redirectUris.length > MAX_REDIRECT_URIS) {
       return { error: 'invalid_redirect_uri', description: 'redirect_uris must contain between 1 and ' + MAX_REDIRECT_URIS + ' entries.' };
     }
-    const forbidden = redirectUris.find((uri) => !AiConnectOAuthHelper.isRedirectUriAllowed(uri, allowedHosts));
+    const forbidden = redirectUris.find(uri => !AiConnectOAuthHelper.isRedirectUriAllowed(uri, allowedHosts));
     if (forbidden) {
       return { error: 'invalid_redirect_uri', description: 'redirect_uri not allowed: ' + forbidden };
     }
@@ -130,10 +130,7 @@ export class AiConnectOAuthHelper {
    * Prüft die Parameter von `/authorize`. Ist die Rücksprungadresse ungültig, darf laut RFC 6749 nicht
    * dorthin zurückgeleitet werden (`redirect: false`). Andere Fehler gehen an den Client zurück.
    */
-  static validateAuthorizationRequest(
-    query: Record<string, unknown>,
-    allowedHosts: readonly string[],
-  ): { request: AiConnectAuthorizationRequest } | { error: string; description: string; redirectUri: string | null; state: string | null } {
+  static validateAuthorizationRequest(query: Record<string, unknown>, allowedHosts: readonly string[]): { request: AiConnectAuthorizationRequest } | { error: string; description: string; redirectUri: string | null; state: string | null } {
     const read = (key: string): string | null => {
       const value = query[key];
       return typeof value === 'string' && value.length > 0 ? value : null;
@@ -211,13 +208,17 @@ export class AiConnectOAuthHelper {
     if (typeof authorizationHeader !== 'string') {
       return null;
     }
-    const parts = authorizationHeader.trim().split(' ').filter((part) => part.length > 0);
+    const parts = authorizationHeader
+      .trim()
+      .split(' ')
+      .filter(part => part.length > 0);
     return parts.length === 2 && parts[0]!.toLowerCase() === 'bearer' ? parts[1]! : null;
   }
 
-  static buildProtectedResourceMetadata(baseUrl: string, resourceName: string) {
+  /** Metadaten des MCP-Servers `resource` (RFC 9728), dessen Tokens der OAuth-Server unter `baseUrl` ausstellt. */
+  static buildProtectedResourceMetadata(baseUrl: string, resource: string, resourceName: string) {
     return {
-      resource: baseUrl + AiConnectHelper.MCP_SUB_PATH,
+      resource,
       authorization_servers: [baseUrl],
       scopes_supported: [AiConnectHelper.SCOPE_ACCOUNT],
       bearer_methods_supported: ['header'],
