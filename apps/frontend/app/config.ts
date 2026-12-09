@@ -405,7 +405,8 @@ export function getVersionPatch() {
         // 256: AI assistants consent page: bullet icons aligned with the text
         // 257: screenshots of the AI assistants feature added to docs/images
         // 258: AI assistants may do everything the user can do (texts on consent page and settings)
-        return 258;
+        // 259: updated screenshots of the AI assistants feature
+        return 259;
 }
 
 export function getVersionInternalForAppsettingsScreen() {
