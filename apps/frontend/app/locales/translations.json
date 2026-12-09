@@ -9930,34 +9930,34 @@
     "zh": "之后你将返回 {{host}}"
   },
   "ai_connect_shared_data": {
-    "de": "Der Assistent darf lesen: den Speiseplan, die Mensen, deine Mensa, deine Preisgruppe, deine gemiedenen und bevorzugten Kennzeichnungen (zum Beispiel Allergene) und deine Bewertungen.",
-    "en": "The assistant may read: the menu, the canteens, your canteen, your price group, the markings you avoid or like (for example allergens) and your ratings.",
-    "ar": "يمكن للمساعد قراءة: قائمة الطعام والمطاعم ومطعمك وفئة السعر الخاصة بك والعلامات التي تتجنبها أو تفضلها (مثل مسببات الحساسية) وتقييماتك.",
-    "es": "El asistente puede leer: el menú, los comedores, tu comedor, tu grupo de precio, las marcas que evitas o prefieres (por ejemplo alérgenos) y tus valoraciones.",
-    "fr": "L'assistant peut lire : le menu, les restaurants, ton restaurant, ton groupe de prix, les marquages que tu évites ou préfères (par exemple les allergènes) et tes évaluations.",
-    "ru": "Ассистент может читать: меню, столовые, твою столовую, твою ценовую группу, отметки, которых ты избегаешь или которые предпочитаешь (например аллергены), и твои оценки.",
-    "tr": "Asistan şunları okuyabilir: yemek listesi, yemekhaneler, yemekhanen, fiyat grubun, kaçındığın veya tercih ettiğin işaretler (örneğin alerjenler) ve değerlendirmelerin.",
-    "zh": "助手可以读取：菜单、食堂、你的食堂、你的价格组、你避开或喜欢的标识（例如过敏原）以及你的评分。"
+    "de": "Der Assistent kann alles, was du in der App kannst: zum Beispiel den Speiseplan lesen, deine Mensa, Preisgruppe und Kennzeichnungen (zum Beispiel Allergene) ändern, Gerichte bewerten und deine Daten lesen und bearbeiten.",
+    "en": "The assistant can do everything you can do in the app: for example read the menu, change your canteen, price group and markings (for example allergens), rate dishes and read and edit your data.",
+    "ar": "يمكن للمساعد فعل كل ما يمكنك فعله في التطبيق: مثل قراءة قائمة الطعام وتغيير مطعمك وفئة السعر والعلامات (مثل مسببات الحساسية) وتقييم الأطباق وقراءة بياناتك وتعديلها.",
+    "es": "El asistente puede hacer todo lo que puedes hacer en la app: por ejemplo leer el menú, cambiar tu comedor, tu grupo de precio y tus marcas (por ejemplo alérgenos), valorar platos y leer y editar tus datos.",
+    "fr": "L'assistant peut faire tout ce que tu peux faire dans l'app : par exemple lire le menu, changer ton restaurant, ton groupe de prix et tes marquages (par exemple les allergènes), évaluer des plats et lire et modifier tes données.",
+    "ru": "Ассистент может всё, что ты можешь в приложении: например читать меню, менять твою столовую, ценовую группу и отметки (например аллергены), оценивать блюда, читать и изменять твои данные.",
+    "tr": "Asistan uygulamada yapabildiğin her şeyi yapabilir: örneğin yemek listesini okumak, yemekhaneni, fiyat grubunu ve işaretlerini (örneğin alerjenler) değiştirmek, yemekleri değerlendirmek, verilerini okumak ve düzenlemek.",
+    "zh": "助手可以做你在应用中能做的一切：例如查看菜单，更改你的食堂、价格组和标识（例如过敏原），给菜品评分，以及读取和编辑你的数据。"
   },
   "ai_connect_not_shared": {
-    "de": "Nicht freigegeben werden deine E-Mail, dein Name, Chats, Freunde und Geräte. Der Assistent kann nichts ändern.",
-    "en": "Your email, your name, chats, friends and devices are not shared. The assistant cannot change anything.",
-    "ar": "لا تتم مشاركة بريدك الإلكتروني واسمك والمحادثات والأصدقاء والأجهزة. لا يمكن للمساعد تغيير أي شيء.",
-    "es": "No se comparten tu correo, tu nombre, chats, amigos ni dispositivos. El asistente no puede cambiar nada.",
-    "fr": "Ton e-mail, ton nom, tes discussions, tes amis et tes appareils ne sont pas partagés. L'assistant ne peut rien modifier.",
-    "ru": "Твой e-mail, имя, чаты, друзья и устройства не передаются. Ассистент ничего не может изменить.",
-    "tr": "E-postan, adın, sohbetlerin, arkadaşların ve cihazların paylaşılmaz. Asistan hiçbir şeyi değiştiremez.",
-    "zh": "你的邮箱、姓名、聊天、好友和设备不会被共享。助手无法更改任何内容。"
+    "de": "Passwort und E-Mail ändern oder dein Konto löschen kann der Assistent nicht. Das geht nur in der App.",
+    "en": "The assistant cannot change your password or email or delete your account. That is only possible in the app.",
+    "ar": "لا يمكن للمساعد تغيير كلمة المرور أو البريد الإلكتروني أو حذف حسابك. هذا ممكن فقط في التطبيق.",
+    "es": "El asistente no puede cambiar tu contraseña ni tu correo ni eliminar tu cuenta. Eso solo es posible en la app.",
+    "fr": "L'assistant ne peut pas changer ton mot de passe ou ton e-mail ni supprimer ton compte. Cela n'est possible que dans l'app.",
+    "ru": "Ассистент не может менять пароль и e-mail или удалить твой аккаунт. Это возможно только в приложении.",
+    "tr": "Asistan şifreni veya e-postanı değiştiremez ve hesabını silemez. Bu sadece uygulamada mümkündür.",
+    "zh": "助手无法更改你的密码或邮箱，也无法删除你的账户。这些只能在应用中操作。"
   },
   "ai_connect_privacy_hint": {
-    "de": "Die Daten gehen an den Anbieter des Assistenten und werden dort nach dessen Bedingungen verarbeitet. Allergene können Gesundheitsdaten sein. Mit „Erlauben“ willigst du ausdrücklich ein. Du kannst die Verbindung jederzeit in den Einstellungen unter KI Assistenten trennen.",
-    "en": "The data goes to the provider of the assistant and is processed there under its terms. Allergens can be health data. By tapping \"Allow\" you explicitly consent. You can disconnect at any time in the settings under AI assistants.",
-    "ar": "تنتقل البيانات إلى مزود المساعد وتتم معالجتها هناك وفق شروطه. قد تكون مسببات الحساسية بيانات صحية. بالضغط على \"سماح\" فإنك توافق صراحة. يمكنك قطع الاتصال في أي وقت من الإعدادات ضمن مساعدو الذكاء الاصطناعي.",
-    "es": "Los datos se envían al proveedor del asistente y se procesan allí según sus condiciones. Los alérgenos pueden ser datos de salud. Con \"Permitir\" das tu consentimiento expreso. Puedes desconectarlo en cualquier momento en los ajustes, en Asistentes de IA.",
-    "fr": "Les données sont transmises au fournisseur de l'assistant et y sont traitées selon ses conditions. Les allergènes peuvent être des données de santé. En appuyant sur « Autoriser », tu donnes ton consentement explicite. Tu peux déconnecter à tout moment dans les réglages, sous Assistants IA.",
-    "ru": "Данные передаются провайдеру ассистента и обрабатываются там по его условиям. Аллергены могут быть данными о здоровье. Нажимая «Разрешить», ты даёшь явное согласие. Отключить можно в любой момент в настройках в разделе ИИ ассистенты.",
-    "tr": "Veriler asistanın sağlayıcısına gider ve orada onun koşullarına göre işlenir. Alerjenler sağlık verisi olabilir. \"İzin ver\" ile açıkça onay vermiş olursun. Bağlantıyı istediğin zaman ayarlarda Yapay zeka asistanları altında kesebilirsin.",
-    "zh": "数据会发送给助手的提供方，并按其条款处理。过敏原可能属于健康数据。点击“允许”即表示你明确同意。你可以随时在设置的 AI 助手中断开连接。"
+    "de": "Die Daten gehen an den Anbieter des Assistenten und werden dort nach dessen Bedingungen verarbeitet. Allergene können Gesundheitsdaten sein. Änderungen durch den Assistenten gelten wie deine eigenen. Mit „Erlauben“ willigst du ausdrücklich ein. Du kannst die Verbindung jederzeit in den Einstellungen unter KI Assistenten trennen.",
+    "en": "The data goes to the provider of the assistant and is processed there under its terms. Allergens can be health data. Changes made by the assistant count as your own. By tapping \"Allow\" you explicitly consent. You can disconnect at any time in the settings under AI assistants.",
+    "ar": "تنتقل البيانات إلى مزود المساعد وتتم معالجتها هناك وفق شروطه. قد تكون مسببات الحساسية بيانات صحية. التغييرات التي يجريها المساعد تُعتبر تغييراتك. بالضغط على \"سماح\" فإنك توافق صراحة. يمكنك قطع الاتصال في أي وقت من الإعدادات ضمن مساعدو الذكاء الاصطناعي.",
+    "es": "Los datos se envían al proveedor del asistente y se procesan allí según sus condiciones. Los alérgenos pueden ser datos de salud. Los cambios del asistente cuentan como tuyos. Con \"Permitir\" das tu consentimiento expreso. Puedes desconectarlo en cualquier momento en los ajustes, en Asistentes de IA.",
+    "fr": "Les données sont transmises au fournisseur de l'assistant et y sont traitées selon ses conditions. Les allergènes peuvent être des données de santé. Les modifications faites par l'assistant comptent comme les tiennes. En appuyant sur « Autoriser », tu donnes ton consentement explicite. Tu peux déconnecter à tout moment dans les réglages, sous Assistants IA.",
+    "ru": "Данные передаются провайдеру ассистента и обрабатываются там по его условиям. Аллергены могут быть данными о здоровье. Изменения ассистента считаются твоими. Нажимая «Разрешить», ты даёшь явное согласие. Отключить можно в любой момент в настройках в разделе ИИ ассистенты.",
+    "tr": "Veriler asistanın sağlayıcısına gider ve orada onun koşullarına göre işlenir. Alerjenler sağlık verisi olabilir. Asistanın yaptığı değişiklikler senin değişikliklerin sayılır. \"İzin ver\" ile açıkça onay vermiş olursun. Bağlantıyı istediğin zaman ayarlarda Yapay zeka asistanları altında kesebilirsin.",
+    "zh": "数据会发送给助手的提供方，并按其条款处理。过敏原可能属于健康数据。助手做出的更改视同你本人的更改。点击“允许”即表示你明确同意。你可以随时在设置的 AI 助手中断开连接。"
   },
   "ai_connect_allow": {
     "de": "Erlauben",
@@ -10030,14 +10030,14 @@
     "zh": "AI 助手"
   },
   "ai_assistants_intro": {
-    "de": "Verbinde Claude, ChatGPT oder einen anderen KI Assistenten mit deinem Konto. Der Assistent kennt dann den Speiseplan und deine Vorlieben und kann dir zum Beispiel ein passendes Gericht vorschlagen.",
-    "en": "Connect Claude, ChatGPT or another AI assistant with your account. The assistant then knows the menu and your preferences and can suggest a suitable dish, for example.",
-    "ar": "اربط Claude أو ChatGPT أو مساعد ذكاء اصطناعي آخر بحسابك. سيعرف المساعد بعد ذلك قائمة الطعام وتفضيلاتك ويمكنه مثلًا اقتراح طبق مناسب.",
-    "es": "Conecta Claude, ChatGPT u otro asistente de IA con tu cuenta. Así el asistente conoce el menú y tus preferencias y puede, por ejemplo, sugerirte un plato adecuado.",
-    "fr": "Connecte Claude, ChatGPT ou un autre assistant IA à ton compte. L'assistant connaît alors le menu et tes préférences et peut par exemple te proposer un plat adapté.",
-    "ru": "Подключи Claude, ChatGPT или другого ИИ ассистента к своему аккаунту. Тогда ассистент будет знать меню и твои предпочтения и сможет, например, предложить подходящее блюдо.",
-    "tr": "Claude, ChatGPT veya başka bir yapay zeka asistanını hesabına bağla. Asistan böylece yemek listesini ve tercihlerini bilir ve örneğin sana uygun bir yemek önerebilir.",
-    "zh": "将 Claude、ChatGPT 或其他 AI 助手连接到你的账户。助手随后会了解菜单和你的偏好，例如可以为你推荐合适的菜品。"
+    "de": "Verbinde Claude, ChatGPT oder einen anderen KI Assistenten mit deinem Konto. Der Assistent kann dann alles, was du in der App kannst. Er schlägt dir zum Beispiel ein passendes Gericht vor oder stellt deine Mensa um.",
+    "en": "Connect Claude, ChatGPT or another AI assistant with your account. The assistant can then do everything you can do in the app. For example, it suggests a suitable dish or switches your canteen.",
+    "ar": "اربط Claude أو ChatGPT أو مساعد ذكاء اصطناعي آخر بحسابك. يمكن للمساعد بعد ذلك فعل كل ما يمكنك فعله في التطبيق. مثلًا يقترح عليك طبقًا مناسبًا أو يغيّر مطعمك.",
+    "es": "Conecta Claude, ChatGPT u otro asistente de IA con tu cuenta. Así el asistente puede hacer todo lo que puedes hacer en la app. Por ejemplo, te sugiere un plato adecuado o cambia tu comedor.",
+    "fr": "Connecte Claude, ChatGPT ou un autre assistant IA à ton compte. L'assistant peut alors faire tout ce que tu peux faire dans l'app. Par exemple, il te propose un plat adapté ou change ton restaurant.",
+    "ru": "Подключи Claude, ChatGPT или другого ИИ ассистента к своему аккаунту. Тогда ассистент сможет всё, что ты можешь в приложении. Например, предложит подходящее блюдо или сменит твою столовую.",
+    "tr": "Claude, ChatGPT veya başka bir yapay zeka asistanını hesabına bağla. Asistan böylece uygulamada yapabildiğin her şeyi yapabilir. Örneğin sana uygun bir yemek önerir veya yemekhaneni değiştirir.",
+    "zh": "将 Claude、ChatGPT 或其他 AI 助手连接到你的账户。之后助手可以做你在应用中能做的一切。例如为你推荐合适的菜品或切换你的食堂。"
   },
   "ai_assistants_server_url": {
     "de": "Adresse für den KI Assistenten",

@@ -1,18 +1,18 @@
 import { FoodofferPriceHelper } from 'repo-depkit-common';
 import { ContentTranslationHelper } from '../ContentTranslationHelper';
+import type { AiConnectAccountDataSource } from './AiConnectAccountTools';
 
 /**
  * Die fachlichen Werkzeuge des eigenen MCP-Servers von `ai-connect`.
  *
- * Statt der KI die Datenbank zu geben (wie der eingebaute Directus-MCP), gibt es wenige Werkzeuge mit
- * kurzen, schon aufbereiteten Antworten: Namen in der Sprache des Nutzers, der Preis seiner
- * Preisgruppe, welche seiner gemiedenen Kennzeichnungen (Allergene, …) in einem Gericht stecken.
- * Das spart dem Nutzer Kontingent beim Anbieter und begrenzt, was die KI überhaupt sehen kann:
- * Speiseplan, Mensen, Kennzeichnungen und die eigenen Vorlieben und Bewertungen. Nie E-Mail, Name,
- * Chats, Freundschaften oder Geräte.
+ * Für die häufigsten Fragen (Was gibt es heute, was passt zu mir) gibt es Werkzeuge mit kurzen, schon
+ * aufbereiteten Antworten: Namen in der Sprache des Nutzers, der Preis seiner Preisgruppe, welche seiner
+ * gemiedenen Kennzeichnungen (Allergene, …) in einem Gericht stecken. Das spart dem Nutzer Kontingent
+ * beim Anbieter, weil die KI nicht erst die Datenbank erkunden muss.
  *
- * Alle Werkzeuge lesen nur. Die Daten kommen über {@link AiConnectDataSource}, damit die Aufbereitung
- * ohne Datenbank testbar ist.
+ * Diese Werkzeuge lesen nur. Die Daten kommen über {@link AiConnectDataSource}, damit die Aufbereitung
+ * ohne Datenbank testbar ist. Schreiben und alles andere, was der Nutzer in der App kann, geht über die
+ * allgemeinen Werkzeuge in `AiConnectAccountTools.ts`, mit den Rechten des Nutzers.
  */
 
 export type TranslationRow = { languages_code?: unknown; name?: string | null; description?: string | null };
@@ -64,6 +64,8 @@ export type AiConnectToolContext = {
   /** Adresse des Backends, für Bild-Links (`<publicUrl>/assets/<id>`). */
   publicUrl: string;
   now: Date;
+  /** Directus im Namen des Nutzers, für die allgemeinen Werkzeuge. */
+  account: AiConnectAccountDataSource;
 };
 
 export type JsonSchema = Record<string, unknown>;
@@ -73,6 +75,8 @@ export type AiConnectTool = {
   title: string;
   description: string;
   inputSchema: JsonSchema;
+  /** MCP Tool Annotations. Ohne Angabe: nur lesend. */
+  annotations?: { readOnlyHint: boolean; destructiveHint?: boolean; idempotentHint?: boolean; openWorldHint: boolean };
   run: (args: Record<string, unknown>, context: AiConnectToolContext) => Promise<unknown>;
 };
 

@@ -59,8 +59,8 @@ export class AiConnectHelper {
   /** Präfix der Client-Ids aus der dynamischen Registrierung. */
   static readonly CLIENT_ID_PREFIX = 'rmc_';
 
-  /** Scope, den Tokens tragen. Mehr als lesen kann der MCP-Server bisher nicht. */
-  static readonly SCOPE_READ = 'rocket-meals:read';
+  /** Scope, den Tokens tragen: alles, was der Nutzer selbst darf (mit den Rechten seiner Rolle). */
+  static readonly SCOPE_ACCOUNT = 'rocket-meals:account';
 
   static normalizeBackendUrl(backendUrl: string): string {
     const trimmed = backendUrl.trim();

@@ -120,7 +120,8 @@ export function getVersionPatch() {
 	// 93: Apple age rating answers for the new questions (dating, shared location, GRAC) in repo-depkit-common
 	// 94: common: collectible events have a tenant field (database types)
 	// 95: common: AiConnectHelper and ai_connections database type
-	return 95;
+	// 96: common: AiConnectHelper scope rocket-meals:account
+	return 96;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates

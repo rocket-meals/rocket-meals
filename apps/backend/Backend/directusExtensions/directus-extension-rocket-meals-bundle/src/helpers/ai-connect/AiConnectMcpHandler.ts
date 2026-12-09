@@ -1,3 +1,4 @@
+import { AI_CONNECT_ACCOUNT_TOOLS } from './AiConnectAccountTools';
 import { AI_CONNECT_TOOLS, AiConnectTool, AiConnectToolContext, AiConnectToolError } from './AiConnectTools';
 
 /**
@@ -14,9 +15,11 @@ import { AI_CONNECT_TOOLS, AiConnectTool, AiConnectToolContext, AiConnectToolErr
 export const AI_CONNECT_SUPPORTED_PROTOCOL_VERSIONS: readonly string[] = ['2025-11-25', '2025-06-18', '2025-03-26'];
 
 export const AI_CONNECT_SERVER_INSTRUCTIONS =
-  'Rocket Meals is a canteen (Mensa) app. These tools read the menu of the canteens and the personal preferences of the connected user. ' +
-  'Start with get_my_preferences, then use get_menu. Always point out offers listed in contains_avoided_markings, the user marked these markings (often allergens) as avoided. ' +
-  'Prices are in EUR for the price group of the user. Marking data comes from the canteen operator and can be incomplete, so recommend checking the labels on site for allergies.';
+  'Rocket Meals is a canteen (Mensa) app. You act for the connected user and can do everything the user can do in the app, with the same rights. ' +
+  'For food questions start with get_my_preferences, then use get_menu. Always point out offers listed in contains_avoided_markings, the user marked these markings (often allergens) as avoided. ' +
+  'Prices are in EUR for the price group of the user. Marking data comes from the canteen operator and can be incomplete, so recommend checking the labels on site for allergies. ' +
+  'For everything else use list_collections, describe_collection, read_items, create_items, update_items and delete_items. Personal settings live in profiles (see get_my_account). ' +
+  'Ask the user before you change or delete something they did not clearly ask for. Password, e-mail and deleting the account are only possible in the app.';
 
 type JsonRpcId = string | number | null;
 
@@ -46,11 +49,25 @@ function rpcError(id: JsonRpcId, code: number, message: string) {
 export class AiConnectMcpHandler {
   constructor(
     private readonly serverVersion: string,
-    private readonly tools: readonly AiConnectTool[] = AI_CONNECT_TOOLS,
+    private readonly tools: readonly AiConnectTool[] = [...AI_CONNECT_TOOLS, ...AI_CONNECT_ACCOUNT_TOOLS],
   ) {}
 
   static negotiateProtocolVersion(requested: unknown): string {
     return typeof requested === 'string' && AI_CONNECT_SUPPORTED_PROTOCOL_VERSIONS.includes(requested) ? requested : AI_CONNECT_SUPPORTED_PROTOCOL_VERSIONS[0]!;
+  }
+
+  /** Meldung eines Directus Fehlers mit Status 400 bis 499 (Rechte, ungültige Daten), sonst `null`. */
+  static readClientError(error: unknown): string | null {
+    if (typeof error !== 'object' || error === null) {
+      return null;
+    }
+    const status = (error as { status?: unknown }).status;
+    if (typeof status !== 'number' || status < 400 || status >= 500) {
+      return null;
+    }
+    const code = (error as { code?: unknown }).code;
+    const message = (error as { message?: unknown }).message;
+    return (typeof code === 'string' ? code + ': ' : '') + (typeof message === 'string' ? message : 'Request failed.');
   }
 
   /** Verarbeitet den Body eines `POST` auf den MCP-Endpoint. */
@@ -91,7 +108,7 @@ export class AiConnectMcpHandler {
             title: tool.title,
             description: tool.description,
             inputSchema: tool.inputSchema,
-            annotations: { readOnlyHint: true, openWorldHint: false },
+            annotations: tool.annotations ?? { readOnlyHint: true, openWorldHint: false },
           })),
         });
       case 'tools/call':
@@ -118,6 +135,11 @@ export class AiConnectMcpHandler {
       if (error instanceof AiConnectToolError) {
         // Fehler, die die KI selbst beheben kann (falsches Datum, unbekannte Mensa), gehen als Werkzeug-Ergebnis zurück.
         return rpcResult(id, { content: [{ type: 'text', text: error.message }], isError: true });
+      }
+      const clientError = AiConnectMcpHandler.readClientError(error);
+      if (clientError) {
+        // Fehler von Directus wie fehlende Rechte (403) oder ungültige Daten (400): Die KI kann darauf reagieren.
+        return rpcResult(id, { content: [{ type: 'text', text: clientError }], isError: true });
       }
       console.error('ai-connect: tool ' + tool.name + ' failed', error);
       return rpcError(id, JSON_RPC_INTERNAL_ERROR, 'The tool failed. Please try again later.');

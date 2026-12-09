@@ -139,7 +139,8 @@ export function getVersionPatch() {
 	//      watcher), no map updates while backgrounded, music ducking ends
 	//      with the announcement, record screen and Seaphara load on the web
 	// 114: common: AiConnectHelper and ai_connections database type
-	return 114;
+	// 115: common: AiConnectHelper scope rocket-meals:account
+	return 115;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates

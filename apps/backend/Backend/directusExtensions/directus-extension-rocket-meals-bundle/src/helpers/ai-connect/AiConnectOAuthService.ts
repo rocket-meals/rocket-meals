@@ -116,7 +116,7 @@ export class AiConnectOAuthService {
         grant_types: ['authorization_code', 'refresh_token'],
         response_types: ['code'],
         token_endpoint_auth_method: 'none',
-        scope: AiConnectHelper.SCOPE_READ,
+        scope: AiConnectHelper.SCOPE_ACCOUNT,
       },
     };
   }
@@ -257,7 +257,7 @@ export class AiConnectOAuthService {
     ) {
       return oauthError(400, 'invalid_grant', 'The refresh_token is invalid, expired or the connection was removed.');
     }
-    return this.issueTokens(connection.id, AiConnectHelper.SCOPE_READ);
+    return this.issueTokens(connection.id, AiConnectHelper.SCOPE_ACCOUNT);
   }
 
   private async issueTokens(connectionId: string, scope: string): Promise<OAuthJsonResult> {

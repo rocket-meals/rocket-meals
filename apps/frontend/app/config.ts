@@ -404,7 +404,8 @@ export function getVersionPatch() {
         // 255: AI assistants: connect via own OAuth (ai-connect), consent page and settings list
         // 256: AI assistants consent page: bullet icons aligned with the text
         // 257: screenshots of the AI assistants feature added to docs/images
-        return 257;
+        // 258: AI assistants may do everything the user can do (texts on consent page and settings)
+        return 258;
 }
 
 export function getVersionInternalForAppsettingsScreen() {

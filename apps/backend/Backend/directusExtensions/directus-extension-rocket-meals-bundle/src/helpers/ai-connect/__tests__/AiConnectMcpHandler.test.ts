@@ -1,3 +1,4 @@
+import { AiConnectAccountDataSource, AiConnectWriteGuard, buildItemQuery, replaceCurrentUser } from '../AiConnectAccountTools';
 import { AiConnectMcpHandler } from '../AiConnectMcpHandler';
 import { AiConnectDataSource, AiConnectToolContext, formatLocalDate } from '../AiConnectTools';
 
@@ -42,7 +43,59 @@ const dataSource: AiConnectDataSource = {
   ],
 };
 
+type AccountCall = { method: string; collection: string; args: unknown[] };
+
+class FakeAccount implements AiConnectAccountDataSource {
+  readonly userId = 'user-1';
+  readonly calls: AccountCall[] = [];
+
+  private record(method: string, collection: string, ...args: unknown[]) {
+    this.calls.push({ method, collection, args });
+  }
+
+  async listCollections() {
+    return [
+      { collection: 'app_settings', note: null, singleton: true, actions: ['read', 'update'] },
+      { collection: 'foods_feedbacks', note: 'Ratings', singleton: false, actions: ['create', 'read', 'update', 'delete'] },
+      { collection: 'profiles', note: null, singleton: false, actions: ['read', 'update'] },
+    ];
+  }
+  async describeCollection(collection: string) {
+    if (collection !== 'profiles') {
+      throw Object.assign(new Error('You do not have permission to access this collection'), { status: 403, code: 'FORBIDDEN' });
+    }
+    return [{ field: 'canteen', type: 'string', nullable: true, primary_key: false, writable: true, note: null, related_collection: 'canteens' }];
+  }
+  async readItems(collection: string, query: unknown) {
+    this.record('readItems', collection, query);
+    return [{ id: 'item-1' }];
+  }
+  async readSingleton(collection: string, query: unknown) {
+    this.record('readSingleton', collection, query);
+    return { id: 1 };
+  }
+  async createItems(collection: string, items: Record<string, unknown>[]) {
+    this.record('createItems', collection, items);
+    return items.map((_item, index) => 'new-' + index);
+  }
+  async updateItems(collection: string, keys: (string | number)[], data: Record<string, unknown>) {
+    this.record('updateItems', collection, keys, data);
+    return keys;
+  }
+  async updateSingleton(collection: string, data: Record<string, unknown>) {
+    this.record('updateSingleton', collection, data);
+    return 1;
+  }
+  async deleteItems(collection: string, keys: (string | number)[]) {
+    this.record('deleteItems', collection, keys);
+    return keys;
+  }
+}
+
+const account = new FakeAccount();
+
 const context: AiConnectToolContext = {
+  account,
   profileId: 'profile-1',
   dataSource,
   publicUrl: 'https://test.rocket-meals.de/rocket-meals/api',
@@ -81,10 +134,27 @@ describe('AiConnectMcpHandler', () => {
     expect((await call('tools/call', { name: 'drop_database' })).error.code).toBe(-32602);
   });
 
-  it('lists only read-only tools', async () => {
+  it('lists the food tools and the account tools with annotations', async () => {
     const tools = (await call('tools/list')).result.tools;
-    expect(tools.map((tool: any) => tool.name)).toEqual(['get_my_preferences', 'get_menu', 'list_canteens', 'list_markings', 'get_my_food_ratings']);
-    expect(tools.every((tool: any) => tool.annotations.readOnlyHint === true)).toBe(true);
+    expect(tools.map((tool: any) => tool.name)).toEqual([
+      'get_my_preferences',
+      'get_menu',
+      'list_canteens',
+      'list_markings',
+      'get_my_food_ratings',
+      'get_my_account',
+      'list_collections',
+      'describe_collection',
+      'read_items',
+      'create_items',
+      'update_items',
+      'delete_items',
+    ]);
+    const byName = new Map(tools.map((tool: any) => [tool.name, tool]));
+    expect((byName.get('get_menu') as any).annotations.readOnlyHint).toBe(true);
+    expect((byName.get('read_items') as any).annotations.readOnlyHint).toBe(true);
+    expect((byName.get('create_items') as any).annotations.readOnlyHint).toBe(false);
+    expect((byName.get('delete_items') as any).annotations.destructiveHint).toBe(true);
   });
 
   it('returns the preferences in the language of the user', async () => {
@@ -131,5 +201,61 @@ describe('AiConnectMcpHandler', () => {
 
   it('formats the local date', () => {
     expect(formatLocalDate(new Date(2026, 0, 5))).toBe('2026-01-05');
+  });
+});
+
+describe('AiConnect account tools', () => {
+  beforeEach(() => {
+    account.calls.length = 0;
+  });
+
+  it('reads items with the rights of the user and resolves $CURRENT_USER', async () => {
+    const result = await callTool('read_items', { collection: 'foods_feedbacks', filter: { user: { _eq: '$CURRENT_USER' } }, limit: 5000 });
+    expect(result.isError).toBe(false);
+    expect(result.structuredContent.items).toEqual([{ id: 'item-1' }]);
+    expect(account.calls[0]).toEqual({
+      method: 'readItems',
+      collection: 'foods_feedbacks',
+      args: [{ fields: ['*'], filter: { user: { _eq: 'user-1' } }, sort: undefined, limit: 200, offset: undefined }],
+    });
+  });
+
+  it('reads and updates singletons without keys', async () => {
+    expect((await callTool('read_items', { collection: 'app_settings' })).structuredContent.item).toEqual({ id: 1 });
+    expect((await callTool('update_items', { collection: 'app_settings', data: { x: 1 } })).isError).toBe(false);
+    expect(account.calls.map((entry) => entry.method)).toEqual(['readSingleton', 'updateSingleton']);
+    expect((await callTool('update_items', { collection: 'profiles', data: { x: 1 } })).isError).toBe(true);
+  });
+
+  it('creates, updates and deletes items', async () => {
+    expect((await callTool('create_items', { collection: 'foods_feedbacks', items: [{ rating: 5, profile: 'p' }] })).structuredContent.created).toEqual(['new-0']);
+    expect((await callTool('update_items', { collection: 'profiles', keys: ['profile-1'], data: { canteen: 'canteen-2' } })).structuredContent.updated).toEqual(['profile-1']);
+    expect((await callTool('delete_items', { collection: 'foods_feedbacks', keys: ['f-1'] })).structuredContent.deleted).toEqual(['f-1']);
+    expect(account.calls.map((entry) => entry.method)).toEqual(['createItems', 'updateItems', 'deleteItems']);
+  });
+
+  it('keeps credentials and account deletion in the app', async () => {
+    expect((await callTool('update_items', { collection: 'directus_users', keys: ['user-1'], data: { password: 'x' } })).isError).toBe(true);
+    expect((await callTool('update_items', { collection: 'directus_users', keys: ['user-1'], data: { email: 'a@b.c' } })).isError).toBe(true);
+    expect((await callTool('delete_items', { collection: 'directus_users', keys: ['user-1'] })).isError).toBe(true);
+    expect((await callTool('create_items', { collection: 'ai_connections', items: [{}] })).isError).toBe(true);
+    expect(account.calls).toEqual([]);
+    expect((await callTool('update_items', { collection: 'directus_users', keys: ['user-1'], data: { first_name: 'Alex' } })).isError).toBe(false);
+  });
+
+  it('returns permission errors of Directus as tool errors', async () => {
+    const result = await callTool('describe_collection', { collection: 'directus_settings' });
+    expect(result.isError).toBe(true);
+    expect(result.content[0].text).toContain('FORBIDDEN');
+  });
+
+  it('validates arguments', async () => {
+    expect((await callTool('read_items', {})).isError).toBe(true);
+    expect((await callTool('read_items', { collection: 'profiles', limit: -1 })).isError).toBe(true);
+    expect((await callTool('delete_items', { collection: 'profiles', keys: [] })).isError).toBe(true);
+    expect(() => buildItemQuery({ filter: 'x' })).toThrow();
+    expect(buildItemQuery({ fields: 'id, alias', sort: ['-date'] })).toEqual({ fields: ['id', 'alias'], sort: ['-date'], limit: 25, offset: undefined });
+    expect(replaceCurrentUser({ a: ['$CURRENT_USER', 1] }, 'u')).toEqual({ a: ['u', 1] });
+    expect(() => AiConnectWriteGuard.assertWritable('directus_roles', 'update', [{}])).toThrow();
   });
 });

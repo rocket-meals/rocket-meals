@@ -156,7 +156,7 @@ export class AiConnectOAuthHelper {
     if (!codeChallenge || read('code_challenge_method') !== 'S256') {
       return { error: 'invalid_request', description: 'PKCE with code_challenge_method=S256 is required.', redirectUri, state };
     }
-    return { request: { clientId, clientName: client.clientName, redirectUri, codeChallenge, state, scope: AiConnectHelper.SCOPE_READ } };
+    return { request: { clientId, clientName: client.clientName, redirectUri, codeChallenge, state, scope: AiConnectHelper.SCOPE_ACCOUNT } };
   }
 
   static verifyPkce(codeVerifier: unknown, codeChallenge: string): boolean {
@@ -219,7 +219,7 @@ export class AiConnectOAuthHelper {
     return {
       resource: baseUrl + AiConnectHelper.MCP_SUB_PATH,
       authorization_servers: [baseUrl],
-      scopes_supported: [AiConnectHelper.SCOPE_READ],
+      scopes_supported: [AiConnectHelper.SCOPE_ACCOUNT],
       bearer_methods_supported: ['header'],
       resource_name: resourceName,
     };
@@ -238,14 +238,14 @@ export class AiConnectOAuthHelper {
       code_challenge_methods_supported: ['S256'],
       token_endpoint_auth_methods_supported: ['none'],
       revocation_endpoint_auth_methods_supported: ['none'],
-      scopes_supported: [AiConnectHelper.SCOPE_READ],
+      scopes_supported: [AiConnectHelper.SCOPE_ACCOUNT],
       authorization_response_iss_parameter_supported: true,
       client_id_metadata_document_supported: false,
     };
   }
 
   static buildWwwAuthenticateHeader(baseUrl: string, error?: string): string {
-    const parts = ['resource_metadata="' + baseUrl + '/.well-known/oauth-protected-resource"', 'scope="' + AiConnectHelper.SCOPE_READ + '"'];
+    const parts = ['resource_metadata="' + baseUrl + '/.well-known/oauth-protected-resource"', 'scope="' + AiConnectHelper.SCOPE_ACCOUNT + '"'];
     if (error) {
       parts.push('error="' + error + '"');
     }

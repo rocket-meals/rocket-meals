@@ -15,7 +15,7 @@
  * - `POST /deny`       Ablehnung
  * - `POST /token`      Code bzw. Refresh Token gegen Tokens tauschen
  * - `POST /revoke`     Token widerrufen (RFC 7009), löscht die Verbindung
- * - `POST /mcp`        Der MCP-Server, nur mit Token aus `/token`
+ * - `POST /mcp`        Der MCP-Server, nur mit Token aus `/token`. Werkzeuge laufen mit den Rechten des Nutzers.
  *
  * Env:
  * - `AI_CONNECT_CONSENT_URL` Adresse der Zustimmungsseite der Web-App, z. B.
@@ -32,6 +32,7 @@ import { MyDatabaseHelper } from '../helpers/MyDatabaseHelper';
 import { NanoidHelper } from '../helpers/NanoidHelper';
 import { SharedStore } from '../helpers/RedisHelper';
 import { AiConnectDirectusDataSource, AiConnectionDirectusRepository } from '../helpers/ai-connect/AiConnectDirectus';
+import { AiConnectDirectusAccountDataSource, AiConnectUserAccountability } from '../helpers/ai-connect/AiConnectDirectusAccount';
 import { AiConnectMcpHandler } from '../helpers/ai-connect/AiConnectMcpHandler';
 import { AiConnectOAuthHelper } from '../helpers/ai-connect/AiConnectOAuthHelper';
 import { AiConnectOAuthService, OAuthJsonResult } from '../helpers/ai-connect/AiConnectOAuthService';
@@ -39,7 +40,7 @@ import { AiConnectOAuthService, OAuthJsonResult } from '../helpers/ai-connect/Ai
 const ENDPOINT_NAME = AiConnectHelper.ENDPOINT_ID;
 const MAX_FORM_BODY_BYTES = 64 * 1024;
 /** Version, die der MCP-Server bei `initialize` meldet. Bei neuen Werkzeugen erhöhen. */
-const AI_CONNECT_MCP_SERVER_VERSION = '1.0.0';
+const AI_CONNECT_MCP_SERVER_VERSION = '1.1.0';
 
 /** Liest einen `application/x-www-form-urlencoded`-Body. Directus parst von sich aus nur JSON. */
 async function readBody(req: any): Promise<Record<string, unknown>> {
@@ -203,11 +204,17 @@ export default defineEndpoint({
           res.set('WWW-Authenticate', AiConnectOAuthHelper.buildWwwAuthenticateHeader(service.baseUrl, req.headers?.authorization ? 'invalid_token' : undefined));
           return res.status(401).json({ error: 'invalid_token', error_description: 'Connect your account first.' });
         }
+        const access = await AiConnectUserAccountability.build(apiContext.database, connection.userId);
+        if (!access) {
+          res.set('WWW-Authenticate', AiConnectOAuthHelper.buildWwwAuthenticateHeader(service.baseUrl, 'invalid_token'));
+          return res.status(401).json({ error: 'invalid_token', error_description: 'The account of this connection is not active.' });
+        }
         const result = await mcpHandler.handle(req.body, {
           profileId: connection.profileId,
           dataSource: new AiConnectDirectusDataSource(myDatabaseHelper),
           publicUrl,
           now: new Date(),
+          account: new AiConnectDirectusAccountDataSource(apiContext, connection.userId, access),
         });
         res.set('Cache-Control', 'no-store');
         return result.body === null ? res.status(result.status).end() : res.status(result.status).json(result.body);
