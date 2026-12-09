@@ -407,7 +407,8 @@ export function getVersionPatch() {
         // 258: AI assistants may do everything the user can do (texts on consent page and settings)
         // 259: updated screenshots of the AI assistants feature
         // 260: AI assistants use the built-in Directus MCP (address <backend>/mcp)
-        return 260;
+        // 261: screenshot of the AI assistants screen with the Directus MCP address
+        return 261;
 }
 
 export function getVersionInternalForAppsettingsScreen() {
