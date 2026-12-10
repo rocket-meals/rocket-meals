@@ -1,4 +1,4 @@
-import { AiConnectHelper, AiConnectRequestInfo } from 'repo-depkit-common';
+import { AiConnectHelper } from 'repo-depkit-common';
 import { KeyValueStore } from '../RedisHelper';
 import { AiConnectAuthorizationRequest, AiConnectOAuthHelper } from './AiConnectOAuthHelper';
 
@@ -54,9 +54,17 @@ export type AiConnectServiceDeps = {
   now: () => Date;
   /** Adresse des Backends (`PUBLIC_URL`). */
   publicUrl: string;
-  /** Zustimmungsseite der Web-App, z. B. `https://rocket-meals.de/rocket-meals/swosy/public/ai-connect`. */
-  consentPageUrl: string | null;
   allowedRedirectHosts: readonly string[];
+};
+
+/** Was die Zustimmungsseite über eine offene Anfrage anzeigt. */
+export type AiConnectRequestInfo = {
+  /** Name, unter dem sich der Assistent registriert hat. Kommt vom Assistenten, nicht von uns geprüft. */
+  clientName: string;
+  /** Host der Rücksprungadresse, z. B. `claude.ai`. Den zeigt die Seite groß an, er ist geprüft. */
+  redirectHost: string;
+  /** Origin der Rücksprungadresse, für `form-action` der Seite. */
+  redirectOrigin: string;
 };
 
 export type AiConnectUser = {
@@ -78,6 +86,8 @@ type StoredAuthorizationCode = AiConnectAuthorizationRequest & AiConnectUser;
 
 const REQUEST_PREFIX = 'ai_connect_request_';
 const CODE_PREFIX = 'ai_connect_code_';
+const CONSENT_TOKEN_PREFIX = 'ai_connect_consent_';
+const CONSENT_TOKEN_LENGTH = 32;
 
 const REQUEST_TTL_MS = 15 * 60 * 1000;
 const CODE_TTL_MS = 2 * 60 * 1000;
@@ -106,6 +116,11 @@ export class AiConnectOAuthService {
     return AiConnectHelper.buildBaseUrl(this.deps.publicUrl);
   }
 
+  /** Die Zustimmungsseite, die das Backend selbst ausliefert. */
+  get consentPageUrl(): string {
+    return this.baseUrl + AiConnectHelper.CONSENT_PAGE_SUB_PATH;
+  }
+
   register(body: unknown): OAuthJsonResult {
     const result = AiConnectOAuthHelper.validateRegistration(body, this.deps.allowedRedirectHosts);
     if ('error' in result) {
@@ -126,7 +141,7 @@ export class AiConnectOAuthService {
     };
   }
 
-  /** `/authorize`: merkt sich die Anfrage und schickt den Nutzer zur Zustimmungsseite der App. */
+  /** `/authorize`: merkt sich die Anfrage und schickt den Nutzer zur Zustimmungsseite. */
   async authorize(query: Record<string, unknown>): Promise<AuthorizeResult> {
     const result = AiConnectOAuthHelper.validateAuthorizationRequest(query, this.deps.allowedRedirectHosts);
     if ('error' in result) {
@@ -135,15 +150,9 @@ export class AiConnectOAuthService {
       }
       return { kind: 'error', status: 400, error: result.error, description: result.description };
     }
-    if (!this.deps.consentPageUrl) {
-      return {
-        kind: 'redirect',
-        url: this.buildErrorRedirect(result.request.redirectUri, 'temporarily_unavailable', 'AI_CONNECT_CONSENT_URL is not configured on this server.', result.request.state),
-      };
-    }
     const requestId = await this.deps.randomString(REQUEST_ID_LENGTH);
     await this.deps.store.set({ key: REQUEST_PREFIX + requestId, value: JSON.stringify(result.request), ttlMs: REQUEST_TTL_MS });
-    return { kind: 'redirect', url: AiConnectHelper.buildConsentPageUrl(this.deps.consentPageUrl, requestId) };
+    return { kind: 'redirect', url: AiConnectHelper.buildConsentPageUrl(this.consentPageUrl, requestId) };
   }
 
   async getRequestInfo(requestId: string): Promise<AiConnectRequestInfo | null> {
@@ -151,11 +160,34 @@ export class AiConnectOAuthService {
     if (!request) {
       return null;
     }
-    return { clientName: request.clientName, redirectHost: AiConnectOAuthHelper.getRedirectHost(request.redirectUri) };
+    return { clientName: request.clientName, redirectHost: AiConnectOAuthHelper.getRedirectHost(request.redirectUri), redirectOrigin: new URL(request.redirectUri).origin };
   }
 
-  /** Der Nutzer hat in der App zugestimmt: Code erzeugen, Rücksprungadresse zurückgeben. */
-  async consent(requestId: string, user: AiConnectUser): Promise<string | null> {
+  /**
+   * Schutz gegen untergeschobene Zustimmung (CSRF): Die Seite bekommt für genau diese Anfrage und diesen
+   * Nutzer ein Einmal-Token, das ein fremdes Formular nicht kennen kann.
+   */
+  async issueConsentToken(requestId: string, userId: string): Promise<string> {
+    const token = await this.deps.randomString(CONSENT_TOKEN_LENGTH);
+    await this.deps.store.set({ key: CONSENT_TOKEN_PREFIX + requestId, value: JSON.stringify({ token, userId }), ttlMs: REQUEST_TTL_MS });
+    return token;
+  }
+
+  private async takeConsentToken(requestId: string, userId: string, token: string): Promise<boolean> {
+    const raw = await this.deps.store.get(CONSENT_TOKEN_PREFIX + requestId);
+    await this.deps.store.del(CONSENT_TOKEN_PREFIX + requestId);
+    if (!raw || token.length === 0) {
+      return false;
+    }
+    const stored = JSON.parse(raw) as { token: string; userId: string };
+    return stored.userId === userId && AiConnectOAuthHelper.constantTimeEquals(stored.token, token);
+  }
+
+  /** Der Nutzer hat auf der Zustimmungsseite zugestimmt: Code erzeugen, Rücksprungadresse zurückgeben. */
+  async consent(requestId: string, user: AiConnectUser, consentToken: string): Promise<string | null> {
+    if (!(await this.takeConsentToken(requestId, user.userId, consentToken))) {
+      return null;
+    }
     const request = await this.takeRequest(requestId);
     if (!request) {
       return null;
@@ -166,7 +198,10 @@ export class AiConnectOAuthService {
     return AiConnectOAuthHelper.buildRedirectUrl(request.redirectUri, { code, state: request.state, iss: this.baseUrl });
   }
 
-  async deny(requestId: string): Promise<string | null> {
+  async deny(requestId: string, userId: string, consentToken: string): Promise<string | null> {
+    if (!(await this.takeConsentToken(requestId, userId, consentToken))) {
+      return null;
+    }
     const request = await this.takeRequest(requestId);
     if (!request) {
       return null;

@@ -52,6 +52,12 @@ export const McpInstructionTranslationKeys = {
 	mcp_access_token_revoke_confirm: 'mcp_access_token_revoke_confirm',
 	mcp_access_token_revoked: 'mcp_access_token_revoked',
 	mcp_access_token_revoke_failed: 'mcp_access_token_revoke_failed',
+	mcp_oauth_hint: 'mcp_oauth_hint',
+	mcp_oauth_claude_step_add: 'mcp_oauth_claude_step_add',
+	mcp_oauth_openai_step_authentication: 'mcp_oauth_openai_step_authentication',
+	mcp_oauth_other_step_login: 'mcp_oauth_other_step_login',
+	mcp_oauth_step_consent: 'mcp_oauth_step_consent',
+	mcp_access_token_legacy_hint: 'mcp_access_token_legacy_hint',
 } as const;
 
 export type McpInstructionTranslationKeys = (typeof McpInstructionTranslationKeys)[keyof typeof McpInstructionTranslationKeys];

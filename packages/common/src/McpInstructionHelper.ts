@@ -23,6 +23,12 @@ export type McpProvider = 'claude' | 'openai' | 'other';
 /** Ob der KI-Assistent mit dem eigenen Account verbunden wird oder mit dem öffentlichen MCP-User. */
 export type McpAccessMode = 'personal' | 'public';
 
+/**
+ * Die Wahl im Directus-Modul: mit dem eigenen Konto per Anmeldung (OAuth über `ai-connect`, mit
+ * Zustimmungsseite des Backends, ohne Token) oder mit dem öffentlichen MCP-User.
+ */
+export type McpConnectMode = 'oauth' | 'public';
+
 /** Werte, die die Schritte zum Kopieren anbieten. Die mit Token gibt es erst, wenn ein Token (oder der Platzhalter) da ist. */
 export type McpCopyValueKind = 'appName' | 'serverUrl' | 'authorizationHeader' | 'serverUrlWithToken';
 
@@ -68,31 +74,29 @@ export class McpInstructionHelper {
   ];
 
   static readonly STEPS_BY_PROVIDER: Readonly<Record<McpProvider, readonly McpInstructionStep[]>> = {
-    claude: [
-      { textKey: McpInstructionTranslationKeys.mcp_claude_step_open_connectors },
-      { textKey: McpInstructionTranslationKeys.mcp_claude_step_add_custom },
-      { textKey: McpInstructionTranslationKeys.mcp_claude_step_name, copy: 'appName' },
-      { textKey: McpInstructionTranslationKeys.mcp_claude_step_url, copy: 'serverUrl' },
-      { textKey: McpInstructionTranslationKeys.mcp_claude_step_continue },
-      { textKey: McpInstructionTranslationKeys.mcp_claude_step_authentication },
-      { textKey: McpInstructionTranslationKeys.mcp_claude_step_header, copy: 'authorizationHeader' },
-      { textKey: McpInstructionTranslationKeys.mcp_claude_step_finish },
-    ],
-    openai: [
-      { textKey: McpInstructionTranslationKeys.mcp_openai_step_open_settings },
-      { textKey: McpInstructionTranslationKeys.mcp_openai_step_plugins },
-      { textKey: McpInstructionTranslationKeys.mcp_openai_step_add },
-      { textKey: McpInstructionTranslationKeys.mcp_openai_step_name, copy: 'appName' },
-      { textKey: McpInstructionTranslationKeys.mcp_openai_step_url, copy: 'serverUrlWithToken' },
-      { textKey: McpInstructionTranslationKeys.mcp_openai_step_authentication },
-      { textKey: McpInstructionTranslationKeys.mcp_openai_step_use },
-    ],
+    claude: [{ textKey: McpInstructionTranslationKeys.mcp_claude_step_open_connectors }, { textKey: McpInstructionTranslationKeys.mcp_claude_step_add_custom }, { textKey: McpInstructionTranslationKeys.mcp_claude_step_name, copy: 'appName' }, { textKey: McpInstructionTranslationKeys.mcp_claude_step_url, copy: 'serverUrl' }, { textKey: McpInstructionTranslationKeys.mcp_claude_step_continue }, { textKey: McpInstructionTranslationKeys.mcp_claude_step_authentication }, { textKey: McpInstructionTranslationKeys.mcp_claude_step_header, copy: 'authorizationHeader' }, { textKey: McpInstructionTranslationKeys.mcp_claude_step_finish }],
+    openai: [{ textKey: McpInstructionTranslationKeys.mcp_openai_step_open_settings }, { textKey: McpInstructionTranslationKeys.mcp_openai_step_plugins }, { textKey: McpInstructionTranslationKeys.mcp_openai_step_add }, { textKey: McpInstructionTranslationKeys.mcp_openai_step_name, copy: 'appName' }, { textKey: McpInstructionTranslationKeys.mcp_openai_step_url, copy: 'serverUrlWithToken' }, { textKey: McpInstructionTranslationKeys.mcp_openai_step_authentication }, { textKey: McpInstructionTranslationKeys.mcp_openai_step_use }],
     other: [
       { textKey: McpInstructionTranslationKeys.mcp_other_step_url, copy: 'serverUrl' },
       { textKey: McpInstructionTranslationKeys.mcp_other_step_header, copy: 'authorizationHeader' },
       { textKey: McpInstructionTranslationKeys.mcp_other_step_url_with_token, copy: 'serverUrlWithToken' },
     ],
   };
+
+  /**
+   * Schritte für die Anmeldung per OAuth: Der Assistent braucht nur die Adresse, den Rest findet er über
+   * die Metadaten von `ai-connect` selbst. Am Ende fragt die Zustimmungsseite des Backends.
+   */
+  static readonly OAUTH_STEPS_BY_PROVIDER: Readonly<Record<McpProvider, readonly McpInstructionStep[]>> = {
+    claude: [{ textKey: McpInstructionTranslationKeys.mcp_claude_step_open_connectors }, { textKey: McpInstructionTranslationKeys.mcp_claude_step_add_custom }, { textKey: McpInstructionTranslationKeys.mcp_claude_step_name, copy: 'appName' }, { textKey: McpInstructionTranslationKeys.mcp_claude_step_url, copy: 'serverUrl' }, { textKey: McpInstructionTranslationKeys.mcp_oauth_claude_step_add }, { textKey: McpInstructionTranslationKeys.mcp_oauth_step_consent }],
+    openai: [{ textKey: McpInstructionTranslationKeys.mcp_openai_step_open_settings }, { textKey: McpInstructionTranslationKeys.mcp_openai_step_plugins }, { textKey: McpInstructionTranslationKeys.mcp_openai_step_add }, { textKey: McpInstructionTranslationKeys.mcp_openai_step_name, copy: 'appName' }, { textKey: McpInstructionTranslationKeys.mcp_other_step_url, copy: 'serverUrl' }, { textKey: McpInstructionTranslationKeys.mcp_oauth_openai_step_authentication }, { textKey: McpInstructionTranslationKeys.mcp_oauth_step_consent }],
+    other: [{ textKey: McpInstructionTranslationKeys.mcp_other_step_url, copy: 'serverUrl' }, { textKey: McpInstructionTranslationKeys.mcp_oauth_other_step_login }, { textKey: McpInstructionTranslationKeys.mcp_oauth_step_consent }],
+  };
+
+  /** Die Schritte für eine Wahl im Directus-Modul. */
+  static getStepsForConnectMode(provider: McpProvider, mode: McpConnectMode): readonly McpInstructionStep[] {
+    return mode === 'oauth' ? McpInstructionHelper.OAUTH_STEPS_BY_PROVIDER[provider] : McpInstructionHelper.STEPS_BY_PROVIDER[provider];
+  }
 
   /** `?assistant=claude` wählt den Assistenten vor, damit ein Link direkt zu seinen Schritten führt. */
   static readonly ASSISTANT_PARAM = 'assistant';

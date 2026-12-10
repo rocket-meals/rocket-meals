@@ -2,7 +2,6 @@ import type React from 'react';
 import PushNotificationOptInPlaybook from './PushNotificationOptInPlaybook';
 import FoodFeedbackCommentTimelinePlaybook from './FoodFeedbackCommentTimelinePlaybook';
 import FoodFeedbackResponsesPlaybook from './FoodFeedbackResponsesPlaybook';
-import AiConnectPlaybook from './AiConnectPlaybook';
 import ToastDesignsPlaybook from './ToastDesignsPlaybook';
 
 /**
@@ -26,11 +25,6 @@ export const appPlaybookEntries: readonly AppPlaybookEntry[] = [
 		name: 'FoodFeedbackResponses',
 		description: 'Own food feedback cards with and without a reaction of the canteen, and the push status row of the settings.',
 		component: FoodFeedbackResponsesPlaybook,
-	},
-	{
-		name: 'AiConnect',
-		description: 'Connecting a KI assistant: the consent page in its states and the list of connected assistants in the settings.',
-		component: AiConnectPlaybook,
 	},
 	{
 		name: 'ToastDesigns',

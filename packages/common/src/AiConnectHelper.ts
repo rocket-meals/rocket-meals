@@ -8,31 +8,17 @@
  * 1. Der Nutzer trägt im KI-Assistenten nur die MCP-Adresse ein: `<Backend>/mcp`.
  * 2. Ohne Token antwortet `/mcp` mit 401 und verweist auf unsere OAuth-Metadaten (`ai-connect-auth-hook`).
  * 3. Der Assistent registriert sich (`/ai-connect/register`) und schickt den Nutzer zu `/ai-connect/authorize`.
- * 4. Das Backend leitet zur Zustimmungsseite der Web-App (`/public/ai-connect?request=<id>`). Dort ist der
- *    Nutzer angemeldet, auch per SSO oder als Gast. „Erlauben“ schickt `POST /ai-connect/consent`.
+ * 4. Das Backend leitet zu seiner eigenen Zustimmungsseite (`/ai-connect/consent-page?request=<id>`). Dort
+ *    meldet sich der Nutzer per SSO über Directus an (Sitzungs-Cookie), „Erlauben“ schickt `POST /ai-connect/consent`.
  * 5. Der Assistent tauscht den Code gegen ein Token (`/ai-connect/token`) und ruft damit `/mcp` auf. Der
  *    Hook macht daraus die Accountability des Nutzers: Der Assistent darf genau, was der Nutzer darf.
  *    Systemcollections (Konto, Passwort, E-Mail) lässt der MCP von Directus ohnehin nicht zu.
  *
- * Jede Verbindung ist eine Zeile in `ai_connections`. Der Nutzer sieht seine Verbindungen in der App und
- * kann sie dort trennen (löschen).
+ * Jede Verbindung ist eine Zeile in `ai_connections`. Admins sehen sie in Directus und können sie dort trennen
+ * (löschen). Nutzer trennen sie im Assistenten. Die Anleitung dazu steht im Directus-Modul (`McpInstructionHelper`).
  *
- * Diese Datei teilen sich App und Backend: Pfade, Parameter und das Parsen der Antworten.
+ * Pfade und Adressen, für das Backend-Bundle.
  */
-
-/** Was die Zustimmungsseite über eine offene Anfrage anzeigt (`GET /ai-connect/request/<id>`). */
-export type AiConnectRequestInfo = {
-  /** Name, unter dem sich der Assistent registriert hat. Kommt vom Assistenten, nicht von uns geprüft. */
-  clientName: string;
-  /** Host der Rücksprungadresse, z. B. `claude.ai`. Den zeigt die App groß an, er ist geprüft. */
-  redirectHost: string;
-};
-
-/** Antwort von `POST /ai-connect/consent` und `POST /ai-connect/deny`. */
-export type AiConnectDecisionResult = {
-  /** Dorthin leitet die App weiter, zurück zum Assistenten. */
-  redirectUrl: string;
-};
 
 export class AiConnectHelper {
   /** Id des Endpoints im Backend-Bundle, gleichzeitig der Pfad unter der Backend-Adresse. */
@@ -46,10 +32,13 @@ export class AiConnectHelper {
   static readonly REVOKE_SUB_PATH = '/revoke';
   static readonly CONSENT_SUB_PATH = '/consent';
   static readonly DENY_SUB_PATH = '/deny';
-  static readonly REQUEST_SUB_PATH = '/request';
+  /** Zustimmungsseite, die das Backend selbst ausliefert (mit Anmeldung per SSO über Directus). */
+  static readonly CONSENT_PAGE_SUB_PATH = '/consent-page';
 
   /** Query-Parameter der Zustimmungsseite mit der Id der offenen Anfrage. */
   static readonly CONSENT_REQUEST_PARAM = 'request';
+  /** Formularfeld mit dem Einmal-Token der Zustimmungsseite (Schutz gegen untergeschobene Zustimmung). */
+  static readonly CONSENT_TOKEN_PARAM = 'consent_token';
 
   /**
    * Präfix aller Tokens, die der eigene OAuth-Server ausgibt. Daran erkennt der `ai-connect-auth-hook`
@@ -71,7 +60,7 @@ export class AiConnectHelper {
   }
 
   private static findEndWithoutTrailingSlashes(value: string): number {
-    const lastNonSlash = [...value].reverse().findIndex((char) => char !== '/');
+    const lastNonSlash = [...value].reverse().findIndex(char => char !== '/');
     return lastNonSlash === -1 ? 0 : value.length - lastNonSlash;
   }
 
@@ -85,44 +74,9 @@ export class AiConnectHelper {
     return AiConnectHelper.normalizeBackendUrl(backendUrl) + AiConnectHelper.DIRECTUS_MCP_PATH;
   }
 
-  /** Pfad relativ zur Backend-Adresse, z. B. `/ai-connect/consent`. */
-  static buildPath(subPath: string): string {
-    return '/' + AiConnectHelper.ENDPOINT_ID + subPath;
-  }
-
-  static buildRequestInfoPath(requestId: string): string {
-    return AiConnectHelper.buildPath(AiConnectHelper.REQUEST_SUB_PATH) + '/' + encodeURIComponent(requestId);
-  }
-
   /** Hängt die Anfrage-Id an die Adresse der Zustimmungsseite. */
   static buildConsentPageUrl(consentPageUrl: string, requestId: string): string {
     const separator = consentPageUrl.includes('?') ? '&' : '?';
     return consentPageUrl + separator + AiConnectHelper.CONSENT_REQUEST_PARAM + '=' + encodeURIComponent(requestId);
-  }
-
-  static parseRequestInfo(value: unknown): AiConnectRequestInfo | null {
-    if (typeof value !== 'object' || value === null) {
-      return null;
-    }
-    const { clientName, redirectHost } = value as { clientName?: unknown; redirectHost?: unknown };
-    if (typeof clientName !== 'string' || typeof redirectHost !== 'string' || redirectHost.length === 0) {
-      return null;
-    }
-    return { clientName, redirectHost };
-  }
-
-  static parseDecisionResult(value: unknown): AiConnectDecisionResult | null {
-    if (typeof value !== 'object' || value === null) {
-      return null;
-    }
-    const redirectUrl = (value as { redirectUrl?: unknown }).redirectUrl;
-    return typeof redirectUrl === 'string' && redirectUrl.length > 0 ? { redirectUrl } : null;
-  }
-
-  /** `useLocalSearchParams` liefert je nach Router einen String oder ein Array. */
-  static parseRequestParam(value: string | string[] | null | undefined): string | null {
-    const raw = Array.isArray(value) ? value[0] : value;
-    const trimmed = raw?.trim();
-    return trimmed ? trimmed : null;
   }
 }

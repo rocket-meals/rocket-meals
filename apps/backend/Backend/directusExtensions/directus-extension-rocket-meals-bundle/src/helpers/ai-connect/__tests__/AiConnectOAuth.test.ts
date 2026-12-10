@@ -4,7 +4,7 @@ import { AiConnectionCreate, AiConnectionRecord, AiConnectionRepository, AiConne
 import { Sha256Helper } from '../Sha256Helper';
 
 const PUBLIC_URL = 'https://test.rocket-meals.de/rocket-meals/api';
-const CONSENT_URL = 'https://rocket-meals.de/rocket-meals/swosy/public/ai-connect';
+const CONSENT_URL = PUBLIC_URL + '/ai-connect/consent-page';
 const REDIRECT_URI = 'https://claude.ai/api/mcp/auth_callback';
 const VERIFIER = 'dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk';
 const USER = { userId: 'user-1', profileId: 'profile-1' };
@@ -33,7 +33,7 @@ class InMemoryConnections implements AiConnectionRepository {
   }
 }
 
-function createService(options: { consentPageUrl?: string | null } = {}) {
+function createService() {
   const clock = { now: new Date('2026-12-09T10:00:00Z') };
   const random = { counter: 0 };
   const connections = new InMemoryConnections();
@@ -46,7 +46,6 @@ function createService(options: { consentPageUrl?: string | null } = {}) {
     },
     now: () => clock.now,
     publicUrl: PUBLIC_URL,
-    consentPageUrl: options.consentPageUrl === undefined ? CONSENT_URL : options.consentPageUrl,
     allowedRedirectHosts: AI_CONNECT_DEFAULT_REDIRECT_HOSTS,
   });
   return { service, connections, clock };
@@ -70,6 +69,11 @@ function authorizeQuery(clientId: string, overrides: Record<string, unknown> = {
   };
 }
 
+async function consent(service: AiConnectOAuthService, requestId: string): Promise<string | null> {
+  const consentToken = await service.issueConsentToken(requestId, USER.userId);
+  return service.consent(requestId, USER, consentToken);
+}
+
 async function connect(service: AiConnectOAuthService) {
   const clientId = register(service);
   const authorize = await service.authorize(authorizeQuery(clientId));
@@ -77,7 +81,7 @@ async function connect(service: AiConnectOAuthService) {
     throw new Error('expected redirect');
   }
   const requestId = new URL(authorize.url).searchParams.get('request')!;
-  const redirect = await service.consent(requestId, USER);
+  const redirect = await consent(service, requestId);
   const code = new URL(redirect!).searchParams.get('code')!;
   const token = await service.token({ grant_type: 'authorization_code', code, code_verifier: VERIFIER, client_id: clientId, redirect_uri: REDIRECT_URI });
   return { clientId, requestId, redirect: redirect!, token };
@@ -154,14 +158,14 @@ describe('AiConnectOAuthService', () => {
     expect(consentUrl.origin + consentUrl.pathname).toBe(CONSENT_URL);
     const requestId = consentUrl.searchParams.get('request')!;
 
-    expect(await service.getRequestInfo(requestId)).toEqual({ clientName: 'Claude', redirectHost: 'claude.ai' });
+    expect(await service.getRequestInfo(requestId)).toEqual({ clientName: 'Claude', redirectHost: 'claude.ai', redirectOrigin: 'https://claude.ai' });
 
-    const redirect = new URL((await service.consent(requestId, USER))!);
+    const redirect = new URL((await consent(service, requestId))!);
     expect(redirect.origin + redirect.pathname).toBe(REDIRECT_URI);
     expect(redirect.searchParams.get('state')).toBe('state-1');
     expect(redirect.searchParams.get('iss')).toBe(PUBLIC_URL + '/ai-connect');
     // Zustimmen geht nur einmal.
-    expect(await service.consent(requestId, USER)).toBeNull();
+    expect(await consent(service, requestId)).toBeNull();
 
     const token = await service.token({ grant_type: 'authorization_code', code: redirect.searchParams.get('code'), code_verifier: VERIFIER, client_id: clientId, redirect_uri: REDIRECT_URI });
     expect(token.status).toBe(200);
@@ -183,7 +187,7 @@ describe('AiConnectOAuthService', () => {
     const { service } = createService();
     const clientId = register(service);
     const authorize = (await service.authorize(authorizeQuery(clientId))) as { url: string };
-    const redirect = new URL((await service.consent(new URL(authorize.url).searchParams.get('request')!, USER))!);
+    const redirect = new URL((await consent(service, new URL(authorize.url).searchParams.get('request')!))!);
     const code = redirect.searchParams.get('code');
 
     const wrongVerifier = await service.token({ grant_type: 'authorization_code', code, code_verifier: 'x'.repeat(43) });
@@ -193,7 +197,7 @@ describe('AiConnectOAuthService', () => {
     expect(retry.body['error']).toBe('invalid_grant');
   });
 
-  it('refuses authorize requests without PKCE, with unregistered redirects or without consent page', async () => {
+  it('refuses authorize requests without PKCE or with unregistered redirects', async () => {
     const { service } = createService();
     const clientId = register(service);
     const noPkce = await service.authorize(authorizeQuery(clientId, { code_challenge_method: 'plain' }));
@@ -205,18 +209,30 @@ describe('AiConnectOAuthService', () => {
 
     const unknownClient = await service.authorize(authorizeQuery('rmc_unknown'));
     expect(unknownClient).toMatchObject({ kind: 'error', error: 'invalid_client' });
-
-    const withoutConsentPage = createService({ consentPageUrl: null });
-    const result = await withoutConsentPage.service.authorize(authorizeQuery(register(withoutConsentPage.service)));
-    expect(new URL((result as { url: string }).url).searchParams.get('error')).toBe('temporarily_unavailable');
   });
 
   it('sends access_denied back when the user denies', async () => {
     const { service } = createService();
     const authorize = (await service.authorize(authorizeQuery(register(service)))) as { url: string };
-    const redirect = new URL((await service.deny(new URL(authorize.url).searchParams.get('request')!))!);
+    const requestId = new URL(authorize.url).searchParams.get('request')!;
+    const consentToken = await service.issueConsentToken(requestId, USER.userId);
+    const redirect = new URL((await service.deny(requestId, USER.userId, consentToken))!);
     expect(redirect.searchParams.get('error')).toBe('access_denied');
     expect(redirect.searchParams.get('state')).toBe('state-1');
+  });
+
+  it('needs the consent token of the same user, once', async () => {
+    const { service } = createService();
+    const authorize = (await service.authorize(authorizeQuery(register(service)))) as { url: string };
+    const requestId = new URL(authorize.url).searchParams.get('request')!;
+    // Ohne Token (fremdes Formular) passiert nichts.
+    expect(await service.consent(requestId, USER, '')).toBeNull();
+    const forOther = await service.issueConsentToken(requestId, 'user-2');
+    expect(await service.consent(requestId, USER, forOther)).toBeNull();
+    const wrong = await service.issueConsentToken(requestId, USER.userId);
+    expect(await service.consent(requestId, USER, wrong + 'x')).toBeNull();
+    // Die Anfrage selbst bleibt offen, mit einem gültigen Token klappt es.
+    expect(await consent(service, requestId)).not.toBeNull();
   });
 
   it('expires access tokens and rotates refresh tokens', async () => {

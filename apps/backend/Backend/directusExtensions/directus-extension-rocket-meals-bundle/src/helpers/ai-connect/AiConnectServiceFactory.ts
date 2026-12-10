@@ -24,7 +24,6 @@ export class AiConnectServiceFactory {
       randomString: length => NanoidHelper.getNanoid(length),
       now: () => new Date(),
       publicUrl: AiConnectHelper.normalizeBackendUrl(myDatabaseHelper.getServerUrl()),
-      consentPageUrl: AiConnectServiceFactory.readEnv(apiContext, 'AI_CONNECT_CONSENT_URL') ?? null,
       allowedRedirectHosts: AiConnectOAuthHelper.parseRedirectHosts(AiConnectServiceFactory.readEnv(apiContext, 'AI_CONNECT_REDIRECT_HOSTS')),
     });
     return { myDatabaseHelper, service };

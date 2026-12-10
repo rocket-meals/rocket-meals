@@ -9,7 +9,6 @@ export const PUBLIC_ROUTES = {
 	APP_DOWNLOAD: '/public/app-download',
 	APP_DOWNLOAD_MANAGEMENT: '/public/app-download-management',
 	MCP_INSTRUCTION: '/public/mcp-instruction',
-	AI_CONNECT: '/public/ai-connect',
 } as const;
 
 /** Query parameter the public screens read to hide their header (e.g. on a monitor or kiosk). */

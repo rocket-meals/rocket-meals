@@ -618,6 +618,21 @@ export const BackendTranslationKeys = {
   rocket_meals_module_news_preview_open_article: 'rocket_meals_module_news_preview_open_article',
   rocket_meals_module_news_saved: 'rocket_meals_module_news_saved',
   rocket_meals_module_news_save_failed: 'rocket_meals_module_news_save_failed',
+
+  // Consent page of ai-connect (connecting a KI assistant)
+  ai_connect_allow: 'ai_connect_allow',
+  ai_connect_deny: 'ai_connect_deny',
+  ai_connect_error: 'ai_connect_error',
+  ai_connect_guest_hint: 'ai_connect_guest_hint',
+  ai_connect_login_required: 'ai_connect_login_required',
+  ai_connect_login_with: 'ai_connect_login_with',
+  ai_connect_not_shared: 'ai_connect_not_shared',
+  ai_connect_privacy_hint: 'ai_connect_privacy_hint',
+  ai_connect_redirect_host: 'ai_connect_redirect_host',
+  ai_connect_request_expired: 'ai_connect_request_expired',
+  ai_connect_request_intro: 'ai_connect_request_intro',
+  ai_connect_shared_data: 'ai_connect_shared_data',
+  ai_connect_title: 'ai_connect_title',
 } as const;
 
 export type BackendTranslationKeys = (typeof BackendTranslationKeys)[keyof typeof BackendTranslationKeys];

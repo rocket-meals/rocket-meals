@@ -53,6 +53,20 @@ describe('McpInstructionHelper', () => {
     }
   });
 
+  it('has OAuth steps without token values for every provider', () => {
+    const commonKeys = new Set<string>(Object.values(CommonTranslationKeys));
+    for (const option of McpInstructionHelper.PROVIDERS) {
+      const steps = McpInstructionHelper.getStepsForConnectMode(option.provider, 'oauth');
+      expect(steps.length).toBeGreaterThan(0);
+      expect(steps.some(step => step.copy === 'serverUrl')).toBe(true);
+      for (const step of steps) {
+        expect(commonKeys.has(step.textKey)).toBe(true);
+        expect(step.copy === 'authorizationHeader' || step.copy === 'serverUrlWithToken').toBe(false);
+      }
+      expect(McpInstructionHelper.getStepsForConnectMode(option.provider, 'public')).toBe(McpInstructionHelper.STEPS_BY_PROVIDER[option.provider]);
+    }
+  });
+
   it('names the first step that offers a value to copy', () => {
     expect(McpInstructionHelper.getFirstCopyStepIndex('claude')).toBe(2);
     expect(McpInstructionHelper.getFirstCopyStepIndex('other')).toBe(0);

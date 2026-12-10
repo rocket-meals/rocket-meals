@@ -71,12 +71,6 @@ export default function PublicLayout() {
 					header: makeTranslatedStackHeader(TranslationKeys.mcp_instruction, 'mcp_instruction'),
 				}}
 			/>
-			<Stack.Screen
-				name="ai-connect/index"
-				options={{
-					header: makeTranslatedStackHeader(TranslationKeys.ai_connect_title, 'ai_connect_title'),
-				}}
-			/>
 		</Stack>
 	);
 }

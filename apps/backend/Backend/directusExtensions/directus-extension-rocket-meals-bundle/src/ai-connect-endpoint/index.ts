@@ -9,16 +9,15 @@
  * - `GET  /.well-known/oauth-protected-resource`   Metadaten zu `<PUBLIC_URL>/mcp` (RFC 9728)
  * - `GET  /.well-known/oauth-authorization-server` Metadaten des OAuth-Servers (RFC 8414), auch als `openid-configuration`
  * - `POST /register`   Dynamische Registrierung (RFC 7591), zustandslos
- * - `GET  /authorize`  Startet die Anmeldung, leitet zur Zustimmungsseite der App (`AI_CONNECT_CONSENT_URL`)
- * - `GET  /request/:id` Was die Zustimmungsseite anzeigt (Name und Host des Assistenten)
- * - `POST /consent`    Zustimmung, nur mit angemeldetem Nutzer (Sitzung der App)
- * - `POST /deny`       Ablehnung
+ * - `GET  /authorize`  Startet die Anmeldung, leitet zur Zustimmungsseite
+ * - `GET  /consent-page?request=<id>` Zustimmungsseite als HTML. Ohne Sitzung zeigt sie die SSO-Anbieter aus
+ *   `AUTH_PROVIDERS`, die nach der Anmeldung (Sitzungsmodus, Cookie auf dem Backend) hierher zurückleiten.
+ * - `POST /consent`    Zustimmung (Formular der Seite), leitet mit Code zum Assistenten zurück
+ * - `POST /deny`       Ablehnung (Formular der Seite), leitet mit `access_denied` zurück
  * - `POST /token`      Code bzw. Refresh Token gegen Tokens tauschen
  * - `POST /revoke`     Token widerrufen (RFC 7009), löscht die Verbindung
  *
  * Env:
- * - `AI_CONNECT_CONSENT_URL` Adresse der Zustimmungsseite der Web-App, z. B.
- *   `https://rocket-meals.de/rocket-meals/swosy/public/ai-connect`. Ohne sie schlägt `/authorize` fehl.
  * - `AI_CONNECT_REDIRECT_HOSTS` Optional: erlaubte Rücksprung-Hosts, Komma-getrennt, `*.` für Subdomains.
  *   Standard sind Claude und ChatGPT, dazu immer `localhost` per http.
  */
@@ -29,7 +28,8 @@ import { ApiContext } from '../helpers/ApiContext';
 import { MyDatabaseHelper } from '../helpers/MyDatabaseHelper';
 import { SharedStore } from '../helpers/RedisHelper';
 import { AiConnectOAuthHelper } from '../helpers/ai-connect/AiConnectOAuthHelper';
-import { OAuthJsonResult } from '../helpers/ai-connect/AiConnectOAuthService';
+import { AiConnectConsentPage, AiConnectConsentPageState } from '../helpers/ai-connect/AiConnectConsentPage';
+import { AiConnectOAuthService, OAuthJsonResult } from '../helpers/ai-connect/AiConnectOAuthService';
 import { AiConnectServiceFactory } from '../helpers/ai-connect/AiConnectServiceFactory';
 
 const ENDPOINT_NAME = AiConnectHelper.ENDPOINT_ID;
@@ -61,6 +61,20 @@ function sendOAuthJson(res: any, result: OAuthJsonResult) {
   res.set('Cache-Control', 'no-store');
   res.set('Pragma', 'no-cache');
   return res.status(result.status).json(result.body);
+}
+
+function sendConsentPage(req: any, res: any, state: AiConnectConsentPageState) {
+  const page = AiConnectConsentPage.render(state, AiConnectConsentPage.resolveLanguage(req.headers?.['accept-language']));
+  res.set('Content-Type', 'text/html; charset=utf-8');
+  res.set('Content-Security-Policy', page.contentSecurityPolicy);
+  res.set('Cache-Control', 'no-store');
+  res.set('Referrer-Policy', 'no-referrer');
+  res.set('X-Frame-Options', 'DENY');
+  return res.status(page.status).send(page.html);
+}
+
+function consentPageUrlFor(service: AiConnectOAuthService, requestId: string): string {
+  return AiConnectHelper.buildConsentPageUrl(service.consentPageUrl, requestId);
 }
 
 async function readProfileOfUser(myDatabaseHelper: MyDatabaseHelper, userId: string): Promise<string | null> {
@@ -116,40 +130,74 @@ export default defineEndpoint({
       })
     );
 
+    const handlePage = (name: string, fn: (req: any, res: any) => Promise<unknown>) => async (req: any, res: any) => {
+      try {
+        return await fn(req, res);
+      } catch (error) {
+        console.error(ENDPOINT_NAME + ': ' + name + ' failed', error);
+        return sendConsentPage(req, res, { kind: 'error' });
+      }
+    };
+
     router.get(
-      AiConnectHelper.REQUEST_SUB_PATH + '/:requestId',
-      handle('request', async (req, res) => {
-        const info = await createContext().service.getRequestInfo(String(req.params?.requestId ?? ''));
-        res.set('Cache-Control', 'no-store');
-        return info ? res.json(info) : res.status(404).json({ error: 'not_found' });
+      AiConnectHelper.CONSENT_PAGE_SUB_PATH,
+      handlePage('consent-page', async (req, res) => {
+        const requestId = String(req.query?.[AiConnectHelper.CONSENT_REQUEST_PARAM] ?? '');
+        const { service, myDatabaseHelper } = createContext();
+        const request = await service.getRequestInfo(requestId);
+        if (!request) {
+          return sendConsentPage(req, res, { kind: 'expired' });
+        }
+        const userId = req.accountability?.user;
+        if (!userId) {
+          const loginLinks = AiConnectConsentPage.buildLoginLinks(apiContext.env as Record<string, unknown>, service.publicUrl, consentPageUrlFor(service, requestId));
+          return sendConsentPage(req, res, { kind: 'login', request, loginLinks });
+        }
+        if (!(await readProfileOfUser(myDatabaseHelper, userId))) {
+          return sendConsentPage(req, res, { kind: 'error' });
+        }
+        const consentToken = await service.issueConsentToken(requestId, userId);
+        return sendConsentPage(req, res, {
+          kind: 'consent',
+          request,
+          requestId,
+          consentToken,
+          consentUrl: service.baseUrl + AiConnectHelper.CONSENT_SUB_PATH,
+          denyUrl: service.baseUrl + AiConnectHelper.DENY_SUB_PATH,
+        });
       })
     );
 
-    router.post(
-      AiConnectHelper.CONSENT_SUB_PATH,
-      handle('consent', async (req, res) => {
+    /** Zustimmen und Ablehnen: Formulare der Zustimmungsseite, angemeldet über das Sitzungs-Cookie. */
+    const answer = (name: string, decide: (service: AiConnectOAuthService, myDatabaseHelper: MyDatabaseHelper, requestId: string, userId: string, consentToken: string) => Promise<string | null>) =>
+      handlePage(name, async (req, res) => {
+        const body = await readBody(req);
+        const requestId = String(body[AiConnectHelper.CONSENT_REQUEST_PARAM] ?? '');
+        const consentToken = String(body[AiConnectHelper.CONSENT_TOKEN_PARAM] ?? '');
+        const { service, myDatabaseHelper } = createContext();
         const userId = req.accountability?.user;
         if (!userId) {
-          return res.status(401).json({ error: 'login_required' });
+          return res.redirect(303, consentPageUrlFor(service, requestId));
         }
-        const { service, myDatabaseHelper } = createContext();
-        const profileId = await readProfileOfUser(myDatabaseHelper, userId);
-        if (!profileId) {
-          return res.status(409).json({ error: 'profile_missing' });
+        const redirectUrl = await decide(service, myDatabaseHelper, requestId, userId, consentToken);
+        if (!redirectUrl) {
+          return sendConsentPage(req, res, { kind: 'expired' });
         }
-        const redirectUrl = await service.consent(String(req.body?.[AiConnectHelper.CONSENT_REQUEST_PARAM] ?? ''), { userId, profileId });
         res.set('Cache-Control', 'no-store');
-        return redirectUrl ? res.json({ redirectUrl }) : res.status(404).json({ error: 'not_found' });
+        return res.redirect(303, redirectUrl);
+      });
+
+    router.post(
+      AiConnectHelper.CONSENT_SUB_PATH,
+      answer('consent', async (service, myDatabaseHelper, requestId, userId, consentToken) => {
+        const profileId = await readProfileOfUser(myDatabaseHelper, userId);
+        return profileId ? service.consent(requestId, { userId, profileId }, consentToken) : null;
       })
     );
 
     router.post(
       AiConnectHelper.DENY_SUB_PATH,
-      handle('deny', async (req, res) => {
-        const redirectUrl = await createContext().service.deny(String(req.body?.[AiConnectHelper.CONSENT_REQUEST_PARAM] ?? ''));
-        res.set('Cache-Control', 'no-store');
-        return redirectUrl ? res.json({ redirectUrl }) : res.status(404).json({ error: 'not_found' });
-      })
+      answer('deny', async (service, _myDatabaseHelper, requestId, userId, consentToken) => service.deny(requestId, userId, consentToken))
     );
 
     router.post(
