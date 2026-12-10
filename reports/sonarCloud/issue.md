@@ -5,10 +5,10 @@
 | Category | Total Issues | Shown |
 |----------|-------------|-------|
 | 🔒 Security | 11 | 11 |
-| 🐛 Reliability | 45 | 39 |
-| 🔧 Maintainability | 83 | 0 |
+| 🐛 Reliability | 46 | 39 |
+| 🔧 Maintainability | 94 | 0 |
 
-**Total issues:** 139 (showing top 50 prioritized by: Security > Reliability > Maintainability)
+**Total issues:** 151 (showing top 50 prioritized by: Security > Reliability > Maintainability)
 
 ---
 
@@ -58,7 +58,11 @@
   apps/scripts/store-screenshots-load.ts:55
   https://github.com/rocket-meals/rocket-meals/blob/master/apps/scripts/store-screenshots-load.ts#L55
 
-## 🐛 Reliability (39/45)
+## 🐛 Reliability (39/46)
+
+- **Prefer `String#codePointAt()` over `String#charCodeAt()`.**
+  apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/ai-connect-endpoint/index.ts:92
+  https://github.com/rocket-meals/rocket-meals/blob/master/apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/ai-connect-endpoint/index.ts#L92
 
 - **Review this async function: it has no await expression.**
   apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/food-feedback-comment-history-hook/index.ts:24
@@ -211,8 +215,4 @@
 - **Review this async function: it has no await expression.**
   apps/frontend/app/helper/NotificationHelper.ts:89
   https://github.com/rocket-meals/rocket-meals/blob/master/apps/frontend/app/helper/NotificationHelper.ts#L89
-
-- **Review this async function: it has no await expression.**
-  apps/frontend/app/hooks/useUniversityStatusTracking.ts:11
-  https://github.com/rocket-meals/rocket-meals/blob/master/apps/frontend/app/hooks/useUniversityStatusTracking.ts#L11
 
