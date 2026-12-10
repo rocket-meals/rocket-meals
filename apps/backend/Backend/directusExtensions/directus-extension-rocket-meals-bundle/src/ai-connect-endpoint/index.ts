@@ -12,6 +12,7 @@
  * - `GET  /authorize`  Startet die Anmeldung, leitet zur Zustimmungsseite
  * - `GET  /consent-page?request=<id>` Zustimmungsseite als HTML. Ohne Sitzung zeigt sie die SSO-Anbieter aus
  *   `AUTH_PROVIDERS`, die nach der Anmeldung (Sitzungsmodus, Cookie auf dem Backend) hierher zurückleiten.
+ * - `POST /login`      Anmeldung mit E-Mail und Passwort (Formular der Seite), setzt das Sitzungs-Cookie von Directus
  * - `POST /consent`    Zustimmung (Formular der Seite), leitet mit Code zum Assistenten zurück
  * - `POST /deny`       Ablehnung (Formular der Seite), leitet mit `access_denied` zurück
  * - `POST /token`      Code bzw. Refresh Token gegen Tokens tauschen
@@ -23,12 +24,12 @@
  */
 
 import { defineEndpoint } from '@directus/extensions-sdk';
-import { AiConnectHelper, RelationHelper } from 'repo-depkit-common';
+import { AiConnectHelper, CollectionNames, RelationHelper } from 'repo-depkit-common';
 import { ApiContext } from '../helpers/ApiContext';
 import { MyDatabaseHelper } from '../helpers/MyDatabaseHelper';
 import { SharedStore } from '../helpers/RedisHelper';
 import { AiConnectOAuthHelper } from '../helpers/ai-connect/AiConnectOAuthHelper';
-import { AiConnectConsentPage, AiConnectConsentPageState } from '../helpers/ai-connect/AiConnectConsentPage';
+import { AiConnectBranding, AiConnectConsentPage, AiConnectConsentPageState, AiConnectLoginError } from '../helpers/ai-connect/AiConnectConsentPage';
 import { AiConnectOAuthService, OAuthJsonResult } from '../helpers/ai-connect/AiConnectOAuthService';
 import { AiConnectServiceFactory } from '../helpers/ai-connect/AiConnectServiceFactory';
 
@@ -63,6 +64,15 @@ function sendOAuthJson(res: any, result: OAuthJsonResult) {
   return res.status(result.status).json(result.body);
 }
 
+/** Nach einer Weiterleitung von einer fremden Seite (Assistent, SSO) schickt der Browser das `SameSite=Strict`-Cookie der Sitzung nicht mit. Ein Sprung auf derselben Seite holt es nach. */
+/** Der Teil des `AuthenticationService` von Directus, den die Anmeldung braucht. Er steht in `services`, aber nicht in deren Typen. */
+type DirectusAuthenticationServiceConstructor = new (options: { accountability: Record<string, unknown>; schema: unknown }) => {
+  login(provider: string, payload: Record<string, unknown>, options: { session: boolean; otp?: string }): Promise<{ accessToken: string }>;
+};
+
+const SESSION_CHECK_PARAM = 'checked';
+const DEFAULT_LOGIN_STALL_MS = 500;
+
 function sendConsentPage(req: any, res: any, state: AiConnectConsentPageState) {
   const page = AiConnectConsentPage.render(state, AiConnectConsentPage.resolveLanguage(req.headers?.['accept-language']));
   res.set('Content-Type', 'text/html; charset=utf-8');
@@ -73,13 +83,87 @@ function sendConsentPage(req: any, res: any, state: AiConnectConsentPageState) {
   return res.status(page.status).send(page.html);
 }
 
+/** Eine leere Seite, die sofort dieselbe Adresse noch einmal lädt, diesmal als Navigation von der eigenen Seite. */
+function sendSessionCheckHop(res: any, url: string) {
+  res.set('Content-Type', 'text/html; charset=utf-8');
+  res.set('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'");
+  res.set('Cache-Control', 'no-store');
+  res.set('Referrer-Policy', 'no-referrer');
+  const escaped = url.replace(/[&<>"']/g, char => '&#' + char.charCodeAt(0) + ';');
+  return res.status(200).send('<!DOCTYPE html><html><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=' + escaped + '"></head><body></body></html>');
+}
+
 function consentPageUrlFor(service: AiConnectOAuthService, requestId: string): string {
   return AiConnectHelper.buildConsentPageUrl(service.consentPageUrl, requestId);
 }
 
+function withSessionCheck(url: string): string {
+  return url + (url.includes('?') ? '&' : '?') + SESSION_CHECK_PARAM + '=1';
+}
+
+async function readUser(myDatabaseHelper: MyDatabaseHelper, userId: string): Promise<{ profileId: string | null; accountLabel: string | null }> {
+  const users = await myDatabaseHelper.getUsersHelper().readByQuery({ filter: { id: { _eq: userId } }, fields: ['profile', 'email', 'first_name', 'last_name'], limit: 1 });
+  const user = users[0];
+  const name = [user?.first_name, user?.last_name].filter(part => !!part).join(' ');
+  return { profileId: RelationHelper.getId(user?.profile) ?? null, accountLabel: user?.email || name || null };
+}
+
 async function readProfileOfUser(myDatabaseHelper: MyDatabaseHelper, userId: string): Promise<string | null> {
-  const users = await myDatabaseHelper.getUsersHelper().readByQuery({ filter: { id: { _eq: userId } }, fields: ['profile'], limit: 1 });
-  return RelationHelper.getId(users[0]?.profile) ?? null;
+  return (await readUser(myDatabaseHelper, userId)).profileId;
+}
+
+/** Name, Logo und Farbe aus den Directus-Einstellungen, wie auf der Anmeldeseite von Directus. Das Logo ist dort ohne Anmeldung abrufbar. */
+async function readBranding(apiContext: ApiContext, publicUrl: string): Promise<AiConnectBranding> {
+  try {
+    const settings = await apiContext.database(CollectionNames.DIRECTUS_SETTINGS).select('project_name', 'project_logo', 'project_color').first();
+    const logo = RelationHelper.getId(settings?.project_logo);
+    return {
+      appName: settings?.project_name || 'Rocket Meals',
+      logoUrl: logo ? publicUrl + '/assets/' + encodeURIComponent(String(logo)) : null,
+      color: settings?.project_color ?? null,
+    };
+  } catch (error) {
+    console.error(ENDPOINT_NAME + ': could not read the project settings', error);
+    return { appName: 'Rocket Meals', logoUrl: null, color: null };
+  }
+}
+
+/** `1d`, `15m`, `7200` (Millisekunden) wie `SESSION_COOKIE_TTL` von Directus. */
+function parseDurationMs(value: unknown, fallbackMs: number): number {
+  const match = /^(\d+)\s*(ms|s|m|h|d|w)?$/.exec(String(value ?? '').trim());
+  if (!match) {
+    return fallbackMs;
+  }
+  const factors: Record<string, number> = { ms: 1, s: 1000, m: 60 * 1000, h: 60 * 60 * 1000, d: 24 * 60 * 60 * 1000, w: 7 * 24 * 60 * 60 * 1000 };
+  return Number.parseInt(match[1] ?? '0', 10) * factors[match[2] ?? 'ms']!;
+}
+
+/** Dieselben Cookie-Optionen wie `SESSION_COOKIE_OPTIONS` von Directus, damit die Sitzung überall gilt. */
+function getSessionCookie(env: Record<string, unknown>): { name: string; options: Record<string, unknown> } {
+  const sameSite = String(env['SESSION_COOKIE_SAME_SITE'] || 'strict');
+  const secure = env['SESSION_COOKIE_SECURE'];
+  return {
+    name: String(env['SESSION_COOKIE_NAME'] || 'directus_session_token'),
+    options: {
+      httpOnly: true,
+      domain: env['SESSION_COOKIE_DOMAIN'] || undefined,
+      maxAge: parseDurationMs(env['SESSION_COOKIE_TTL'], 24 * 60 * 60 * 1000),
+      secure: secure === true || String(secure).toLowerCase() === 'true',
+      sameSite,
+    },
+  };
+}
+
+function readLoginError(error: unknown): AiConnectLoginError {
+  const code = (error as { code?: string } | null)?.code;
+  return code === 'INVALID_OTP' ? 'otp' : 'invalid';
+}
+
+async function stallUntil(startMs: number, env: Record<string, unknown>) {
+  const remaining = parseDurationMs(env['LOGIN_STALL_TIME'], DEFAULT_LOGIN_STALL_MS) - (Date.now() - startMs);
+  if (remaining > 0) {
+    await new Promise(resolve => setTimeout(resolve, remaining));
+  }
 }
 
 export default defineEndpoint({
@@ -135,8 +219,20 @@ export default defineEndpoint({
         return await fn(req, res);
       } catch (error) {
         console.error(ENDPOINT_NAME + ': ' + name + ' failed', error);
-        return sendConsentPage(req, res, { kind: 'error' });
+        return sendConsentPage(req, res, { kind: 'error', branding: { appName: 'Rocket Meals', logoUrl: null, color: null } });
       }
+    };
+
+    const env = apiContext.env as Record<string, unknown>;
+
+    const showLogin = async (req: any, res: any, service: AiConnectOAuthService, branding: AiConnectBranding, requestId: string, error: AiConnectLoginError, email: string) => {
+      const request = await service.getRequestInfo(requestId);
+      if (!request) {
+        return sendConsentPage(req, res, { kind: 'expired', branding });
+      }
+      const loginLinks = AiConnectConsentPage.buildLoginLinks(env, service.publicUrl, consentPageUrlFor(service, requestId));
+      const loginUrl = AiConnectConsentPage.isPasswordLoginEnabled(env) ? service.baseUrl + AiConnectHelper.LOGIN_SUB_PATH : null;
+      return sendConsentPage(req, res, { kind: 'login', branding, request, requestId, loginUrl, loginLinks, error, email });
     };
 
     router.get(
@@ -144,27 +240,66 @@ export default defineEndpoint({
       handlePage('consent-page', async (req, res) => {
         const requestId = String(req.query?.[AiConnectHelper.CONSENT_REQUEST_PARAM] ?? '');
         const { service, myDatabaseHelper } = createContext();
+        const branding = await readBranding(apiContext, service.publicUrl);
         const request = await service.getRequestInfo(requestId);
         if (!request) {
-          return sendConsentPage(req, res, { kind: 'expired' });
+          return sendConsentPage(req, res, { kind: 'expired', branding });
         }
         const userId = req.accountability?.user;
         if (!userId) {
-          const loginLinks = AiConnectConsentPage.buildLoginLinks(apiContext.env as Record<string, unknown>, service.publicUrl, consentPageUrlFor(service, requestId));
-          return sendConsentPage(req, res, { kind: 'login', request, loginLinks });
+          if (!req.query?.[SESSION_CHECK_PARAM]) {
+            return sendSessionCheckHop(res, withSessionCheck(consentPageUrlFor(service, requestId)));
+          }
+          return showLogin(req, res, service, branding, requestId, null, '');
         }
-        if (!(await readProfileOfUser(myDatabaseHelper, userId))) {
-          return sendConsentPage(req, res, { kind: 'error' });
+        const user = await readUser(myDatabaseHelper, userId);
+        if (!user.profileId) {
+          return sendConsentPage(req, res, { kind: 'error', branding });
         }
         const consentToken = await service.issueConsentToken(requestId, userId);
         return sendConsentPage(req, res, {
           kind: 'consent',
+          branding,
           request,
+          accountLabel: user.accountLabel,
           requestId,
           consentToken,
           consentUrl: service.baseUrl + AiConnectHelper.CONSENT_SUB_PATH,
           denyUrl: service.baseUrl + AiConnectHelper.DENY_SUB_PATH,
         });
+      })
+    );
+
+    /** E-Mail und Passwort über den `AuthenticationService` von Directus, im Sitzungsmodus wie dessen eigene Anmeldung. */
+    router.post(
+      AiConnectHelper.LOGIN_SUB_PATH,
+      handlePage('login', async (req, res) => {
+        const startMs = Date.now();
+        const body = await readBody(req);
+        const requestId = String(body[AiConnectHelper.CONSENT_REQUEST_PARAM] ?? '');
+        const email = String(body['email'] ?? '').trim();
+        const otp = String(body['otp'] ?? '').trim() || undefined;
+        const { service } = createContext();
+        const branding = await readBranding(apiContext, service.publicUrl);
+        if (!(await service.getRequestInfo(requestId))) {
+          return sendConsentPage(req, res, { kind: 'expired', branding });
+        }
+        if (!AiConnectConsentPage.isPasswordLoginEnabled(env)) {
+          return showLogin(req, res, service, branding, requestId, 'invalid', email);
+        }
+        try {
+          const authenticationService = new (apiContext.services as unknown as { AuthenticationService: DirectusAuthenticationServiceConstructor }).AuthenticationService({
+            accountability: { role: null, roles: [], user: null, admin: false, app: false, ip: req.ip ?? null, userAgent: String(req.get?.('user-agent') ?? '').slice(0, 1024) || undefined },
+            schema: await apiContext.getSchema(),
+          });
+          const { accessToken } = await authenticationService.login('default', { email, password: String(body['password'] ?? ''), otp }, { session: true, otp });
+          const cookie = getSessionCookie(env);
+          res.cookie(cookie.name, accessToken, cookie.options);
+          return res.redirect(303, withSessionCheck(consentPageUrlFor(service, requestId)));
+        } catch (error) {
+          await stallUntil(startMs, env);
+          return showLogin(req, res, service, branding, requestId, readLoginError(error), email);
+        }
       })
     );
 
@@ -177,11 +312,11 @@ export default defineEndpoint({
         const { service, myDatabaseHelper } = createContext();
         const userId = req.accountability?.user;
         if (!userId) {
-          return res.redirect(303, consentPageUrlFor(service, requestId));
+          return res.redirect(303, withSessionCheck(consentPageUrlFor(service, requestId)));
         }
         const redirectUrl = await decide(service, myDatabaseHelper, requestId, userId, consentToken);
         if (!redirectUrl) {
-          return sendConsentPage(req, res, { kind: 'expired' });
+          return sendConsentPage(req, res, { kind: 'expired', branding: await readBranding(apiContext, service.publicUrl) });
         }
         res.set('Cache-Control', 'no-store');
         return res.redirect(303, redirectUrl);

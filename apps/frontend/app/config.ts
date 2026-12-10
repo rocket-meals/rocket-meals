@@ -410,7 +410,8 @@ export function getVersionPatch() {
         // 260: AI assistants use the built-in Directus MCP (address <backend>/mcp)
         // 261: screenshot of the AI assistants screen with the Directus MCP address
         // 262: AI assistants screens removed again, connecting happens only in the backend
-        return 262;
+        // 263: common: AiConnectHelper login path and CollectionNames.DIRECTUS_SETTINGS
+        return 263;
 }
 
 export function getVersionInternalForAppsettingsScreen() {

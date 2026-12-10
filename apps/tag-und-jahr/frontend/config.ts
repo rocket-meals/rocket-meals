@@ -123,7 +123,8 @@ export function getVersionPatch() {
 	// 96: common: AiConnectHelper scope rocket-meals:account
 	// 97: common: AiConnectHelper uses the built-in Directus MCP, more CollectionNames for directus tables
 	// 98: common: AiConnectHelper consent page served by the backend, MCP instruction steps for OAuth
-	return 98;
+	// 99: common: AiConnectHelper login path and CollectionNames.DIRECTUS_SETTINGS
+	return 99;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates

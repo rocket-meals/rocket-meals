@@ -33,6 +33,7 @@ export enum CollectionNames {
   DIRECTUS_FIELDS = 'directus_fields',
   DIRECTUS_POLICIES = 'directus_policies',
   DIRECTUS_ROLES = 'directus_roles',
+  DIRECTUS_SETTINGS = 'directus_settings',
   DIRECTUS_USERS = 'directus_users',
   DASHBOARDS = 'directus_dashboards',
   PANELS = 'directus_panels',

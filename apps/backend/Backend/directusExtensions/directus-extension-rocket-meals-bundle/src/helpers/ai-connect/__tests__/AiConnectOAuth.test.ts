@@ -158,7 +158,7 @@ describe('AiConnectOAuthService', () => {
     expect(consentUrl.origin + consentUrl.pathname).toBe(CONSENT_URL);
     const requestId = consentUrl.searchParams.get('request')!;
 
-    expect(await service.getRequestInfo(requestId)).toEqual({ clientName: 'Claude', redirectHost: 'claude.ai', redirectOrigin: 'https://claude.ai' });
+    expect(await service.getRequestInfo(requestId)).toEqual({ clientName: 'Claude', redirectHost: 'claude.ai', redirectOrigin: 'https://claude.ai', redirectUri: REDIRECT_URI });
 
     const redirect = new URL((await consent(service, requestId))!);
     expect(redirect.origin + redirect.pathname).toBe(REDIRECT_URI);
