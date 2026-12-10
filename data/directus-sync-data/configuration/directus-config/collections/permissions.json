@@ -525,6 +525,49 @@
   },
   {
     "fields": [
+      "id",
+      "date_created",
+      "client_name",
+      "redirect_host",
+      "scope",
+      "date_last_used"
+    ],
+    "presets": null,
+    "validation": null,
+    "permissions": {
+      "_and": [
+        {
+          "profile": {
+            "_eq": "$CURRENT_USER.profile"
+          }
+        }
+      ]
+    },
+    "action": "read",
+    "collection": "ai_connections",
+    "policy": "abe3a726-f85c-4d70-a86c-15e7092e5da2",
+    "_syncId": "2cfb60ea-ea99-433d-bb21-346988d68b87"
+  },
+  {
+    "fields": null,
+    "presets": null,
+    "validation": null,
+    "permissions": {
+      "_and": [
+        {
+          "profile": {
+            "_eq": "$CURRENT_USER.profile"
+          }
+        }
+      ]
+    },
+    "action": "delete",
+    "collection": "ai_connections",
+    "policy": "abe3a726-f85c-4d70-a86c-15e7092e5da2",
+    "_syncId": "3d64005f-1f8f-419c-ad1b-1db037632725"
+  },
+  {
+    "fields": [
       "positive",
       "content",
       "title",

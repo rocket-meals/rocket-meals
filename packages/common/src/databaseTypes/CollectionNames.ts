@@ -9,6 +9,7 @@ export function getAllCollectionNames() {
 
 export enum CollectionNames {
   ACTION_RECOMMENDATIONS = 'action_recommendations',
+  AI_CONNECTIONS = 'ai_connections',
   AUTO_TRANSLATION_SETTINGS = 'auto_translation_settings',
   APP_SETTINGS = 'app_settings',
   APP_FEEDBACKS = 'app_feedbacks',
@@ -27,8 +28,12 @@ export enum CollectionNames {
   FOODS_ATTRIBUTES = 'foods_attributes',
   MAILS = 'mails',
   MAILS_FILES = 'mails_files',
+  DIRECTUS_ACCESS = 'directus_access',
   DIRECTUS_FILES = 'directus_files',
   DIRECTUS_FIELDS = 'directus_fields',
+  DIRECTUS_POLICIES = 'directus_policies',
+  DIRECTUS_ROLES = 'directus_roles',
+  DIRECTUS_USERS = 'directus_users',
   DASHBOARDS = 'directus_dashboards',
   PANELS = 'directus_panels',
   FEATURE_WHISHES = 'feature_whishes',

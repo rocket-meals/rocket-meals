@@ -119,7 +119,11 @@ export function getVersionPatch() {
 	// 92: housing and campus cards with the food offers margins, drawer logo without frame
 	// 93: Apple age rating answers for the new questions (dating, shared location, GRAC) in repo-depkit-common
 	// 94: common: collectible events have a tenant field (database types)
-	return 94;
+	// 95: common: AiConnectHelper and ai_connections database type
+	// 96: common: AiConnectHelper scope rocket-meals:account
+	// 97: common: AiConnectHelper uses the built-in Directus MCP, more CollectionNames for directus tables
+	// 98: common: AiConnectHelper consent page served by the backend, MCP instruction steps for OAuth
+	return 98;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates

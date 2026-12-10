@@ -4,8 +4,9 @@
  * `/public/mcp-instruction`. Providers, steps, values to copy and the token flow come from
  * `McpInstructionHelper`, the texts from the shared catalogue – this page only renders them.
  *
- * "Mit meinem Account verbinden" means the Directus account signed in here: the token is saved on
- * the own `directus_users` entry, exactly like in the app.
+ * "Mit meinem Account verbinden" uses the sign in of the assistant (OAuth of the `ai-connect` endpoint):
+ * no token to copy, the backend's own consent page asks the user. A personal token from the earlier
+ * instructions can still be revoked here.
  */
 import { useApi, useStores } from '@directus/extensions-sdk';
 import MarkdownIt from 'markdown-it';
@@ -13,7 +14,7 @@ import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 // Not the package index – it would drag moment-timezone and friends into the Directus app bundle.
 import { McpAccessHelper } from 'repo-depkit-common/src/McpAccessHelper';
-import { McpInstructionHelper, type McpAccessMode, type McpHttpClient, type McpProvider, type McpProviderOption } from 'repo-depkit-common/src/McpInstructionHelper';
+import { McpInstructionHelper, type McpConnectMode, type McpHttpClient, type McpProvider, type McpProviderOption } from 'repo-depkit-common/src/McpInstructionHelper';
 import { useAppExtensionTranslate } from '../../helpers/app-extensions/useAppExtensionTranslate';
 import { RocketMealsModulePages } from '../../helpers/rocket-meals-module/RocketMealsModulePages';
 import { BackendTranslationKeys } from '../../helpers/translations/BackendTranslationKeys';
@@ -46,42 +47,32 @@ const appName = computed(() => serverStore.info?.project?.project_name || Rocket
 
 const assistantParam = route.query[McpInstructionHelper.ASSISTANT_PARAM] ?? route.query[McpInstructionHelper.LEGACY_ASSISTANT_PARAM];
 const provider = ref<McpProvider | null>(McpInstructionHelper.parseAssistantParam(assistantParam as string | string[] | undefined));
-const accessMode = ref<McpAccessMode | null>(null);
+const accessMode = ref<McpConnectMode | null>(null);
 // Like in the app: a section folds itself away once something is picked in it (a preselected
 // assistant starts folded) and can be opened again by hand. Without a pick it always stays open.
 const providerSectionCollapsed = ref(provider.value !== null);
 const accountSectionCollapsed = ref(false);
 const isProviderCollapsed = computed(() => providerSectionCollapsed.value && provider.value !== null);
 const isAccountCollapsed = computed(() => accountSectionCollapsed.value && accessMode.value !== null);
-// Only set right after it was created – Directus never shows a saved token again.
-const personalToken = ref<string | null>(null);
-const hasPersonalToken = ref<boolean | null>(null);
-// The user still knows the saved token: the steps show `<TOKEN>` where it belongs.
-const usesKnownToken = ref(false);
+// A personal token from the earlier instructions: only offered to be revoked.
+const hasLegacyToken = ref(false);
 const loadingToken = ref(false);
 const revokeDialogOpen = ref(false);
 // The fixed token is the same on every server; the server is still asked, in case it changed.
 const publicToken = ref<string>(McpAccessHelper.PUBLIC_USER_TOKEN);
 let hasEnsuredPublicUser = false;
 
-const token = computed(() =>
-  McpInstructionHelper.resolveToken({
-    accessMode: accessMode.value,
-    publicToken: publicToken.value,
-    personalToken: personalToken.value,
-    usesKnownToken: usesKnownToken.value,
-  })
-);
-const isTokenPlaceholder = computed(() => accessMode.value === 'personal' && !personalToken.value && usesKnownToken.value);
-const steps = computed(() =>
-  provider.value && token.value !== null
-    ? McpInstructionHelper.STEPS_BY_PROVIDER[provider.value].map(step => ({
-        ...step,
-        copyValue: step.copy ? McpInstructionHelper.getCopyValue(step.copy, { appName: appName.value, backendUrl, token: token.value }) : null,
-      }))
-    : []
-);
-const firstCopyStepIndex = computed(() => (provider.value ? McpInstructionHelper.getFirstCopyStepIndex(provider.value) : -1));
+const steps = computed(() => {
+  if (!provider.value || !accessMode.value) {
+    return [];
+  }
+  const context = { appName: appName.value, backendUrl, token: accessMode.value === 'public' ? publicToken.value : null };
+  return McpInstructionHelper.getStepsForConnectMode(provider.value, accessMode.value).map(step => ({
+    ...step,
+    copyValue: step.copy ? McpInstructionHelper.getCopyValue(step.copy, context) : null,
+  }));
+});
+const firstCopyStepIndex = computed(() => steps.value.findIndex(step => step.copy !== undefined));
 
 // Brand names stay as they are, only "Andere" is translated.
 function getProviderLabel(option: McpProviderOption) {
@@ -92,11 +83,11 @@ const selectedProviderLabel = computed(() => {
   const option = McpInstructionHelper.getProviderOption(provider.value);
   return option ? getProviderLabel(option) : undefined;
 });
-const accessModeLabels = computed<Record<McpAccessMode, string>>(() => ({
-  personal: translate(BackendTranslationKeys.mcp_connect_with_account),
+const accessModeLabels = computed<Record<McpConnectMode, string>>(() => ({
+  oauth: translate(BackendTranslationKeys.mcp_connect_with_account),
   public: translate(BackendTranslationKeys.mcp_continue_without_account),
 }));
-const ACCESS_MODE_ICONS: Record<McpAccessMode, string> = { personal: 'key', public: 'public' };
+const ACCESS_MODE_ICONS: Record<McpConnectMode, string> = { oauth: 'login', public: 'public' };
 
 function selectProvider(selected: McpProvider) {
   provider.value = selected;
@@ -110,23 +101,14 @@ function notifyError(key: BackendTranslationKeys, error: unknown) {
   notificationsStore.add({ title: translate(key), type: 'error' });
 }
 
-async function loadOrCreatePersonalToken() {
-  if (personalToken.value || usesKnownToken.value) {
-    return;
-  }
-  loadingToken.value = true;
+async function loadLegacyToken() {
   try {
-    const state = await McpInstructionHelper.loadOrCreatePersonalToken(mcpHttpClient);
-    hasPersonalToken.value = true;
-    if (state.kind === 'created') {
-      personalToken.value = state.token;
-    }
+    hasLegacyToken.value = await McpInstructionHelper.hasPersonalToken(mcpHttpClient);
   } catch (error) {
-    notifyError(BackendTranslationKeys.mcp_access_token_load_failed, error);
-  } finally {
-    loadingToken.value = false;
+    console.error('[rocket-meals-module] could not check for a personal MCP token', error);
   }
 }
+loadLegacyToken();
 
 async function ensurePublicUser() {
   if (hasEnsuredPublicUser) {
@@ -141,40 +123,21 @@ async function ensurePublicUser() {
   }
 }
 
-function selectAccessMode(selected: McpAccessMode) {
+function selectAccessMode(selected: McpConnectMode) {
   accessMode.value = selected;
   accountSectionCollapsed.value = true;
 }
 
 watch(accessMode, mode => {
-  if (mode === 'personal') loadOrCreatePersonalToken();
   if (mode === 'public') ensurePublicUser();
 });
-
-async function createPersonalToken() {
-  loadingToken.value = true;
-  try {
-    personalToken.value = await McpInstructionHelper.createPersonalToken(mcpHttpClient);
-    hasPersonalToken.value = true;
-    usesKnownToken.value = false;
-  } catch (error) {
-    notifyError(BackendTranslationKeys.mcp_access_token_load_failed, error);
-  } finally {
-    loadingToken.value = false;
-  }
-}
 
 async function revokePersonalToken() {
   revokeDialogOpen.value = false;
   loadingToken.value = true;
   try {
     await McpInstructionHelper.revokePersonalToken(mcpHttpClient);
-    personalToken.value = null;
-    hasPersonalToken.value = false;
-    usesKnownToken.value = false;
-    // Without a token the steps are gone – the account choice starts over.
-    accessMode.value = null;
-    accountSectionCollapsed.value = false;
+    hasLegacyToken.value = false;
     notificationsStore.add({ title: translate(BackendTranslationKeys.mcp_access_token_revoked), type: 'success' });
   } catch (error) {
     notifyError(BackendTranslationKeys.mcp_access_token_revoke_failed, error);
@@ -238,8 +201,8 @@ async function copyToClipboard(value: string) {
         <template v-if="!isAccountCollapsed">
           <p class="markdown" v-html="renderMarkdown(translate(BackendTranslationKeys.mcp_access_choice_question))" />
           <div class="choices">
-            <button class="choice" :class="{ active: accessMode === 'personal' }" @click="selectAccessMode('personal')">
-              <v-icon :name="accessMode === 'personal' ? 'radio_button_checked' : 'radio_button_unchecked'" />
+            <button class="choice" :class="{ active: accessMode === 'oauth' }" @click="selectAccessMode('oauth')">
+              <v-icon :name="accessMode === 'oauth' ? 'radio_button_checked' : 'radio_button_unchecked'" />
               {{ translate(BackendTranslationKeys.mcp_connect_with_account) }}
             </button>
             <button class="choice" :class="{ active: accessMode === 'public' }" @click="selectAccessMode('public')">
@@ -249,28 +212,11 @@ async function copyToClipboard(value: string) {
           </div>
         </template>
 
-        <template v-if="accessMode === 'personal' && !personalToken">
-          <v-progress-circular v-if="hasPersonalToken === null || (loadingToken && !hasPersonalToken)" indeterminate />
-          <template v-else-if="hasPersonalToken">
-            <p class="markdown" v-html="renderMarkdown(translate(BackendTranslationKeys.mcp_access_token_exists_hint))" />
-            <div class="choices">
-              <button class="choice" :class="{ active: usesKnownToken }" @click="usesKnownToken = true">
-                <v-icon :name="usesKnownToken ? 'radio_button_checked' : 'radio_button_unchecked'" />
-                {{ translate(BackendTranslationKeys.mcp_access_token_known_yes) }}
-              </button>
-              <button class="choice" :disabled="loadingToken" @click="createPersonalToken">
-                <v-progress-circular v-if="loadingToken" indeterminate small />
-                <v-icon v-else name="key" />
-                {{ translate(BackendTranslationKeys.mcp_access_token_known_no) }}
-              </button>
-            </div>
-          </template>
-        </template>
+        <p v-if="accessMode === 'oauth'" class="markdown" v-html="renderMarkdown(translate(BackendTranslationKeys.mcp_oauth_hint))" />
       </section>
 
       <section v-if="steps.length > 0" class="section">
         <div class="type-title">{{ translate(BackendTranslationKeys.mcp_steps_title) }}</div>
-        <p v-if="isTokenPlaceholder" class="markdown" v-html="renderMarkdown(translate(BackendTranslationKeys.mcp_access_token_placeholder_hint))" />
         <ol class="steps">
           <li v-for="(step, index) in steps" :key="step.textKey" class="step">
             <span class="step-number">{{ index + 1 }}</span>
@@ -288,16 +234,9 @@ async function copyToClipboard(value: string) {
         </ol>
       </section>
 
-      <section v-if="accessMode === 'personal' && hasPersonalToken" class="section">
+      <section v-if="hasLegacyToken" class="section">
         <div class="type-title">{{ translate(BackendTranslationKeys.mcp_access_token) }}</div>
-        <template v-if="personalToken">
-          <p class="markdown" v-html="renderMarkdown(translate(BackendTranslationKeys.mcp_access_token_personal_hint))" />
-          <button class="copy-row" @click="copyToClipboard(personalToken)">
-            <span class="copy-value">{{ personalToken }}</span>
-            <v-icon name="content_copy" />
-          </button>
-        </template>
-        <p v-else class="markdown" v-html="renderMarkdown(translate(BackendTranslationKeys.mcp_access_token_unknown_hint))" />
+        <p class="markdown" v-html="renderMarkdown(translate(BackendTranslationKeys.mcp_access_token_legacy_hint))" />
         <div>
           <v-button kind="danger" secondary :loading="loadingToken" @click="revokeDialogOpen = true">
             <v-icon name="key_off" left />

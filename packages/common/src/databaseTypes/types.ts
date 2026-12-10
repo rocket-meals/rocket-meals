@@ -17,6 +17,23 @@ export type ActionRecommendations = {
   user_updated?: string | DirectusUsers | null;
 };
 
+export type AiConnections = {
+  access_token_expires?: string | null;
+  access_token_hash?: string | null;
+  client_id?: string | null;
+  client_name?: string | null;
+  date_created?: string | null;
+  date_last_used?: string | null;
+  date_updated?: string | null;
+  id: string;
+  profile?: string | Profiles | null;
+  redirect_host?: string | null;
+  refresh_token_expires?: string | null;
+  refresh_token_hash?: string | null;
+  scope?: string | null;
+  user?: string | DirectusUsers | null;
+};
+
 export type Apartments = {
   available_from?: string | null;
   available_from_notified?: string | null;
@@ -2166,6 +2183,7 @@ export type WorkflowsRuns = {
 
 export type CustomDirectusTypes = {
   action_recommendations: ActionRecommendations[];
+  ai_connections: AiConnections[];
   apartments: Apartments[];
   app_elements: AppElements[];
   app_elements_translations: AppElementsTranslations[];

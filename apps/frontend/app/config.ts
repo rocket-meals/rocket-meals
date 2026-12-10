@@ -402,7 +402,15 @@ export function getVersionPatch() {
         // 253: food details: one collectible per tab, the feedbacks tab holds the general one
         // 254: campus cards: the management button to change the image shows its icon again
         // 255: toasts render above open modals with an opaque, redesigned look
-        return 255;
+        // 255: AI assistants: connect via own OAuth (ai-connect), consent page and settings list
+        // 256: AI assistants consent page: bullet icons aligned with the text
+        // 257: screenshots of the AI assistants feature added to docs/images
+        // 258: AI assistants may do everything the user can do (texts on consent page and settings)
+        // 259: updated screenshots of the AI assistants feature
+        // 260: AI assistants use the built-in Directus MCP (address <backend>/mcp)
+        // 261: screenshot of the AI assistants screen with the Directus MCP address
+        // 262: AI assistants screens removed again, connecting happens only in the backend
+        return 262;
 }
 
 export function getVersionInternalForAppsettingsScreen() {
