@@ -2,7 +2,8 @@ import { TranslationLanguage } from 'repo-depkit-common';
 import { AiConnectConsentPage } from '../AiConnectConsentPage';
 
 const PUBLIC_URL = 'https://test.rocket-meals.de/rocket-meals/api';
-const REQUEST = { clientName: '<script>Claude</script>', redirectHost: 'claude.ai', redirectOrigin: 'https://claude.ai' };
+const REQUEST = { clientName: '<script>Claude</script>', redirectHost: 'claude.ai', redirectOrigin: 'https://claude.ai', redirectUri: 'https://claude.ai/api/mcp/auth_callback' };
+const BRANDING = { appName: 'Test Server', logoUrl: PUBLIC_URL + '/assets/logo-1', color: '#2563eb' };
 
 describe('AiConnectConsentPage', () => {
   it('picks the first supported language by weight, else German', () => {
@@ -12,40 +13,65 @@ describe('AiConnectConsentPage', () => {
     expect(AiConnectConsentPage.resolveLanguage(undefined)).toBe(TranslationLanguage.DE);
   });
 
-  it('links only redirect based SSO providers back to the consent page', () => {
-    const env = {
-      AUTH_PROVIDERS: 'apple, google,ldap',
-      AUTH_APPLE_DRIVER: 'openid',
-      AUTH_APPLE_LABEL: 'Apple',
-      AUTH_GOOGLE_DRIVER: 'openid',
-      AUTH_LDAP_DRIVER: 'ldap',
-    };
+  it('links only redirect based SSO providers back to the consent page, with their icon', () => {
+    const env = { AUTH_PROVIDERS: 'apple, google,ldap', AUTH_APPLE_DRIVER: 'openid', AUTH_APPLE_LABEL: 'Apple', AUTH_APPLE_ICON: 'apple', AUTH_GOOGLE_DRIVER: 'openid', AUTH_LDAP_DRIVER: 'ldap' };
     const returnUrl = PUBLIC_URL + '/ai-connect/consent-page?request=abc';
-    const links = AiConnectConsentPage.buildLoginLinks(env, PUBLIC_URL + '/', returnUrl);
-    expect(links).toEqual([
-      { label: 'Apple', url: PUBLIC_URL + '/auth/login/apple?redirect=' + encodeURIComponent(returnUrl) },
-      { label: 'google', url: PUBLIC_URL + '/auth/login/google?redirect=' + encodeURIComponent(returnUrl) },
+    expect(AiConnectConsentPage.buildLoginLinks(env, PUBLIC_URL + '/', returnUrl)).toEqual([
+      { label: 'Apple', url: PUBLIC_URL + '/auth/login/apple?redirect=' + encodeURIComponent(returnUrl), icon: 'apple' },
+      { label: 'google', url: PUBLIC_URL + '/auth/login/google?redirect=' + encodeURIComponent(returnUrl), icon: null },
     ]);
     expect(AiConnectConsentPage.buildLoginLinks({}, PUBLIC_URL, returnUrl)).toEqual([]);
   });
 
-  it('escapes the client name and allows forms only to itself and the redirect origin', () => {
-    const page = AiConnectConsentPage.render({ kind: 'consent', request: REQUEST, requestId: 'req"1', consentToken: 'tok', consentUrl: PUBLIC_URL + '/ai-connect/consent', denyUrl: PUBLIC_URL + '/ai-connect/deny' }, TranslationLanguage.DE);
+  it('offers the password login unless Directus disables it', () => {
+    expect(AiConnectConsentPage.isPasswordLoginEnabled({})).toBe(true);
+    expect(AiConnectConsentPage.isPasswordLoginEnabled({ AUTH_DISABLE_DEFAULT: 'true' })).toBe(false);
+    expect(AiConnectConsentPage.isPasswordLoginEnabled({ AUTH_DISABLE_DEFAULT: true })).toBe(false);
+  });
+
+  it('names known assistants by their checked redirect host, others by their own name', () => {
+    expect(AiConnectConsentPage.resolveAssistant(REQUEST)).toEqual({ name: 'Claude', icon: 'claude' });
+    expect(AiConnectConsentPage.resolveAssistant({ ...REQUEST, redirectHost: 'chatgpt.com' })).toEqual({ name: 'ChatGPT', icon: 'openai' });
+    expect(AiConnectConsentPage.resolveAssistant({ ...REQUEST, clientName: 'Cursor', redirectHost: 'localhost' })).toEqual({ name: 'Cursor', icon: null });
+  });
+
+  it('shows assistant, project, scopes, redirect and account on the consent page, escaped', () => {
+    const page = AiConnectConsentPage.render({ kind: 'consent', branding: BRANDING, request: REQUEST, accountLabel: '<b>nils</b>', requestId: 'req"1', consentToken: 'tok', consentUrl: PUBLIC_URL + '/ai-connect/consent', denyUrl: PUBLIC_URL + '/ai-connect/deny' }, TranslationLanguage.DE);
     expect(page.status).toBe(200);
     expect(page.html).not.toContain('<script>');
-    expect(page.html).toContain('<strong>&lt;script&gt;Claude&lt;/script&gt;</strong>');
+    expect(page.html).toContain('Claude möchte auf dein Konto bei Test Server zugreifen');
+    expect(page.html).toContain('„&lt;script&gt;Claude&lt;/script&gt;“');
+    expect(page.html).toContain('<strong>Claude</strong>');
+    expect(page.html).toContain('src="' + PUBLIC_URL + '/assets/logo-1"');
+    expect(page.html).toContain('https://claude.ai/api/mcp/auth_callback');
+    expect(page.html).toContain('Angemeldet als &lt;b&gt;nils&lt;/b&gt;');
     expect(page.html).toContain('value="req&quot;1"');
     expect(page.html).toContain('name="consent_token" value="tok"');
+    expect(page.html).toContain('--project:#2563eb');
     expect(page.contentSecurityPolicy).toContain("form-action 'self' https://claude.ai;");
     expect(page.contentSecurityPolicy).toContain("frame-ancestors 'none'");
   });
 
-  it('renders login, expired and error states, right to left for Arabic', () => {
-    const login = AiConnectConsentPage.render({ kind: 'login', request: REQUEST, loginLinks: [{ label: 'Apple', url: 'https://x/auth?a=1&b=2' }] }, TranslationLanguage.EN);
+  it('renders the login with password form, SSO links and errors', () => {
+    const state = { kind: 'login' as const, branding: { ...BRANDING, color: 'red;}' }, request: REQUEST, requestId: 'abc', loginUrl: PUBLIC_URL + '/ai-connect/login', loginLinks: [{ label: 'Apple', url: 'https://x/auth?a=1&b=2', icon: 'apple' }], error: null, email: '' };
+    const login = AiConnectConsentPage.render(state, TranslationLanguage.EN);
+    expect(login.status).toBe(200);
+    expect(login.html).toContain('Sign in to Test Server');
+    expect(login.html).toContain('name="password"');
     expect(login.html).toContain('href="https://x/auth?a=1&amp;b=2"');
-    expect(login.html).toContain('Continue with Apple');
-    expect(AiConnectConsentPage.render({ kind: 'expired' }, TranslationLanguage.DE).status).toBe(410);
-    const error = AiConnectConsentPage.render({ kind: 'error' }, TranslationLanguage.AR);
+    expect(login.html).toContain('Sign in with Apple');
+    expect(login.html).not.toContain('--project:red');
+    const failed = AiConnectConsentPage.render({ ...state, error: 'invalid', email: 'a"b@example.com' }, TranslationLanguage.DE);
+    expect(failed.status).toBe(401);
+    expect(failed.html).toContain('E-Mail oder Passwort ist falsch.');
+    expect(failed.html).toContain('value="a&quot;b@example.com"');
+    expect(AiConnectConsentPage.render({ ...state, error: 'otp' }, TranslationLanguage.DE).html).toContain('name="otp"');
+    expect(AiConnectConsentPage.render({ ...state, loginUrl: null }, TranslationLanguage.DE).html).not.toContain('name="password"');
+  });
+
+  it('renders expired and error states, right to left for Arabic', () => {
+    expect(AiConnectConsentPage.render({ kind: 'expired', branding: BRANDING }, TranslationLanguage.DE).status).toBe(410);
+    const error = AiConnectConsentPage.render({ kind: 'error', branding: BRANDING }, TranslationLanguage.AR);
     expect(error.status).toBe(500);
     expect(error.html).toContain('dir="rtl"');
   });

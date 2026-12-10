@@ -32,6 +32,8 @@ export class AiConnectHelper {
   static readonly REVOKE_SUB_PATH = '/revoke';
   static readonly CONSENT_SUB_PATH = '/consent';
   static readonly DENY_SUB_PATH = '/deny';
+  /** Anmeldung mit E-Mail und Passwort auf der Zustimmungsseite (Formular, setzt das Sitzungs-Cookie von Directus). */
+  static readonly LOGIN_SUB_PATH = '/login';
   /** Zustimmungsseite, die das Backend selbst ausliefert (mit Anmeldung per SSO über Directus). */
   static readonly CONSENT_PAGE_SUB_PATH = '/consent-page';
 

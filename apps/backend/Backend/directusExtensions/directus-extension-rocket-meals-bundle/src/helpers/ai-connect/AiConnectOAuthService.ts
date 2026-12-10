@@ -65,6 +65,8 @@ export type AiConnectRequestInfo = {
   redirectHost: string;
   /** Origin der Rücksprungadresse, für `form-action` der Seite. */
   redirectOrigin: string;
+  /** Die ganze Rücksprungadresse, die Seite zeigt sie an. */
+  redirectUri: string;
 };
 
 export type AiConnectUser = {
@@ -160,7 +162,7 @@ export class AiConnectOAuthService {
     if (!request) {
       return null;
     }
-    return { clientName: request.clientName, redirectHost: AiConnectOAuthHelper.getRedirectHost(request.redirectUri), redirectOrigin: new URL(request.redirectUri).origin };
+    return { clientName: request.clientName, redirectHost: AiConnectOAuthHelper.getRedirectHost(request.redirectUri), redirectOrigin: new URL(request.redirectUri).origin, redirectUri: request.redirectUri };
   }
 
   /**
