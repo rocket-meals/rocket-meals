@@ -84,7 +84,10 @@ jobs:
 
       - name: "⚙️ Enable Corepack for Yarn v2"
         if: steps.release-check.outputs.submit == 'true'
-        run: corepack enable
+        run: |
+          corepack enable
+          # Yarn selbst über npmjs laden statt über repo.yarnpkg.com, das zeitweise mit HTTP 409 antwortet
+          echo "COREPACK_NPM_REGISTRY=https://registry.npmjs.org" >> "$GITHUB_ENV"
 
       - name: "📦 Install dependencies"
         if: steps.release-check.outputs.submit == 'true'
