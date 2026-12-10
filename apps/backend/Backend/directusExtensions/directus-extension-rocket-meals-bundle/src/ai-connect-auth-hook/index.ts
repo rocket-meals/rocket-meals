@@ -58,7 +58,7 @@ export default defineHook(({ filter, init }, apiContext: ApiContext) => {
         return next();
       }
       const { service } = AiConnectServiceFactory.create(apiContext, store);
-      res.set('WWW-Authenticate', AiConnectOAuthHelper.buildWwwAuthenticateHeader(service.baseUrl, req[INVALID_TOKEN_FLAG] ? 'invalid_token' : undefined));
+      res.set('WWW-Authenticate', AiConnectOAuthHelper.buildWwwAuthenticateHeader(service.baseUrl, req[INVALID_TOKEN_FLAG] ? 'invalid_token' : undefined, AiConnectHelper.normalizeTenant(req.query?.[AiConnectHelper.TENANT_PARAM])));
       return res.status(401).json({ errors: [{ message: 'Connect your Rocket Meals account first.', extensions: { code: 'INVALID_CREDENTIALS' } }] });
     });
   });

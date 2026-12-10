@@ -85,6 +85,7 @@ describe('McpInstructionHelper', () => {
     const context = { appName: 'Rocket Meals', backendUrl: 'https://example.com/api', token: 'abc' };
     expect(McpInstructionHelper.getCopyValue('appName', context)).toBe('Rocket Meals');
     expect(McpInstructionHelper.getCopyValue('serverUrl', context)).toBe('https://example.com/api/mcp');
+    expect(McpInstructionHelper.getCopyValue('serverUrl', { ...context, tenant: 'darmstadt' })).toBe('https://example.com/api/mcp?tenant=darmstadt');
     expect(McpInstructionHelper.getCopyValue('authorizationHeader', context)).toBe('Bearer abc');
     expect(McpInstructionHelper.getCopyValue('serverUrlWithToken', context)).toBe('https://example.com/api/mcp?access_token=abc');
     expect(McpInstructionHelper.getCopyValue('authorizationHeader', { ...context, token: null })).toBeNull();

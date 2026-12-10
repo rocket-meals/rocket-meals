@@ -15,6 +15,7 @@
  * `fetch` mit dem Token des Nutzers, das Directus-Modul den angemeldeten `useApi()`-Client.
  */
 
+import { AiConnectHelper } from './AiConnectHelper';
 import { McpAccessHelper } from './McpAccessHelper';
 import { McpInstructionTranslationKeys } from './translations/McpInstructionTranslationKeys';
 
@@ -50,6 +51,8 @@ export type McpCopyValueContext = {
   /** Adresse des Backends, z. B. `https://host/rocket-meals/api`. */
   backendUrl: string;
   token: string | null;
+  /** Tenant für die Anmeldung per OAuth: `?tenant=` an der Server-Adresse, ändert nur Name und Logo der Zustimmungsseite. */
+  tenant?: string | null;
 };
 
 /**
@@ -145,7 +148,7 @@ export class McpInstructionHelper {
       case 'appName':
         return context.appName;
       case 'serverUrl':
-        return McpAccessHelper.buildServerUrl(context.backendUrl);
+        return context.tenant ? AiConnectHelper.buildMcpServerUrl(context.backendUrl, context.tenant) : McpAccessHelper.buildServerUrl(context.backendUrl);
       case 'authorizationHeader':
         return context.token ? McpAccessHelper.buildAuthorizationHeaderValue(context.token) : null;
       case 'serverUrlWithToken':

@@ -33,6 +33,8 @@ export type AiConnectAuthorizationRequest = {
   codeChallenge: string;
   state: string | null;
   scope: string;
+  /** Tenant aus der MCP-Adresse (`resource`), nur für die Optik der Zustimmungsseite. */
+  tenant: string | null;
 };
 
 export type ParsedToken = {
@@ -153,7 +155,8 @@ export class AiConnectOAuthHelper {
     if (!codeChallenge || read('code_challenge_method') !== 'S256') {
       return { error: 'invalid_request', description: 'PKCE with code_challenge_method=S256 is required.', redirectUri, state };
     }
-    return { request: { clientId, clientName: client.clientName, redirectUri, codeChallenge, state, scope: AiConnectHelper.SCOPE_ACCOUNT } };
+    const tenant = AiConnectHelper.parseTenantFromUrl(query['resource']) ?? AiConnectHelper.normalizeTenant(query[AiConnectHelper.TENANT_PARAM]);
+    return { request: { clientId, clientName: client.clientName, redirectUri, codeChallenge, state, scope: AiConnectHelper.SCOPE_ACCOUNT, tenant } };
   }
 
   static verifyPkce(codeVerifier: unknown, codeChallenge: string): boolean {
@@ -245,8 +248,10 @@ export class AiConnectOAuthHelper {
     };
   }
 
-  static buildWwwAuthenticateHeader(baseUrl: string, error?: string): string {
-    const parts = ['resource_metadata="' + baseUrl + '/.well-known/oauth-protected-resource"', 'scope="' + AiConnectHelper.SCOPE_ACCOUNT + '"'];
+  static buildWwwAuthenticateHeader(baseUrl: string, error?: string, tenant?: string | null): string {
+    const alias = AiConnectHelper.normalizeTenant(tenant);
+    const tenantQuery = alias ? '?' + AiConnectHelper.TENANT_PARAM + '=' + encodeURIComponent(alias) : '';
+    const parts = ['resource_metadata="' + baseUrl + '/.well-known/oauth-protected-resource' + tenantQuery + '"', 'scope="' + AiConnectHelper.SCOPE_ACCOUNT + '"'];
     if (error) {
       parts.push('error="' + error + '"');
     }
