@@ -401,7 +401,8 @@ export function getVersionPatch() {
         // 252: food details: collectible at the end no longer cut off (wrapper had height 100%)
         // 253: food details: one collectible per tab, the feedbacks tab holds the general one
         // 254: campus cards: the management button to change the image shows its icon again
-        return 254;
+        // 255: toasts render above open modals with an opaque, redesigned look
+        return 255;
 }
 
 export function getVersionInternalForAppsettingsScreen() {

@@ -2,6 +2,7 @@ import type React from 'react';
 import PushNotificationOptInPlaybook from './PushNotificationOptInPlaybook';
 import FoodFeedbackCommentTimelinePlaybook from './FoodFeedbackCommentTimelinePlaybook';
 import FoodFeedbackResponsesPlaybook from './FoodFeedbackResponsesPlaybook';
+import ToastDesignsPlaybook from './ToastDesignsPlaybook';
 
 /**
  * Playbook pages of the app itself, next to the common-ui components of the registry. They use app
@@ -24,6 +25,11 @@ export const appPlaybookEntries: readonly AppPlaybookEntry[] = [
 		name: 'FoodFeedbackResponses',
 		description: 'Own food feedback cards with and without a reaction of the canteen, and the push status row of the settings.',
 		component: FoodFeedbackResponsesPlaybook,
+	},
+	{
+		name: 'ToastDesigns',
+		description: 'The toast in every design and type, light and dark, and a real toast above an open modal.',
+		component: ToastDesignsPlaybook,
 	},
 ];
 
