@@ -1,45 +1,45 @@
 {
   "report_version": "^0.1.103",
-  "report_timestamp": "2026-12-10T21:34:25.821Z",
+  "report_timestamp": "2026-12-10T22:03:49.518Z",
   "target_language": "typescript",
   "report_summary": {
     "additional": {
       "invertedIndexSoftwareProjectStatistics": {
         "invertedFieldToClasses": {
-          "median": 1.5,
-          "maximum": 143,
-          "average": 1.5039331366764994,
-          "amountSavedValuesForKeys": 6118,
+          "median": 1,
+          "maximum": 145,
+          "average": 1.5059538274605104,
+          "amountSavedValuesForKeys": 6197,
           "amountKeys": 32
         },
         "invertedParameterToMethods": {
           "median": 1,
-          "maximum": 83,
-          "average": 2.243956043956044,
-          "amountSavedValuesForKeys": 3063,
-          "amountKeys": 27
+          "maximum": 89,
+          "average": 2.2598144182726623,
+          "amountSavedValuesForKeys": 3166,
+          "amountKeys": 28
         },
         "invertedParameterToClasses": {
           "median": 1,
-          "maximum": 143,
-          "average": 1.5162329615861214,
-          "amountSavedValuesForKeys": 6118,
-          "amountKeys": 32
+          "maximum": 145,
+          "average": 1.5185003675569713,
+          "amountSavedValuesForKeys": 6197,
+          "amountKeys": 33
         }
       },
       "timer_information": {
-        "ast_generation_time_ms": 3217,
-        "detection_time_ms": 85,
+        "ast_generation_time_ms": 5639,
+        "detection_time_ms": 151,
         "machine_information": {
           "os": "Linux",
           "os_release": "7.0.0-1024-azure",
           "os_platform": "linux",
           "os_arch": "x64",
-          "os_uptime": 90.83,
-          "os_memory_free": 14562095104,
-          "os_memory_total": 16759394304,
+          "os_uptime": 348.98,
+          "os_memory_free": 14671159296,
+          "os_memory_total": 16759398400,
           "os_cpu_cores": 4,
-          "os_cpu_model": "AMD EPYC 9V45 96-Core Processor",
+          "os_cpu_model": "AMD EPYC 7763 64-Core Processor",
           "os_cpu_speed": 0
         }
       }
@@ -55,18 +55,18 @@
   "project_info": {
     "project_url": "https://github.com/rocket-meals/rocket-meals",
     "project_name": "rocket-meals",
-    "project_version": "e1b15ae3f2bf42c21806f0676a9918e35820eb69",
-    "project_commit_hash": "e1b15ae3f2bf42c21806f0676a9918e35820eb69",
+    "project_version": "075662bb4820212efdc3cb286ffe17108c027efb",
+    "project_commit_hash": "075662bb4820212efdc3cb286ffe17108c027efb",
     "project_tag": null,
-    "project_commit_date": "1796938365",
+    "project_commit_date": "1796940061",
     "additional": {
       "relative_path_to_source_folder_in_project": ""
     },
-    "number_of_files": 860,
-    "number_of_classes_or_interfaces": 1995,
-    "number_of_methods": 2578,
-    "number_of_data_fields": 6118,
-    "number_of_method_parameters": 3063
+    "number_of_files": 868,
+    "number_of_classes_or_interfaces": 2023,
+    "number_of_methods": 2642,
+    "number_of_data_fields": 6197,
+    "number_of_method_parameters": 3166
   },
   "detector": {
     "name": "data-clumps-doctor",
