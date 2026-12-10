@@ -158,7 +158,7 @@ describe('AiConnectOAuthService', () => {
     expect(consentUrl.origin + consentUrl.pathname).toBe(CONSENT_URL);
     const requestId = consentUrl.searchParams.get('request')!;
 
-    expect(await service.getRequestInfo(requestId)).toEqual({ clientName: 'Claude', redirectHost: 'claude.ai', redirectOrigin: 'https://claude.ai', redirectUri: REDIRECT_URI });
+    expect(await service.getRequestInfo(requestId)).toEqual({ clientName: 'Claude', redirectHost: 'claude.ai', redirectOrigin: 'https://claude.ai', redirectUri: REDIRECT_URI, tenant: null });
 
     const redirect = new URL((await consent(service, requestId))!);
     expect(redirect.origin + redirect.pathname).toBe(REDIRECT_URI);
@@ -209,6 +209,18 @@ describe('AiConnectOAuthService', () => {
 
     const unknownClient = await service.authorize(authorizeQuery('rmc_unknown'));
     expect(unknownClient).toMatchObject({ kind: 'error', error: 'invalid_client' });
+  });
+
+  it('remembers the tenant of the MCP address for the consent page', async () => {
+    const { service } = createService();
+    const clientId = register(service);
+    const fromResource = (await service.authorize(authorizeQuery(clientId, { resource: PUBLIC_URL + '/mcp?tenant=darmstadt' }))) as { url: string };
+    expect((await service.getRequestInfo(new URL(fromResource.url).searchParams.get('request')!))?.tenant).toBe('darmstadt');
+    const fromParam = (await service.authorize(authorizeQuery(clientId, { tenant: 'swosy' }))) as { url: string };
+    expect((await service.getRequestInfo(new URL(fromParam.url).searchParams.get('request')!))?.tenant).toBe('swosy');
+    const invalid = (await service.authorize(authorizeQuery(clientId, { tenant: '<x>' }))) as { url: string };
+    expect((await service.getRequestInfo(new URL(invalid.url).searchParams.get('request')!))?.tenant).toBeNull();
+    expect(AiConnectOAuthHelper.buildWwwAuthenticateHeader(PUBLIC_URL + '/ai-connect', undefined, 'darmstadt')).toContain('/.well-known/oauth-protected-resource?tenant=darmstadt"');
   });
 
   it('sends access_denied back when the user denies', async () => {

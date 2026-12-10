@@ -14,6 +14,7 @@ import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 // Not the package index – it would drag moment-timezone and friends into the Directus app bundle.
 import { McpAccessHelper } from 'repo-depkit-common/src/McpAccessHelper';
+import { CollectionNames } from 'repo-depkit-common/src/databaseTypes/CollectionNames';
 import { McpInstructionHelper, type McpConnectMode, type McpHttpClient, type McpProvider, type McpProviderOption } from 'repo-depkit-common/src/McpInstructionHelper';
 import { useAppExtensionTranslate } from '../../helpers/app-extensions/useAppExtensionTranslate';
 import { RocketMealsModulePages } from '../../helpers/rocket-meals-module/RocketMealsModulePages';
@@ -54,6 +55,9 @@ const providerSectionCollapsed = ref(provider.value !== null);
 const accountSectionCollapsed = ref(false);
 const isProviderCollapsed = computed(() => providerSectionCollapsed.value && provider.value !== null);
 const isAccountCollapsed = computed(() => accountSectionCollapsed.value && accessMode.value !== null);
+// Tenants of this server: with OAuth the address can carry `?tenant=`, which only changes the look of the consent page.
+const tenants = ref<{ alias: string; name: string | null }[]>([]);
+const selectedTenant = ref<string | null>(null);
 // A personal token from the earlier instructions: only offered to be revoked.
 const hasLegacyToken = ref(false);
 const loadingToken = ref(false);
@@ -66,7 +70,9 @@ const steps = computed(() => {
   if (!provider.value || !accessMode.value) {
     return [];
   }
-  const context = { appName: appName.value, backendUrl, token: accessMode.value === 'public' ? publicToken.value : null };
+  const isOauth = accessMode.value === 'oauth';
+  const tenantName = tenants.value.find(tenant => tenant.alias === selectedTenant.value)?.name;
+  const context = { appName: (isOauth && tenantName) || appName.value, backendUrl, token: isOauth ? null : publicToken.value, tenant: isOauth ? selectedTenant.value : null };
   return McpInstructionHelper.getStepsForConnectMode(provider.value, accessMode.value).map(step => ({
     ...step,
     copyValue: step.copy ? McpInstructionHelper.getCopyValue(step.copy, context) : null,
@@ -109,6 +115,17 @@ async function loadLegacyToken() {
   }
 }
 loadLegacyToken();
+
+async function loadTenants() {
+  try {
+    const response = await api.get(`/items/${CollectionNames.TENANTS}`, { params: { fields: ['alias', 'name'], limit: -1, sort: ['name'] } });
+    tenants.value = ((response.data?.data ?? []) as { alias?: string | null; name?: string | null }[]).filter(tenant => !!tenant.alias).map(tenant => ({ alias: tenant.alias as string, name: tenant.name ?? null }));
+  } catch (error) {
+    // Servers without the tenants collection simply show no choice.
+    console.error('[rocket-meals-module] could not load the tenants', error);
+  }
+}
+loadTenants();
 
 async function ensurePublicUser() {
   if (hasEnsuredPublicUser) {
@@ -213,6 +230,19 @@ async function copyToClipboard(value: string) {
         </template>
 
         <p v-if="accessMode === 'oauth'" class="markdown" v-html="renderMarkdown(translate(BackendTranslationKeys.mcp_oauth_hint))" />
+        <template v-if="accessMode === 'oauth' && tenants.length > 0">
+          <p class="markdown" v-html="renderMarkdown(translate(BackendTranslationKeys.mcp_tenant_choice))" />
+          <div class="choices">
+            <button class="choice" :class="{ active: selectedTenant === null }" @click="selectedTenant = null">
+              <v-icon :name="selectedTenant === null ? 'radio_button_checked' : 'radio_button_unchecked'" />
+              {{ translate(BackendTranslationKeys.mcp_tenant_server) }}
+            </button>
+            <button v-for="tenant in tenants" :key="tenant.alias" class="choice" :class="{ active: selectedTenant === tenant.alias }" @click="selectedTenant = tenant.alias">
+              <v-icon :name="selectedTenant === tenant.alias ? 'radio_button_checked' : 'radio_button_unchecked'" />
+              {{ tenant.name || tenant.alias }}
+            </button>
+          </div>
+        </template>
       </section>
 
       <section v-if="steps.length > 0" class="section">

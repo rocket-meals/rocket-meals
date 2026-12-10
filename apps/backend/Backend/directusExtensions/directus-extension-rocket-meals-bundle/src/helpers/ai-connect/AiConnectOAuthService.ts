@@ -67,6 +67,8 @@ export type AiConnectRequestInfo = {
   redirectOrigin: string;
   /** Die ganze Rücksprungadresse, die Seite zeigt sie an. */
   redirectUri: string;
+  /** Tenant aus der MCP-Adresse, für Name, Logo und Farbe. */
+  tenant: string | null;
 };
 
 export type AiConnectUser = {
@@ -162,7 +164,7 @@ export class AiConnectOAuthService {
     if (!request) {
       return null;
     }
-    return { clientName: request.clientName, redirectHost: AiConnectOAuthHelper.getRedirectHost(request.redirectUri), redirectOrigin: new URL(request.redirectUri).origin, redirectUri: request.redirectUri };
+    return { clientName: request.clientName, redirectHost: AiConnectOAuthHelper.getRedirectHost(request.redirectUri), redirectOrigin: new URL(request.redirectUri).origin, redirectUri: request.redirectUri, tenant: request.tenant ?? null };
   }
 
   /**

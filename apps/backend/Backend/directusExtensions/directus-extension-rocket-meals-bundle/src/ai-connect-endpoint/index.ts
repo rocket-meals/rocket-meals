@@ -6,7 +6,7 @@
  * `ai-connect-auth-hook` an. Ablauf und Gründe stehen in `packages/common/src/AiConnectHelper.ts`.
  *
  * Routen (alle unter `/ai-connect`):
- * - `GET  /.well-known/oauth-protected-resource`   Metadaten zu `<PUBLIC_URL>/mcp` (RFC 9728)
+ * - `GET  /.well-known/oauth-protected-resource`   Metadaten zu `<PUBLIC_URL>/mcp` (RFC 9728), mit `?tenant=` zu `<PUBLIC_URL>/mcp?tenant=…`
  * - `GET  /.well-known/oauth-authorization-server` Metadaten des OAuth-Servers (RFC 8414), auch als `openid-configuration`
  * - `POST /register`   Dynamische Registrierung (RFC 7591), zustandslos
  * - `GET  /authorize`  Startet die Anmeldung, leitet zur Zustimmungsseite
@@ -112,20 +112,52 @@ async function readProfileOfUser(myDatabaseHelper: MyDatabaseHelper, userId: str
   return (await readUser(myDatabaseHelper, userId)).profileId;
 }
 
-/** Name, Logo und Farbe aus den Directus-Einstellungen, wie auf der Anmeldeseite von Directus. Das Logo ist dort ohne Anmeldung abrufbar. */
-async function readBranding(apiContext: ApiContext, publicUrl: string): Promise<AiConnectBranding> {
+type ProjectBrandingFields = { project_name?: string | null; project_logo?: unknown; project_color?: string | null };
+
+/**
+ * Name, Logo und Farbe wie in der App: zuerst die App-Einstellungen des Tenants (`?tenant=` der MCP-Adresse),
+ * dann die des Servers, zuletzt die Directus-Einstellungen. Logos sind ohne Anmeldung abrufbar, die App lädt sie
+ * schon vor dem Login.
+ */
+async function readBranding(apiContext: ApiContext, publicUrl: string, tenant: string | null = null): Promise<AiConnectBranding> {
+  const fields = ['project_name', 'project_logo', 'project_color'];
+  const sources: ProjectBrandingFields[] = [];
+  const myDatabaseHelper = new MyDatabaseHelper(apiContext);
   try {
-    const settings = await apiContext.database(CollectionNames.DIRECTUS_SETTINGS).select('project_name', 'project_logo', 'project_color').first();
-    const logo = RelationHelper.getId(settings?.project_logo);
-    return {
-      appName: settings?.project_name || 'Rocket Meals',
-      logoUrl: logo ? publicUrl + '/assets/' + encodeURIComponent(String(logo)) : null,
-      color: settings?.project_color ?? null,
-    };
+    if (tenant) {
+      const rows = await myDatabaseHelper.getAppSettingsHelper().getTenantAppSettings({ fields: [...fields, 'tenant.name'], filter: { tenant: { alias: { _eq: tenant } } } });
+      const row = rows[0] as (ProjectBrandingFields & { tenant?: { name?: string | null } | string | null }) | undefined;
+      if (row) {
+        const tenantName = typeof row.tenant === 'object' ? row.tenant?.name : null;
+        sources.push({ ...row, project_name: row.project_name || tenantName || null });
+      }
+    }
+    const serverRow = await myDatabaseHelper.getAppSettingsHelper().getAppSettings();
+    if (serverRow) {
+      sources.push(serverRow as ProjectBrandingFields);
+    }
+  } catch (error) {
+    console.error(ENDPOINT_NAME + ': could not read the app settings', error);
+  }
+  try {
+    const settings = await apiContext
+      .database(CollectionNames.DIRECTUS_SETTINGS)
+      .select(...fields)
+      .first();
+    if (settings) {
+      sources.push(settings as ProjectBrandingFields);
+    }
   } catch (error) {
     console.error(ENDPOINT_NAME + ': could not read the project settings', error);
-    return { appName: 'Rocket Meals', logoUrl: null, color: null };
   }
+  const name = sources.map(source => source.project_name).find(value => !!value);
+  const logo = sources.map(source => RelationHelper.getId(source.project_logo as string | { id: string } | null | undefined)).find(value => !!value);
+  const color = sources.map(source => source.project_color).find(value => !!value);
+  return {
+    appName: name || 'Rocket Meals',
+    logoUrl: logo ? publicUrl + '/assets/' + encodeURIComponent(String(logo)) : null,
+    color: color ?? null,
+  };
 }
 
 /** `1d`, `15m`, `7200` (Millisekunden) wie `SESSION_COOKIE_TTL` von Directus. */
@@ -182,10 +214,12 @@ export default defineEndpoint({
       }
     };
 
-    const sendProtectedResourceMetadata = (_req: any, res: any) => {
+    /** Mit `?tenant=` nennt die Ressource dieselbe Adresse, die der Nutzer eingetragen hat (`<Backend>/mcp?tenant=…`). */
+    const sendProtectedResourceMetadata = (req: any, res: any) => {
       const { service } = createContext();
       res.set('Access-Control-Allow-Origin', '*');
-      return res.json(AiConnectOAuthHelper.buildProtectedResourceMetadata(service.baseUrl, AiConnectHelper.buildMcpServerUrl(service.publicUrl), 'Rocket Meals'));
+      const tenant = AiConnectHelper.normalizeTenant(req.query?.[AiConnectHelper.TENANT_PARAM]);
+      return res.json(AiConnectOAuthHelper.buildProtectedResourceMetadata(service.baseUrl, AiConnectHelper.buildMcpServerUrl(service.publicUrl, tenant), 'Rocket Meals'));
     };
     const sendAuthorizationServerMetadata = (_req: any, res: any) => {
       const { service } = createContext();
@@ -240,11 +274,11 @@ export default defineEndpoint({
       handlePage('consent-page', async (req, res) => {
         const requestId = String(req.query?.[AiConnectHelper.CONSENT_REQUEST_PARAM] ?? '');
         const { service, myDatabaseHelper } = createContext();
-        const branding = await readBranding(apiContext, service.publicUrl);
         const request = await service.getRequestInfo(requestId);
         if (!request) {
-          return sendConsentPage(req, res, { kind: 'expired', branding });
+          return sendConsentPage(req, res, { kind: 'expired', branding: await readBranding(apiContext, service.publicUrl) });
         }
+        const branding = await readBranding(apiContext, service.publicUrl, request.tenant);
         const userId = req.accountability?.user;
         if (!userId) {
           if (!req.query?.[SESSION_CHECK_PARAM]) {
@@ -280,10 +314,11 @@ export default defineEndpoint({
         const email = String(body['email'] ?? '').trim();
         const otp = String(body['otp'] ?? '').trim() || undefined;
         const { service } = createContext();
-        const branding = await readBranding(apiContext, service.publicUrl);
-        if (!(await service.getRequestInfo(requestId))) {
-          return sendConsentPage(req, res, { kind: 'expired', branding });
+        const request = await service.getRequestInfo(requestId);
+        if (!request) {
+          return sendConsentPage(req, res, { kind: 'expired', branding: await readBranding(apiContext, service.publicUrl) });
         }
+        const branding = await readBranding(apiContext, service.publicUrl, request.tenant);
         if (!AiConnectConsentPage.isPasswordLoginEnabled(env)) {
           return showLogin(req, res, service, branding, requestId, 'invalid', email);
         }

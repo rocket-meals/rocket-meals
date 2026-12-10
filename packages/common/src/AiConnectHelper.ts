@@ -52,6 +52,12 @@ export class AiConnectHelper {
   /** Präfix der Client-Ids aus der dynamischen Registrierung. */
   static readonly CLIENT_ID_PREFIX = 'rmc_';
 
+  /**
+   * Query-Parameter der MCP-Adresse für einen Tenant: `<Backend>/mcp?tenant=darmstadt`. Er ändert nur die
+   * Optik der Anmeldung (Name, Logo, Farbe des Tenants), Konto und Rechte bleiben die des Servers.
+   */
+  static readonly TENANT_PARAM = 'tenant';
+
   /** Scope, den Tokens tragen: alles, was der Nutzer selbst darf (mit den Rechten seiner Rolle). */
   static readonly SCOPE_ACCOUNT = 'rocket-meals:account';
 
@@ -71,9 +77,29 @@ export class AiConnectHelper {
     return AiConnectHelper.normalizeBackendUrl(backendUrl) + '/' + AiConnectHelper.ENDPOINT_ID;
   }
 
-  /** Die Adresse, die der Nutzer im KI-Assistenten einträgt: der MCP-Server von Directus. */
-  static buildMcpServerUrl(backendUrl: string): string {
-    return AiConnectHelper.normalizeBackendUrl(backendUrl) + AiConnectHelper.DIRECTUS_MCP_PATH;
+  /** Die Adresse, die der Nutzer im KI-Assistenten einträgt: der MCP-Server von Directus, optional mit Tenant. */
+  static buildMcpServerUrl(backendUrl: string, tenant?: string | null): string {
+    const url = AiConnectHelper.normalizeBackendUrl(backendUrl) + AiConnectHelper.DIRECTUS_MCP_PATH;
+    const alias = AiConnectHelper.normalizeTenant(tenant);
+    return alias ? url + '?' + AiConnectHelper.TENANT_PARAM + '=' + encodeURIComponent(alias) : url;
+  }
+
+  /** Ein Tenant-Alias aus einer Adresse oder Eingabe: nur Buchstaben, Ziffern, `-` und `_`, sonst `null`. */
+  static normalizeTenant(tenant: unknown): string | null {
+    const value = typeof tenant === 'string' ? tenant.trim() : '';
+    return /^[A-Za-z0-9_-]{1,64}$/.test(value) ? value : null;
+  }
+
+  /** Der Tenant aus einer MCP-Adresse (`resource` der OAuth-Anfrage), sonst `null`. */
+  static parseTenantFromUrl(url: unknown): string | null {
+    if (typeof url !== 'string') {
+      return null;
+    }
+    try {
+      return AiConnectHelper.normalizeTenant(new URL(url).searchParams.get(AiConnectHelper.TENANT_PARAM));
+    } catch {
+      return null;
+    }
   }
 
   /** Hängt die Anfrage-Id an die Adresse der Zustimmungsseite. */

@@ -2,7 +2,7 @@ import { TranslationLanguage } from 'repo-depkit-common';
 import { AiConnectConsentPage } from '../AiConnectConsentPage';
 
 const PUBLIC_URL = 'https://test.rocket-meals.de/rocket-meals/api';
-const REQUEST = { clientName: '<script>Claude</script>', redirectHost: 'claude.ai', redirectOrigin: 'https://claude.ai', redirectUri: 'https://claude.ai/api/mcp/auth_callback' };
+const REQUEST = { clientName: '<script>Claude</script>', redirectHost: 'claude.ai', redirectOrigin: 'https://claude.ai', redirectUri: 'https://claude.ai/api/mcp/auth_callback', tenant: null };
 const BRANDING = { appName: 'Test Server', logoUrl: PUBLIC_URL + '/assets/logo-1', color: '#2563eb' };
 
 describe('AiConnectConsentPage', () => {

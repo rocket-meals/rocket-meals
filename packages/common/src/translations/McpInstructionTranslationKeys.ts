@@ -58,6 +58,8 @@ export const McpInstructionTranslationKeys = {
 	mcp_oauth_other_step_login: 'mcp_oauth_other_step_login',
 	mcp_oauth_step_consent: 'mcp_oauth_step_consent',
 	mcp_access_token_legacy_hint: 'mcp_access_token_legacy_hint',
+	mcp_tenant_choice: 'mcp_tenant_choice',
+	mcp_tenant_server: 'mcp_tenant_server',
 } as const;
 
 export type McpInstructionTranslationKeys = (typeof McpInstructionTranslationKeys)[keyof typeof McpInstructionTranslationKeys];

@@ -7,6 +7,16 @@ describe('AiConnectHelper', () => {
     expect(AiConnectHelper.buildBaseUrl('https://example.com')).toBe('https://example.com/ai-connect');
   });
 
+  it('adds and reads the tenant of the MCP server url', () => {
+    expect(AiConnectHelper.buildMcpServerUrl('https://example.com/api/', 'darmstadt')).toBe('https://example.com/api/mcp?tenant=darmstadt');
+    expect(AiConnectHelper.buildMcpServerUrl('https://example.com/api', ' ')).toBe('https://example.com/api/mcp');
+    expect(AiConnectHelper.buildMcpServerUrl('https://example.com/api', '../x')).toBe('https://example.com/api/mcp');
+    expect(AiConnectHelper.parseTenantFromUrl('https://example.com/api/mcp?tenant=darmstadt')).toBe('darmstadt');
+    expect(AiConnectHelper.parseTenantFromUrl('https://example.com/api/mcp')).toBeNull();
+    expect(AiConnectHelper.parseTenantFromUrl('not a url')).toBeNull();
+    expect(AiConnectHelper.parseTenantFromUrl(undefined)).toBeNull();
+  });
+
   it('appends the request id to the consent page url', () => {
     expect(AiConnectHelper.buildConsentPageUrl('https://example.com/ai-connect/consent-page', 'r 1')).toBe('https://example.com/ai-connect/consent-page?request=r%201');
     expect(AiConnectHelper.buildConsentPageUrl('https://example.com/x?lang=de', 'r1')).toBe('https://example.com/x?lang=de&request=r1');
