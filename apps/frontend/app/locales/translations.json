@@ -9898,5 +9898,45 @@
     "ru": "Настройки: цветовая схема",
     "tr": "Ayarlar: renk şeması",
     "zh": "设置：配色方案"
+  },
+  "cookie_notice_title": {
+    "de": "Gesetzlich vorgeschriebener Cookie Hinweis",
+    "en": "Legally required cookie banner",
+    "ar": "إشعار ملفات تعريف الارتباط المطلوب قانونيًا",
+    "es": "Aviso de cookies obligatorio por ley",
+    "fr": "Bandeau cookies obligatoire selon la loi",
+    "ru": "Обязательное по закону уведомление о cookie",
+    "tr": "Yasal olarak zorunlu çerez bildirimi",
+    "zh": "法律要求的 Cookie 提示"
+  },
+  "cookie_notice_no_cookies": {
+    "de": "Diese App nutzt keine Cookies und kein Tracking. Wir merken uns nur deine Anmeldung und deine Einstellungen direkt auf deinem Gerät.",
+    "en": "This app uses no cookies and no tracking. We only remember your login and your settings right on your device.",
+    "ar": "هذا التطبيق لا يستخدم ملفات تعريف الارتباط ولا التتبع. نحن نحفظ فقط تسجيل دخولك وإعداداتك على جهازك مباشرة.",
+    "es": "Esta app no usa cookies ni seguimiento. Solo recordamos tu inicio de sesión y tus ajustes directamente en tu dispositivo.",
+    "fr": "Cette app n'utilise ni cookies ni suivi. Nous retenons seulement ta connexion et tes réglages, directement sur ton appareil.",
+    "ru": "Это приложение не использует cookie и отслеживание. Мы сохраняем только твой вход и настройки прямо на твоём устройстве.",
+    "tr": "Bu uygulama çerez ve takip kullanmaz. Sadece girişini ve ayarlarını doğrudan cihazında hatırlarız.",
+    "zh": "此应用不使用 Cookie，也不进行跟踪。我们只在你的设备上保存你的登录信息和设置。"
+  },
+  "cookie_notice_proud": {
+    "de": "(Ursula von der Leyen wäre so stolz.)",
+    "en": "(Ursula von der Leyen would be so proud.)",
+    "ar": "(أورسولا فون دير لاين ستكون فخورة جدًا.)",
+    "es": "(Ursula von der Leyen estaría muy orgullosa.)",
+    "fr": "(Ursula von der Leyen serait si fière.)",
+    "ru": "(Урсула фон дер Ляйен была бы так горда.)",
+    "tr": "(Ursula von der Leyen çok gurur duyardı.)",
+    "zh": "（乌尔苏拉·冯德莱恩会非常自豪。）"
+  },
+  "cookie_notice_close": {
+    "de": "Cookie Hinweis schließen",
+    "en": "Close cookie banner",
+    "ar": "إغلاق إشعار ملفات تعريف الارتباط",
+    "es": "Cerrar aviso de cookies",
+    "fr": "Fermer le bandeau cookies",
+    "ru": "Закрыть уведомление о cookie",
+    "tr": "Çerez bildirimini kapat",
+    "zh": "关闭 Cookie 提示"
   }
 }
