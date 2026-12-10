@@ -138,6 +138,7 @@ export function getVersionPatch() {
 	//      location permission (task-based updates instead of a foreground
 	//      watcher), no map updates while backgrounded, music ducking ends
 	//      with the announcement, record screen and Seaphara load on the web
+	// 114: redesigned opaque toast from repo-depkit-common-ui
 	// 114: common: AiConnectHelper and ai_connections database type
 	// 115: common: AiConnectHelper scope rocket-meals:account
 	// 116: common: AiConnectHelper uses the built-in Directus MCP, more CollectionNames for directus tables

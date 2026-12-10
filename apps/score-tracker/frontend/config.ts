@@ -131,6 +131,7 @@ export function getVersionPatch() {
 	// 104: housing and campus cards with the food offers margins, drawer logo without frame
 	// 105: Apple age rating answers for the new questions (dating, shared location, GRAC) in repo-depkit-common
 	// 106: common: collectible events have a tenant field (database types)
+	// 107: redesigned opaque toast from repo-depkit-common-ui
 	// 107: common: AiConnectHelper and ai_connections database type
 	// 108: common: AiConnectHelper scope rocket-meals:account
 	// 109: common: AiConnectHelper uses the built-in Directus MCP, more CollectionNames for directus tables

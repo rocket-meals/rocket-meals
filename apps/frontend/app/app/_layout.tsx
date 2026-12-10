@@ -41,6 +41,7 @@ import {config} from '@gluestack-ui/config';
 import ExpoUpdateLoader from '@/components/ExpoUpdateLoader/ExpoUpdateLoader';
 import ExpoUpdateChecker from '@/components/ExpoUpdateChecker/ExpoUpdateChecker';
 import {ModalContextProvider, ModalRenderer} from '@/components/GlobalModal/ModalProvider';
+import {ToastProvider} from 'repo-depkit-common-ui';
 import AppDownloadBanner from '@/components/AppDownloadBanner';
 import MaintenanceBanner from '@/components/MaintenanceBanner';
 import TextRecognitionWebViewHost from '@/components/TextRecognitionWebView';
@@ -285,6 +286,8 @@ export default function Layout() {
 									<ThemeSyncBridge />
 									<LanguageProfileSyncBridge />
 									<DocumentLanguageBridge />
+									{/* ToastProvider wraps the modal layer so toasts render above open bottom sheet modals. */}
+									<ToastProvider>
 									<ModalContextProvider>
 										<AppSettingsProvider>
 											<ModalRenderer>
@@ -309,6 +312,7 @@ export default function Layout() {
 											</ModalRenderer>
 										</AppSettingsProvider>
 									</ModalContextProvider>
+									</ToastProvider>
 								</ThemeProvider>
 							</RootSiblingParent>
 						</PersistGate>

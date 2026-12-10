@@ -3,6 +3,7 @@ import PushNotificationOptInPlaybook from './PushNotificationOptInPlaybook';
 import FoodFeedbackCommentTimelinePlaybook from './FoodFeedbackCommentTimelinePlaybook';
 import FoodFeedbackResponsesPlaybook from './FoodFeedbackResponsesPlaybook';
 import AiConnectPlaybook from './AiConnectPlaybook';
+import ToastDesignsPlaybook from './ToastDesignsPlaybook';
 
 /**
  * Playbook pages of the app itself, next to the common-ui components of the registry. They use app
@@ -30,6 +31,11 @@ export const appPlaybookEntries: readonly AppPlaybookEntry[] = [
 		name: 'AiConnect',
 		description: 'Connecting a KI assistant: the consent page in its states and the list of connected assistants in the settings.',
 		component: AiConnectPlaybook,
+	},
+	{
+		name: 'ToastDesigns',
+		description: 'The toast in every design and type, light and dark, and a real toast above an open modal.',
+		component: ToastDesignsPlaybook,
 	},
 ];
 

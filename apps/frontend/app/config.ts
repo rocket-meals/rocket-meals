@@ -401,6 +401,7 @@ export function getVersionPatch() {
         // 252: food details: collectible at the end no longer cut off (wrapper had height 100%)
         // 253: food details: one collectible per tab, the feedbacks tab holds the general one
         // 254: campus cards: the management button to change the image shows its icon again
+        // 255: toasts render above open modals with an opaque, redesigned look
         // 255: AI assistants: connect via own OAuth (ai-connect), consent page and settings list
         // 256: AI assistants consent page: bullet icons aligned with the text
         // 257: screenshots of the AI assistants feature added to docs/images
