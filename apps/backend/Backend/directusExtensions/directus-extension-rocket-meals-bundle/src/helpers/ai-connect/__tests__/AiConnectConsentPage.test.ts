@@ -39,7 +39,7 @@ describe('AiConnectConsentPage', () => {
     const page = AiConnectConsentPage.render({ kind: 'consent', branding: BRANDING, request: REQUEST, accountLabel: '<b>nils</b>', requestId: 'req"1', consentToken: 'tok', consentUrl: PUBLIC_URL + '/ai-connect/consent', denyUrl: PUBLIC_URL + '/ai-connect/deny' }, TranslationLanguage.DE);
     expect(page.status).toBe(200);
     expect(page.html).not.toContain('<script>');
-    expect(page.html).toContain('Claude möchte auf dein Konto bei Test Server zugreifen');
+    expect(page.html).toContain('<strong>Claude</strong> verbinden mit <strong>Test Server</strong>');
     expect(page.html).toContain('„&lt;script&gt;Claude&lt;/script&gt;“');
     expect(page.html).toContain('<strong>Claude</strong>');
     expect(page.html).toContain('src="' + PUBLIC_URL + '/assets/logo-1"');
