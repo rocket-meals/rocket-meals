@@ -418,7 +418,8 @@ export function getVersionPatch() {
         //      app schemes from ServerHelper (backend opens the consent in the native app)
         // 268: AI connect: consent screen in the app, open in app and return after login removed again (backend page only)
         // 269: common: cloud_backup texts, common-ui: automatic iCloud backup (CloudKvAutoBackup)
-        return 269;
+        // 270: common-ui: MapLocationButton accepts a style prop
+        return 270;
 }
 
 export function getVersionInternalForAppsettingsScreen() {

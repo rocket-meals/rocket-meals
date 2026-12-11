@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { Alert, StyleSheet, TouchableOpacity } from 'react-native';
+import { Alert, StyleProp, StyleSheet, TouchableOpacity, ViewStyle } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import * as Location from 'expo-location';
 import type { MyMapHandle } from '../MyMap/MyMapHelper';
@@ -39,6 +39,8 @@ export interface MapLocationButtonProps extends MapOverlayButtonBaseProps {
 	 * If omitted, the current map zoom is preserved.
 	 */
 	zoom?: number;
+	/** Optional style merged over the default square button style, e.g. to embed the button in a toolbar group. */
+	style?: StyleProp<ViewStyle>;
 }
 
 export function MapLocationButton({
@@ -49,6 +51,7 @@ export function MapLocationButton({
 	onLocationFound,
 	isFollowing,
 	zoom,
+	style,
 }: Readonly<MapLocationButtonProps>) {
 	const [internalActive, setInternalActive] = useState(false);
 	const showActive = isFollowing ?? internalActive;
@@ -79,7 +82,7 @@ export function MapLocationButton({
 	}, [mapRef, onLocationFound, isFollowing, zoom]);
 
 	return (
-		<TouchableOpacity style={[styles.button, { backgroundColor }]} onPress={handlePress}>
+		<TouchableOpacity style={[styles.button, { backgroundColor }, style]} onPress={handlePress}>
 			<MaterialIcons name="my-location" size={26} color={showActive ? activeColor : iconColor} />
 		</TouchableOpacity>
 	);

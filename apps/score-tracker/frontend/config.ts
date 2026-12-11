@@ -139,7 +139,8 @@ export function getVersionPatch() {
 	// 110: common: AiConnectHelper consent page served by the backend, MCP instruction steps for OAuth
 	// 111: common: AiConnectHelper login path and CollectionNames.DIRECTUS_SETTINGS
 	// 117: automatic iCloud backup with restore question on a fresh install (build 27)
-	return 117;
+	// 118: common-ui: MapLocationButton accepts a style prop
+	return 118;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates

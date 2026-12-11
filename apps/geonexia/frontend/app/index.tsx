@@ -3996,13 +3996,6 @@ function persistRecordingSnapshotIfDue(options: {
 
 // ─── RecordScreen: render helpers ──────────────────────────────────────────────
 
-/** Home button icon color: white while placing home, green when a home tile is set. */
-function resolveHomeButtonIconColor(isSettingHome: boolean, homeHexTile: string | null): string {
-	if (isSettingHome) return '#ffffff';
-	if (homeHexTile !== null) return STATUS_SUCCESS_COLOR;
-	return '#555555';
-}
-
 /** Central record button action: start when idle, resume when paused, otherwise pause. */
 function resolveRecordButtonAction(
 	isRecording: boolean,
@@ -4018,6 +4011,7 @@ function resolveRecordButtonAction(
 
 type MapOverlayButtonsProps = Readonly<{
 	mapRef: React.MutableRefObject<MyMapHandle | null>;
+	theme: ReturnType<typeof useTheme>['theme'];
 	isHeadingMode: boolean;
 	handleCompassPress: () => void;
 	isFollowing: boolean;
@@ -4026,7 +4020,6 @@ type MapOverlayButtonsProps = Readonly<{
 	isRecording: boolean;
 	isSettingHome: boolean;
 	homeHexTile: string | null;
-	homeButtonIconColor: string;
 	isSettingHomeRef: React.MutableRefObject<boolean>;
 	setIsSettingHome: (val: boolean) => void;
 	searchState: RootState['mapSearch']['searchState'];
@@ -4046,6 +4039,7 @@ type MapOverlayButtonsProps = Readonly<{
  * and (in debug mode) coloring / measure / debug-menu / measure-confirm buttons. */
 function MapOverlayButtons({
 	mapRef,
+	theme,
 	isHeadingMode,
 	handleCompassPress,
 	isFollowing,
@@ -4054,7 +4048,6 @@ function MapOverlayButtons({
 	isRecording,
 	isSettingHome,
 	homeHexTile,
-	homeButtonIconColor,
 	isSettingHomeRef,
 	setIsSettingHome,
 	searchState,
@@ -4069,140 +4062,172 @@ function MapOverlayButtons({
 	finishMeasurement,
 	undoMeasurePoint,
 }: MapOverlayButtonsProps) {
+	const toolbarColors: MapToolbarColors = {
+		background: theme.screen.background,
+		border: theme.screen.border,
+		icon: theme.screen.icon,
+	};
+	const isSearchActive = searchState !== null && searchState.enabledKeys.length > 0;
+	const handleHomePress = () => {
+		if (!isSettingHome && homeHexTile !== null) {
+			const [lat, lng] = cellToLatLng(homeHexTile);
+			mapRef.current?.sendToMap({
+				mapCenterPosition: { lat, lng },
+				zoom: 17,
+			});
+		} else {
+			isSettingHomeRef.current = !isSettingHome;
+			setIsSettingHome(!isSettingHome);
+		}
+	};
+	const homeActiveColor = isSettingHome ? STATUS_WARNING_COLOR : STATUS_SUCCESS_COLOR;
+	const showDebugGroup = isDebugMode && !isRecording;
+
 	return (
 		<View style={styles.mapOverlayButtons} pointerEvents="box-none">
-			{/* Compass / heading-mode toggle button */}
-			<TouchableOpacity
-				style={[
-					styles.compassButton,
-					isHeadingMode && { backgroundColor: PRIMARY_COLOR },
-				]}
-				onPress={handleCompassPress}
-				activeOpacity={0.8}
-			>
-				<MaterialIcons
-					name={isHeadingMode ? 'navigation' : 'explore'}
-					size={26}
-					color={isHeadingMode ? '#ffffff' : '#555555'}
+			{/* Navigation group: compass / heading mode and locate me */}
+			<MapToolbarGroup colors={toolbarColors}>
+				<MapToolbarButton
+					icon={isHeadingMode ? 'navigation' : 'explore'}
+					colors={toolbarColors}
+					isActive={isHeadingMode}
+					activeColor={PRIMARY_COLOR}
+					onPress={handleCompassPress}
 				/>
-			</TouchableOpacity>
-			<View style={styles.buttonSpacer} />
-			<MapLocationButton
-				mapRef={mapRef}
-				backgroundColor="#ffffff"
-				iconColor="#555555"
-				activeColor={PRIMARY_COLOR}
-				isFollowing={isFollowing}
-				zoom={17}
-				onLocationFound={() => {
-					movedPlayerManuallyRef.current = false;
-					setFollowMode(true);
-				}}
-			/>
-			<View style={styles.buttonSpacer} />
-			{/* Set Home button – always visible when not recording */}
-			{!isRecording && (
-				<>
-					<TouchableOpacity
-						style={[
-							styles.debugButton,
-							isSettingHome && { backgroundColor: STATUS_WARNING_COLOR },
-							!isSettingHome && homeHexTile !== null && { backgroundColor: STATUS_SUCCESS_COLOR + '22' },
-						]}
-						onPress={() => {
-							if (!isSettingHome && homeHexTile !== null) {
-								const [lat, lng] = cellToLatLng(homeHexTile);
-								mapRef.current?.sendToMap({
-									mapCenterPosition: { lat, lng },
-									zoom: 17,
-								});
-							} else {
-								isSettingHomeRef.current = !isSettingHome;
-								setIsSettingHome(!isSettingHome);
-							}
-						}}
-						activeOpacity={0.8}
-					>
-						<MaterialIcons
-							name="home"
-							size={20}
-							color={homeButtonIconColor}
+				<MapToolbarDivider colors={toolbarColors} />
+				<MapLocationButton
+					mapRef={mapRef}
+					style={styles.toolbarButton}
+					backgroundColor="transparent"
+					iconColor={toolbarColors.icon}
+					activeColor={PRIMARY_COLOR}
+					isFollowing={isFollowing}
+					zoom={17}
+					onLocationFound={() => {
+						movedPlayerManuallyRef.current = false;
+						setFollowMode(true);
+					}}
+				/>
+			</MapToolbarGroup>
+
+			{/* Map tools group: home (hidden while recording) and search highlight */}
+			<View style={styles.toolbarGroupGap} />
+			<MapToolbarGroup colors={toolbarColors}>
+				{!isRecording && (
+					<>
+						<MapToolbarButton
+							icon="home"
+							colors={toolbarColors}
+							isActive={isSettingHome || homeHexTile !== null}
+							activeColor={homeActiveColor}
+							onPress={handleHomePress}
 						/>
-					</TouchableOpacity>
-					<View style={styles.buttonSpacer} />
-				</>
-			)}
-			{/* Search highlight button – always visible in RecordScreen */}
-			<TouchableOpacity
-				style={[
-					styles.debugButton,
-					searchState !== null && searchState.enabledKeys.length > 0 && { backgroundColor: '#ef4444' },
-				]}
-				onPress={() => { void openSearchModal(); }}
-				activeOpacity={0.8}
-			>
-				<MaterialIcons
-					name="search"
-					size={20}
-					color={searchState !== null && searchState.enabledKeys.length > 0 ? '#ffffff' : '#555555'}
+						<MapToolbarDivider colors={toolbarColors} />
+					</>
+				)}
+				<MapToolbarButton
+					icon="search"
+					colors={toolbarColors}
+					isActive={isSearchActive}
+					activeColor="#ef4444"
+					onPress={() => { void openSearchModal(); }}
 				/>
-			</TouchableOpacity>
-			<View style={styles.buttonSpacer} />
-			{isDebugMode && !isRecording && (
+			</MapToolbarGroup>
+
+			{/* Developer tools group (debug mode only) */}
+			{showDebugGroup && (
 				<>
-					<TouchableOpacity
-						style={[
-							styles.debugButton,
-							coloringTileImage !== null && { backgroundColor: PRIMARY_COLOR },
-						]}
-						onPress={openColoringModal}
-						activeOpacity={0.8}
-					>
-						<MaterialIcons name="format-paint" size={20} color={coloringTileImage !== null ? '#ffffff' : '#555555'} />
-					</TouchableOpacity>
-					<View style={styles.buttonSpacer} />
-					<TouchableOpacity
-						style={[
-							styles.debugButton,
-							isMeasureMode && { backgroundColor: '#f97316' },
-						]}
-						onPress={isMeasureMode ? cancelMeasureMode : startMeasureMode}
-						activeOpacity={0.8}
-					>
-						<MaterialIcons name="straighten" size={20} color={isMeasureMode ? '#ffffff' : '#555555'} />
-					</TouchableOpacity>
-					<View style={styles.buttonSpacer} />
-				</>
-			)}
-			{isDebugMode && !isRecording && !isMeasureMode && (
-					<TouchableOpacity
-						style={styles.debugButton}
-						onPress={showDebugModal}
-						activeOpacity={0.8}
-					>
-						<MaterialIcons name="bug-report" size={20} color="#555555" />
-					</TouchableOpacity>
-			)}
-			{isDebugMode && isMeasureMode && (
-				<>
-					<TouchableOpacity
-						style={[styles.debugButton, { backgroundColor: '#43a047' }]}
-						onPress={finishMeasurement}
-						activeOpacity={0.8}
-					>
-						<MaterialIcons name="check" size={20} color="#ffffff" />
-					</TouchableOpacity>
-					<View style={styles.buttonSpacer} />
-					<TouchableOpacity
-						style={styles.debugButton}
-						onPress={undoMeasurePoint}
-						activeOpacity={0.8}
-					>
-						<MaterialIcons name="undo" size={20} color="#555555" />
-					</TouchableOpacity>
+					<View style={styles.toolbarGroupGap} />
+					<MapToolbarGroup colors={toolbarColors}>
+						<MapToolbarButton
+							icon="format-paint"
+							colors={toolbarColors}
+							isActive={coloringTileImage !== null}
+							activeColor={PRIMARY_COLOR}
+							onPress={openColoringModal}
+						/>
+						<MapToolbarDivider colors={toolbarColors} />
+						<MapToolbarButton
+							icon="straighten"
+							colors={toolbarColors}
+							isActive={isMeasureMode}
+							activeColor="#f97316"
+							onPress={isMeasureMode ? cancelMeasureMode : startMeasureMode}
+						/>
+						{isMeasureMode ? (
+							<>
+								<MapToolbarDivider colors={toolbarColors} />
+								<MapToolbarButton
+									icon="check"
+									colors={toolbarColors}
+									isActive={true}
+									activeColor="#43a047"
+									onPress={() => { void finishMeasurement(); }}
+								/>
+								<MapToolbarDivider colors={toolbarColors} />
+								<MapToolbarButton icon="undo" colors={toolbarColors} onPress={undoMeasurePoint} />
+							</>
+						) : (
+							<>
+								<MapToolbarDivider colors={toolbarColors} />
+								<MapToolbarButton icon="bug-report" colors={toolbarColors} onPress={showDebugModal} />
+							</>
+						)}
+					</MapToolbarGroup>
 				</>
 			)}
 		</View>
+	);
+}
+
+/** Theme colors shared by the map toolbar group, its buttons and dividers. */
+type MapToolbarColors = Readonly<{
+	background: string;
+	border: string;
+	icon: string;
+}>;
+
+/** Rounded, theme-coloured container that stacks map toolbar buttons vertically. */
+function MapToolbarGroup({ colors, children }: Readonly<{ colors: MapToolbarColors; children: React.ReactNode }>) {
+	return (
+		// Outer view carries the shadow, inner view clips the tinted button backgrounds
+		// to the rounded corners (overflow hidden would also clip the shadow on iOS).
+		<View style={[styles.toolbarGroup, { backgroundColor: colors.background }]}>
+			<View style={[styles.toolbarGroupClip, { borderColor: colors.border }]}>{children}</View>
+		</View>
+	);
+}
+
+/** Thin horizontal line between two buttons of a map toolbar group. */
+function MapToolbarDivider({ colors }: Readonly<{ colors: MapToolbarColors }>) {
+	return <View style={[styles.toolbarDivider, { backgroundColor: colors.border }]} />;
+}
+
+/**
+ * Single icon button of a map toolbar group. Active buttons get a tinted
+ * background and an icon in the active color, inactive ones use the theme icon color.
+ */
+function MapToolbarButton({
+	icon,
+	colors,
+	onPress,
+	isActive = false,
+	activeColor = PRIMARY_COLOR,
+}: Readonly<{
+	icon: React.ComponentProps<typeof MaterialIcons>['name'];
+	colors: MapToolbarColors;
+	onPress: () => void;
+	isActive?: boolean;
+	activeColor?: string;
+}>) {
+	return (
+		<TouchableOpacity
+			style={[styles.toolbarButton, isActive && { backgroundColor: activeColor + '26' }]}
+			onPress={onPress}
+			activeOpacity={0.7}
+		>
+			<MaterialIcons name={icon} size={24} color={isActive ? activeColor : colors.icon} />
+		</TouchableOpacity>
 	);
 }
 
@@ -4293,7 +4318,7 @@ function LiveControlPanel({
 						</View>
 						<View style={[styles.liveVerticalDivider, { backgroundColor: theme.screen.text + '33' }]} />
 						<View style={styles.liveStatCard}>
-							<MaterialIcons name="directions-run" size={20} color={theme.screen.icon} />
+							<MaterialIcons name="directions-run" size={20} color={PRIMARY_COLOR} />
 							<Text style={[styles.liveStatBigValue, { color: theme.screen.text }]}>
 								{isRecording ? liveAvgSpeedKmh.toFixed(1) : '--'}
 							</Text>
@@ -6217,9 +6242,6 @@ export default function RecordScreen() {
 	const livePaceMinPerKm = liveDistanceKm > 0 ? elapsedSeconds / 60 / liveDistanceKm : null;
 	const liveAvgSpeedKmh = elapsedSeconds > 0 ? (liveDistanceKm / elapsedSeconds) * 3600 : 0;
 
-	// Home button icon: white while placing home, green when a home tile is set.
-	const homeButtonIconColor = resolveHomeButtonIconColor(isSettingHome, homeHexTile);
-
 	// Live distance: metres below 1 km, kilometres afterwards.
 	const liveDistanceValue = liveDistanceKm < 1 ? (liveDistanceKm * 1000).toFixed(0) : liveDistanceKm.toFixed(2);
 
@@ -6247,6 +6269,7 @@ export default function RecordScreen() {
 				{/* Map overlay buttons – top-right */}
 				<MapOverlayButtons
 					mapRef={mapRef}
+					theme={theme}
 					isHeadingMode={isHeadingMode}
 					handleCompassPress={handleCompassPress}
 					isFollowing={isFollowing}
@@ -6255,7 +6278,6 @@ export default function RecordScreen() {
 					isRecording={isRecording}
 					isSettingHome={isSettingHome}
 					homeHexTile={homeHexTile}
-					homeButtonIconColor={homeButtonIconColor}
 					isSettingHomeRef={isSettingHomeRef}
 					setIsSettingHome={setIsSettingHome}
 					searchState={searchState}
@@ -6339,34 +6361,33 @@ const styles = StyleSheet.create({
 		elevation: 20,
 		alignItems: 'center',
 	},
-	buttonSpacer: {
-		height: 8,
+	toolbarGroupGap: {
+		height: 10,
 	},
-	compassButton: {
-		width: 44,
-		height: 44,
-		borderRadius: 8,
-		backgroundColor: '#ffffff',
+	toolbarGroup: {
+		borderRadius: 14,
+		shadowColor: '#000',
+		shadowOffset: { width: 0, height: 2 },
+		shadowOpacity: 0.25,
+		shadowRadius: 6,
+		elevation: 6,
+	},
+	toolbarGroupClip: {
+		borderRadius: 14,
+		borderWidth: StyleSheet.hairlineWidth,
+		overflow: 'hidden',
+	},
+	toolbarButton: {
+		width: 48,
+		height: 48,
 		alignItems: 'center',
 		justifyContent: 'center',
-		shadowColor: '#000',
-		shadowOffset: { width: 0, height: 1 },
-		shadowOpacity: 0.2,
-		shadowRadius: 3,
-		elevation: 3,
+		shadowOpacity: 0,
+		elevation: 0,
 	},
-	debugButton: {
-		width: 36,
-		height: 36,
-		borderRadius: 8,
-		backgroundColor: '#ffffff',
-		alignItems: 'center',
-		justifyContent: 'center',
-		shadowColor: '#000',
-		shadowOffset: { width: 0, height: 1 },
-		shadowOpacity: 0.2,
-		shadowRadius: 2,
-		elevation: 4,
+	toolbarDivider: {
+		height: StyleSheet.hairlineWidth,
+		marginHorizontal: 10,
 	},
 	// Stats + recording controls bar
 	liveBar: {
