@@ -24,7 +24,7 @@
  */
 
 import { defineEndpoint } from '@directus/extensions-sdk';
-import { AiConnectHelper, CollectionNames, RelationHelper, ServerHelper } from 'repo-depkit-common';
+import { AiConnectHelper, CollectionNames, RelationHelper } from 'repo-depkit-common';
 import { ApiContext } from '../helpers/ApiContext';
 import { MyDatabaseHelper } from '../helpers/MyDatabaseHelper';
 import { SharedStore } from '../helpers/RedisHelper';
@@ -266,9 +266,7 @@ export default defineEndpoint({
       }
       const loginLinks = AiConnectConsentPage.buildLoginLinks(env, service.publicUrl, consentPageUrlFor(service, requestId));
       const loginUrl = AiConnectConsentPage.isPasswordLoginEnabled(env) ? service.baseUrl + AiConnectHelper.LOGIN_SUB_PATH : null;
-      // "In der App öffnen" only on phones: the native app is not on a desktop.
-      const appUrl = AiConnectConsentPage.isMobileUserAgent(req.headers?.['user-agent']) ? AiConnectHelper.buildAppConsentDeepLink(ServerHelper.findAppSchemeForServerUrl(service.publicUrl), requestId) : null;
-      return sendConsentPage(req, res, { kind: 'login', branding, request, requestId, loginUrl, loginLinks, error, email, appUrl });
+      return sendConsentPage(req, res, { kind: 'login', branding, request, requestId, loginUrl, loginLinks, error, email });
     };
 
     router.get(
@@ -370,63 +368,6 @@ export default defineEndpoint({
     router.post(
       AiConnectHelper.DENY_SUB_PATH,
       answer('deny', async (service, _myDatabaseHelper, requestId, userId, consentToken) => service.deny(requestId, userId, consentToken))
-    );
-
-    /**
-     * Zustimmung in der App: nur mit dem Token der App im Header `Authorization`. So kann keine fremde Seite
-     * über das Sitzungs-Cookie zustimmen, und ein Token eines KI-Assistenten (`rmai_`) darf keine neue Verbindung erlauben.
-     */
-    const readAppUser = (req: any): string | null => {
-      const authorization = String(req.headers?.authorization ?? '');
-      if (!authorization.toLowerCase().startsWith('bearer ') || authorization.slice(7).trim().startsWith(AiConnectHelper.ACCESS_TOKEN_PREFIX)) {
-        return null;
-      }
-      return req.accountability?.user ?? null;
-    };
-
-    router.get(
-      AiConnectHelper.APP_CONSENT_SUB_PATH,
-      handle('app-consent', async (req, res) => {
-        res.set('Cache-Control', 'no-store');
-        const userId = readAppUser(req);
-        if (!userId) {
-          return res.status(401).json({ error: 'unauthorized' });
-        }
-        const { service, myDatabaseHelper } = createContext();
-        const requestId = String(req.query?.[AiConnectHelper.CONSENT_REQUEST_PARAM] ?? '');
-        const request = await service.getRequestInfo(requestId);
-        if (!request) {
-          return res.status(410).json({ error: 'expired' });
-        }
-        const user = await readUser(myDatabaseHelper, userId);
-        if (!user.profileId) {
-          return res.status(403).json({ error: 'no_profile' });
-        }
-        return res.json({
-          request: { clientName: request.clientName, redirectHost: request.redirectHost, redirectUri: request.redirectUri, tenant: request.tenant },
-          branding: await readBranding(apiContext, service.publicUrl, request.tenant),
-          accountLabel: user.accountLabel,
-          consentToken: await service.issueConsentToken(requestId, userId),
-        });
-      })
-    );
-
-    router.post(
-      AiConnectHelper.APP_CONSENT_SUB_PATH,
-      handle('app-consent-answer', async (req, res) => {
-        res.set('Cache-Control', 'no-store');
-        const userId = readAppUser(req);
-        if (!userId) {
-          return res.status(401).json({ error: 'unauthorized' });
-        }
-        const body = await readBody(req);
-        const requestId = String(body[AiConnectHelper.CONSENT_REQUEST_PARAM] ?? '');
-        const consentToken = String(body[AiConnectHelper.CONSENT_TOKEN_PARAM] ?? '');
-        const { service, myDatabaseHelper } = createContext();
-        const profileId = body['allow'] === true ? await readProfileOfUser(myDatabaseHelper, userId) : null;
-        const redirect = body['allow'] === true ? (profileId ? await service.consent(requestId, { userId, profileId }, consentToken) : null) : await service.deny(requestId, userId, consentToken);
-        return redirect ? res.json({ redirect }) : res.status(410).json({ error: 'expired' });
-      })
     );
 
     router.post(
