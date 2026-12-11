@@ -83,7 +83,7 @@ describe('AiConnectConsentPage', () => {
   it('renders the MCP address page with a copy button allowed only by its nonce', () => {
     const page = AiConnectConsentPage.render({ kind: 'mcp', branding: BRANDING, mcpUrl: PUBLIC_URL + '/mcp?tenant=darmstadt', signedIn: true, accountLabel: '<b>nils</b>', scriptNonce: 'n0nce' }, TranslationLanguage.DE);
     expect(page.status).toBe(200);
-    expect(page.html).toContain('value="' + PUBLIC_URL + '/mcp?tenant=darmstadt"');
+    expect(page.html).toContain('<code id="mcp-url" class="address">' + PUBLIC_URL + '/mcp?tenant=darmstadt</code>');
     expect(page.html).toContain('<script nonce="n0nce">');
     expect(page.html).toContain('&lt;b&gt;nils&lt;/b&gt;');
     expect(page.html).toContain('schon angemeldet');
