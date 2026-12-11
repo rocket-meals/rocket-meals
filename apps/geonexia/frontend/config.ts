@@ -146,8 +146,8 @@ export function getVersionPatch() {
 	// 117: common: AiConnectHelper consent page served by the backend, MCP instruction steps for OAuth
 	// 118: common: AiConnectHelper login path and CollectionNames.DIRECTUS_SETTINGS
 	// 124: automatic iCloud backup with restore question on a fresh install (build 24)
-	// 125: record screen: map buttons grouped in theme coloured toolbars, all live stat icons in the primary color
-	// 126: settings: scroll indicator stays at the right edge (iOS drew it in the middle of the list)
+	// 125: settings: scroll indicator stays at the right edge (iOS drew it in the middle of the list)
+	// 126: record screen: map buttons grouped in theme coloured toolbars, all live stat icons in the primary color
 	return 126;
 }
 

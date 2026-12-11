@@ -447,6 +447,15 @@ jobs:
         with:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
           EXPO_APPLE_APPSTORECONNECT_API_KEY_CONTENT: ${{ secrets.EXPO_APPLE_APPSTORECONNECT_API_KEY_CONTENT }}
+      # eas build --non-interactive cannot renew an invalid provisioning profile or
+      # switch to a new distribution certificate ("Provisioning Profile has expired",
+      # "No certificate exists with serial number"). This validates and renews the
+      # credentials headless first, with the ASC API key exported by setup-and-install.
+      - name: "🔐 Ensure Geonexia iOS build credentials"
+        uses: ./.github/actions/eas-ios-build-credentials
+        with:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          working-directory: ./apps/geonexia/frontend
       - name: "🛠️ Build and Submit Geonexia iOS App"
         run: eas build --platform ios --non-interactive --auto-submit
         working-directory: ./apps/geonexia/frontend
@@ -549,6 +558,15 @@ jobs:
         with:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
           EXPO_APPLE_APPSTORECONNECT_API_KEY_CONTENT: ${{ secrets.EXPO_APPLE_APPSTORECONNECT_API_KEY_CONTENT }}
+      # eas build --non-interactive cannot renew an invalid provisioning profile or
+      # switch to a new distribution certificate ("Provisioning Profile has expired",
+      # "No certificate exists with serial number"). This validates and renews the
+      # credentials headless first, with the ASC API key exported by setup-and-install.
+      - name: "🔐 Ensure Score Tracker iOS build credentials"
+        uses: ./.github/actions/eas-ios-build-credentials
+        with:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          working-directory: ./apps/score-tracker/frontend
       - name: "🛠️ Build and Submit Score Tracker iOS App"
         run: eas build --platform ios --non-interactive --auto-submit
         working-directory: ./apps/score-tracker/frontend

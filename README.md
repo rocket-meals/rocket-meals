@@ -27,7 +27,7 @@ https://github.com/rocket-meals/studi-futter
 <!-- android-preview-apk:frontend:end -->
 
 <!-- android-preview-apk:score-tracker:start -->
-**Score Tracker:** 📱 [Neueste Android Preview APK herunterladen](https://expo.dev/artifacts/eas/WkkDelYVV9qL5P4-wc1gGXY9gQGHShYyrlJ780NQvDM.apk)
+**Score Tracker:** 📱 [Neueste Android Preview APK herunterladen](https://expo.dev/artifacts/eas/D5w3SoFDFBgPB6EHjCFEKEVzk9xhuf1u9FlwW_1iVfE.apk)
 <!-- android-preview-apk:score-tracker:end -->
 
 <!-- android-preview-apk:tag-und-jahr:start -->
@@ -35,7 +35,7 @@ https://github.com/rocket-meals/studi-futter
 <!-- android-preview-apk:tag-und-jahr:end -->
 
 <!-- android-preview-apk:geonexia:start -->
-**Geonexia:** 📱 [Neueste Android Preview APK herunterladen](https://expo.dev/artifacts/eas/NDmRt-8h533cDypWmwpzbNDTwKF9kLQzczOIykVGDck.apk)
+**Geonexia:** 📱 [Neueste Android Preview APK herunterladen](https://expo.dev/artifacts/eas/eQrUAi9DNBjtwTp17l7VZk34r_0A5aNRjwhD3FxvKTg.apk)
 <!-- android-preview-apk:geonexia:end -->
 
 ## 🍏 iOS Preview (Ad-hoc)
@@ -70,7 +70,7 @@ Die Links werden bei jedem Build-Nummern-Bump automatisch aktualisiert.
 <!-- dev-client:frontend:end -->
 
 <!-- dev-client:score-tracker:start -->
-**Score Tracker Dev Client v0.26.0:** 🤖 [Android APK](https://expo.dev/artifacts/eas/bEmSyCjX334UrAx9y4v5h1FMT4frUcuyIe2kZxsWdvQ.apk) · 🍏 [iOS (Ad-hoc Install)](https://expo.dev/accounts/baumgartner-software/projects/score-tracker/builds/e080e501-c94d-46c6-9cd2-c951dc43dcaa)
+**Score Tracker Dev Client v0.27.0:** 🤖 [Android APK](https://expo.dev/artifacts/eas/z33njuJzd8JCBnb9iJdNSqziGF3u6Qietd8HRGwbJ6k.apk) · 🍏 [iOS (Ad-hoc Install)](https://expo.dev/accounts/baumgartner-software/projects/score-tracker/builds/e080e501-c94d-46c6-9cd2-c951dc43dcaa)
 <!-- dev-client:score-tracker:end -->
 
 <!-- dev-client:tag-und-jahr:start -->
@@ -78,7 +78,7 @@ Die Links werden bei jedem Build-Nummern-Bump automatisch aktualisiert.
 <!-- dev-client:tag-und-jahr:end -->
 
 <!-- dev-client:geonexia:start -->
-**Geonexia Dev Client v0.23.0:** 🤖 [Android APK](https://expo.dev/artifacts/eas/0BUoyvxEUG2qKb2sbVfne5V9co3BTv8HPrEr4TfuXmc.apk) · 🍏 [iOS (Ad-hoc Install)](https://expo.dev/accounts/baumgartner-software/projects/geonexia/builds/958fe7c3-5646-409b-81fd-0c3866e973c4)
+**Geonexia Dev Client v0.24.0:** 🤖 [Android APK](https://expo.dev/artifacts/eas/UKU3PmZcBk6tGGKYcZvJIN1biaPimWRv-wFAKIv-6to.apk) · 🍏 [iOS (Ad-hoc Install)](https://expo.dev/accounts/baumgartner-software/projects/geonexia/builds/958fe7c3-5646-409b-81fd-0c3866e973c4)
 <!-- dev-client:geonexia:end -->
 
 # 🚀 Rocket Meals
