@@ -1,6 +1,6 @@
 {
   "report_version": "^0.1.103",
-  "report_timestamp": "2026-12-11T09:44:56.539Z",
+  "report_timestamp": "2026-12-11T10:29:09.814Z",
   "target_language": "typescript",
   "report_summary": {
     "additional": {
@@ -8,65 +8,65 @@
         "invertedFieldToClasses": {
           "median": 1.5,
           "maximum": 145,
-          "average": 1.5072358900144718,
-          "amountSavedValuesForKeys": 6249,
+          "average": 1.507256894049347,
+          "amountSavedValuesForKeys": 6231,
           "amountKeys": 32
         },
         "invertedParameterToMethods": {
-          "median": 1.5,
+          "median": 1,
           "maximum": 89,
-          "average": 2.2545710267229255,
-          "amountSavedValuesForKeys": 3206,
+          "average": 2.2529950669485554,
+          "amountSavedValuesForKeys": 3197,
           "amountKeys": 28
         },
         "invertedParameterToClasses": {
           "median": 1.5,
           "maximum": 145,
-          "average": 1.5196984435797665,
-          "amountSavedValuesForKeys": 6249,
+          "average": 1.5197560975609756,
+          "amountSavedValuesForKeys": 6231,
           "amountKeys": 33
         }
       },
       "timer_information": {
-        "ast_generation_time_ms": 4467,
-        "detection_time_ms": 117,
+        "ast_generation_time_ms": 3631,
+        "detection_time_ms": 104,
         "machine_information": {
           "os": "Linux",
           "os_release": "7.0.0-1020-azure",
           "os_platform": "linux",
           "os_arch": "x64",
-          "os_uptime": 146.42,
-          "os_memory_free": 14667051008,
+          "os_uptime": 97.78,
+          "os_memory_free": 14570717184,
           "os_memory_total": 16759431168,
           "os_cpu_cores": 4,
-          "os_cpu_model": "AMD EPYC 9V74 80-Core Processor",
+          "os_cpu_model": "AMD EPYC 9V45 96-Core Processor",
           "os_cpu_speed": 0
         }
       }
     },
-    "amount_classes_or_interfaces_with_data_clumps": 19,
-    "amount_files_with_data_clumps": 17,
+    "amount_classes_or_interfaces_with_data_clumps": 17,
+    "amount_files_with_data_clumps": 15,
     "amount_methods_with_data_clumps": 10,
-    "fields_to_fields_data_clump": 18,
+    "fields_to_fields_data_clump": 16,
     "parameters_to_fields_data_clump": 0,
     "parameters_to_parameters_data_clump": 18,
-    "amount_data_clumps": 36
+    "amount_data_clumps": 34
   },
   "project_info": {
     "project_url": "https://github.com/rocket-meals/rocket-meals",
     "project_name": "rocket-meals",
-    "project_version": "bed4a402f0fba5129bb0d3d588d2803c4f3883ad",
-    "project_commit_hash": "bed4a402f0fba5129bb0d3d588d2803c4f3883ad",
+    "project_version": "21f89eba9221058bc531397bd37cd851ae2cc429",
+    "project_commit_hash": "21f89eba9221058bc531397bd37cd851ae2cc429",
     "project_tag": null,
-    "project_commit_date": "1796982177",
+    "project_commit_date": "1796984846",
     "additional": {
       "relative_path_to_source_folder_in_project": ""
     },
-    "number_of_files": 874,
-    "number_of_classes_or_interfaces": 2042,
-    "number_of_methods": 2668,
-    "number_of_data_fields": 6249,
-    "number_of_method_parameters": 3206
+    "number_of_files": 871,
+    "number_of_classes_or_interfaces": 2037,
+    "number_of_methods": 2660,
+    "number_of_data_fields": 6231,
+    "number_of_method_parameters": 3197
   },
   "detector": {
     "name": "data-clumps-doctor",
@@ -1837,103 +1837,6 @@
         "cluster_type": 1
       }
     },
-    "fields_to_fields_data_clump-apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/ai-connect/AiConnectConsentPage.ts-apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/ai-connect/AiConnectConsentPage.ts/interface/AiConnectBranding-apps/frontend/app/components/AiConnectConsent/AiConnectConsentView.tsx/interface/AiConnectConsentBranding-appNamelogoUrlcolor": {
-      "type": "data_clump",
-      "key": "fields_to_fields_data_clump-apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/ai-connect/AiConnectConsentPage.ts-apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/ai-connect/AiConnectConsentPage.ts/interface/AiConnectBranding-apps/frontend/app/components/AiConnectConsent/AiConnectConsentView.tsx/interface/AiConnectConsentBranding-appNamelogoUrlcolor",
-      "probability": 1,
-      "from_file_path": "apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/ai-connect/AiConnectConsentPage.ts",
-      "from_class_or_interface_key": "apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/ai-connect/AiConnectConsentPage.ts/interface/AiConnectBranding",
-      "from_class_or_interface_name": "AiConnectBranding",
-      "from_method_name": null,
-      "from_method_key": null,
-      "to_file_path": "apps/frontend/app/components/AiConnectConsent/AiConnectConsentView.tsx",
-      "to_class_or_interface_key": "apps/frontend/app/components/AiConnectConsent/AiConnectConsentView.tsx/interface/AiConnectConsentBranding",
-      "to_class_or_interface_name": "AiConnectConsentBranding",
-      "to_method_key": null,
-      "to_method_name": null,
-      "data_clump_type": "fields_to_fields_data_clump",
-      "data_clump_data": {
-        "apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/ai-connect/AiConnectConsentPage.ts/interface/AiConnectBranding/memberField/appName": {
-          "key": "apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/ai-connect/AiConnectConsentPage.ts/interface/AiConnectBranding/memberField/appName",
-          "name": "appName",
-          "type": "string",
-          "probability": 1,
-          "modifiers": [],
-          "to_variable": {
-            "key": "apps/frontend/app/components/AiConnectConsent/AiConnectConsentView.tsx/interface/AiConnectConsentBranding/memberField/appName",
-            "name": "appName",
-            "type": "string",
-            "modifiers": [],
-            "position": {
-              "startLine": 13,
-              "startColumn": 42,
-              "endLine": 13,
-              "endColumn": 58
-            }
-          },
-          "position": {
-            "startLine": 20,
-            "startColumn": 35,
-            "endLine": 20,
-            "endColumn": 51
-          }
-        },
-        "apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/ai-connect/AiConnectConsentPage.ts/interface/AiConnectBranding/memberField/logoUrl": {
-          "key": "apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/ai-connect/AiConnectConsentPage.ts/interface/AiConnectBranding/memberField/logoUrl",
-          "name": "logoUrl",
-          "type": "string | null",
-          "probability": 1,
-          "modifiers": [],
-          "to_variable": {
-            "key": "apps/frontend/app/components/AiConnectConsent/AiConnectConsentView.tsx/interface/AiConnectConsentBranding/memberField/logoUrl",
-            "name": "logoUrl",
-            "type": "string | null",
-            "modifiers": [],
-            "position": {
-              "startLine": 13,
-              "startColumn": 59,
-              "endLine": 13,
-              "endColumn": 82
-            }
-          },
-          "position": {
-            "startLine": 20,
-            "startColumn": 52,
-            "endLine": 20,
-            "endColumn": 75
-          }
-        },
-        "apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/ai-connect/AiConnectConsentPage.ts/interface/AiConnectBranding/memberField/color": {
-          "key": "apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/ai-connect/AiConnectConsentPage.ts/interface/AiConnectBranding/memberField/color",
-          "name": "color",
-          "type": "string | null",
-          "probability": 1,
-          "modifiers": [],
-          "to_variable": {
-            "key": "apps/frontend/app/components/AiConnectConsent/AiConnectConsentView.tsx/interface/AiConnectConsentBranding/memberField/color",
-            "name": "color",
-            "type": "string | null",
-            "modifiers": [],
-            "position": {
-              "startLine": 13,
-              "startColumn": 83,
-              "endLine": 13,
-              "endColumn": 103
-            }
-          },
-          "position": {
-            "startLine": 20,
-            "startColumn": 76,
-            "endLine": 20,
-            "endColumn": 96
-          }
-        }
-      },
-      "data_clump_type_additional": {
-        "cluster_id": 4,
-        "cluster_type": 2
-      }
-    },
     "fields_to_fields_data_clump-apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/ai-connect/AiConnectOAuthHelper.ts-apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/ai-connect/AiConnectOAuthHelper.ts/interface/AiConnectAuthorizationRequest-apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/ai-connect/AiConnectOAuthService.ts/interface/AiConnectRequestInfo-clientNameredirectUritenant": {
       "type": "data_clump",
       "key": "fields_to_fields_data_clump-apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/ai-connect/AiConnectOAuthHelper.ts-apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/ai-connect/AiConnectOAuthHelper.ts/interface/AiConnectAuthorizationRequest-apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/ai-connect/AiConnectOAuthService.ts/interface/AiConnectRequestInfo-clientNameredirectUritenant",
@@ -2027,7 +1930,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 5,
+        "cluster_id": 4,
         "cluster_type": 3
       }
     },
@@ -2124,7 +2027,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 5,
+        "cluster_id": 4,
         "cluster_type": 3
       }
     },
@@ -2221,7 +2124,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 5,
+        "cluster_id": 4,
         "cluster_type": 3
       }
     },
@@ -2318,7 +2221,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 6,
+        "cluster_id": 5,
         "cluster_type": 2
       }
     },
@@ -2415,104 +2318,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 6,
-        "cluster_type": 2
-      }
-    },
-    "fields_to_fields_data_clump-apps/frontend/app/components/AiConnectConsent/AiConnectConsentView.tsx-apps/frontend/app/components/AiConnectConsent/AiConnectConsentView.tsx/interface/AiConnectConsentBranding-apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/ai-connect/AiConnectConsentPage.ts/interface/AiConnectBranding-appNamelogoUrlcolor": {
-      "type": "data_clump",
-      "key": "fields_to_fields_data_clump-apps/frontend/app/components/AiConnectConsent/AiConnectConsentView.tsx-apps/frontend/app/components/AiConnectConsent/AiConnectConsentView.tsx/interface/AiConnectConsentBranding-apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/ai-connect/AiConnectConsentPage.ts/interface/AiConnectBranding-appNamelogoUrlcolor",
-      "probability": 1,
-      "from_file_path": "apps/frontend/app/components/AiConnectConsent/AiConnectConsentView.tsx",
-      "from_class_or_interface_key": "apps/frontend/app/components/AiConnectConsent/AiConnectConsentView.tsx/interface/AiConnectConsentBranding",
-      "from_class_or_interface_name": "AiConnectConsentBranding",
-      "from_method_name": null,
-      "from_method_key": null,
-      "to_file_path": "apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/ai-connect/AiConnectConsentPage.ts",
-      "to_class_or_interface_key": "apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/ai-connect/AiConnectConsentPage.ts/interface/AiConnectBranding",
-      "to_class_or_interface_name": "AiConnectBranding",
-      "to_method_key": null,
-      "to_method_name": null,
-      "data_clump_type": "fields_to_fields_data_clump",
-      "data_clump_data": {
-        "apps/frontend/app/components/AiConnectConsent/AiConnectConsentView.tsx/interface/AiConnectConsentBranding/memberField/appName": {
-          "key": "apps/frontend/app/components/AiConnectConsent/AiConnectConsentView.tsx/interface/AiConnectConsentBranding/memberField/appName",
-          "name": "appName",
-          "type": "string",
-          "probability": 1,
-          "modifiers": [],
-          "to_variable": {
-            "key": "apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/ai-connect/AiConnectConsentPage.ts/interface/AiConnectBranding/memberField/appName",
-            "name": "appName",
-            "type": "string",
-            "modifiers": [],
-            "position": {
-              "startLine": 20,
-              "startColumn": 35,
-              "endLine": 20,
-              "endColumn": 51
-            }
-          },
-          "position": {
-            "startLine": 13,
-            "startColumn": 42,
-            "endLine": 13,
-            "endColumn": 58
-          }
-        },
-        "apps/frontend/app/components/AiConnectConsent/AiConnectConsentView.tsx/interface/AiConnectConsentBranding/memberField/logoUrl": {
-          "key": "apps/frontend/app/components/AiConnectConsent/AiConnectConsentView.tsx/interface/AiConnectConsentBranding/memberField/logoUrl",
-          "name": "logoUrl",
-          "type": "string | null",
-          "probability": 1,
-          "modifiers": [],
-          "to_variable": {
-            "key": "apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/ai-connect/AiConnectConsentPage.ts/interface/AiConnectBranding/memberField/logoUrl",
-            "name": "logoUrl",
-            "type": "string | null",
-            "modifiers": [],
-            "position": {
-              "startLine": 20,
-              "startColumn": 52,
-              "endLine": 20,
-              "endColumn": 75
-            }
-          },
-          "position": {
-            "startLine": 13,
-            "startColumn": 59,
-            "endLine": 13,
-            "endColumn": 82
-          }
-        },
-        "apps/frontend/app/components/AiConnectConsent/AiConnectConsentView.tsx/interface/AiConnectConsentBranding/memberField/color": {
-          "key": "apps/frontend/app/components/AiConnectConsent/AiConnectConsentView.tsx/interface/AiConnectConsentBranding/memberField/color",
-          "name": "color",
-          "type": "string | null",
-          "probability": 1,
-          "modifiers": [],
-          "to_variable": {
-            "key": "apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/ai-connect/AiConnectConsentPage.ts/interface/AiConnectBranding/memberField/color",
-            "name": "color",
-            "type": "string | null",
-            "modifiers": [],
-            "position": {
-              "startLine": 20,
-              "startColumn": 76,
-              "endLine": 20,
-              "endColumn": 96
-            }
-          },
-          "position": {
-            "startLine": 13,
-            "startColumn": 83,
-            "endLine": 13,
-            "endColumn": 103
-          }
-        }
-      },
-      "data_clump_type_additional": {
-        "cluster_id": 4,
+        "cluster_id": 5,
         "cluster_type": 2
       }
     },
@@ -2609,7 +2415,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 7,
+        "cluster_id": 6,
         "cluster_type": 3
       }
     },
@@ -2731,7 +2537,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 7,
+        "cluster_id": 6,
         "cluster_type": 3
       }
     },
@@ -2828,7 +2634,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 7,
+        "cluster_id": 6,
         "cluster_type": 3
       }
     },
@@ -2925,7 +2731,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 7,
+        "cluster_id": 6,
         "cluster_type": 3
       }
     },
@@ -3022,7 +2828,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 8,
+        "cluster_id": 7,
         "cluster_type": 2
       }
     },
@@ -3119,7 +2925,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 7,
+        "cluster_id": 6,
         "cluster_type": 3
       }
     },
@@ -3241,7 +3047,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 7,
+        "cluster_id": 6,
         "cluster_type": 3
       }
     },
@@ -3338,7 +3144,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 8,
+        "cluster_id": 7,
         "cluster_type": 2
       }
     },
@@ -3435,7 +3241,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 5,
+        "cluster_id": 4,
         "cluster_type": 3
       }
     },
@@ -3532,7 +3338,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 9,
+        "cluster_id": 8,
         "cluster_type": 2
       }
     },
@@ -3629,7 +3435,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 9,
+        "cluster_id": 8,
         "cluster_type": 2
       }
     }

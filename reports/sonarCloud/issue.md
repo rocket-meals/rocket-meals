@@ -6,9 +6,9 @@
 |----------|-------------|-------|
 | 🔒 Security | 11 | 11 |
 | 🐛 Reliability | 47 | 39 |
-| 🔧 Maintainability | 101 | 0 |
+| 🔧 Maintainability | 96 | 0 |
 
-**Total issues:** 159 (showing top 50 prioritized by: Security > Reliability > Maintainability)
+**Total issues:** 154 (showing top 50 prioritized by: Security > Reliability > Maintainability)
 
 ---
 
