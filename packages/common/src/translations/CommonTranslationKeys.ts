@@ -51,6 +51,7 @@ export const CommonTranslationKeys = {
 	deselect: 'deselect',
 	copy: 'copy',
 	copied: 'copied',
+	paste: 'paste',
 	upload: 'upload',
 	upload_file: 'upload_file',
 	upload_image: 'upload_image',

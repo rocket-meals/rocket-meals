@@ -77,7 +77,7 @@ describe('AiConnectConsentPage', () => {
     const state = { kind: 'login' as const, branding: BRANDING, request: REQUEST, requestId: 'abc', loginUrl: null, loginLinks: [], error: null, email: '', pairing: { code: '12345678', statusUrl: PUBLIC_URL + '/ai-connect/pair-status?request=abc', scriptNonce: 'n0nce' } };
     const login = AiConnectConsentPage.render(state, TranslationLanguage.DE);
     expect(login.html).toContain('<summary class="button">Code in der App eingeben</summary>');
-    expect(login.html).toContain('<p class="pairing-code">1234 5678</p>');
+    expect(login.html).toContain('data-code="12345678">1234 5678</p><button type="button" id="copy-code"');
     expect(login.html).toContain('data-status-url="' + PUBLIC_URL + '/ai-connect/pair-status?request=abc"');
     expect(login.html).toContain('<script nonce="n0nce">');
     expect(login.contentSecurityPolicy).toContain("script-src 'nonce-n0nce'; connect-src 'self'");

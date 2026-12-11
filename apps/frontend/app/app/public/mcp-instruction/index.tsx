@@ -167,12 +167,25 @@ const McpInstruction = () => {
 	/** The code the sign in page of the assistant shows: typed in here, the page then continues signed in. */
 	const [pairingCode, setPairingCode] = useState('');
 	const [isConfirmingPairing, setIsConfirmingPairing] = useState(false);
-	const confirmPairingCode = () => {
-		if (isConfirmingPairing || pairingCode.replace(/\D/g, '').length === 0) {
+	/** Pastes the code copied on the sign in page. A full code (8 digits) is confirmed right away. */
+	const pastePairingCode = async () => {
+		const pasted = (await Clipboard.getStringAsync()).replace(/\D/g, '').slice(0, 8);
+		if (pasted.length === 0) {
+			toast(translate(TranslationKeys.ai_connect_app_code_invalid), 'error');
+			return;
+		}
+		setPairingCode(pasted);
+		if (pasted.length === 8) {
+			confirmPairingCode(pasted);
+		}
+	};
+	const confirmPairingCode = (value: string = pairingCode) => {
+		const code = value.replace(/\D/g, '');
+		if (isConfirmingPairing || code.length === 0) {
 			return;
 		}
 		setIsConfirmingPairing(true);
-		AiConnectHandoffHelper.confirmPairingCode(pairingCode)
+		AiConnectHandoffHelper.confirmPairingCode(code)
 			.then((result) => {
 				if (result === 'ok') {
 					setPairingCode('');
@@ -331,12 +344,21 @@ const McpInstruction = () => {
 									textContentType="oneTimeCode"
 									maxLength={12}
 									returnKeyType="done"
-									onSubmitEditing={confirmPairingCode}
+									onSubmitEditing={() => confirmPairingCode()}
 									accessibilityLabel={translate(TranslationKeys.ai_connect_app_code_show)}
 								/>
 								<TouchableOpacity
+									style={[styles.loginCodePaste, { borderColor: theme.screen.icon }]}
+									onPress={() => void pastePairingCode()}
+									disabled={isConfirmingPairing}
+									accessibilityRole="button"
+									accessibilityLabel={translate(TranslationKeys.paste)}
+								>
+									<MaterialCommunityIcons name="content-paste" size={22} color={theme.screen.icon} />
+								</TouchableOpacity>
+								<TouchableOpacity
 									style={[styles.loginCodeButton, { backgroundColor: primaryColor, opacity: isConfirmingPairing ? 0.6 : 1 }]}
-									onPress={confirmPairingCode}
+									onPress={() => confirmPairingCode()}
 									disabled={isConfirmingPairing}
 									accessibilityRole="button"
 								>
@@ -434,6 +456,11 @@ const styles = StyleSheet.create({
 		fontSize: 20,
 		fontFamily: 'Poppins_700Bold',
 		letterSpacing: 2,
+	},
+	loginCodePaste: {
+		borderWidth: 1,
+		borderRadius: 10,
+		padding: 11,
 	},
 	loginCodeButton: {
 		borderRadius: 10,
