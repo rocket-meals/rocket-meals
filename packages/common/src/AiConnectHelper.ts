@@ -46,6 +46,20 @@ export class AiConnectHelper {
   static readonly CODE_LOGIN_SUB_PATH = '/code-login';
   static readonly APP_CODE_PARAM = 'code';
 
+  /**
+   * Automatisch im Browser anmelden ("Im Browser anmelden" in der App): Die angemeldete App holt sich mit ihrem
+   * Token einen langen Einmal-Code (`POST /ai-connect/app-handoff`) und öffnet `GET /ai-connect/handoff?code=…` im
+   * Browser. Das Backend löst ihn ein, setzt das Cookie der Browser-Sitzung (nur für `/ai-connect`) und zeigt die
+   * Seite mit der MCP-Adresse (`/ai-connect/mcp-page`).
+   */
+  static readonly APP_HANDOFF_SUB_PATH = '/app-handoff';
+  static readonly HANDOFF_SUB_PATH = '/handoff';
+  static readonly MCP_PAGE_SUB_PATH = '/mcp-page';
+  /** Query-Parameter von `/handoff` mit dem Einmal-Code. */
+  static readonly HANDOFF_CODE_PARAM = 'code';
+  /** Abmelden auf den Seiten von `ai-connect` (Formular): beendet die Sitzung von Directus und die Browser-Sitzung. */
+  static readonly LOGOUT_SUB_PATH = '/logout';
+
   /** Query-Parameter der Zustimmungsseite mit der Id der offenen Anfrage. */
   static readonly CONSENT_REQUEST_PARAM = 'request';
   /** Formularfeld mit dem Einmal-Token der Zustimmungsseite (Schutz gegen untergeschobene Zustimmung). */
@@ -115,5 +129,17 @@ export class AiConnectHelper {
   static buildConsentPageUrl(consentPageUrl: string, requestId: string): string {
     const separator = consentPageUrl.includes('?') ? '&' : '?';
     return consentPageUrl + separator + AiConnectHelper.CONSENT_REQUEST_PARAM + '=' + encodeURIComponent(requestId);
+  }
+
+  /** Adresse, die die App von `POST /ai-connect/app-handoff` bekommt und im Browser öffnet. */
+  static buildHandoffUrl(backendUrl: string, code: string, tenant?: string | null): string {
+    const normalizedTenant = AiConnectHelper.normalizeTenant(tenant);
+    return AiConnectHelper.buildBaseUrl(backendUrl) + AiConnectHelper.HANDOFF_SUB_PATH + '?' + AiConnectHelper.HANDOFF_CODE_PARAM + '=' + encodeURIComponent(code) + (normalizedTenant ? '&' + AiConnectHelper.TENANT_PARAM + '=' + encodeURIComponent(normalizedTenant) : '');
+  }
+
+  /** Seite mit der MCP-Adresse zum Kopieren, mit `?tenant=` für Name, Logo und Adresse des Tenants. */
+  static buildMcpPageUrl(backendUrl: string, tenant?: string | null): string {
+    const normalizedTenant = AiConnectHelper.normalizeTenant(tenant);
+    return AiConnectHelper.buildBaseUrl(backendUrl) + AiConnectHelper.MCP_PAGE_SUB_PATH + (normalizedTenant ? '?' + AiConnectHelper.TENANT_PARAM + '=' + encodeURIComponent(normalizedTenant) : '');
   }
 }

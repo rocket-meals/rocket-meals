@@ -19,6 +19,10 @@
  * - `POST /revoke`     Token widerrufen (RFC 7009), löscht die Verbindung
  * - `POST /app-code`   Einmal-Code für die App, nur mit dem Token der App (`AiConnectAppLoginCode`)
  * - `POST /code-login` Code auf der Anmeldeseite einlösen (Formular), setzt das Cookie der Browser-Sitzung
+ * - `POST /app-handoff` "Im Browser anmelden" in der App: nur mit dem Token der App, gibt eine Adresse mit langem Einmal-Code
+ * - `GET  /handoff?code=<code>` löst ihn im Browser ein, setzt das Cookie der Browser-Sitzung und leitet zur MCP-Seite
+ * - `GET  /mcp-page`   Seite mit der MCP-Adresse zum Kopieren (mit `?tenant=` die Adresse des Tenants)
+ * - `POST /logout`     Abmelden (Formular): beendet die Sitzung von Directus und die Browser-Sitzung
  *
  * Env:
  * - `AI_CONNECT_REDIRECT_HOSTS` Optional: erlaubte Rücksprung-Hosts, Komma-getrennt, `*.` für Subdomains.
@@ -72,6 +76,7 @@ function sendOAuthJson(res: any, result: OAuthJsonResult) {
 /** Der Teil des `AuthenticationService` von Directus, den die Anmeldung braucht. Er steht in `services`, aber nicht in deren Typen. */
 type DirectusAuthenticationServiceConstructor = new (options: { accountability: Record<string, unknown>; schema: unknown }) => {
   login(provider: string, payload: Record<string, unknown>, options: { session: boolean; otp?: string }): Promise<{ accessToken: string }>;
+  logout(refreshToken: string): Promise<void>;
 };
 
 const SESSION_CHECK_PARAM = 'checked';
@@ -323,6 +328,7 @@ export default defineEndpoint({
           consentToken,
           consentUrl: service.baseUrl + AiConnectHelper.CONSENT_SUB_PATH,
           denyUrl: service.baseUrl + AiConnectHelper.DENY_SUB_PATH,
+          logoutUrl: service.baseUrl + AiConnectHelper.LOGOUT_SUB_PATH,
         });
       })
     );
@@ -429,6 +435,86 @@ export default defineEndpoint({
         }
         res.cookie(AiConnectAppLoginCode.SESSION_COOKIE_NAME, result.sessionToken, AiConnectAppLoginCode.buildCookieOptions(service.baseUrl));
         return res.redirect(303, consentPageUrlFor(service, requestId));
+      })
+    );
+
+    /** "Im Browser anmelden" in der App: wie `app-code` nur mit dem Token der App (Bearer). */
+    router.post(
+      AiConnectHelper.APP_HANDOFF_SUB_PATH,
+      handle('app-handoff', async (req, res) => {
+        res.set('Cache-Control', 'no-store');
+        const userId = req.accountability?.user;
+        const hasBearer = /^Bearer\s+\S+/i.test(String(req.headers?.authorization ?? ''));
+        if (!userId || !hasBearer) {
+          return res.status(401).json({ errors: [{ message: 'Sign in to the app first.', extensions: { code: 'INVALID_CREDENTIALS' } }] });
+        }
+        const { service, myDatabaseHelper } = createContext();
+        if (!(await readUser(myDatabaseHelper, userId)).profileId) {
+          return res.status(403).json({ errors: [{ message: 'Only accounts with a profile can connect an AI assistant.', extensions: { code: 'FORBIDDEN' } }] });
+        }
+        const body = req.body && typeof req.body === 'object' ? (req.body as Record<string, unknown>) : {};
+        const code = await appLoginCode.issueHandoffCode(userId);
+        return res.json({ data: { url: AiConnectHelper.buildHandoffUrl(service.publicUrl, code, AiConnectHelper.normalizeTenant(body[AiConnectHelper.TENANT_PARAM])) } });
+      })
+    );
+
+    router.get(
+      AiConnectHelper.HANDOFF_SUB_PATH,
+      handlePage('handoff', async (req, res) => {
+        const { service } = createContext();
+        const tenant = AiConnectHelper.normalizeTenant(req.query?.[AiConnectHelper.TENANT_PARAM]);
+        const result = await appLoginCode.redeemHandoffCode(req.query?.[AiConnectHelper.HANDOFF_CODE_PARAM]);
+        if (!result) {
+          return sendConsentPage(req, res, { kind: 'handoff-expired', branding: await readBranding(apiContext, service.publicUrl, tenant) });
+        }
+        res.cookie(AiConnectAppLoginCode.SESSION_COOKIE_NAME, result.sessionToken, AiConnectAppLoginCode.buildCookieOptions(service.baseUrl));
+        res.set('Cache-Control', 'no-store');
+        res.set('Referrer-Policy', 'no-referrer');
+        // Ohne Code in der Adresse weiter, so landet er weder im Verlauf noch in einem Lesezeichen.
+        return res.redirect(303, AiConnectHelper.buildMcpPageUrl(service.publicUrl, tenant));
+      })
+    );
+
+    router.get(
+      AiConnectHelper.MCP_PAGE_SUB_PATH,
+      handlePage('mcp-page', async (req, res) => {
+        const { service, myDatabaseHelper } = createContext();
+        const tenant = AiConnectHelper.normalizeTenant(req.query?.[AiConnectHelper.TENANT_PARAM]);
+        const branding = await readBranding(apiContext, service.publicUrl, tenant);
+        const userId = await resolvePageUser(req);
+        const accountLabel = userId ? (await readUser(myDatabaseHelper, userId)).accountLabel : null;
+        const scriptNonce = await NanoidHelper.getNanoid(SCRIPT_NONCE_LENGTH);
+        return sendConsentPage(req, res, { kind: 'mcp', branding, mcpUrl: AiConnectHelper.buildMcpServerUrl(service.publicUrl, tenant), signedIn: !!userId, accountLabel, scriptNonce, logoutUrl: service.baseUrl + AiConnectHelper.LOGOUT_SUB_PATH, tenant });
+      })
+    );
+
+    /**
+     * Abmelden: beendet die Sitzung von Directus (wie `POST /auth/logout`) und die Browser-Sitzung aus dem Einmal-Code,
+     * dann zurück zur Anmeldung der offenen Anfrage bzw. zur MCP-Seite. Nur als Formular (POST) von unseren Seiten.
+     */
+    router.post(
+      AiConnectHelper.LOGOUT_SUB_PATH,
+      handlePage('logout', async (req, res) => {
+        const body = await readBody(req);
+        const { service } = createContext();
+        const directusSession = req.accountability?.session;
+        if (typeof directusSession === 'string' && directusSession) {
+          const authenticationService = new (apiContext.services as unknown as { AuthenticationService: DirectusAuthenticationServiceConstructor }).AuthenticationService({
+            accountability: { role: null, roles: [], user: null, admin: false, app: false, ip: req.ip ?? null, userAgent: String(req.get?.('user-agent') ?? '').slice(0, 1024) || undefined },
+            schema: await apiContext.getSchema(),
+          });
+          await authenticationService.logout(directusSession);
+        }
+        const directusCookie = getSessionCookie(env);
+        res.clearCookie(directusCookie.name, { ...directusCookie.options, maxAge: undefined });
+        await appLoginCode.endSession(readCookie(req, AiConnectAppLoginCode.SESSION_COOKIE_NAME));
+        res.clearCookie(AiConnectAppLoginCode.SESSION_COOKIE_NAME, { ...AiConnectAppLoginCode.buildCookieOptions(service.baseUrl), maxAge: undefined });
+        res.set('Cache-Control', 'no-store');
+        const requestId = String(body[AiConnectHelper.CONSENT_REQUEST_PARAM] ?? '');
+        if (requestId) {
+          return res.redirect(303, withSessionCheck(consentPageUrlFor(service, requestId)));
+        }
+        return res.redirect(303, AiConnectHelper.buildMcpPageUrl(service.publicUrl, AiConnectHelper.normalizeTenant(body[AiConnectHelper.TENANT_PARAM])));
       })
     );
 

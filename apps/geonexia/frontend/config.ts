@@ -149,7 +149,7 @@ export function getVersionPatch() {
 	// 125: settings: scroll indicator stays at the right edge (iOS drew it in the middle of the list)
 	// 126: common: AiConnectHelper app handoff paths and texts
 	// 127: common: AiConnectHelper one time code paths and texts
-	return 127;
+	return 128;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates

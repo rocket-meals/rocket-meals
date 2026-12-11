@@ -26,6 +26,7 @@ import ClaudeSymbol from '@/assets/icons/brands/claude-symbol.svg';
 import OpenAiSymbol from '@/assets/icons/brands/openai-symbol.svg';
 import { performLogout } from '@/helper/logoutHelper';
 import { AiConnectLoginCodeHelper } from '@/helper/AiConnectLoginCodeHelper';
+import { AiConnectHandoffHelper } from '@/helper/AiConnectHandoffHelper';
 import { TenantScope } from '@/helper/TenantScope';
 
 type ProviderLogoProps = { size: number; color: string };
@@ -133,6 +134,17 @@ const McpInstruction = () => {
 				toast(translate(TranslationKeys.ai_connect_error), 'error');
 			})
 			.finally(() => setIsLoadingLoginCode(false));
+	}, [toast, translate]);
+
+	const [isOpeningBrowser, setIsOpeningBrowser] = useState(false);
+	const openBrowserLogin = useCallback(() => {
+		setIsOpeningBrowser(true);
+		AiConnectHandoffHelper.openMcpPageInBrowser()
+			.catch((error) => {
+				console.error('Could not open the AI connect page in the browser:', error);
+				toast(translate(TranslationKeys.ai_connect_error), 'error');
+			})
+			.finally(() => setIsOpeningBrowser(false));
 	}, [toast, translate]);
 
 	// A fresh code once "with my account" is chosen, marked as expired when its time is up.
@@ -348,6 +360,15 @@ const McpInstruction = () => {
 								groupPosition="bottom"
 							/>
 							<Text style={[styles.tapHint, { color: theme.modal.placeholder }]}>{translate(TranslationKeys.ai_connect_app_code_app_hint)}</Text>
+						</View>
+						<View style={styles.groupContainer}>
+							<SettingsList
+								leftIcon={<MaterialCommunityIcons name="open-in-new" size={24} color={theme.screen.icon} />}
+								title={translate(TranslationKeys.ai_connect_browser_login)}
+								handleFunction={isOpeningBrowser ? undefined : openBrowserLogin}
+								groupPosition="single"
+							/>
+							<Text style={[styles.tapHint, { color: theme.modal.placeholder }]}>{translate(TranslationKeys.ai_connect_browser_login_hint)}</Text>
 						</View>
 					</>
 				) : null}

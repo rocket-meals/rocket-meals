@@ -12,6 +12,12 @@ import { KeyValueStore } from '../RedisHelper';
  *    Sie gilt nur für `/ai-connect` und ist keine Sitzung von Directus: Damit kann man nur einer
  *    KI-Verbindung zustimmen, nicht Directus oder die REST API benutzen.
  *
+ * Zweiter Weg zum Testen und für den Browser auf dem Handy, "Im Browser anmelden": Die App holt einen langen Code
+ * ({@link issueHandoffCode}, `POST /ai-connect/app-handoff`) und öffnet `GET /ai-connect/handoff?code=…`. Der Code
+ * gilt {@link HANDOFF_CODE_TTL_MS} und nur einmal ({@link redeemHandoffCode}), danach dieselbe Browser-Sitzung.
+ *
+ * Abmelden ({@link endSession}) löscht die Browser-Sitzung.
+ *
  * Das langlebige Token der App verlässt die App nie.
  */
 
@@ -24,6 +30,8 @@ const CODE_PREFIX = 'ai_connect_app_code_';
 const CODE_CLAIM_PREFIX = 'ai_connect_app_code_claim_';
 const ATTEMPTS_PREFIX = 'ai_connect_app_code_attempts_';
 const SESSION_PREFIX = 'ai_connect_browser_session_';
+const HANDOFF_PREFIX = 'ai_connect_handoff_';
+const HANDOFF_CLAIM_PREFIX = 'ai_connect_handoff_claim_';
 
 const CODE_DIGITS = 8;
 const CODE_PATTERN = /^\d{8}$/;
@@ -42,6 +50,8 @@ export class AiConnectAppLoginCode {
   /** So lange bleibt der Browser für `ai-connect` angemeldet, wie eine Sitzung von Directus (`SESSION_COOKIE_TTL`). */
   static readonly SESSION_TTL_MS = 24 * 60 * 60 * 1000;
   static readonly SESSION_COOKIE_NAME = 'rocket_meals_ai_connect_session';
+  /** So lange darf es vom Tippen auf "Im Browser anmelden" bis zum Öffnen im Browser dauern. */
+  static readonly HANDOFF_CODE_TTL_MS = 2 * 60 * 1000;
 
   constructor(private readonly deps: AiConnectAppLoginCodeDeps) {}
 
@@ -71,9 +81,43 @@ export class AiConnectAppLoginCode {
       return { kind: 'invalid', attemptsLeft: AiConnectAppLoginCode.MAX_ATTEMPTS - attempts - 1 };
     }
     await this.deps.store.del(CODE_PREFIX + code, attemptsKey);
+    return { kind: 'ok', userId, sessionToken: await this.createSession(userId) };
+  }
+
+  /** Langer, URL-sicherer Code für "Im Browser anmelden". Wird nur als Teil der Adresse im Browser geöffnet. */
+  async issueHandoffCode(userId: string): Promise<string> {
+    const code = await this.deps.randomString(SESSION_TOKEN_LENGTH);
+    await this.deps.store.set({ key: HANDOFF_PREFIX + code, value: userId, ttlMs: AiConnectAppLoginCode.HANDOFF_CODE_TTL_MS });
+    return code;
+  }
+
+  /**
+   * Löst den Code von "Im Browser anmelden" genau einmal ein und legt die Browser-Sitzung an. `null`, wenn der Code
+   * unbekannt, abgelaufen oder schon benutzt ist. Bei mehreren Replicas gewinnt genau eine (`setIfAbsent`).
+   */
+  async redeemHandoffCode(code: unknown): Promise<{ userId: string; sessionToken: string } | null> {
+    if (typeof code !== 'string' || !SESSION_TOKEN_PATTERN.test(code)) {
+      return null;
+    }
+    if (!(await this.deps.store.setIfAbsent({ key: HANDOFF_CLAIM_PREFIX + code, value: '1', ttlMs: AiConnectAppLoginCode.HANDOFF_CODE_TTL_MS }))) {
+      return null;
+    }
+    const userId = await this.deps.store.get(HANDOFF_PREFIX + code);
+    await this.deps.store.del(HANDOFF_PREFIX + code);
+    return userId ? { userId, sessionToken: await this.createSession(userId) } : null;
+  }
+
+  /** Abmelden: die Browser-Sitzung aus dem Cookie gilt danach nicht mehr. */
+  async endSession(sessionToken: unknown): Promise<void> {
+    if (typeof sessionToken === 'string' && SESSION_TOKEN_PATTERN.test(sessionToken)) {
+      await this.deps.store.del(SESSION_PREFIX + sessionToken);
+    }
+  }
+
+  private async createSession(userId: string): Promise<string> {
     const sessionToken = await this.deps.randomString(SESSION_TOKEN_LENGTH);
     await this.deps.store.set({ key: SESSION_PREFIX + sessionToken, value: userId, ttlMs: AiConnectAppLoginCode.SESSION_TTL_MS });
-    return { kind: 'ok', userId, sessionToken };
+    return sessionToken;
   }
 
   /** Der Nutzer zur Browser-Sitzung aus dem Cookie, sonst `null`. */

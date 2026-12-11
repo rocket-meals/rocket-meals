@@ -36,7 +36,7 @@ describe('AiConnectConsentPage', () => {
   });
 
   it('shows assistant, project, scopes, redirect and account on the consent page, escaped', () => {
-    const page = AiConnectConsentPage.render({ kind: 'consent', branding: BRANDING, request: REQUEST, accountLabel: '<b>nils</b>', requestId: 'req"1', consentToken: 'tok', consentUrl: PUBLIC_URL + '/ai-connect/consent', denyUrl: PUBLIC_URL + '/ai-connect/deny' }, TranslationLanguage.DE);
+    const page = AiConnectConsentPage.render({ kind: 'consent', branding: BRANDING, request: REQUEST, accountLabel: '<b>nils</b>', requestId: 'req"1', consentToken: 'tok', consentUrl: PUBLIC_URL + '/ai-connect/consent', denyUrl: PUBLIC_URL + '/ai-connect/deny', logoutUrl: PUBLIC_URL + '/ai-connect/logout' }, TranslationLanguage.DE);
     expect(page.status).toBe(200);
     expect(page.html).not.toContain('<script>');
     expect(page.html).toContain('<strong>Claude</strong> verbinden mit <strong>Test Server</strong>');
@@ -46,6 +46,7 @@ describe('AiConnectConsentPage', () => {
     expect(page.html).toContain('https://claude.ai/api/mcp/auth_callback');
     expect(page.html).toContain('Angemeldet als &lt;b&gt;nils&lt;/b&gt;');
     expect(page.html).toContain('value="req&quot;1"');
+    expect(page.html).toContain('<form method="post" action="' + PUBLIC_URL + '/ai-connect/logout"><input type="hidden" name="request" value="req&quot;1"><button type="submit" class="link">Abmelden</button></form>');
     expect(page.html).toContain('name="consent_token" value="tok"');
     expect(page.html).toContain('--project:#2563eb');
     expect(page.contentSecurityPolicy).toContain("form-action 'self' https://claude.ai;");
@@ -101,4 +102,27 @@ describe('AiConnectConsentPage', () => {
     expect(error.html).toContain('dir="rtl"');
   });
 
+
+  it('renders the MCP address page with a copy button allowed only by its nonce and a sign out button', () => {
+    const page = AiConnectConsentPage.render({ kind: 'mcp', branding: BRANDING, mcpUrl: PUBLIC_URL + '/mcp?tenant=darmstadt', signedIn: true, accountLabel: '<b>nils</b>', scriptNonce: 'n0nce', logoutUrl: PUBLIC_URL + '/ai-connect/logout', tenant: 'darmstadt' }, TranslationLanguage.DE);
+    expect(page.status).toBe(200);
+    expect(page.html).toContain('<code id="mcp-url" class="address">' + PUBLIC_URL + '/mcp?tenant=darmstadt</code>');
+    expect(page.html).toContain('<script nonce="n0nce">');
+    expect(page.html).toContain('Angemeldet als &lt;b&gt;nils&lt;/b&gt;');
+    expect(page.html).toContain('name="tenant" value="darmstadt"');
+    expect(page.html).toContain('class="link">Abmelden</button>');
+    expect(page.html).toContain('schon angemeldet');
+    expect(page.contentSecurityPolicy).toContain("script-src 'nonce-n0nce'");
+
+    const signedOut = AiConnectConsentPage.render({ kind: 'mcp', branding: BRANDING, mcpUrl: PUBLIC_URL + '/mcp', signedIn: false, accountLabel: null, scriptNonce: 'n0nce', logoutUrl: PUBLIC_URL + '/ai-connect/logout', tenant: null }, TranslationLanguage.EN);
+    expect(signedOut.html).toContain('you sign in with your account');
+    expect(signedOut.html).not.toContain('Signed in as');
+    expect(signedOut.html).not.toContain('/ai-connect/logout');
+  });
+
+  it('explains an expired or used app link', () => {
+    const page = AiConnectConsentPage.render({ kind: 'handoff-expired', branding: BRANDING }, TranslationLanguage.DE);
+    expect(page.status).toBe(410);
+    expect(page.html).toContain('Im Browser anmelden');
+  });
 });

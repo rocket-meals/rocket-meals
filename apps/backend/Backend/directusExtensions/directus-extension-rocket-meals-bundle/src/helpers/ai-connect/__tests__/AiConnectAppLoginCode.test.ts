@@ -20,6 +20,27 @@ function wrongCodeFor(code: string): string {
 }
 
 describe('AiConnectAppLoginCode', () => {
+  it('signs a browser in automatically with the handoff link of the app, once', async () => {
+    const { loginCode, clock } = createLoginCode();
+    const code = await loginCode.issueHandoffCode('user-1');
+    const result = await loginCode.redeemHandoffCode(code);
+    expect(result?.userId).toBe('user-1');
+    expect(await loginCode.getUserOfSession(result?.sessionToken)).toBe('user-1');
+    expect(await loginCode.redeemHandoffCode(code)).toBeNull();
+    expect(await loginCode.redeemHandoffCode('short')).toBeNull();
+    const late = await loginCode.issueHandoffCode('user-1');
+    clock.now += AiConnectAppLoginCode.HANDOFF_CODE_TTL_MS + 1;
+    expect(await loginCode.redeemHandoffCode(late)).toBeNull();
+  });
+
+  it('signs the browser out', async () => {
+    const { loginCode } = createLoginCode();
+    const result = await loginCode.redeemHandoffCode(await loginCode.issueHandoffCode('user-1'));
+    await loginCode.endSession(result?.sessionToken);
+    expect(await loginCode.getUserOfSession(result?.sessionToken)).toBeNull();
+    await expect(loginCode.endSession(undefined)).resolves.toBeUndefined();
+  });
+
   it('signs a browser in with a code from the app, once', async () => {
     const { loginCode } = createLoginCode();
     const code = await loginCode.issueCode('user-1');
