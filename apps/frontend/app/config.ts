@@ -414,7 +414,8 @@ export function getVersionPatch() {
         // 264: common: AiConnectHelper tenant parameter of the MCP address
         // 265: AI connect: consent screen in the app (/public/ai-connect), debug entry, MCP instruction with sign-in
         // 266: common: ServerHelper web app per server, AI connect "Open in the app" on the backend sign-in page
-        return 266;
+        // 267: common-ui: MapLocationButton accepts a style prop
+        return 267;
 }
 
 export function getVersionInternalForAppsettingsScreen() {
