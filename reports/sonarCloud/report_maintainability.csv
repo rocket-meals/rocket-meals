@@ -1,4 +1,11 @@
 Key,Message,Component,Line
+"AaJkuXC4-kkccsEcXfFs","Make this public static property readonly.","rocket-meals_rocket-meals:packages/common-ui/src/components/CloudKvAutoBackup/CloudKvAutoBackup.tsx",51
+"AaJkuXEz-kkccsEcXfFt","Review this async function: it has no await expression.","rocket-meals_rocket-meals:packages/common-ui/src/playbook/registry.tsx",158
+"AaJkuXEz-kkccsEcXfFu","Review this async function: it has no await expression.","rocket-meals_rocket-meals:packages/common-ui/src/playbook/registry.tsx",159
+"AaJkuXEz-kkccsEcXfFv","Review this async function: it has no await expression.","rocket-meals_rocket-meals:packages/common-ui/src/playbook/registry.tsx",160
+"AaJkuXEz-kkccsEcXfFw","Review this async function: it has no await expression.","rocket-meals_rocket-meals:packages/common-ui/src/playbook/registry.tsx",163
+"AaJkuXEz-kkccsEcXfFx","Review this async function: it has no await expression.","rocket-meals_rocket-meals:packages/common-ui/src/playbook/registry.tsx",164
+"AaJkuXEz-kkccsEcXfFy","Review this async function: it has no await expression.","rocket-meals_rocket-meals:packages/common-ui/src/playbook/registry.tsx",183
 "AaJkTkwsC9iTJ9W0vXjx","Use concise character class syntax '\w' instead of '[A-Za-z0-9_]'.","rocket-meals_rocket-meals:packages/common/src/AiConnectConsentContent.ts",55
 "AaJkTkwtC9iTJ9W0vXjy","Merge these Array#push() calls into a single call with multiple arguments.","rocket-meals_rocket-meals:packages/common/src/AiConnectConsentContent.ts",86
 "AaJiMGprm2CSMU69e6Ip","Prefer top-level await over an async function `loadTenants` call.","rocket-meals_rocket-meals:apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/rocket-meals-module/mcp-instruction/mcp-instruction-page.vue",128

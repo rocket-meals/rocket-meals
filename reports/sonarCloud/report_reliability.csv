@@ -1,4 +1,10 @@
 Key,Message,Component,Line
+"AaJkuXEz-kkccsEcXfFt","Review this async function: it has no await expression.","rocket-meals_rocket-meals:packages/common-ui/src/playbook/registry.tsx",158
+"AaJkuXEz-kkccsEcXfFu","Review this async function: it has no await expression.","rocket-meals_rocket-meals:packages/common-ui/src/playbook/registry.tsx",159
+"AaJkuXEz-kkccsEcXfFv","Review this async function: it has no await expression.","rocket-meals_rocket-meals:packages/common-ui/src/playbook/registry.tsx",160
+"AaJkuXEz-kkccsEcXfFw","Review this async function: it has no await expression.","rocket-meals_rocket-meals:packages/common-ui/src/playbook/registry.tsx",163
+"AaJkuXEz-kkccsEcXfFx","Review this async function: it has no await expression.","rocket-meals_rocket-meals:packages/common-ui/src/playbook/registry.tsx",164
+"AaJkuXEz-kkccsEcXfFy","Review this async function: it has no await expression.","rocket-meals_rocket-meals:packages/common-ui/src/playbook/registry.tsx",183
 "AaJiMGprm2CSMU69e6Io","Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.","rocket-meals_rocket-meals:apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/rocket-meals-module/mcp-instruction/mcp-instruction-page.vue",128
 "AaJiJyqcLJPl54jz8AP7","Prefer `String#codePointAt()` over `String#charCodeAt()`.","rocket-meals_rocket-meals:apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/ai-connect-endpoint/index.ts",92
 "AaJh_jfP8UtDSOTYW3HB","Prefer `String#codePointAt()` over `String#charCodeAt()`.","rocket-meals_rocket-meals:apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/ai-connect/AiConnectOAuthHelper.ts",205
