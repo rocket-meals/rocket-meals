@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { resolveSettingsGroupPosition } from '@/helper/settingsListGroupPosition';
-import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { MaterialCommunityIcons, Octicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -25,7 +25,6 @@ import Server from '@/constants/ServerUrl';
 import ClaudeSymbol from '@/assets/icons/brands/claude-symbol.svg';
 import OpenAiSymbol from '@/assets/icons/brands/openai-symbol.svg';
 import { performLogout } from '@/helper/logoutHelper';
-import { AiConnectHandoffHelper } from '@/helper/AiConnectHandoffHelper';
 
 type ProviderLogoProps = { size: number; color: string };
 
@@ -156,51 +155,6 @@ const McpInstruction = () => {
 		[toast, translate]
 	);
 
-	/** "MCP anbinden": signs the browser in with the account of the app and opens the backend page with the MCP address. */
-	const openMcpPageInBrowser = () => {
-		AiConnectHandoffHelper.openMcpPageInBrowser().catch((error) => {
-			console.error('Could not open the MCP page of the backend:', error);
-			toast(translate(TranslationKeys.ai_connect_error), 'error');
-		});
-	};
-
-	/** The code the sign in page of the assistant shows: typed in here, the page then continues signed in. */
-	const [pairingCode, setPairingCode] = useState('');
-	const [isConfirmingPairing, setIsConfirmingPairing] = useState(false);
-	/** Pastes the code copied on the sign in page. A full code (8 digits) is confirmed right away. */
-	const pastePairingCode = async () => {
-		const pasted = (await Clipboard.getStringAsync()).replace(/\D/g, '').slice(0, 8);
-		if (pasted.length === 0) {
-			toast(translate(TranslationKeys.ai_connect_app_code_invalid), 'error');
-			return;
-		}
-		setPairingCode(pasted);
-		if (pasted.length === 8) {
-			confirmPairingCode(pasted);
-		}
-	};
-	const confirmPairingCode = (value: string = pairingCode) => {
-		const code = value.replace(/\D/g, '');
-		if (isConfirmingPairing || code.length === 0) {
-			return;
-		}
-		setIsConfirmingPairing(true);
-		AiConnectHandoffHelper.confirmPairingCode(code)
-			.then((result) => {
-				if (result === 'ok') {
-					setPairingCode('');
-					toast(translate(TranslationKeys.ai_connect_app_code_success), 'success');
-				} else {
-					toast(translate(result === 'too_many_attempts' ? TranslationKeys.ai_connect_app_code_no_attempts : TranslationKeys.ai_connect_app_code_invalid), 'error');
-				}
-			})
-			.catch((error) => {
-				console.error('Could not confirm the AI connect code:', error);
-				toast(translate(TranslationKeys.ai_connect_error), 'error');
-			})
-			.finally(() => setIsConfirmingPairing(false));
-	};
-
 	const copyValueContext = { appName, backendUrl: Server.ServerUrl, token };
 
 	/** Just the value and a copy icon on the right - the step text above already says what it is for. */
@@ -318,57 +272,6 @@ const McpInstruction = () => {
 			<View style={styles.content}>
 				<MyMarkdownProjectColored content={translate(TranslationKeys.mcp_instruction_intro)} />
 
-				{hasAccount ? (
-					<View style={styles.groupContainer}>
-						<SettingsList
-							iconBgColor={primaryColor}
-							leftIcon={<MaterialCommunityIcons name="link-variant" size={24} color={contrastColor} />}
-							title={translate(TranslationKeys.ai_connect_mcp_button)}
-							rightIcon={<MaterialCommunityIcons name="open-in-new" size={24} color={theme.screen.icon} />}
-							handleFunction={openMcpPageInBrowser}
-							groupPosition="single"
-						/>
-						<Text style={[styles.tapHint, { color: theme.modal.placeholder }]}>{translate(TranslationKeys.ai_connect_mcp_button_hint)}</Text>
-						<View style={styles.loginCodeGroup}>
-							<SettingsGroupTitle>{translate(TranslationKeys.ai_connect_app_code_show)}</SettingsGroupTitle>
-							<Text style={[styles.tapHint, { color: theme.modal.placeholder }]}>{translate(TranslationKeys.ai_connect_app_code_app_hint)}</Text>
-							<View style={styles.loginCodeRow}>
-								<TextInput
-									style={[styles.loginCodeInput, { color: theme.screen.text, borderColor: theme.screen.icon, backgroundColor: theme.screen.background }]}
-									value={pairingCode}
-									onChangeText={setPairingCode}
-									placeholder="1234 5678"
-									placeholderTextColor={theme.modal.placeholder}
-									keyboardType="number-pad"
-									autoComplete="one-time-code"
-									textContentType="oneTimeCode"
-									maxLength={12}
-									returnKeyType="done"
-									onSubmitEditing={() => confirmPairingCode()}
-									accessibilityLabel={translate(TranslationKeys.ai_connect_app_code_show)}
-								/>
-								<TouchableOpacity
-									style={[styles.loginCodePaste, { borderColor: theme.screen.icon }]}
-									onPress={() => void pastePairingCode()}
-									disabled={isConfirmingPairing}
-									accessibilityRole="button"
-									accessibilityLabel={translate(TranslationKeys.paste)}
-								>
-									<MaterialCommunityIcons name="content-paste" size={22} color={theme.screen.icon} />
-								</TouchableOpacity>
-								<TouchableOpacity
-									style={[styles.loginCodeButton, { backgroundColor: primaryColor, opacity: isConfirmingPairing ? 0.6 : 1 }]}
-									onPress={() => confirmPairingCode()}
-									disabled={isConfirmingPairing}
-									accessibilityRole="button"
-								>
-									<Text style={[styles.loginCodeButtonText, { color: contrastColor }]}>{translate(TranslationKeys.sign_in)}</Text>
-								</TouchableOpacity>
-							</View>
-						</View>
-					</View>
-				) : null}
-
 				<View style={styles.groupContainer}>
 					{renderSectionHeader(
 						translate(TranslationKeys.mcp_provider),
@@ -437,39 +340,6 @@ const styles = StyleSheet.create({
 	},
 	groupContainer: {
 		marginBottom: 20,
-	},
-	loginCodeGroup: {
-		marginTop: 12,
-	},
-	loginCodeRow: {
-		flexDirection: 'row',
-		alignItems: 'center',
-		gap: 10,
-		marginTop: 10,
-	},
-	loginCodeInput: {
-		flex: 1,
-		borderWidth: 1,
-		borderRadius: 10,
-		paddingHorizontal: 12,
-		paddingVertical: 10,
-		fontSize: 20,
-		fontFamily: 'Poppins_700Bold',
-		letterSpacing: 2,
-	},
-	loginCodePaste: {
-		borderWidth: 1,
-		borderRadius: 10,
-		padding: 11,
-	},
-	loginCodeButton: {
-		borderRadius: 10,
-		paddingHorizontal: 16,
-		paddingVertical: 12,
-	},
-	loginCodeButtonText: {
-		fontFamily: 'Poppins_700Bold',
-		fontSize: 15,
 	},
 	choiceGroup: {
 		marginBottom: 12,
