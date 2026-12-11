@@ -266,7 +266,8 @@ export default defineEndpoint({
       }
       const loginLinks = AiConnectConsentPage.buildLoginLinks(env, service.publicUrl, consentPageUrlFor(service, requestId));
       const loginUrl = AiConnectConsentPage.isPasswordLoginEnabled(env) ? service.baseUrl + AiConnectHelper.LOGIN_SUB_PATH : null;
-      const appUrl = AiConnectHelper.buildAppConsentScreenUrl(ServerHelper.findWebUrlForServerUrl(service.publicUrl), requestId);
+      // "In der App öffnen" only on phones: the native app is not on a desktop.
+      const appUrl = AiConnectConsentPage.isMobileUserAgent(req.headers?.['user-agent']) ? AiConnectHelper.buildAppConsentDeepLink(ServerHelper.findAppSchemeForServerUrl(service.publicUrl), requestId) : null;
       return sendConsentPage(req, res, { kind: 'login', branding, request, requestId, loginUrl, loginLinks, error, email, appUrl });
     };
 
