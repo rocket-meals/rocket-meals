@@ -33,6 +33,18 @@ export {
 	restoreKvBackup,
 } from './src/helpers/KvBackupHelper';
 export type { KvBackupFile } from './src/helpers/KvBackupHelper';
+export {
+	buildCloudKvBackupTexts,
+	buildKvBackupFile,
+	createRnCloudKvBackupStorage,
+	fingerprintKvEntries,
+	getCloudKvBackupModifiedAt,
+	getCloudKvBackupPath,
+	readCloudKvBackup,
+	writeCloudKvBackup,
+} from './src/helpers/CloudKvBackupHelper';
+export type { CloudKvBackupStorage, CloudKvBackupWriteResult, RnCloudStorageLike } from './src/helpers/CloudKvBackupHelper';
+export { reloadApp } from './src/helpers/AppReloadHelper';
 export { saveJsonToFile, pickJsonFromFile, buildJsonExportFilename } from './src/helpers/JsonFileTransferHelper';
 export type { SaveJsonResult } from './src/helpers/JsonFileTransferHelper';
 export { getUtf8ByteLength, formatBytes } from './src/helpers/ByteSizeHelper';
@@ -208,6 +220,10 @@ export type { CollapsibleSectionProps } from './src/components/Collapsible/Colla
 
 export { default as SettingsListSqliteStorage } from './src/components/SettingsListSqliteStorage';
 export { default as SettingsListSqliteBackup } from './src/components/SettingsListSqliteBackup';
+export { default as CloudKvAutoBackup, CLOUD_KV_BACKUP_FALLBACK_TEXTS, useCloudKvRestorePrompt } from './src/components/CloudKvAutoBackup';
+export type { CloudKvAutoBackupProps, CloudKvBackupTexts, CloudKvRestorePromptOptions } from './src/components/CloudKvAutoBackup';
+export { default as SettingsListCloudKvBackup, SETTINGS_LIST_CLOUD_KV_BACKUP_FALLBACK_TEXTS } from './src/components/SettingsListCloudKvBackup';
+export type { SettingsListCloudKvBackupProps, SettingsListCloudKvBackupTexts } from './src/components/SettingsListCloudKvBackup';
 export type {
 	SettingsListSqliteBackupProps,
 	SettingsListSqliteBackupTexts,

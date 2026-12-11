@@ -182,7 +182,7 @@ function getActivityKey(id: string): string {
 	return `geonexia-activity-${id}.json`;
 }
 
-async function getActivityIds(): Promise<string[]> {
+export async function getActivityIds(): Promise<string[]> {
 	try {
 		const raw = await getStorageItem(ACTIVITIES_INDEX_KEY);
 		if (raw === null) return [];

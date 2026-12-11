@@ -16,6 +16,7 @@ const {
 	getExpoBuildPropertiesPlugin,
 	getExpoSplashScreenPlugin,
 	getExpoUpdatesPlugin,
+	getICloudBackupPlugin,
 	getPrivacyManifests,
 	getRuntimeVersion,
 	getUpdatesConfig,
@@ -68,6 +69,10 @@ module.exports = function getExpoConfig({ config }: ConfigContext): ExpoConfig {
 			// Console questions - block them like apps/geonexia does.
 			blockedPermissions: ['android.permission.READ_MEDIA_IMAGES', 'android.permission.READ_MEDIA_VIDEO'],
 			versionCode: buildNumber,
+			// Android Auto Backup copies the app's database to the user's Google Drive and
+			// restores it on reinstall (max 25 MB). Expo's default, set explicitly because
+			// iOS relies on the iCloud backup (getICloudBackupPlugin) for the same purpose.
+			allowBackup: true,
 		},
 		web: getWebConfig('./assets/icons/app_icon_source.png'),
 		updates: getUpdatesConfig(EAS_PROJECT_ID),
@@ -86,6 +91,7 @@ module.exports = function getExpoConfig({ config }: ConfigContext): ExpoConfig {
 				},
 			],
 			getExpoBuildPropertiesPlugin(),
+			getICloudBackupPlugin(),
 		],
 		experiments: {
 			typedRoutes: true,

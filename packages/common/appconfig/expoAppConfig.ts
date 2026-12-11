@@ -108,6 +108,16 @@ export function getExpoSplashScreenPlugin(options: { image: string; backgroundCo
 }
 
 /**
+ * The react-native-cloud-storage plugin entry for the apps that keep an automatic
+ * iCloud copy of their local database (CloudKvAutoBackup in repo-depkit-common-ui).
+ * Adds the iCloud Documents entitlement for the container iCloud.<bundleIdentifier>.
+ * Android needs no plugin: there the database is covered by Android Auto Backup.
+ */
+export function getICloudBackupPlugin(): ExpoPluginEntry {
+	return ['react-native-cloud-storage', { iCloudContainerEnvironment: 'Production' }];
+}
+
+/**
  * The expo-image-picker plugin entry for the apps that let users attach photos
  * of meals (apps/frontend, apps/geonexia). The microphone permission is
  * switched off - the picker never records audio, and asking for it would raise

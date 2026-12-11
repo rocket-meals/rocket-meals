@@ -5,6 +5,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { ThemeProvider, AppDrawer, DrawerItem, ModalProvider, SettingsProvider, ToastProvider, useTheme } from 'repo-depkit-common-ui';
+import CloudBackupBridge from '../components/CloudBackupBridge';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { KeyboardAvoidingView, Platform, StyleSheet, Text, TouchableOpacity, type ColorValue } from 'react-native';
 import { Provider, useSelector } from 'react-redux';
@@ -370,6 +371,7 @@ export default function Layout() {
 								    feedback) render above open bottom-sheet modals. */}
 								<ToastProvider>
 									<ModalProvider>
+										<CloudBackupBridge />
 										<KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.keyboardAvoidingView}>
 											<OnboardingGate>
 												<ThemedDrawerNavigator />

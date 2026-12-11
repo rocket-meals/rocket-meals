@@ -12,12 +12,14 @@ import {
 	SettingsListGroupTitle,
 	SettingsListSelectOption,
 	SettingsListSqliteBackup,
+	SettingsListCloudKvBackup,
 	SettingsListSqliteStorage,
 	useMyScrollViewModal,
 	useTheme,
 	FontHelper,
 } from 'repo-depkit-common-ui';
 import Constants from 'expo-constants';
+import { SCORE_TRACKER_CLOUD_BACKUP_APP, hasScoreTrackerLocalData, scoreTrackerCloudBackupStorage, scoreTrackerCloudBackupTexts } from '../../helpers/CloudBackupStorage';
 import { useDispatch, useSelector } from 'react-redux';
 import { setThemeMode } from '../../store/themeSlice';
 import type { ThemeMode } from '../../store/themeSlice';
@@ -168,8 +170,21 @@ export default function SettingsScreen() {
 				/>
 
 				<SettingsListGroupTitle title="Datensicherung" />
+				{scoreTrackerCloudBackupStorage ? (
+					<SettingsListCloudKvBackup
+						storage={scoreTrackerCloudBackupStorage}
+						app={SCORE_TRACKER_CLOUD_BACKUP_APP}
+						hasLocalData={hasScoreTrackerLocalData}
+						texts={scoreTrackerCloudBackupTexts}
+						iconBgColor={PRIMARY_COLOR}
+						iconColor="#ffffff"
+						textColor={theme.screen.text}
+						groupPosition="top"
+					/>
+				) : null}
 				<SettingsListSqliteBackup
 					appName="score-tracker"
+					groupPositionExport={scoreTrackerCloudBackupStorage ? 'middle' : 'top'}
 					iconBgColor={PRIMARY_COLOR}
 					iconColor="#ffffff"
 					textColor={theme.screen.text}
