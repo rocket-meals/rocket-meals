@@ -5,6 +5,7 @@ import type { AiConnectConsentContentValue, AiConnectTextPart } from 'repo-depki
 import MyImage from '@/components/MyImage';
 import { useTheme } from '@/hooks/useTheme';
 import { useAppSelector } from '@/redux/hooks';
+import { darkTheme } from '@/styles/themes';
 import ClaudeSymbol from '@/assets/icons/brands/claude-symbol.svg';
 import OpenAiSymbol from '@/assets/icons/brands/openai-symbol.svg';
 
@@ -28,8 +29,9 @@ const WARNING_COLORS = { light: { background: '#fef3c7', text: '#78350f' }, dark
  */
 const AiConnectConsentView: React.FC<Props> = ({ content, branding, onAllow, onDeny, pending = null }) => {
 	const { theme } = useTheme();
-	const { selectedTheme, primaryColor } = useAppSelector((state) => state.settings);
-	const isDark = selectedTheme === 'dark';
+	const primaryColor = useAppSelector((state) => state.settings.primaryColor);
+	// Same decision as useTheme (selected mode or the system appearance).
+	const isDark = theme === darkTheme;
 	const warning = isDark ? WARNING_COLORS.dark : WARNING_COLORS.light;
 	const textColor = theme.screen.text;
 	const mutedColor = theme.screen.placeholder;
