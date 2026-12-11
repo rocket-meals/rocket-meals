@@ -170,6 +170,16 @@ export const commonTranslations: TranslationResources = {
 		tr: 'Kopyalandı',
 		zh: '已复制',
 	},
+	paste: {
+		de: 'Einfügen',
+		en: 'Paste',
+		ar: 'لصق',
+		es: 'Pegar',
+		fr: 'Coller',
+		ru: 'Вставить',
+		tr: 'Yapıştır',
+		zh: '粘贴',
+	},
 	upload: {
 		de: 'Hochladen',
 		en: 'Upload',

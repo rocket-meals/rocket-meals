@@ -22,4 +22,11 @@ describe('AiConnectHelper', () => {
     expect(AiConnectHelper.buildConsentPageUrl('https://example.com/x?lang=de', 'r1')).toBe('https://example.com/x?lang=de&request=r1');
   });
 
+  it('builds the handoff url and the MCP page url of the app button', () => {
+    expect(AiConnectHelper.buildHandoffUrl('https://example.com/api/', 'a b')).toBe('https://example.com/api/ai-connect/handoff?code=a%20b');
+    expect(AiConnectHelper.buildHandoffUrl('https://example.com/api', 'c1', 'darmstadt')).toBe('https://example.com/api/ai-connect/handoff?code=c1&tenant=darmstadt');
+    expect(AiConnectHelper.buildHandoffUrl('https://example.com/api', 'c1', '../x')).toBe('https://example.com/api/ai-connect/handoff?code=c1');
+    expect(AiConnectHelper.buildMcpPageUrl('https://example.com/api')).toBe('https://example.com/api/ai-connect/mcp-page');
+    expect(AiConnectHelper.buildMcpPageUrl('https://example.com/api', 'darmstadt')).toBe('https://example.com/api/ai-connect/mcp-page?tenant=darmstadt');
+  });
 });
