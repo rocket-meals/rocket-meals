@@ -56,8 +56,10 @@ describe('AiConnectConsentPage', () => {
     const state = { kind: 'login' as const, branding: { ...BRANDING, color: 'red;}' }, request: REQUEST, requestId: 'abc', loginUrl: PUBLIC_URL + '/ai-connect/login', loginLinks: [{ label: 'Apple', url: 'https://x/auth?a=1&b=2', icon: 'apple' }], error: null, email: '' };
     const login = AiConnectConsentPage.render(state, TranslationLanguage.EN);
     expect(login.status).toBe(200);
-    expect(login.html).toContain('Sign in to Test Server');
+    expect(login.html).toContain('Connect <strong>Claude</strong> with <strong>Test Server</strong>');
     expect(login.html).toContain('name="password"');
+    expect(login.html.indexOf('Sign in with Apple')).toBeLessThan(login.html.indexOf('<details class="staff"><summary class="button">For staff</summary>'));
+    expect(login.html).not.toContain('<details class="staff" open>');
     expect(login.html).toContain('href="https://x/auth?a=1&amp;b=2"');
     expect(login.html).toContain('Sign in with Apple');
     expect(login.html).not.toContain('--project:red');
@@ -65,6 +67,8 @@ describe('AiConnectConsentPage', () => {
     expect(failed.status).toBe(401);
     expect(failed.html).toContain('E-Mail oder Passwort ist falsch.');
     expect(failed.html).toContain('value="a&quot;b@example.com"');
+    expect(failed.html).toContain('<details class="staff" open>');
+    expect(AiConnectConsentPage.render({ ...state, loginLinks: [] }, TranslationLanguage.DE).html).not.toContain('<details');
     expect(AiConnectConsentPage.render({ ...state, error: 'otp' }, TranslationLanguage.DE).html).toContain('name="otp"');
     expect(AiConnectConsentPage.render({ ...state, loginUrl: null }, TranslationLanguage.DE).html).not.toContain('name="password"');
   });

@@ -627,13 +627,11 @@ export const BackendTranslationKeys = {
   ai_connect_deny: 'ai_connect_deny',
   ai_connect_email: 'ai_connect_email',
   ai_connect_error: 'ai_connect_error',
-  ai_connect_guest_hint: 'ai_connect_guest_hint',
   ai_connect_login_button: 'ai_connect_login_button',
   ai_connect_login_failed: 'ai_connect_login_failed',
   ai_connect_login_subtitle: 'ai_connect_login_subtitle',
   ai_connect_login_title: 'ai_connect_login_title',
   ai_connect_login_with: 'ai_connect_login_with',
-  ai_connect_or: 'ai_connect_or',
   ai_connect_otp: 'ai_connect_otp',
   ai_connect_otp_required: 'ai_connect_otp_required',
   ai_connect_password: 'ai_connect_password',
@@ -646,6 +644,7 @@ export const BackendTranslationKeys = {
   ai_connect_scope_menu: 'ai_connect_scope_menu',
   ai_connect_scope_profile: 'ai_connect_scope_profile',
   ai_connect_signed_in_as: 'ai_connect_signed_in_as',
+  ai_connect_staff_login: 'ai_connect_staff_login',
   ai_connect_title: 'ai_connect_title',
 } as const;
 
