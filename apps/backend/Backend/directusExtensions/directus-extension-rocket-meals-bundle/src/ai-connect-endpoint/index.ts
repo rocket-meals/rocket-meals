@@ -24,7 +24,7 @@
  */
 
 import { defineEndpoint } from '@directus/extensions-sdk';
-import { AiConnectHelper, CollectionNames, RelationHelper } from 'repo-depkit-common';
+import { AiConnectHelper, CollectionNames, RelationHelper, ServerHelper } from 'repo-depkit-common';
 import { ApiContext } from '../helpers/ApiContext';
 import { MyDatabaseHelper } from '../helpers/MyDatabaseHelper';
 import { SharedStore } from '../helpers/RedisHelper';
@@ -266,7 +266,8 @@ export default defineEndpoint({
       }
       const loginLinks = AiConnectConsentPage.buildLoginLinks(env, service.publicUrl, consentPageUrlFor(service, requestId));
       const loginUrl = AiConnectConsentPage.isPasswordLoginEnabled(env) ? service.baseUrl + AiConnectHelper.LOGIN_SUB_PATH : null;
-      return sendConsentPage(req, res, { kind: 'login', branding, request, requestId, loginUrl, loginLinks, error, email });
+      const appUrl = AiConnectHelper.buildAppConsentScreenUrl(ServerHelper.findWebUrlForServerUrl(service.publicUrl), requestId);
+      return sendConsentPage(req, res, { kind: 'login', branding, request, requestId, loginUrl, loginLinks, error, email, appUrl });
     };
 
     router.get(

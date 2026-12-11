@@ -21,4 +21,9 @@ describe('AiConnectHelper', () => {
     expect(AiConnectHelper.buildConsentPageUrl('https://example.com/ai-connect/consent-page', 'r 1')).toBe('https://example.com/ai-connect/consent-page?request=r%201');
     expect(AiConnectHelper.buildConsentPageUrl('https://example.com/x?lang=de', 'r1')).toBe('https://example.com/x?lang=de&request=r1');
   });
+
+  it('builds the app consent screen url of a web app', () => {
+    expect(AiConnectHelper.buildAppConsentScreenUrl('https://rocket-meals.de/swosy/', 'r 1')).toBe('https://rocket-meals.de/swosy/public/ai-connect?request=r%201');
+    expect(AiConnectHelper.buildAppConsentScreenUrl(null, 'r1')).toBeNull();
+  });
 });

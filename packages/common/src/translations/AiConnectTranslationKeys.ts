@@ -25,6 +25,7 @@ export const AiConnectTranslationKeys = {
 	ai_connect_request_expired: 'ai_connect_request_expired',
 	ai_connect_error: 'ai_connect_error',
 	ai_connect_with_mcp: 'ai_connect_with_mcp',
+	ai_connect_open_in_app: 'ai_connect_open_in_app',
 	ai_connect_sign_in_required: 'ai_connect_sign_in_required',
 	ai_connect_guest_not_possible: 'ai_connect_guest_not_possible',
 } as const;

@@ -413,7 +413,8 @@ export function getVersionPatch() {
         // 263: common: AiConnectHelper login path and CollectionNames.DIRECTUS_SETTINGS
         // 264: common: AiConnectHelper tenant parameter of the MCP address
         // 265: AI connect: consent screen in the app (/public/ai-connect), debug entry, MCP instruction with sign-in
-        return 265;
+        // 266: common: ServerHelper web app per server, AI connect "Open in the app" on the backend sign-in page
+        return 266;
 }
 
 export function getVersionInternalForAppsettingsScreen() {

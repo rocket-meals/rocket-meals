@@ -114,4 +114,16 @@ export class AiConnectHelper {
     const separator = consentPageUrl.includes('?') ? '&' : '?';
     return consentPageUrl + separator + AiConnectHelper.CONSENT_REQUEST_PARAM + '=' + encodeURIComponent(requestId);
   }
+
+  /** Pfad des Zustimmungs-Screens in der App (`apps/frontend/app/app/public/ai-connect`). */
+  static readonly APP_CONSENT_SCREEN_PATH = '/public/ai-connect';
+
+  /**
+   * „In der App öffnen“ auf der Zustimmungsseite: dieselbe Anfrage im Zustimmungs-Screen der Web App,
+   * z. B. `https://rocket-meals.de/swosy/public/ai-connect?request=<id>`. Ohne bekannte Web App `null`.
+   */
+  static buildAppConsentScreenUrl(webAppUrl: string | null | undefined, requestId: string): string | null {
+    if (!webAppUrl) return null;
+    return AiConnectHelper.buildConsentPageUrl(AiConnectHelper.normalizeBackendUrl(webAppUrl) + AiConnectHelper.APP_CONSENT_SCREEN_PATH, requestId);
+  }
 }

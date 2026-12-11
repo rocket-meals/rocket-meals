@@ -176,6 +176,16 @@ export const aiConnectTranslations: TranslationResources = {
 		tr: 'Yapay zekâyı MCP ile bağla',
 		zh: '通过 MCP 连接 AI',
 	},
+	ai_connect_open_in_app: {
+		de: 'In der App öffnen',
+		en: 'Open in the app',
+		ar: 'فتح في التطبيق',
+		es: 'Abrir en la app',
+		fr: 'Ouvrir dans l’application',
+		ru: 'Открыть в приложении',
+		tr: 'Uygulamada aç',
+		zh: '在应用中打开',
+	},
 	ai_connect_sign_in_required: {
 		de: 'Melde dich in der App an, um den KI Assistenten zu verbinden.',
 		en: 'Sign in to the app to connect the AI assistant.',
