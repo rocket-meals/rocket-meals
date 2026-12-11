@@ -148,7 +148,8 @@ export function getVersionPatch() {
 	// 124: automatic iCloud backup with restore question on a fresh install (build 24)
 	// 125: settings: scroll indicator stays at the right edge (iOS drew it in the middle of the list)
 	// 126: common: AiConnectHelper app handoff paths and texts
-	return 126;
+	// 127: common: AiConnectHelper one time code paths and texts
+	return 127;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates

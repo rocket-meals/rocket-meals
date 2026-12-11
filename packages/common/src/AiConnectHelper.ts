@@ -38,25 +38,13 @@ export class AiConnectHelper {
   static readonly CONSENT_PAGE_SUB_PATH = '/consent-page';
 
   /**
-   * "MCP anbinden" aus der App: Die angemeldete App holt sich mit ihrem Token einen Einmal-Code
-   * (`POST /ai-connect/app-handoff`) und öffnet damit `GET /ai-connect/handoff?code=…` im Browser. Das Backend
-   * löst den Code ein, merkt sich die Anmeldung in einem eigenen Cookie (gilt nur für `/ai-connect`) und zeigt
-   * die Seite mit der MCP-Adresse (`/ai-connect/mcp-page`). Verbindet der Nutzer danach den Assistenten, ist er
-   * auf der Zustimmungsseite schon angemeldet.
+   * Anmelden mit Einmal-Code aus der App, für jeden Browser: Die angemeldete App holt sich mit ihrem Token einen
+   * Code aus Ziffern (`POST /ai-connect/app-code`). Auf der Anmeldeseite des Assistenten fügt der Nutzer ihn ein
+   * (`POST /ai-connect/code-login`, Feld {@link APP_CODE_PARAM}) und ist damit für die Zustimmung angemeldet.
    */
-  static readonly APP_HANDOFF_SUB_PATH = '/app-handoff';
-  static readonly HANDOFF_SUB_PATH = '/handoff';
-  static readonly MCP_PAGE_SUB_PATH = '/mcp-page';
-  /** Query-Parameter von `/handoff` mit dem Einmal-Code. */
-  static readonly HANDOFF_CODE_PARAM = 'code';
-  /**
-   * Anmelden mit Code für jeden Browser: Die Anmeldeseite des Assistenten zeigt Ziffern, der Nutzer tippt sie in
-   * der angemeldeten App ein (`POST /ai-connect/app-pair` mit dem Token der App, Feld {@link PAIRING_CODE_PARAM}).
-   * Die Seite fragt `GET /ai-connect/pair-status?request=<id>` und geht dann von selbst zur Zustimmung.
-   */
-  static readonly APP_PAIR_SUB_PATH = '/app-pair';
-  static readonly PAIR_STATUS_SUB_PATH = '/pair-status';
-  static readonly PAIRING_CODE_PARAM = 'code';
+  static readonly APP_CODE_SUB_PATH = '/app-code';
+  static readonly CODE_LOGIN_SUB_PATH = '/code-login';
+  static readonly APP_CODE_PARAM = 'code';
 
   /** Query-Parameter der Zustimmungsseite mit der Id der offenen Anfrage. */
   static readonly CONSENT_REQUEST_PARAM = 'request';
@@ -127,17 +115,5 @@ export class AiConnectHelper {
   static buildConsentPageUrl(consentPageUrl: string, requestId: string): string {
     const separator = consentPageUrl.includes('?') ? '&' : '?';
     return consentPageUrl + separator + AiConnectHelper.CONSENT_REQUEST_PARAM + '=' + encodeURIComponent(requestId);
-  }
-
-  /** Adresse, die die App von `POST /ai-connect/app-handoff` bekommt und im Browser öffnet. */
-  static buildHandoffUrl(backendUrl: string, code: string, tenant?: string | null): string {
-    const normalizedTenant = AiConnectHelper.normalizeTenant(tenant);
-    return AiConnectHelper.buildBaseUrl(backendUrl) + AiConnectHelper.HANDOFF_SUB_PATH + '?' + AiConnectHelper.HANDOFF_CODE_PARAM + '=' + encodeURIComponent(code) + (normalizedTenant ? '&' + AiConnectHelper.TENANT_PARAM + '=' + encodeURIComponent(normalizedTenant) : '');
-  }
-
-  /** Seite mit der MCP-Adresse zum Kopieren, mit `?tenant=` für Name, Logo und Adresse des Tenants. */
-  static buildMcpPageUrl(backendUrl: string, tenant?: string | null): string {
-    const normalizedTenant = AiConnectHelper.normalizeTenant(tenant);
-    return AiConnectHelper.buildBaseUrl(backendUrl) + AiConnectHelper.MCP_PAGE_SUB_PATH + (normalizedTenant ? '?' + AiConnectHelper.TENANT_PARAM + '=' + encodeURIComponent(normalizedTenant) : '');
   }
 }

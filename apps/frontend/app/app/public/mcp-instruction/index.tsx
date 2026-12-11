@@ -25,6 +25,8 @@ import Server from '@/constants/ServerUrl';
 import ClaudeSymbol from '@/assets/icons/brands/claude-symbol.svg';
 import OpenAiSymbol from '@/assets/icons/brands/openai-symbol.svg';
 import { performLogout } from '@/helper/logoutHelper';
+import { AiConnectLoginCodeHelper } from '@/helper/AiConnectLoginCodeHelper';
+import { TenantScope } from '@/helper/TenantScope';
 
 type ProviderLogoProps = { size: number; color: string };
 
@@ -81,10 +83,14 @@ const McpInstruction = () => {
 	const assistantParam = assistantParamValue ?? legacyAssistantParamValue;
 	const [provider, setProvider] = useState<McpProvider | null>(() => McpInstructionHelper.parseAssistantParam(assistantParam));
 	const [accessMode, setAccessMode] = useState<McpAccessMode | null>(null);
-	// A section folds itself away once something is picked in it (a preselected assistant starts
-	// folded) and can be opened again by hand. Without a pick it always stays open.
-	const [isProviderSectionCollapsed, setIsProviderSectionCollapsed] = useState(() => McpInstructionHelper.parseAssistantParam(assistantParam) !== null);
+	// The account section folds itself away once something is picked in it and can be opened again by hand.
 	const [isAccountSectionCollapsed, setIsAccountSectionCollapsed] = useState(false);
+	// "Du weißt nicht, wo du das eingeben sollst?": provider choice and steps, folded away until asked for.
+	const [isGuideOpen, setIsGuideOpen] = useState(() => McpInstructionHelper.parseAssistantParam(assistantParam) !== null);
+	// One time code for the sign in page of the assistant, only with the own account.
+	const [loginCode, setLoginCode] = useState<{ code: string; expiresAt: number } | null>(null);
+	const [isLoginCodeExpired, setIsLoginCodeExpired] = useState(false);
+	const [isLoadingLoginCode, setIsLoadingLoginCode] = useState(false);
 	// The fixed token is the same on every server; the server is still asked, in case it changed.
 	const [publicToken, setPublicToken] = useState<string>(McpAccessHelper.PUBLIC_USER_TOKEN);
 	const hasEnsuredPublicUser = useRef(false);
@@ -97,7 +103,7 @@ const McpInstruction = () => {
 		const providerFromParam = McpInstructionHelper.parseAssistantParam(assistantParam);
 		if (providerFromParam) {
 			setProvider(providerFromParam);
-			setIsProviderSectionCollapsed(true);
+			setIsGuideOpen(true);
 		}
 	}, [assistantParam]);
 
@@ -115,9 +121,36 @@ const McpInstruction = () => {
 			});
 	}, [accessMode]);
 
+	const requestLoginCode = useCallback(() => {
+		setIsLoadingLoginCode(true);
+		AiConnectLoginCodeHelper.requestCode()
+			.then((result) => {
+				setLoginCode(result);
+				setIsLoginCodeExpired(false);
+			})
+			.catch((error) => {
+				console.error('Could not get an AI connect login code:', error);
+				toast(translate(TranslationKeys.ai_connect_error), 'error');
+			})
+			.finally(() => setIsLoadingLoginCode(false));
+	}, [toast, translate]);
+
+	// A fresh code once "with my account" is chosen, marked as expired when its time is up.
+	useEffect(() => {
+		if (accessMode === 'personal' && hasAccount && !loginCode && !isLoadingLoginCode) {
+			requestLoginCode();
+		}
+	}, [accessMode, hasAccount, loginCode, isLoadingLoginCode, requestLoginCode]);
+	useEffect(() => {
+		if (!loginCode) {
+			return;
+		}
+		const timeout = setTimeout(() => setIsLoginCodeExpired(true), Math.max(0, loginCode.expiresAt - Date.now()));
+		return () => clearTimeout(timeout);
+	}, [loginCode]);
+
 	const selectProvider = (selected: McpProvider) => {
 		setProvider(selected);
-		setIsProviderSectionCollapsed(true);
 		// Keeps the choice in the url, so the page can be shared or bookmarked as it is.
 		router.setParams({ [ASSISTANT_PARAM]: selected, [LEGACY_ASSISTANT_PARAM]: undefined });
 	};
@@ -155,7 +188,9 @@ const McpInstruction = () => {
 		[toast, translate]
 	);
 
-	const copyValueContext = { appName, backendUrl: Server.ServerUrl, token };
+	const copyValueContext = { appName, backendUrl: Server.ServerUrl, token, tenant: accessMode === 'personal' ? TenantScope.getAlias() : null };
+	// With the account the plain address (the assistant signs in itself), without it the address with the public token.
+	const mcpAddress = accessMode ? McpInstructionHelper.getCopyValue(accessMode === 'personal' ? 'serverUrl' : 'serverUrlWithToken', copyValueContext) : null;
 
 	/** Just the value and a copy icon on the right - the step text above already says what it is for. */
 	const renderCopyRow = (value: string, showTapHint: boolean) => (
@@ -197,7 +232,6 @@ const McpInstruction = () => {
 		personal: 'login',
 		public: 'earth',
 	};
-	const isProviderCollapsed = isProviderSectionCollapsed && provider !== null;
 	const isAccountCollapsed = isAccountSectionCollapsed && accessMode !== null;
 
 	const renderAccessChoice = () => (
@@ -274,55 +308,83 @@ const McpInstruction = () => {
 
 				<View style={styles.groupContainer}>
 					{renderSectionHeader(
-						translate(TranslationKeys.mcp_provider),
-						selectedProviderOption ? getProviderLabel(selectedProviderOption) : undefined,
-						selectedProviderOption ? (
-							PROVIDER_LOGOS[selectedProviderOption.provider]({ size: 24, color: theme.screen.text })
-						) : (
-							<MaterialCommunityIcons name="robot-outline" size={24} color={theme.screen.text} />
-						),
-						isProviderCollapsed,
-						() => setIsProviderSectionCollapsed(!isProviderCollapsed)
+						translate(TranslationKeys.mcp_account),
+						accessMode ? accessModeLabels[accessMode] : undefined,
+						<MaterialCommunityIcons name={accessMode ? accessModeIcons[accessMode] : 'account-question-outline'} size={24} color={theme.screen.text} />,
+						isAccountCollapsed,
+						() => setIsAccountSectionCollapsed(!isAccountCollapsed)
 					)}
-					<CollapsibleView collapsed={isProviderCollapsed}>
-						<View style={styles.sectionContent}>
-							<MyMarkdownProjectColored content={translate(TranslationKeys.mcp_choose_provider)} />
-							<View style={styles.choiceGroup}>
-								{McpInstructionHelper.PROVIDERS.map((option, index) => {
-									const groupPosition = resolveSettingsGroupPosition(index, McpInstructionHelper.PROVIDERS.length);
-									return (
-										<SettingsList
-											key={option.provider}
-											iconBgColor="transparent"
-											leftIcon={PROVIDER_LOGOS[option.provider]({ size: 24, color: theme.screen.text })}
-											title={getProviderLabel(option)}
-											rightIcon={renderRadioIcon(option.provider === provider)}
-											handleFunction={() => selectProvider(option.provider)}
-											groupPosition={groupPosition}
-										/>
-									);
-								})}
-							</View>
-						</View>
+					<CollapsibleView collapsed={isAccountCollapsed}>
+						<View style={styles.sectionContent}>{renderAccessChoice()}</View>
 					</CollapsibleView>
 				</View>
 
-				{provider ? (
+				{mcpAddress ? (
+					<>
+						<SettingsGroupTitle>{translate(TranslationKeys.ai_connect_mcp_address)}</SettingsGroupTitle>
+						<View style={styles.groupContainer}>{renderCopyRow(mcpAddress, true)}</View>
+					</>
+				) : null}
+
+				{accessMode === 'personal' && hasAccount ? (
+					<>
+						<SettingsGroupTitle>{translate(TranslationKeys.ai_connect_app_code_label)}</SettingsGroupTitle>
+						<View style={styles.groupContainer}>
+							{loginCode && !isLoginCodeExpired ? (
+								<SettingsList
+									title={AiConnectLoginCodeHelper.format(loginCode.code)}
+									noIconIndent
+									rightIcon={<MaterialCommunityIcons name="content-copy" size={22} color={theme.screen.icon} />}
+									handleFunction={() => void copyToClipboard(loginCode.code)}
+									groupPosition="top"
+								/>
+							) : (
+								<SettingsList title={translate(isLoginCodeExpired ? TranslationKeys.ai_connect_app_code_expired : TranslationKeys.loading)} noIconIndent groupPosition="top" />
+							)}
+							<SettingsList
+								leftIcon={<MaterialCommunityIcons name="refresh" size={24} color={theme.screen.icon} />}
+								title={translate(TranslationKeys.ai_connect_app_code_new)}
+								handleFunction={isLoadingLoginCode ? undefined : requestLoginCode}
+								groupPosition="bottom"
+							/>
+							<Text style={[styles.tapHint, { color: theme.modal.placeholder }]}>{translate(TranslationKeys.ai_connect_app_code_app_hint)}</Text>
+						</View>
+					</>
+				) : null}
+
+				{accessMode ? (
 					<View style={styles.groupContainer}>
 						{renderSectionHeader(
-							translate(TranslationKeys.mcp_account),
-							accessMode ? accessModeLabels[accessMode] : undefined,
-							<MaterialCommunityIcons name={accessMode ? accessModeIcons[accessMode] : 'account-question-outline'} size={24} color={theme.screen.text} />,
-							isAccountCollapsed,
-							() => setIsAccountSectionCollapsed(!isAccountCollapsed)
+							translate(TranslationKeys.ai_connect_where_to_enter),
+							selectedProviderOption ? getProviderLabel(selectedProviderOption) : undefined,
+							<MaterialCommunityIcons name="help-circle-outline" size={24} color={theme.screen.text} />,
+							!isGuideOpen,
+							() => setIsGuideOpen(!isGuideOpen)
 						)}
-						<CollapsibleView collapsed={isAccountCollapsed}>
-							<View style={styles.sectionContent}>{renderAccessChoice()}</View>
+						<CollapsibleView collapsed={!isGuideOpen}>
+							<View style={styles.sectionContent}>
+								<MyMarkdownProjectColored content={translate(TranslationKeys.mcp_choose_provider)} />
+								<View style={styles.choiceGroup}>
+									{McpInstructionHelper.PROVIDERS.map((option, index) => {
+										const groupPosition = resolveSettingsGroupPosition(index, McpInstructionHelper.PROVIDERS.length);
+										return (
+											<SettingsList
+												key={option.provider}
+												iconBgColor="transparent"
+												leftIcon={PROVIDER_LOGOS[option.provider]({ size: 24, color: theme.screen.text })}
+												title={getProviderLabel(option)}
+												rightIcon={renderRadioIcon(option.provider === provider)}
+												handleFunction={() => selectProvider(option.provider)}
+												groupPosition={groupPosition}
+											/>
+										);
+									})}
+								</View>
+								{renderSteps()}
+							</View>
 						</CollapsibleView>
 					</View>
 				) : null}
-
-				{renderSteps()}
 
 				<Text style={[styles.trademarkNotice, { color: theme.modal.placeholder }]}>{translate(TranslationKeys.mcp_trademark_notice)}</Text>
 			</View>

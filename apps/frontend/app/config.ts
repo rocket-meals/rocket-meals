@@ -419,7 +419,8 @@ export function getVersionPatch() {
         // 268: AI connect: consent screen in the app, open in app and return after login removed again (backend page only)
         // 269: common: cloud_backup texts, common-ui: automatic iCloud backup (CloudKvAutoBackup)
         // 270: AI connect: "MCP anbinden" opens the backend MCP page signed in via a one-time code (app-handoff)
-        return 270;
+        // 271: AI connect: one MCP screen (account or public, address and one time code to copy, guide folded away), code pasted on the sign in page
+        return 271;
 }
 
 export function getVersionInternalForAppsettingsScreen() {

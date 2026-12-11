@@ -53,7 +53,7 @@ describe('AiConnectConsentPage', () => {
   });
 
   it('renders the login with password form, SSO links and errors', () => {
-    const state = { kind: 'login' as const, branding: { ...BRANDING, color: 'red;}' }, request: REQUEST, requestId: 'abc', loginUrl: PUBLIC_URL + '/ai-connect/login', loginLinks: [{ label: 'Apple', url: 'https://x/auth?a=1&b=2', icon: 'apple' }], error: null, email: '', pairing: null };
+    const state = { kind: 'login' as const, branding: { ...BRANDING, color: 'red;}' }, request: REQUEST, requestId: 'abc', loginUrl: PUBLIC_URL + '/ai-connect/login', loginLinks: [{ label: 'Apple', url: 'https://x/auth?a=1&b=2', icon: 'apple' }], error: null, email: '', appCode: null };
     const login = AiConnectConsentPage.render(state, TranslationLanguage.EN);
     expect(login.status).toBe(200);
     expect(login.html).toContain('Connect <strong>Claude</strong> with <strong>Test Server</strong>');
@@ -73,15 +73,25 @@ describe('AiConnectConsentPage', () => {
     expect(AiConnectConsentPage.render({ ...state, loginUrl: null }, TranslationLanguage.DE).html).not.toContain('name="password"');
   });
 
-  it('shows the code to enter in the app and polls only with its nonce', () => {
-    const state = { kind: 'login' as const, branding: BRANDING, request: REQUEST, requestId: 'abc', loginUrl: null, loginLinks: [], error: null, email: '', pairing: { code: '12345678', statusUrl: PUBLIC_URL + '/ai-connect/pair-status?request=abc', scriptNonce: 'n0nce' } };
+  it('offers the one time code from the app below the sign in, with a paste button and the attempts left', () => {
+    const appCode = { loginUrl: PUBLIC_URL + '/ai-connect/code-login', error: null, scriptNonce: 'n0nce' };
+    const state = { kind: 'login' as const, branding: BRANDING, request: REQUEST, requestId: 'abc', loginUrl: PUBLIC_URL + '/ai-connect/login', loginLinks: [], error: null, email: '', appCode };
     const login = AiConnectConsentPage.render(state, TranslationLanguage.DE);
-    expect(login.html).toContain('<summary class="button">Code in der App eingeben</summary>');
-    expect(login.html).toContain('data-code="12345678">1234 5678</p><button type="button" id="copy-code"');
-    expect(login.html).toContain('data-status-url="' + PUBLIC_URL + '/ai-connect/pair-status?request=abc"');
+    expect(login.status).toBe(200);
+    expect(login.html).toContain('<h2>Mit Einmal Code aus der App anmelden</h2>');
+    expect(login.html).toContain('action="' + PUBLIC_URL + '/ai-connect/code-login"');
+    expect(login.html).toContain('<input id="app-code" name="code"');
+    expect(login.html).toContain('id="paste-code" class="button paste" hidden');
     expect(login.html).toContain('<script nonce="n0nce">');
-    expect(login.contentSecurityPolicy).toContain("script-src 'nonce-n0nce'; connect-src 'self'");
-    expect(AiConnectConsentPage.render({ ...state, pairing: null }, TranslationLanguage.DE).contentSecurityPolicy).not.toContain('script-src');
+    expect(login.html.indexOf('name="password"')).toBeLessThan(login.html.indexOf('id="app-code"'));
+    expect(login.contentSecurityPolicy).toContain("script-src 'nonce-n0nce'");
+    const wrong = AiConnectConsentPage.render({ ...state, appCode: { ...appCode, error: { attemptsLeft: 3 } } }, TranslationLanguage.DE);
+    expect(wrong.status).toBe(401);
+    expect(wrong.html).toContain('Noch 3 Versuche.');
+    const blocked = AiConnectConsentPage.render({ ...state, appCode: { ...appCode, error: { attemptsLeft: 0 } } }, TranslationLanguage.DE);
+    expect(blocked.html).toContain('Zu viele falsche Versuche.');
+    expect(blocked.html).not.toContain('id="app-code"');
+    expect(AiConnectConsentPage.render({ ...state, appCode: null }, TranslationLanguage.DE).contentSecurityPolicy).not.toContain('script-src');
   });
 
   it('renders expired and error states, right to left for Arabic', () => {
@@ -91,26 +101,4 @@ describe('AiConnectConsentPage', () => {
     expect(error.html).toContain('dir="rtl"');
   });
 
-  it('renders the MCP address page with a copy button allowed only by its nonce', () => {
-    const page = AiConnectConsentPage.render({ kind: 'mcp', branding: BRANDING, mcpUrl: PUBLIC_URL + '/mcp?tenant=darmstadt', signedIn: true, accountLabel: '<b>nils</b>', scriptNonce: 'n0nce' }, TranslationLanguage.DE);
-    expect(page.status).toBe(200);
-    expect(page.html).toContain('<code id="mcp-url" class="address">' + PUBLIC_URL + '/mcp?tenant=darmstadt</code>');
-    expect(page.html).toContain('<script nonce="n0nce">');
-    expect(page.html).toContain('&lt;b&gt;nils&lt;/b&gt;');
-    expect(page.html).toContain('schon angemeldet');
-    expect(page.contentSecurityPolicy).toContain("script-src 'nonce-n0nce'");
-
-    const signedOut = AiConnectConsentPage.render({ kind: 'mcp', branding: BRANDING, mcpUrl: PUBLIC_URL + '/mcp', signedIn: false, accountLabel: null, scriptNonce: 'n0nce' }, TranslationLanguage.EN);
-    expect(signedOut.html).toContain('you sign in with your account');
-    expect(signedOut.html).not.toContain('Signed in as');
-
-    const consent = AiConnectConsentPage.render({ kind: 'expired', branding: BRANDING }, TranslationLanguage.DE);
-    expect(consent.contentSecurityPolicy).not.toContain('script-src');
-  });
-
-  it('explains an expired or used app link', () => {
-    const page = AiConnectConsentPage.render({ kind: 'handoff-expired', branding: BRANDING }, TranslationLanguage.DE);
-    expect(page.status).toBe(410);
-    expect(page.html).toContain('MCP anbinden');
-  });
 });
