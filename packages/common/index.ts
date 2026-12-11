@@ -30,6 +30,7 @@ export * from './src/DefaultProfileHelper';
 export * from './src/McpAccessHelper';
 export * from './src/McpInstructionHelper';
 export * from './src/AiConnectHelper';
+export * from './src/AiConnectConsentContent';
 export * from './src/FoodFeedbackPermissionHelper';
 export * from './src/EventHelper';
 export * from './src/DirectusImageHelper';

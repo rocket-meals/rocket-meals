@@ -26,11 +26,14 @@
  * second, unrelated app.
  */
 
+import { AiConnectTranslationKeys } from './AiConnectTranslationKeys';
 import { McpInstructionTranslationKeys } from './McpInstructionTranslationKeys';
 
 export const CommonTranslationKeys = {
 	// Instruction "connect an AI assistant via MCP" – shared by the apps and the Directus module
 	...McpInstructionTranslationKeys,
+	// Connect an AI assistant to the own account (consent page of the backend and app screen)
+	...AiConnectTranslationKeys,
 
 	// Generic actions
 	save: 'save',

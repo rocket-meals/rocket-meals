@@ -1133,6 +1133,17 @@ const Settings = () => {
 							onClearError={handleSqliteStorageClearError}
 						/>
 					</View>
+					<View style={groupStyle}>
+						<SettingsList
+							iconBgColor={primaryColor}
+							leftIcon={<MaterialCommunityIcons name="robot-outline" size={24} color={theme.screen.icon} />}
+							label={translate(TranslationKeys.ai_connect_with_mcp)}
+							value=""
+							rightIcon={<Octicons name="chevron-right" size={24} color={theme.screen.icon} />}
+							handleFunction={() => router.navigate('/public/mcp-instruction')}
+							groupPosition="single"
+						/>
+					</View>
 				</DebugView>
 			),
 		},

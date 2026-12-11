@@ -71,6 +71,15 @@ describe('AiConnectConsentPage', () => {
     expect(AiConnectConsentPage.render({ ...state, loginLinks: [] }, TranslationLanguage.DE).html).not.toContain('<details');
     expect(AiConnectConsentPage.render({ ...state, error: 'otp' }, TranslationLanguage.DE).html).toContain('name="otp"');
     expect(AiConnectConsentPage.render({ ...state, loginUrl: null }, TranslationLanguage.DE).html).not.toContain('name="password"');
+    expect(login.html).not.toContain('In der App');
+  });
+
+  it('offers to open the request in the app only when the web app is known', () => {
+    const state = { kind: 'login' as const, branding: BRANDING, request: REQUEST, requestId: 'abc', loginUrl: null, loginLinks: [], error: null, email: '', appUrl: 'https://rocket-meals.de/swosy/public/ai-connect?request=a&b' };
+    const html = AiConnectConsentPage.render(state, TranslationLanguage.DE).html;
+    expect(html).toContain('href="https://rocket-meals.de/swosy/public/ai-connect?request=a&amp;b"');
+    expect(html).toContain('In der App öffnen');
+    expect(AiConnectConsentPage.render({ ...state, appUrl: null }, TranslationLanguage.DE).html).not.toContain('In der App öffnen');
   });
 
   it('renders expired and error states, right to left for Arabic', () => {

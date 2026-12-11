@@ -10,11 +10,14 @@
  */
 
 import type { TranslationResources } from './TranslationTypes';
+import { aiConnectTranslations } from './aiConnectTranslations';
 import { mcpInstructionTranslations } from './mcpInstructionTranslations';
 
 export const commonTranslations: TranslationResources = {
 	// Instruction "connect an AI assistant via MCP"
 	...mcpInstructionTranslations,
+	// Connect an AI assistant to the own account
+	...aiConnectTranslations,
 
 	// Generic actions
 	save: {

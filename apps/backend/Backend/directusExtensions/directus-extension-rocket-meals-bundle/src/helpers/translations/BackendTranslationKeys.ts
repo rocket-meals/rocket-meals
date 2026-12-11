@@ -620,13 +620,7 @@ export const BackendTranslationKeys = {
   rocket_meals_module_news_save_failed: 'rocket_meals_module_news_save_failed',
 
   // Consent page of ai-connect (connecting a KI assistant)
-  ai_connect_all_data_warning: 'ai_connect_all_data_warning',
-  ai_connect_allow: 'ai_connect_allow',
-  ai_connect_client_identifies: 'ai_connect_client_identifies',
-  ai_connect_connect_title: 'ai_connect_connect_title',
-  ai_connect_deny: 'ai_connect_deny',
   ai_connect_email: 'ai_connect_email',
-  ai_connect_error: 'ai_connect_error',
   ai_connect_login_button: 'ai_connect_login_button',
   ai_connect_login_failed: 'ai_connect_login_failed',
   ai_connect_login_subtitle: 'ai_connect_login_subtitle',
@@ -634,17 +628,7 @@ export const BackendTranslationKeys = {
   ai_connect_otp: 'ai_connect_otp',
   ai_connect_otp_required: 'ai_connect_otp_required',
   ai_connect_password: 'ai_connect_password',
-  ai_connect_privacy_hint: 'ai_connect_privacy_hint',
-  ai_connect_redirects_to: 'ai_connect_redirects_to',
-  ai_connect_request_expired: 'ai_connect_request_expired',
-  ai_connect_scope_all: 'ai_connect_scope_all',
-  ai_connect_scope_feedback: 'ai_connect_scope_feedback',
-  ai_connect_scope_intro: 'ai_connect_scope_intro',
-  ai_connect_scope_menu: 'ai_connect_scope_menu',
-  ai_connect_scope_profile: 'ai_connect_scope_profile',
-  ai_connect_signed_in_as: 'ai_connect_signed_in_as',
   ai_connect_staff_login: 'ai_connect_staff_login',
-  ai_connect_title: 'ai_connect_title',
 } as const;
 
 export type BackendTranslationKeys = (typeof BackendTranslationKeys)[keyof typeof BackendTranslationKeys];
