@@ -37,13 +37,6 @@ export class AiConnectHelper {
   /** Zustimmungsseite, die das Backend selbst ausliefert (mit Anmeldung per SSO über Directus). */
   static readonly CONSENT_PAGE_SUB_PATH = '/consent-page';
 
-  /**
-   * Für die Zustimmung in der App: `GET` liefert Anfrage, Branding und Einmal-Token als JSON, `POST` mit
-   * `{ request, consent_token, allow }` beantwortet sie und gibt die Rücksprungadresse zurück. Beides nur mit
-   * dem Token der App im Header `Authorization`, nie über das Sitzungs-Cookie.
-   */
-  static readonly APP_CONSENT_SUB_PATH = '/app-consent';
-
   /** Query-Parameter der Zustimmungsseite mit der Id der offenen Anfrage. */
   static readonly CONSENT_REQUEST_PARAM = 'request';
   /** Formularfeld mit dem Einmal-Token der Zustimmungsseite (Schutz gegen untergeschobene Zustimmung). */
@@ -113,17 +106,5 @@ export class AiConnectHelper {
   static buildConsentPageUrl(consentPageUrl: string, requestId: string): string {
     const separator = consentPageUrl.includes('?') ? '&' : '?';
     return consentPageUrl + separator + AiConnectHelper.CONSENT_REQUEST_PARAM + '=' + encodeURIComponent(requestId);
-  }
-
-  /** Pfad des Zustimmungs-Screens in der App (`apps/frontend/app/app/public/ai-connect`). */
-  static readonly APP_CONSENT_SCREEN_PATH = '/public/ai-connect';
-
-  /**
-   * „In der App öffnen“ auf der Zustimmungsseite: dieselbe Anfrage im Zustimmungs-Screen der nativen App,
-   * per URL Scheme, z. B. `app-rocket-meals-swosy://public/ai-connect?request=<id>`. Ohne App `null`.
-   */
-  static buildAppConsentDeepLink(appScheme: string | null | undefined, requestId: string): string | null {
-    if (!appScheme) return null;
-    return AiConnectHelper.buildConsentPageUrl(appScheme + ':/' + AiConnectHelper.APP_CONSENT_SCREEN_PATH, requestId);
   }
 }

@@ -29,13 +29,6 @@ describe('AiConnectConsentPage', () => {
     expect(AiConnectConsentPage.isPasswordLoginEnabled({ AUTH_DISABLE_DEFAULT: true })).toBe(false);
   });
 
-  it('detects phones and tablets by their user agent', () => {
-    expect(AiConnectConsentPage.isMobileUserAgent('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)')).toBe(true);
-    expect(AiConnectConsentPage.isMobileUserAgent('Mozilla/5.0 (Linux; Android 15; Pixel 9)')).toBe(true);
-    expect(AiConnectConsentPage.isMobileUserAgent('Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0)')).toBe(false);
-    expect(AiConnectConsentPage.isMobileUserAgent(undefined)).toBe(false);
-  });
-
   it('names known assistants by their checked redirect host, others by their own name', () => {
     expect(AiConnectConsentPage.resolveAssistant(REQUEST)).toEqual({ name: 'Claude', icon: 'claude' });
     expect(AiConnectConsentPage.resolveAssistant({ ...REQUEST, redirectHost: 'chatgpt.com' })).toEqual({ name: 'ChatGPT', icon: 'openai' });
@@ -78,15 +71,6 @@ describe('AiConnectConsentPage', () => {
     expect(AiConnectConsentPage.render({ ...state, loginLinks: [] }, TranslationLanguage.DE).html).not.toContain('<details');
     expect(AiConnectConsentPage.render({ ...state, error: 'otp' }, TranslationLanguage.DE).html).toContain('name="otp"');
     expect(AiConnectConsentPage.render({ ...state, loginUrl: null }, TranslationLanguage.DE).html).not.toContain('name="password"');
-    expect(login.html).not.toContain('In der App');
-  });
-
-  it('offers to open the request in the native app only when there is one', () => {
-    const state = { kind: 'login' as const, branding: BRANDING, request: REQUEST, requestId: 'abc', loginUrl: null, loginLinks: [], error: null, email: '', appUrl: 'app-rocket-meals-swosy://public/ai-connect?request=a&b' };
-    const html = AiConnectConsentPage.render(state, TranslationLanguage.DE).html;
-    expect(html).toContain('href="app-rocket-meals-swosy://public/ai-connect?request=a&amp;b"');
-    expect(html).toContain('In der App öffnen');
-    expect(AiConnectConsentPage.render({ ...state, appUrl: null }, TranslationLanguage.DE).html).not.toContain('In der App öffnen');
   });
 
   it('renders expired and error states, right to left for Arabic', () => {

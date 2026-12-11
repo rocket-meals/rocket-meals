@@ -10,7 +10,7 @@ import Header from '@/components/Login/Header';
 import Footer from '@/components/Login/Footer';
 import ManagementSheet from '@/components/Login/ManagementSheet';
 import { isWeb } from '@/constants/Constants';
-import { type Href, router, useFocusEffect, useGlobalSearchParams } from 'expo-router';
+import { router, useFocusEffect, useGlobalSearchParams } from 'expo-router';
 import { ServerAPI } from '@/redux/actions/Auth/Auth';
 import { useDispatch } from 'react-redux';
 import { useAppSelector } from '@/redux/hooks';
@@ -32,7 +32,6 @@ import LoginDebugPanel from '@/components/Login/LoginDebugPanel';
 import { createAndStoreGuestAccount, getStoredGuestAccountCredentials } from '@/helper/guestAccountHelper';
 import { useLanguage } from '@/hooks/useLanguage';
 import { OnboardingUserCountCache } from '@/helper/OnboardingUserCountCache';
-import { LoginReturnHelper } from '@/helper/LoginReturnHelper';
 
 
 /** Width in points from which the login shows the welcome panel beside it. */
@@ -127,9 +126,7 @@ export default function Login() {
 		});
 		setLoading(false);
 		closeManagementModal();
-		// Back to where the login was started from (e.g. the AI connect consent), else the start screen.
-		const returnPath = LoginReturnHelper.consume();
-		router.replace((returnPath ?? '/(app)') as Href);
+		router.replace('/(app)');
 	};
 
 	const handleUserLogin = async (token?: string, email?: string, password?: string) => {

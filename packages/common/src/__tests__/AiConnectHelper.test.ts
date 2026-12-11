@@ -22,8 +22,4 @@ describe('AiConnectHelper', () => {
     expect(AiConnectHelper.buildConsentPageUrl('https://example.com/x?lang=de', 'r1')).toBe('https://example.com/x?lang=de&request=r1');
   });
 
-  it('builds the deep link to the consent screen of the native app', () => {
-    expect(AiConnectHelper.buildAppConsentDeepLink('app-rocket-meals-swosy', 'r 1')).toBe('app-rocket-meals-swosy://public/ai-connect?request=r%201');
-    expect(AiConnectHelper.buildAppConsentDeepLink(null, 'r1')).toBeNull();
-  });
 });

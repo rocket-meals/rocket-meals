@@ -124,8 +124,8 @@ export function getVersionPatch() {
 	// 97: common: AiConnectHelper uses the built-in Directus MCP, more CollectionNames for directus tables
 	// 98: common: AiConnectHelper consent page served by the backend, MCP instruction steps for OAuth
 	// 99: common: AiConnectHelper login path and CollectionNames.DIRECTUS_SETTINGS
-	// 104: common: cloud_backup texts, common-ui: automatic iCloud backup (CloudKvAutoBackup)
-	return 104;
+	// 105: common: cloud_backup texts, common-ui: automatic iCloud backup (CloudKvAutoBackup)
+	return 105;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates
