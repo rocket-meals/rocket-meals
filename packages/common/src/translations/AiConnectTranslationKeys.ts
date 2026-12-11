@@ -25,6 +25,12 @@ export const AiConnectTranslationKeys = {
 	ai_connect_request_expired: 'ai_connect_request_expired',
 	ai_connect_error: 'ai_connect_error',
 	ai_connect_with_mcp: 'ai_connect_with_mcp',
+	ai_connect_mcp_button: 'ai_connect_mcp_button',
+	ai_connect_mcp_button_hint: 'ai_connect_mcp_button_hint',
+	ai_connect_mcp_page_intro: 'ai_connect_mcp_page_intro',
+	ai_connect_mcp_page_signed_in_hint: 'ai_connect_mcp_page_signed_in_hint',
+	ai_connect_mcp_page_login_hint: 'ai_connect_mcp_page_login_hint',
+	ai_connect_handoff_expired: 'ai_connect_handoff_expired',
 } as const;
 
 export type AiConnectTranslationKeys = (typeof AiConnectTranslationKeys)[keyof typeof AiConnectTranslationKeys];

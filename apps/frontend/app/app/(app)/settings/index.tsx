@@ -33,6 +33,7 @@ import useTrackScreenOpened from '@/hooks/useTrackScreenOpened';
 import { AppUsageEventNames, CollectibleAt, DatabaseTypes, CampusSortOption, FeatureWishHelper, GuestAccountHelper } from 'repo-depkit-common';
 import { ServerInfoHelper } from '@/helper/ServerInfoHelper';
 import { UserHelper } from '@/helper/UserHelper';
+import { AiConnectHandoffHelper } from '@/helper/AiConnectHandoffHelper';
 import CollectibleSpot from '@/components/CollectibleItem/CollectibleSpot';
 import DebugView from '@/components/DebugView';
 import SettingsListSessionDebug from '@/components/SettingsListSessionDebug';
@@ -1141,8 +1142,24 @@ const Settings = () => {
 							value=""
 							rightIcon={<Octicons name="chevron-right" size={24} color={theme.screen.icon} />}
 							handleFunction={() => router.navigate('/public/mcp-instruction')}
-							groupPosition="single"
+							groupPosition={isRegisteredUser ? 'top' : 'single'}
 						/>
+						{isRegisteredUser ? (
+							<SettingsList
+								iconBgColor={primaryColor}
+								leftIcon={<MaterialCommunityIcons name="link-variant" size={24} color={theme.screen.icon} />}
+								label={translate(TranslationKeys.ai_connect_mcp_button)}
+								value=""
+								rightIcon={<MaterialCommunityIcons name="open-in-new" size={24} color={theme.screen.icon} />}
+								handleFunction={() => {
+									AiConnectHandoffHelper.openMcpPageInBrowser().catch((error) => {
+										console.error('Could not open the MCP page of the backend:', error);
+										toast(translate(TranslationKeys.ai_connect_error), 'error');
+									});
+								}}
+								groupPosition="bottom"
+							/>
+						) : null}
 					</View>
 				</DebugView>
 			),

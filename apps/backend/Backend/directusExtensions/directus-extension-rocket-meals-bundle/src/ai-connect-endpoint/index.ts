@@ -17,6 +17,10 @@
  * - `POST /deny`       Ablehnung (Formular der Seite), leitet mit `access_denied` zurück
  * - `POST /token`      Code bzw. Refresh Token gegen Tokens tauschen
  * - `POST /revoke`     Token widerrufen (RFC 7009), löscht die Verbindung
+ * - `POST /app-handoff` "MCP anbinden" aus der App: nur mit dem Token der angemeldeten App, gibt eine Adresse
+ *   mit Einmal-Code zurück (`AiConnectAppHandoff`)
+ * - `GET  /handoff?code=<code>` löst den Code im Browser ein, setzt das Cookie der Browser-Sitzung und leitet zur MCP-Seite
+ * - `GET  /mcp-page`   Seite mit der MCP-Adresse zum Kopieren (mit `?tenant=` die Adresse des Tenants)
  *
  * Env:
  * - `AI_CONNECT_REDIRECT_HOSTS` Optional: erlaubte Rücksprung-Hosts, Komma-getrennt, `*.` für Subdomains.
@@ -32,6 +36,8 @@ import { AiConnectOAuthHelper } from '../helpers/ai-connect/AiConnectOAuthHelper
 import { AiConnectBranding, AiConnectConsentPage, AiConnectConsentPageState, AiConnectLoginError } from '../helpers/ai-connect/AiConnectConsentPage';
 import { AiConnectOAuthService, OAuthJsonResult } from '../helpers/ai-connect/AiConnectOAuthService';
 import { AiConnectServiceFactory } from '../helpers/ai-connect/AiConnectServiceFactory';
+import { AiConnectAppHandoff } from '../helpers/ai-connect/AiConnectAppHandoff';
+import { NanoidHelper } from '../helpers/NanoidHelper';
 
 const ENDPOINT_NAME = AiConnectHelper.ENDPOINT_ID;
 const MAX_FORM_BODY_BYTES = 64 * 1024;
@@ -71,6 +77,7 @@ type DirectusAuthenticationServiceConstructor = new (options: { accountability: 
 };
 
 const SESSION_CHECK_PARAM = 'checked';
+const SCRIPT_NONCE_LENGTH = 24;
 const DEFAULT_LOGIN_STALL_MS = 500;
 
 function sendConsentPage(req: any, res: any, state: AiConnectConsentPageState) {
@@ -204,6 +211,20 @@ export default defineEndpoint({
     const store = new SharedStore(apiContext.env as Record<string, unknown>);
 
     const createContext = () => AiConnectServiceFactory.create(apiContext, store);
+    const appHandoff = new AiConnectAppHandoff({ store, randomString: length => NanoidHelper.getNanoid(length) });
+
+    /**
+     * Wer auf den Seiten von `ai-connect` angemeldet ist: zuerst die Sitzung von Directus (SSO oder E-Mail und
+     * Passwort), sonst die Browser-Sitzung aus "MCP anbinden" in der App.
+     */
+    const resolvePageUser = async (req: any): Promise<string | null> => {
+      const directusUser = req.accountability?.user;
+      if (directusUser) {
+        return directusUser;
+      }
+      const sessionToken = req.cookies?.[AiConnectAppHandoff.SESSION_COOKIE_NAME] ?? AiConnectAppHandoff.readSessionCookie(req.headers?.cookie);
+      return await appHandoff.getUserOfSession(sessionToken);
+    };
 
     const handle = (name: string, fn: (req: any, res: any) => Promise<unknown>) => async (req: any, res: any) => {
       try {
@@ -279,7 +300,7 @@ export default defineEndpoint({
           return sendConsentPage(req, res, { kind: 'expired', branding: await readBranding(apiContext, service.publicUrl) });
         }
         const branding = await readBranding(apiContext, service.publicUrl, request.tenant);
-        const userId = req.accountability?.user;
+        const userId = await resolvePageUser(req);
         if (!userId) {
           if (!req.query?.[SESSION_CHECK_PARAM]) {
             return sendSessionCheckHop(res, withSessionCheck(consentPageUrlFor(service, requestId)));
@@ -345,7 +366,7 @@ export default defineEndpoint({
         const requestId = String(body[AiConnectHelper.CONSENT_REQUEST_PARAM] ?? '');
         const consentToken = String(body[AiConnectHelper.CONSENT_TOKEN_PARAM] ?? '');
         const { service, myDatabaseHelper } = createContext();
-        const userId = req.accountability?.user;
+        const userId = await resolvePageUser(req);
         if (!userId) {
           return res.redirect(303, withSessionCheck(consentPageUrlFor(service, requestId)));
         }
@@ -368,6 +389,57 @@ export default defineEndpoint({
     router.post(
       AiConnectHelper.DENY_SUB_PATH,
       answer('deny', async (service, _myDatabaseHelper, requestId, userId, consentToken) => service.deny(requestId, userId, consentToken))
+    );
+
+    /** "MCP anbinden" in der App: nur mit dem Token der App (Bearer), nie über ein Cookie, damit keine fremde Seite das auslösen kann. */
+    router.post(
+      AiConnectHelper.APP_HANDOFF_SUB_PATH,
+      handle('app-handoff', async (req, res) => {
+        res.set('Cache-Control', 'no-store');
+        const userId = req.accountability?.user;
+        const hasBearer = /^Bearer\s+\S+/i.test(String(req.headers?.authorization ?? ''));
+        if (!userId || !hasBearer) {
+          return res.status(401).json({ errors: [{ message: 'Sign in to the app first.', extensions: { code: 'INVALID_CREDENTIALS' } }] });
+        }
+        const { service, myDatabaseHelper } = createContext();
+        const user = await readUser(myDatabaseHelper, userId);
+        if (!user.profileId) {
+          return res.status(403).json({ errors: [{ message: 'Only accounts with a profile can connect an AI assistant.', extensions: { code: 'FORBIDDEN' } }] });
+        }
+        const body = req.body && typeof req.body === 'object' ? (req.body as Record<string, unknown>) : {};
+        const code = await appHandoff.issueCode(userId);
+        return res.json({ data: { url: AiConnectHelper.buildHandoffUrl(service.publicUrl, code, AiConnectHelper.normalizeTenant(body[AiConnectHelper.TENANT_PARAM])) } });
+      })
+    );
+
+    router.get(
+      AiConnectHelper.HANDOFF_SUB_PATH,
+      handlePage('handoff', async (req, res) => {
+        const { service } = createContext();
+        const tenant = AiConnectHelper.normalizeTenant(req.query?.[AiConnectHelper.TENANT_PARAM]);
+        const result = await appHandoff.redeemCode(req.query?.[AiConnectHelper.HANDOFF_CODE_PARAM]);
+        if (!result) {
+          return sendConsentPage(req, res, { kind: 'handoff-expired', branding: await readBranding(apiContext, service.publicUrl, tenant) });
+        }
+        res.cookie(AiConnectAppHandoff.SESSION_COOKIE_NAME, result.sessionToken, AiConnectAppHandoff.buildCookieOptions(service.baseUrl));
+        res.set('Cache-Control', 'no-store');
+        res.set('Referrer-Policy', 'no-referrer');
+        // Ohne Code in der Adresse weiter, so landet er weder im Verlauf noch in einem Lesezeichen.
+        return res.redirect(303, AiConnectHelper.buildMcpPageUrl(service.publicUrl, tenant));
+      })
+    );
+
+    router.get(
+      AiConnectHelper.MCP_PAGE_SUB_PATH,
+      handlePage('mcp-page', async (req, res) => {
+        const { service, myDatabaseHelper } = createContext();
+        const tenant = AiConnectHelper.normalizeTenant(req.query?.[AiConnectHelper.TENANT_PARAM]);
+        const branding = await readBranding(apiContext, service.publicUrl, tenant);
+        const userId = await resolvePageUser(req);
+        const accountLabel = userId ? (await readUser(myDatabaseHelper, userId)).accountLabel : null;
+        const scriptNonce = await NanoidHelper.getNanoid(SCRIPT_NONCE_LENGTH);
+        return sendConsentPage(req, res, { kind: 'mcp', branding, mcpUrl: AiConnectHelper.buildMcpServerUrl(service.publicUrl, tenant), signedIn: !!userId, accountLabel, scriptNonce });
+      })
     );
 
     router.post(

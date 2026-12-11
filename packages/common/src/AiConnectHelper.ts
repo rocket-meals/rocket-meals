@@ -37,6 +37,19 @@ export class AiConnectHelper {
   /** Zustimmungsseite, die das Backend selbst ausliefert (mit Anmeldung per SSO über Directus). */
   static readonly CONSENT_PAGE_SUB_PATH = '/consent-page';
 
+  /**
+   * "MCP anbinden" aus der App: Die angemeldete App holt sich mit ihrem Token einen Einmal-Code
+   * (`POST /ai-connect/app-handoff`) und öffnet damit `GET /ai-connect/handoff?code=…` im Browser. Das Backend
+   * löst den Code ein, merkt sich die Anmeldung in einem eigenen Cookie (gilt nur für `/ai-connect`) und zeigt
+   * die Seite mit der MCP-Adresse (`/ai-connect/mcp-page`). Verbindet der Nutzer danach den Assistenten, ist er
+   * auf der Zustimmungsseite schon angemeldet.
+   */
+  static readonly APP_HANDOFF_SUB_PATH = '/app-handoff';
+  static readonly HANDOFF_SUB_PATH = '/handoff';
+  static readonly MCP_PAGE_SUB_PATH = '/mcp-page';
+  /** Query-Parameter von `/handoff` mit dem Einmal-Code. */
+  static readonly HANDOFF_CODE_PARAM = 'code';
+
   /** Query-Parameter der Zustimmungsseite mit der Id der offenen Anfrage. */
   static readonly CONSENT_REQUEST_PARAM = 'request';
   /** Formularfeld mit dem Einmal-Token der Zustimmungsseite (Schutz gegen untergeschobene Zustimmung). */
@@ -106,5 +119,17 @@ export class AiConnectHelper {
   static buildConsentPageUrl(consentPageUrl: string, requestId: string): string {
     const separator = consentPageUrl.includes('?') ? '&' : '?';
     return consentPageUrl + separator + AiConnectHelper.CONSENT_REQUEST_PARAM + '=' + encodeURIComponent(requestId);
+  }
+
+  /** Adresse, die die App von `POST /ai-connect/app-handoff` bekommt und im Browser öffnet. */
+  static buildHandoffUrl(backendUrl: string, code: string, tenant?: string | null): string {
+    const normalizedTenant = AiConnectHelper.normalizeTenant(tenant);
+    return AiConnectHelper.buildBaseUrl(backendUrl) + AiConnectHelper.HANDOFF_SUB_PATH + '?' + AiConnectHelper.HANDOFF_CODE_PARAM + '=' + encodeURIComponent(code) + (normalizedTenant ? '&' + AiConnectHelper.TENANT_PARAM + '=' + encodeURIComponent(normalizedTenant) : '');
+  }
+
+  /** Seite mit der MCP-Adresse zum Kopieren, mit `?tenant=` für Name, Logo und Adresse des Tenants. */
+  static buildMcpPageUrl(backendUrl: string, tenant?: string | null): string {
+    const normalizedTenant = AiConnectHelper.normalizeTenant(tenant);
+    return AiConnectHelper.buildBaseUrl(backendUrl) + AiConnectHelper.MCP_PAGE_SUB_PATH + (normalizedTenant ? '?' + AiConnectHelper.TENANT_PARAM + '=' + encodeURIComponent(normalizedTenant) : '');
   }
 }

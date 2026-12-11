@@ -25,6 +25,7 @@ import Server from '@/constants/ServerUrl';
 import ClaudeSymbol from '@/assets/icons/brands/claude-symbol.svg';
 import OpenAiSymbol from '@/assets/icons/brands/openai-symbol.svg';
 import { performLogout } from '@/helper/logoutHelper';
+import { AiConnectHandoffHelper } from '@/helper/AiConnectHandoffHelper';
 
 type ProviderLogoProps = { size: number; color: string };
 
@@ -155,6 +156,14 @@ const McpInstruction = () => {
 		[toast, translate]
 	);
 
+	/** "MCP anbinden": signs the browser in with the account of the app and opens the backend page with the MCP address. */
+	const openMcpPageInBrowser = () => {
+		AiConnectHandoffHelper.openMcpPageInBrowser().catch((error) => {
+			console.error('Could not open the MCP page of the backend:', error);
+			toast(translate(TranslationKeys.ai_connect_error), 'error');
+		});
+	};
+
 	const copyValueContext = { appName, backendUrl: Server.ServerUrl, token };
 
 	/** Just the value and a copy icon on the right - the step text above already says what it is for. */
@@ -271,6 +280,20 @@ const McpInstruction = () => {
 		<ScrollView style={{ ...styles.container, backgroundColor: theme.screen.background }} contentContainerStyle={{ backgroundColor: theme.screen.background }}>
 			<View style={styles.content}>
 				<MyMarkdownProjectColored content={translate(TranslationKeys.mcp_instruction_intro)} />
+
+				{hasAccount ? (
+					<View style={styles.groupContainer}>
+						<SettingsList
+							iconBgColor={primaryColor}
+							leftIcon={<MaterialCommunityIcons name="link-variant" size={24} color={contrastColor} />}
+							title={translate(TranslationKeys.ai_connect_mcp_button)}
+							rightIcon={<MaterialCommunityIcons name="open-in-new" size={24} color={theme.screen.icon} />}
+							handleFunction={openMcpPageInBrowser}
+							groupPosition="single"
+						/>
+						<Text style={[styles.tapHint, { color: theme.modal.placeholder }]}>{translate(TranslationKeys.ai_connect_mcp_button_hint)}</Text>
+					</View>
+				) : null}
 
 				<View style={styles.groupContainer}>
 					{renderSectionHeader(

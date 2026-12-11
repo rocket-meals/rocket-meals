@@ -125,7 +125,8 @@ export function getVersionPatch() {
 	// 98: common: AiConnectHelper consent page served by the backend, MCP instruction steps for OAuth
 	// 99: common: AiConnectHelper login path and CollectionNames.DIRECTUS_SETTINGS
 	// 105: common: cloud_backup texts, common-ui: automatic iCloud backup (CloudKvAutoBackup)
-	return 105;
+	// 106: common: AiConnectHelper app handoff paths and texts
+	return 106;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates

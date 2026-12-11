@@ -79,4 +79,27 @@ describe('AiConnectConsentPage', () => {
     expect(error.status).toBe(500);
     expect(error.html).toContain('dir="rtl"');
   });
+
+  it('renders the MCP address page with a copy button allowed only by its nonce', () => {
+    const page = AiConnectConsentPage.render({ kind: 'mcp', branding: BRANDING, mcpUrl: PUBLIC_URL + '/mcp?tenant=darmstadt', signedIn: true, accountLabel: '<b>nils</b>', scriptNonce: 'n0nce' }, TranslationLanguage.DE);
+    expect(page.status).toBe(200);
+    expect(page.html).toContain('value="' + PUBLIC_URL + '/mcp?tenant=darmstadt"');
+    expect(page.html).toContain('<script nonce="n0nce">');
+    expect(page.html).toContain('&lt;b&gt;nils&lt;/b&gt;');
+    expect(page.html).toContain('schon angemeldet');
+    expect(page.contentSecurityPolicy).toContain("script-src 'nonce-n0nce'");
+
+    const signedOut = AiConnectConsentPage.render({ kind: 'mcp', branding: BRANDING, mcpUrl: PUBLIC_URL + '/mcp', signedIn: false, accountLabel: null, scriptNonce: 'n0nce' }, TranslationLanguage.EN);
+    expect(signedOut.html).toContain('you sign in with your account');
+    expect(signedOut.html).not.toContain('Signed in as');
+
+    const consent = AiConnectConsentPage.render({ kind: 'expired', branding: BRANDING }, TranslationLanguage.DE);
+    expect(consent.contentSecurityPolicy).not.toContain('script-src');
+  });
+
+  it('explains an expired or used app link', () => {
+    const page = AiConnectConsentPage.render({ kind: 'handoff-expired', branding: BRANDING }, TranslationLanguage.DE);
+    expect(page.status).toBe(410);
+    expect(page.html).toContain('MCP anbinden');
+  });
 });
