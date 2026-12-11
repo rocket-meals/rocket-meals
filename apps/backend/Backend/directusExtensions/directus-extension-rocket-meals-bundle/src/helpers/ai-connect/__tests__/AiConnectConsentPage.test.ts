@@ -53,7 +53,7 @@ describe('AiConnectConsentPage', () => {
   });
 
   it('renders the login with password form, SSO links and errors', () => {
-    const state = { kind: 'login' as const, branding: { ...BRANDING, color: 'red;}' }, request: REQUEST, requestId: 'abc', loginUrl: PUBLIC_URL + '/ai-connect/login', loginLinks: [{ label: 'Apple', url: 'https://x/auth?a=1&b=2', icon: 'apple' }], error: null, email: '' };
+    const state = { kind: 'login' as const, branding: { ...BRANDING, color: 'red;}' }, request: REQUEST, requestId: 'abc', loginUrl: PUBLIC_URL + '/ai-connect/login', loginLinks: [{ label: 'Apple', url: 'https://x/auth?a=1&b=2', icon: 'apple' }], error: null, email: '', codeLoginUrl: PUBLIC_URL + '/ai-connect/code-login', codeError: null };
     const login = AiConnectConsentPage.render(state, TranslationLanguage.EN);
     expect(login.status).toBe(200);
     expect(login.html).toContain('Connect <strong>Claude</strong> with <strong>Test Server</strong>');
@@ -68,9 +68,24 @@ describe('AiConnectConsentPage', () => {
     expect(failed.html).toContain('E-Mail oder Passwort ist falsch.');
     expect(failed.html).toContain('value="a&quot;b@example.com"');
     expect(failed.html).toContain('<details class="staff" open>');
-    expect(AiConnectConsentPage.render({ ...state, loginLinks: [] }, TranslationLanguage.DE).html).not.toContain('<details');
+    expect(AiConnectConsentPage.render({ ...state, loginLinks: [] }, TranslationLanguage.DE).html).not.toContain('<details class="staff">');
     expect(AiConnectConsentPage.render({ ...state, error: 'otp' }, TranslationLanguage.DE).html).toContain('name="otp"');
     expect(AiConnectConsentPage.render({ ...state, loginUrl: null }, TranslationLanguage.DE).html).not.toContain('name="password"');
+  });
+
+  it('offers the sign in with a code from the app and counts the attempts left', () => {
+    const state = { kind: 'login' as const, branding: BRANDING, request: REQUEST, requestId: 'abc', loginUrl: null, loginLinks: [], error: null, email: '', codeLoginUrl: PUBLIC_URL + '/ai-connect/code-login', codeError: null };
+    const login = AiConnectConsentPage.render(state, TranslationLanguage.DE);
+    expect(login.html).toContain('<details class="staff app-code"><summary class="button">Mit Code aus der App anmelden</summary>');
+    expect(login.html).toContain('action="' + PUBLIC_URL + '/ai-connect/code-login"');
+    expect(login.html).toContain('name="code"');
+    const wrong = AiConnectConsentPage.render({ ...state, codeError: { attemptsLeft: 3 } }, TranslationLanguage.DE);
+    expect(wrong.status).toBe(401);
+    expect(wrong.html).toContain('<details class="staff app-code" open>');
+    expect(wrong.html).toContain('Noch 3 Versuche.');
+    const blocked = AiConnectConsentPage.render({ ...state, codeError: { attemptsLeft: 0 } }, TranslationLanguage.DE);
+    expect(blocked.html).toContain('Zu viele falsche Versuche.');
+    expect(blocked.html).not.toContain('name="code"');
   });
 
   it('renders expired and error states, right to left for Arabic', () => {

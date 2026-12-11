@@ -164,6 +164,24 @@ const McpInstruction = () => {
 		});
 	};
 
+	/** Login code for the sign in page of the assistant, for when its sign in window does not know the browser sign in. */
+	const [loginCode, setLoginCode] = useState<{ code: string; expiresAt: number } | null>(null);
+	const showLoginCode = () => {
+		AiConnectHandoffHelper.requestLoginCode()
+			.then(({ code, expiresInSeconds }) => setLoginCode({ code, expiresAt: Date.now() + expiresInSeconds * 1000 }))
+			.catch((error) => {
+				console.error('Could not get an AI connect login code:', error);
+				toast(translate(TranslationKeys.ai_connect_error), 'error');
+			});
+	};
+	useEffect(() => {
+		if (!loginCode) {
+			return;
+		}
+		const timeout = setTimeout(() => setLoginCode(null), Math.max(0, loginCode.expiresAt - Date.now()));
+		return () => clearTimeout(timeout);
+	}, [loginCode]);
+
 	const copyValueContext = { appName, backendUrl: Server.ServerUrl, token };
 
 	/** Just the value and a copy icon on the right - the step text above already says what it is for. */
@@ -292,6 +310,24 @@ const McpInstruction = () => {
 							groupPosition="single"
 						/>
 						<Text style={[styles.tapHint, { color: theme.modal.placeholder }]}>{translate(TranslationKeys.ai_connect_mcp_button_hint)}</Text>
+						<View style={styles.loginCodeGroup}>
+							<SettingsList
+								iconBgColor={primaryColor}
+								leftIcon={<MaterialCommunityIcons name="numeric" size={24} color={contrastColor} />}
+								title={translate(TranslationKeys.ai_connect_app_code_show)}
+								rightIcon={<MaterialCommunityIcons name={loginCode ? 'refresh' : 'chevron-right'} size={24} color={theme.screen.icon} />}
+								handleFunction={showLoginCode}
+								groupPosition="single"
+							/>
+							{loginCode ? (
+								<View style={styles.loginCodeBox}>
+									<Text style={[styles.loginCode, { color: theme.screen.text }]} selectable>
+										{AiConnectHandoffHelper.formatLoginCode(loginCode.code)}
+									</Text>
+									<Text style={[styles.tapHint, { color: theme.modal.placeholder }]}>{translate(TranslationKeys.ai_connect_app_code_app_hint)}</Text>
+								</View>
+							) : null}
+						</View>
 					</View>
 				) : null}
 
@@ -363,6 +399,18 @@ const styles = StyleSheet.create({
 	},
 	groupContainer: {
 		marginBottom: 20,
+	},
+	loginCodeGroup: {
+		marginTop: 12,
+	},
+	loginCodeBox: {
+		alignItems: 'center',
+		paddingTop: 12,
+	},
+	loginCode: {
+		fontFamily: 'Poppins_700Bold',
+		fontSize: 32,
+		letterSpacing: 4,
 	},
 	choiceGroup: {
 		marginBottom: 12,

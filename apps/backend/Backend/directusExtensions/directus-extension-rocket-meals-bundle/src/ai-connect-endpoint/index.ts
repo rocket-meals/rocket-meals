@@ -21,6 +21,8 @@
  *   mit Einmal-Code zurück (`AiConnectAppHandoff`)
  * - `GET  /handoff?code=<code>` löst den Code im Browser ein, setzt das Cookie der Browser-Sitzung und leitet zur MCP-Seite
  * - `GET  /mcp-page`   Seite mit der MCP-Adresse zum Kopieren (mit `?tenant=` die Adresse des Tenants)
+ * - `POST /app-code`   Anmeldecode aus Ziffern für die App, nur mit dem Token der App
+ * - `POST /code-login` Anmeldecode auf der Anmeldeseite eintippen (Formular), setzt das Cookie der Browser-Sitzung
  *
  * Env:
  * - `AI_CONNECT_REDIRECT_HOSTS` Optional: erlaubte Rücksprung-Hosts, Komma-getrennt, `*.` für Subdomains.
@@ -33,7 +35,7 @@ import { ApiContext } from '../helpers/ApiContext';
 import { MyDatabaseHelper } from '../helpers/MyDatabaseHelper';
 import { SharedStore } from '../helpers/RedisHelper';
 import { AiConnectOAuthHelper } from '../helpers/ai-connect/AiConnectOAuthHelper';
-import { AiConnectBranding, AiConnectConsentPage, AiConnectConsentPageState, AiConnectLoginError } from '../helpers/ai-connect/AiConnectConsentPage';
+import { AiConnectAppCodeError, AiConnectBranding, AiConnectConsentPage, AiConnectConsentPageState, AiConnectLoginError } from '../helpers/ai-connect/AiConnectConsentPage';
 import { AiConnectOAuthService, OAuthJsonResult } from '../helpers/ai-connect/AiConnectOAuthService';
 import { AiConnectServiceFactory } from '../helpers/ai-connect/AiConnectServiceFactory';
 import { AiConnectAppHandoff } from '../helpers/ai-connect/AiConnectAppHandoff';
@@ -280,14 +282,14 @@ export default defineEndpoint({
 
     const env = apiContext.env as Record<string, unknown>;
 
-    const showLogin = async (req: any, res: any, service: AiConnectOAuthService, branding: AiConnectBranding, requestId: string, error: AiConnectLoginError, email: string) => {
+    const showLogin = async (req: any, res: any, service: AiConnectOAuthService, branding: AiConnectBranding, requestId: string, error: AiConnectLoginError, email: string, codeError: AiConnectAppCodeError = null) => {
       const request = await service.getRequestInfo(requestId);
       if (!request) {
         return sendConsentPage(req, res, { kind: 'expired', branding });
       }
       const loginLinks = AiConnectConsentPage.buildLoginLinks(env, service.publicUrl, consentPageUrlFor(service, requestId));
       const loginUrl = AiConnectConsentPage.isPasswordLoginEnabled(env) ? service.baseUrl + AiConnectHelper.LOGIN_SUB_PATH : null;
-      return sendConsentPage(req, res, { kind: 'login', branding, request, requestId, loginUrl, loginLinks, error, email });
+      return sendConsentPage(req, res, { kind: 'login', branding, request, requestId, loginUrl, loginLinks, error, email, codeLoginUrl: service.baseUrl + AiConnectHelper.CODE_LOGIN_SUB_PATH, codeError });
     };
 
     router.get(
@@ -409,6 +411,45 @@ export default defineEndpoint({
         const body = req.body && typeof req.body === 'object' ? (req.body as Record<string, unknown>) : {};
         const code = await appHandoff.issueCode(userId);
         return res.json({ data: { url: AiConnectHelper.buildHandoffUrl(service.publicUrl, code, AiConnectHelper.normalizeTenant(body[AiConnectHelper.TENANT_PARAM])) } });
+      })
+    );
+
+    /** Anmeldecode für die App. Wie `app-handoff` nur mit dem Token der App. */
+    router.post(
+      AiConnectHelper.APP_CODE_SUB_PATH,
+      handle('app-code', async (req, res) => {
+        res.set('Cache-Control', 'no-store');
+        const userId = req.accountability?.user;
+        const hasBearer = /^Bearer\s+\S+/i.test(String(req.headers?.authorization ?? ''));
+        if (!userId || !hasBearer) {
+          return res.status(401).json({ errors: [{ message: 'Sign in to the app first.', extensions: { code: 'INVALID_CREDENTIALS' } }] });
+        }
+        const { myDatabaseHelper } = createContext();
+        if (!(await readUser(myDatabaseHelper, userId)).profileId) {
+          return res.status(403).json({ errors: [{ message: 'Only accounts with a profile can connect an AI assistant.', extensions: { code: 'FORBIDDEN' } }] });
+        }
+        const code = await appHandoff.issueLoginCode(userId);
+        return res.json({ data: { code, expires_in: Math.round(AiConnectAppHandoff.LOGIN_CODE_TTL_MS / 1000) } });
+      })
+    );
+
+    /** Anmeldecode auf der Anmeldeseite: richtig setzt das Cookie der Browser-Sitzung und zeigt die Zustimmung. */
+    router.post(
+      AiConnectHelper.CODE_LOGIN_SUB_PATH,
+      handlePage('code-login', async (req, res) => {
+        const body = await readBody(req);
+        const requestId = String(body[AiConnectHelper.CONSENT_REQUEST_PARAM] ?? '');
+        const { service } = createContext();
+        const request = await service.getRequestInfo(requestId);
+        if (!request) {
+          return sendConsentPage(req, res, { kind: 'expired', branding: await readBranding(apiContext, service.publicUrl) });
+        }
+        const result = await appHandoff.redeemLoginCode(body['code'], requestId);
+        if (result.kind === 'invalid') {
+          return showLogin(req, res, service, await readBranding(apiContext, service.publicUrl, request.tenant), requestId, null, '', { attemptsLeft: result.attemptsLeft });
+        }
+        res.cookie(AiConnectAppHandoff.SESSION_COOKIE_NAME, result.sessionToken, AiConnectAppHandoff.buildCookieOptions(service.baseUrl));
+        return res.redirect(303, consentPageUrlFor(service, requestId));
       })
     );
 

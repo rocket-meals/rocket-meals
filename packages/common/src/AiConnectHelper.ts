@@ -49,6 +49,12 @@ export class AiConnectHelper {
   static readonly MCP_PAGE_SUB_PATH = '/mcp-page';
   /** Query-Parameter von `/handoff` mit dem Einmal-Code. */
   static readonly HANDOFF_CODE_PARAM = 'code';
+  /**
+   * Anmeldecode aus der App für jeden Browser: `POST /ai-connect/app-code` (mit dem Token der App) gibt Ziffern
+   * zurück, die der Nutzer auf der Anmeldeseite des Assistenten eintippt (`POST /ai-connect/code-login`).
+   */
+  static readonly APP_CODE_SUB_PATH = '/app-code';
+  static readonly CODE_LOGIN_SUB_PATH = '/code-login';
 
   /** Query-Parameter der Zustimmungsseite mit der Id der offenen Anfrage. */
   static readonly CONSENT_REQUEST_PARAM = 'request';

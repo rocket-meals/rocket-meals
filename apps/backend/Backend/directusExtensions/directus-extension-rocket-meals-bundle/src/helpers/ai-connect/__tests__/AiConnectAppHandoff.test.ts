@@ -56,4 +56,34 @@ describe('AiConnectAppHandoff', () => {
     });
     expect(AiConnectAppHandoff.buildCookieOptions('http://localhost:8055/ai-connect').secure).toBe(false);
   });
+
+  it('signs in with a login code from the app once, with a limit of wrong attempts per request', async () => {
+    const { handoff } = createHandoff();
+    const code = await handoff.issueLoginCode('user-1');
+    expect(code).toMatch(/^\d{8}$/);
+    const wrongCode = code === '00000000' ? '11111111' : '00000000';
+    expect(await handoff.redeemLoginCode(wrongCode, 'request-1')).toEqual({ kind: 'invalid', attemptsLeft: 4 });
+    const result = await handoff.redeemLoginCode(code.slice(0, 4) + ' ' + code.slice(4), 'request-1');
+    expect(result.kind).toBe('ok');
+    expect(result.kind === 'ok' ? await handoff.getUserOfSession(result.sessionToken) : null).toBe('user-1');
+    expect((await handoff.redeemLoginCode(code, 'request-2')).kind).toBe('invalid');
+  });
+
+  it('blocks a request after too many wrong login codes', async () => {
+    const { handoff } = createHandoff();
+    const code = await handoff.issueLoginCode('user-1');
+    const wrongCode = code === '00000000' ? '11111111' : '00000000';
+    for (const _try of Array.from({ length: AiConnectAppHandoff.MAX_LOGIN_CODE_ATTEMPTS })) {
+      await handoff.redeemLoginCode(wrongCode, 'request-1');
+    }
+    expect(await handoff.redeemLoginCode(code, 'request-1')).toEqual({ kind: 'invalid', attemptsLeft: 0 });
+    expect((await handoff.redeemLoginCode(code, 'request-2')).kind).toBe('ok');
+  });
+
+  it('expires a login code after its lifetime', async () => {
+    const { handoff, clock } = createHandoff();
+    const code = await handoff.issueLoginCode('user-1');
+    clock.now += AiConnectAppHandoff.LOGIN_CODE_TTL_MS + 1;
+    expect((await handoff.redeemLoginCode(code, 'request-1')).kind).toBe('invalid');
+  });
 });
