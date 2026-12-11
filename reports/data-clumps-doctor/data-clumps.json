@@ -1,6 +1,6 @@
 {
   "report_version": "^0.1.103",
-  "report_timestamp": "2026-12-10T23:10:04.998Z",
+  "report_timestamp": "2026-12-11T06:11:11.006Z",
   "target_language": "typescript",
   "report_summary": {
     "additional": {
@@ -15,8 +15,8 @@
         "invertedParameterToMethods": {
           "median": 1.5,
           "maximum": 89,
-          "average": 2.256011315417256,
-          "amountSavedValuesForKeys": 3190,
+          "average": 2.257425742574257,
+          "amountSavedValuesForKeys": 3192,
           "amountKeys": 28
         },
         "invertedParameterToClasses": {
@@ -28,15 +28,15 @@
         }
       },
       "timer_information": {
-        "ast_generation_time_ms": 4371,
-        "detection_time_ms": 120,
+        "ast_generation_time_ms": 4467,
+        "detection_time_ms": 126,
         "machine_information": {
           "os": "Linux",
           "os_release": "7.0.0-1020-azure",
           "os_platform": "linux",
           "os_arch": "x64",
-          "os_uptime": 426.37,
-          "os_memory_free": 14645207040,
+          "os_uptime": 115.28,
+          "os_memory_free": 14728945664,
           "os_memory_total": 16759431168,
           "os_cpu_cores": 4,
           "os_cpu_model": "AMD EPYC 9V74 80-Core Processor",
@@ -55,18 +55,18 @@
   "project_info": {
     "project_url": "https://github.com/rocket-meals/rocket-meals",
     "project_name": "rocket-meals",
-    "project_version": "a8297833c8c676bc440998e3ff745ab633075a14",
-    "project_commit_hash": "a8297833c8c676bc440998e3ff745ab633075a14",
+    "project_version": "a8a511448d4ca6d418029ea8434c8e3986d9610b",
+    "project_commit_hash": "a8a511448d4ca6d418029ea8434c8e3986d9610b",
     "project_tag": null,
-    "project_commit_date": "1796944068",
+    "project_commit_date": "1796969351",
     "additional": {
       "relative_path_to_source_folder_in_project": ""
     },
     "number_of_files": 869,
     "number_of_classes_or_interfaces": 2029,
-    "number_of_methods": 2654,
+    "number_of_methods": 2655,
     "number_of_data_fields": 6210,
-    "number_of_method_parameters": 3190
+    "number_of_method_parameters": 3192
   },
   "detector": {
     "name": "data-clumps-doctor",
@@ -1477,9 +1477,9 @@
             "type": "Text",
             "modifiers": [],
             "position": {
-              "startLine": 144,
+              "startLine": 158,
               "startColumn": 96,
-              "endLine": 144,
+              "endLine": 158,
               "endColumn": 106
             }
           },
@@ -1502,9 +1502,9 @@
             "type": "string",
             "modifiers": [],
             "position": {
-              "startLine": 144,
+              "startLine": 158,
               "startColumn": 108,
-              "endLine": 144,
+              "endLine": 158,
               "endColumn": 125
             }
           },
@@ -1527,9 +1527,9 @@
             "type": "string",
             "modifiers": [],
             "position": {
-              "startLine": 144,
+              "startLine": 158,
               "startColumn": 127,
-              "endLine": 144,
+              "endLine": 158,
               "endColumn": 138
             }
           },
@@ -1552,9 +1552,9 @@
             "type": "Record<string, string>",
             "modifiers": [],
             "position": {
-              "startLine": 144,
+              "startLine": 158,
               "startColumn": 140,
-              "endLine": 144,
+              "endLine": 158,
               "endColumn": 170
             }
           },
@@ -1606,9 +1606,9 @@
             }
           },
           "position": {
-            "startLine": 144,
+            "startLine": 158,
             "startColumn": 96,
-            "endLine": 144,
+            "endLine": 158,
             "endColumn": 106
           }
         },
@@ -1631,9 +1631,9 @@
             }
           },
           "position": {
-            "startLine": 144,
+            "startLine": 158,
             "startColumn": 108,
-            "endLine": 144,
+            "endLine": 158,
             "endColumn": 125
           }
         },
@@ -1656,9 +1656,9 @@
             }
           },
           "position": {
-            "startLine": 144,
+            "startLine": 158,
             "startColumn": 127,
-            "endLine": 144,
+            "endLine": 158,
             "endColumn": 138
           }
         },
@@ -1681,9 +1681,9 @@
             }
           },
           "position": {
-            "startLine": 144,
+            "startLine": 158,
             "startColumn": 140,
-            "endLine": 144,
+            "endLine": 158,
             "endColumn": 170
           }
         }
