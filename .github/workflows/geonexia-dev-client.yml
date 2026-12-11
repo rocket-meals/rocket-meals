@@ -99,6 +99,15 @@ jobs:
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
 
+      # Switches the ad-hoc credentials to the team's current distribution
+      # certificate and renews an invalid ad-hoc profile headless (ASC API key).
+      - name: "🔐 Ensure Geonexia iOS dev client credentials"
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/eas-ios-build-credentials
+        with:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          working-directory: ./apps/geonexia/frontend
+          build-profile: development
       # Runs even if the Android build failed so both platforms report
       # independently. --refresh-ad-hoc-provisioning-profile renews an invalid
       # ad-hoc profile (e.g. after a new capability like iCloud) headless with the
