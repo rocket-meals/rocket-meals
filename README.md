@@ -78,7 +78,7 @@ Die Links werden bei jedem Build-Nummern-Bump automatisch aktualisiert.
 <!-- dev-client:tag-und-jahr:end -->
 
 <!-- dev-client:geonexia:start -->
-**Geonexia Dev Client v0.23.0:** 🤖 [Android APK](https://expo.dev/artifacts/eas/0BUoyvxEUG2qKb2sbVfne5V9co3BTv8HPrEr4TfuXmc.apk) · 🍏 [iOS (Ad-hoc Install)](https://expo.dev/accounts/baumgartner-software/projects/geonexia/builds/958fe7c3-5646-409b-81fd-0c3866e973c4)
+**Geonexia Dev Client v0.24.0:** 🤖 [Android APK](https://expo.dev/artifacts/eas/UKU3PmZcBk6tGGKYcZvJIN1biaPimWRv-wFAKIv-6to.apk) · 🍏 [iOS (Ad-hoc Install)](https://expo.dev/accounts/baumgartner-software/projects/geonexia/builds/958fe7c3-5646-409b-81fd-0c3866e973c4)
 <!-- dev-client:geonexia:end -->
 
 # 🚀 Rocket Meals
