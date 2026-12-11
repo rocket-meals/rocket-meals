@@ -74,6 +74,11 @@ export class AiConnectConsentPage {
   }
 
   /** Name und Icon des Assistenten nach dem geprüften Rücksprung-Host (`AiConnectConsentContent`). */
+  /** Handy oder Tablet mit iOS oder Android, nur dort kann die native App installiert sein. */
+  static isMobileUserAgent(userAgent: unknown): boolean {
+    return typeof userAgent === 'string' && /iPhone|iPad|iPod|Android/i.test(userAgent);
+  }
+
   static resolveAssistant(request: AiConnectRequestInfo) {
     return AiConnectConsentContent.resolveAssistant(request);
   }
@@ -128,9 +133,8 @@ export class AiConnectConsentPage {
   }
 
   /**
-   * Freiwillig: dieselbe Anfrage im Zustimmungs-Screen der App öffnen, im selben Fenster (Web App, auf dem
-   * Handy ggf. die installierte App per Universal Link). Die Seite hier bleibt der Normalfall, ohne bekannte
-   * Web App (z. B. lokal) gibt es den Knopf nicht.
+   * Freiwillig: dieselbe Anfrage im Zustimmungs-Screen der nativen App öffnen (URL Scheme der App). Die Seite
+   * hier bleibt der Normalfall. Ohne App für diesen Server (z. B. lokal) oder am Computer gibt es den Knopf nicht.
    */
   private static renderOpenInApp(state: Extract<AiConnectConsentPageState, { kind: 'login' }>, text: Text): string {
     if (!state.appUrl) {

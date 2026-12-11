@@ -7,6 +7,7 @@ import AiConnectConsentView, { type AiConnectConsentBranding } from '@/component
 import LoadingIndicator from '@/components/LoadingIndicator/LoadingIndicator';
 import ProjectButton from '@/components/ProjectButton';
 import { authorizedFetch } from '@/helper/authorizedFetch';
+import { LoginReturnHelper } from '@/helper/LoginReturnHelper';
 import { performLogout } from '@/helper/logoutHelper';
 import { UserHelper } from '@/helper/UserHelper';
 import { useLanguage } from '@/hooks/useLanguage';
@@ -101,6 +102,8 @@ const AiConnectScreen = () => {
 	);
 
 	const openLogin = () => {
+		// After the login the app comes back to this request instead of the start screen.
+		LoginReturnHelper.remember(AiConnectHelper.buildConsentPageUrl(AiConnectHelper.APP_CONSENT_SCREEN_PATH, requestId));
 		if (loggedIn) {
 			// Anonymous users are "logged in" without an account, the way to the login goes over the logout.
 			void performLogout(dispatch, router);

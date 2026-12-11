@@ -119,11 +119,11 @@ export class AiConnectHelper {
   static readonly APP_CONSENT_SCREEN_PATH = '/public/ai-connect';
 
   /**
-   * „In der App öffnen“ auf der Zustimmungsseite: dieselbe Anfrage im Zustimmungs-Screen der Web App,
-   * z. B. `https://rocket-meals.de/swosy/public/ai-connect?request=<id>`. Ohne bekannte Web App `null`.
+   * „In der App öffnen“ auf der Zustimmungsseite: dieselbe Anfrage im Zustimmungs-Screen der nativen App,
+   * per URL Scheme, z. B. `app-rocket-meals-swosy://public/ai-connect?request=<id>`. Ohne App `null`.
    */
-  static buildAppConsentScreenUrl(webAppUrl: string | null | undefined, requestId: string): string | null {
-    if (!webAppUrl) return null;
-    return AiConnectHelper.buildConsentPageUrl(AiConnectHelper.normalizeBackendUrl(webAppUrl) + AiConnectHelper.APP_CONSENT_SCREEN_PATH, requestId);
+  static buildAppConsentDeepLink(appScheme: string | null | undefined, requestId: string): string | null {
+    if (!appScheme) return null;
+    return AiConnectHelper.buildConsentPageUrl(appScheme + ':/' + AiConnectHelper.APP_CONSENT_SCREEN_PATH, requestId);
   }
 }
