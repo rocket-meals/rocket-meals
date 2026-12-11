@@ -5,5 +5,7 @@ export * from './CommonTranslationKeys';
 export * from './commonTranslations';
 export * from './McpInstructionTranslationKeys';
 export * from './mcpInstructionTranslations';
+export * from './AiConnectTranslationKeys';
+export * from './aiConnectTranslations';
 export * from './TranslationHelper';
 export * from './TranslationValidationHelper';

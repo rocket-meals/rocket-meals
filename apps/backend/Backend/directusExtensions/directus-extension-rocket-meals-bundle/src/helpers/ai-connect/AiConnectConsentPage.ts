@@ -1,4 +1,4 @@
-import { AiConnectHelper, normalizeTranslationLanguage, StringHelper, TranslationLanguage } from 'repo-depkit-common';
+import { AiConnectConsentContent, AiConnectHelper, AiConnectTextPart, normalizeTranslationLanguage, TranslationLanguage } from 'repo-depkit-common';
 import { HtmlEscapeHelper } from '../html/HtmlEscapeHelper';
 import { BACKEND_DEFAULT_TRANSLATION_LANGUAGE, BackendTranslator } from '../translations/BackendTranslator';
 import { BackendTranslationKeys } from '../translations/BackendTranslationKeys';
@@ -25,17 +25,13 @@ export type AiConnectConsentPageState = { kind: 'login'; branding: AiConnectBran
 
 export type AiConnectConsentPageResult = { status: number; html: string; contentSecurityPolicy: string };
 
-type AssistantIcon = 'claude' | 'openai' | null;
 type Text = (key: BackendTranslationKeys, params?: Record<string, string>) => string;
+/** Text mit offenen Platzhaltern, für `AiConnectConsentContent`. */
+type RawText = (key: BackendTranslationKeys) => string;
 
 /** Nur diese Treiber melden über eine Weiterleitung an. `ldap` bräuchte ein eigenes Formular. */
 const REDIRECT_LOGIN_DRIVERS = ['openid', 'oauth2', 'saml'];
-const MARKER_PREFIX = '\u0000';
 const RTL_LANGUAGES: readonly TranslationLanguage[] = [TranslationLanguage.AR];
-const ASSISTANTS: readonly { hosts: readonly string[]; name: string; icon: AssistantIcon }[] = [
-  { hosts: ['claude.ai', 'claude.com'], name: 'Claude', icon: 'claude' },
-  { hosts: ['chatgpt.com', 'openai.com'], name: 'ChatGPT', icon: 'openai' },
-];
 
 export class AiConnectConsentPage {
   /** Erste unterstützte Sprache aus `Accept-Language`, nach Gewicht sortiert. Sonst Deutsch. */
@@ -77,22 +73,21 @@ export class AiConnectConsentPage {
     return !(disabled === true || String(disabled).toLowerCase() === 'true');
   }
 
-  /** Name und Icon des Assistenten nach dem geprüften Rücksprung-Host, sonst sein selbst gewählter Name. */
-  static resolveAssistant(request: AiConnectRequestInfo): { name: string; icon: AssistantIcon } {
-    const host = request.redirectHost.toLowerCase();
-    const known = ASSISTANTS.find(assistant => assistant.hosts.some(candidate => host === candidate || host.endsWith('.' + candidate)));
-    return known ? { name: known.name, icon: known.icon } : { name: request.clientName, icon: null };
+  /** Name und Icon des Assistenten nach dem geprüften Rücksprung-Host (`AiConnectConsentContent`). */
+  static resolveAssistant(request: AiConnectRequestInfo) {
+    return AiConnectConsentContent.resolveAssistant(request);
   }
 
   static render(state: AiConnectConsentPageState, language: TranslationLanguage): AiConnectConsentPageResult {
     const translate = BackendTranslator.getTranslator(language);
     const text: Text = (key, params) => HtmlEscapeHelper.escapeHtml(translate(key, params));
+    const raw: RawText = key => translate(key);
     const formActions = state.kind === 'consent' ? " 'self' " + state.request.redirectOrigin : " 'self'";
     const contentSecurityPolicy = "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; form-action" + formActions + "; frame-ancestors 'none'; base-uri 'none'";
     const status = state.kind === 'expired' ? 410 : state.kind === 'error' ? 500 : state.kind === 'login' && state.error ? 401 : 200;
     const direction = RTL_LANGUAGES.includes(language) ? 'rtl' : 'ltr';
     const accent = AiConnectConsentPage.safeColor(state.branding.color);
-    const html = '<!DOCTYPE html><html lang="' + language + '" dir="' + direction + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>' + text(BackendTranslationKeys.ai_connect_title) + ' · ' + HtmlEscapeHelper.escapeHtml(state.branding.appName) + '</title><style>' + STYLES + (accent ? ':root{--project:' + accent + '}' : '') + '</style></head><body><main class="card">' + AiConnectConsentPage.renderBody(state, text) + '</main></body></html>';
+    const html = '<!DOCTYPE html><html lang="' + language + '" dir="' + direction + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>' + text(BackendTranslationKeys.ai_connect_title) + ' · ' + HtmlEscapeHelper.escapeHtml(state.branding.appName) + '</title><style>' + STYLES + (accent ? ':root{--project:' + accent + '}' : '') + '</style></head><body><main class="card">' + AiConnectConsentPage.renderBody(state, text, raw) + '</main></body></html>';
     return { status, html, contentSecurityPolicy };
   }
 
@@ -101,13 +96,9 @@ export class AiConnectConsentPage {
     return color && /^#[0-9a-fA-F]{3,8}$/.test(color) ? color : null;
   }
 
-  /** Setzt fett gedruckte Namen in einen übersetzten Text, ohne dass Markup aus dem Katalog nötig ist. */
-  private static withStrong(template: string, values: Record<string, string>): string {
-    return Object.entries(values).reduce((html, [name, value]) => StringHelper.replaceAllLiteralWithOptions({ str: html, find: MARKER_PREFIX + name + MARKER_PREFIX, replace: '<strong>' + HtmlEscapeHelper.escapeHtml(value) + '</strong>' }), template);
-  }
-
-  private static markers(names: string[]): Record<string, string> {
-    return Object.fromEntries(names.map(name => [name, MARKER_PREFIX + name + MARKER_PREFIX]));
+  /** Teile aus `AiConnectConsentContent` als HTML, Namen fett. */
+  private static parts(parts: AiConnectTextPart[]): string {
+    return parts.map(part => (part.strong ? '<strong>' + HtmlEscapeHelper.escapeHtml(part.text) + '</strong>' : HtmlEscapeHelper.escapeHtml(part.text))).join('');
   }
 
   private static renderLogos(state: { branding: AiConnectBranding; request: AiConnectRequestInfo }): string {
@@ -117,27 +108,20 @@ export class AiConnectConsentPage {
     return '<div class="logos"><div class="logo assistant" title="' + HtmlEscapeHelper.escapeHtml(assistant.name) + '">' + assistantIcon + '</div><div class="dots" aria-hidden="true"><span></span><span></span><span></span></div><div class="logo project' + (state.branding.logoUrl ? ' image' : '') + '" title="' + HtmlEscapeHelper.escapeHtml(state.branding.appName) + '">' + projectIcon + '</div></div>';
   }
 
-  private static renderBody(state: AiConnectConsentPageState, text: Text): string {
+  private static renderBody(state: AiConnectConsentPageState, text: Text, raw: RawText): string {
     if (state.kind === 'expired') {
       return '<h1>' + text(BackendTranslationKeys.ai_connect_title) + '</h1><p>' + text(BackendTranslationKeys.ai_connect_request_expired) + '</p>';
     }
     if (state.kind === 'error') {
       return '<h1>' + text(BackendTranslationKeys.ai_connect_title) + '</h1><p>' + text(BackendTranslationKeys.ai_connect_error) + '</p>';
     }
+    return AiConnectConsentPage.renderLogos(state) + (state.kind === 'login' ? AiConnectConsentPage.renderLogin(state, text, raw) : AiConnectConsentPage.renderConsent(state, raw));
+  }
+
+  private static renderLogin(state: Extract<AiConnectConsentPageState, { kind: 'login' }>, text: Text, raw: RawText): string {
     const assistant = AiConnectConsentPage.resolveAssistant(state.request).name;
-    const app = state.branding.appName;
-    const marked = AiConnectConsentPage.markers(['assistant', 'app']);
-    return AiConnectConsentPage.renderLogos(state) + (state.kind === 'login' ? AiConnectConsentPage.renderLogin(state, text, assistant, app, marked) : AiConnectConsentPage.renderConsent(state, text, assistant, app, marked));
-  }
-
-  /** Gleicher Titel auf Anmelde- und Zustimmungsseite: "Claude verbinden mit App". */
-  private static renderTitle(text: Text, assistant: string, app: string, marked: Record<string, string>): string {
-    return '<h1>' + AiConnectConsentPage.withStrong(text(BackendTranslationKeys.ai_connect_connect_title, marked), { assistant, app }) + '</h1>';
-  }
-
-  private static renderLogin(state: Extract<AiConnectConsentPageState, { kind: 'login' }>, text: Text, assistant: string, app: string, marked: Record<string, string>): string {
-    const title = AiConnectConsentPage.renderTitle(text, assistant, app, marked);
-    const subtitle = '<p class="muted center">' + AiConnectConsentPage.withStrong(text(BackendTranslationKeys.ai_connect_login_subtitle, marked), { assistant }) + '</p>';
+    const title = '<h1>' + AiConnectConsentPage.parts(AiConnectConsentContent.buildTitle(raw, assistant, state.branding.appName)) + '</h1>';
+    const subtitle = '<p class="muted center">' + AiConnectConsentPage.parts(AiConnectConsentContent.toParts(raw(BackendTranslationKeys.ai_connect_login_subtitle), { assistant })) + '</p>';
     const error = state.error ? '<p class="error">' + text(state.error === 'otp' ? BackendTranslationKeys.ai_connect_otp_required : BackendTranslationKeys.ai_connect_login_failed) + '</p>' : '';
     const links = state.loginLinks.map(link => '<a class="button sso" href="' + HtmlEscapeHelper.escapeHtml(link.url) + '"><span class="sso-icon">' + (PROVIDER_ICONS[link.icon ?? ''] ?? PROVIDER_ICONS['login']) + '</span><span>' + text(BackendTranslationKeys.ai_connect_login_with, { provider: link.label }) + '</span></a>').join('');
     return title + subtitle + error + '<div class="actions">' + links + AiConnectConsentPage.renderPasswordLogin(state, text) + '</div>';
@@ -160,11 +144,12 @@ export class AiConnectConsentPage {
     return '<details class="staff"' + open + '><summary class="button">' + text(BackendTranslationKeys.ai_connect_staff_login) + '</summary>' + form + '</details>';
   }
 
-  private static renderConsent(state: Extract<AiConnectConsentPageState, { kind: 'consent' }>, text: Text, assistant: string, app: string, marked: Record<string, string>): string {
-    const scopes = [BackendTranslationKeys.ai_connect_scope_menu, BackendTranslationKeys.ai_connect_scope_profile, BackendTranslationKeys.ai_connect_scope_feedback, BackendTranslationKeys.ai_connect_scope_all].map(key => '<li>' + CHECK_ICON + '<span>' + text(key) + '</span></li>').join('');
-    const hiddenFields = '<input type="hidden" name="' + AiConnectHelper.CONSENT_REQUEST_PARAM + '" value="' + HtmlEscapeHelper.escapeHtml(state.requestId) + '"><input type="hidden" name="' + AiConnectHelper.CONSENT_TOKEN_PARAM + '" value="' + HtmlEscapeHelper.escapeHtml(state.consentToken) + '">';
-    const account = state.accountLabel ? '<p class="hint center">' + text(BackendTranslationKeys.ai_connect_signed_in_as, { account: state.accountLabel }) + '</p>' : '';
-    return AiConnectConsentPage.renderTitle(text, assistant, app, marked) + (state.request.clientName.trim().toLowerCase() === assistant.toLowerCase() ? '' : '<p class="muted">' + text(BackendTranslationKeys.ai_connect_client_identifies, { client: state.request.clientName }) + '</p>') + '<p>' + AiConnectConsentPage.withStrong(text(BackendTranslationKeys.ai_connect_scope_intro, marked), { assistant, app }) + '</p>' + '<ul class="scopes">' + scopes + '</ul>' + '<p class="warning">' + WARNING_ICON + '<span>' + text(BackendTranslationKeys.ai_connect_all_data_warning, { app }) + '</span></p>' + '<div class="redirect"><span class="muted">' + text(BackendTranslationKeys.ai_connect_redirects_to) + '</span><code>' + HtmlEscapeHelper.escapeHtml(state.request.redirectUri) + '</code></div>' + '<div class="actions row"><form method="post" action="' + HtmlEscapeHelper.escapeHtml(state.denyUrl) + '">' + hiddenFields + '<button type="submit" class="button">' + text(BackendTranslationKeys.ai_connect_deny) + '</button></form><form method="post" action="' + HtmlEscapeHelper.escapeHtml(state.consentUrl) + '">' + hiddenFields + '<button type="submit" class="button primary">' + text(BackendTranslationKeys.ai_connect_allow) + '</button></form></div>' + account + '<p class="hint">' + text(BackendTranslationKeys.ai_connect_privacy_hint) + '</p>';
+  private static renderConsent(state: Extract<AiConnectConsentPageState, { kind: 'consent' }>, raw: RawText): string {
+    const content = AiConnectConsentContent.build({ request: state.request, appName: state.branding.appName, accountLabel: state.accountLabel }, raw);
+    const esc = HtmlEscapeHelper.escapeHtml;
+    const scopes = content.scopes.map(scope => '<li>' + CHECK_ICON + '<span>' + esc(scope) + '</span></li>').join('');
+    const hiddenFields = '<input type="hidden" name="' + AiConnectHelper.CONSENT_REQUEST_PARAM + '" value="' + esc(state.requestId) + '"><input type="hidden" name="' + AiConnectHelper.CONSENT_TOKEN_PARAM + '" value="' + esc(state.consentToken) + '">';
+    return '<h1>' + AiConnectConsentPage.parts(content.title) + '</h1>' + (content.clientHint ? '<p class="muted">' + esc(content.clientHint) + '</p>' : '') + '<p>' + AiConnectConsentPage.parts(content.scopeIntro) + '</p>' + '<ul class="scopes">' + scopes + '</ul>' + '<p class="warning">' + WARNING_ICON + '<span>' + esc(content.warning) + '</span></p>' + '<div class="redirect"><span class="muted">' + esc(content.redirectLabel) + '</span><code>' + esc(content.redirectUri) + '</code></div>' + '<div class="actions row"><form method="post" action="' + esc(state.denyUrl) + '">' + hiddenFields + '<button type="submit" class="button">' + esc(content.deny) + '</button></form><form method="post" action="' + esc(state.consentUrl) + '">' + hiddenFields + '<button type="submit" class="button primary">' + esc(content.allow) + '</button></form></div>' + (content.signedInAs ? '<p class="hint center">' + esc(content.signedInAs) + '</p>' : '') + '<p class="hint">' + esc(content.privacyHint) + '</p>';
   }
 }
 

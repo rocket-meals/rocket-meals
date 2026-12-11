@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { resolveSettingsGroupPosition } from '@/helper/settingsListGroupPosition';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import LoadingIndicator from '@/components/LoadingIndicator/LoadingIndicator';
 import * as Clipboard from 'expo-clipboard';
 import { MaterialCommunityIcons, Octicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -18,8 +17,6 @@ import { useAppSelector } from '@/redux/hooks';
 import SettingsList from '@/components/SettingsList';
 import SettingsGroupTitle from '@/components/SettingsGroupTitle';
 import MyMarkdownProjectColored from '@/components/MyMarkdownProjectColored';
-import ProjectButton from '@/components/ProjectButton';
-import { useMyScrollViewModal } from '@/components/GlobalModal/useMyScrollViewModal';
 import { ServerInfoHelper } from '@/helper/ServerInfoHelper';
 import { UserHelper } from '@/helper/UserHelper';
 import { authorizedFetch } from '@/helper/authorizedFetch';
@@ -74,7 +71,6 @@ const McpInstruction = () => {
 	const router = useRouter();
 	const dispatch = useDispatch();
 	const customerConfig = useCustomerConfig();
-	const { show: showModal, close: closeModal } = useMyScrollViewModal();
 	const { serverInfo, primaryColor, selectedTheme: mode } = useAppSelector((state) => state.settings);
 	const contrastColor = myContrastColor(primaryColor, theme, mode === 'dark');
 	const { loggedIn, user } = useAppSelector((state) => state.authReducer);
@@ -89,19 +85,13 @@ const McpInstruction = () => {
 	// folded) and can be opened again by hand. Without a pick it always stays open.
 	const [isProviderSectionCollapsed, setIsProviderSectionCollapsed] = useState(() => McpInstructionHelper.parseAssistantParam(assistantParam) !== null);
 	const [isAccountSectionCollapsed, setIsAccountSectionCollapsed] = useState(false);
-	// Only set right after it was created - Directus never shows a saved token again.
-	const [personalToken, setPersonalToken] = useState<string | null>(null);
-	const [hasPersonalToken, setHasPersonalToken] = useState<boolean | null>(null);
-	// The user still knows the saved token: the steps show `<TOKEN>` where it belongs.
-	const [usesKnownToken, setUsesKnownToken] = useState(false);
-	const [isLoadingToken, setIsLoadingToken] = useState(false);
 	// The fixed token is the same on every server; the server is still asked, in case it changed.
 	const [publicToken, setPublicToken] = useState<string>(McpAccessHelper.PUBLIC_USER_TOKEN);
 	const hasEnsuredPublicUser = useRef(false);
 
 	const appName = ServerInfoHelper.getServerName(serverInfo || {}, customerConfig);
-	const token = McpInstructionHelper.resolveToken({ accessMode, publicToken, personalToken, usesKnownToken });
-	const isTokenPlaceholder = accessMode === 'personal' && !personalToken && usesKnownToken;
+	// With the own account the assistant signs in itself (OAuth via `ai-connect`), no token to copy.
+	const token = accessMode === 'public' ? publicToken : null;
 
 	useEffect(() => {
 		const providerFromParam = McpInstructionHelper.parseAssistantParam(assistantParam);
@@ -110,44 +100,6 @@ const McpInstruction = () => {
 			setIsProviderSectionCollapsed(true);
 		}
 	}, [assistantParam]);
-
-	// Logging out (or in as someone else) must not leave the previous user's token on screen.
-	useEffect(() => {
-		setPersonalToken(null);
-		setHasPersonalToken(null);
-		setUsesKnownToken(false);
-		setAccessMode((current) => (current === 'personal' ? null : current));
-	}, [hasAccount, user?.id]);
-
-	// Choosing the account creates and saves a token right away - unless there already is one,
-	// then the user is asked whether they still know it.
-	useEffect(() => {
-		if (accessMode !== 'personal' || !hasAccount || personalToken || usesKnownToken) {
-			return;
-		}
-		let cancelled = false;
-		const load = async () => {
-			setIsLoadingToken(true);
-			try {
-				const state = await McpInstructionHelper.loadOrCreatePersonalToken(mcpHttpClient);
-				if (cancelled) return;
-				setHasPersonalToken(true);
-				if (state.kind === 'created') {
-					setPersonalToken(state.token);
-				}
-			} catch (error) {
-				console.error('Could not load the MCP token:', error);
-				if (!cancelled) toast(translate(TranslationKeys.mcp_access_token_load_failed), 'error');
-			} finally {
-				if (!cancelled) setIsLoadingToken(false);
-			}
-		};
-		void load();
-		return () => {
-			cancelled = true;
-		};
-		// Runs on the choice only - not again once the token is there.
-	}, [accessMode, hasAccount]);
 
 	// Without an account the server makes sure the public MCP user exists and names its token.
 	useEffect(() => {
@@ -193,55 +145,6 @@ const McpInstruction = () => {
 		} else {
 			router.push('/(auth)/login');
 		}
-	};
-
-	const createPersonalToken = useCallback(async () => {
-		setIsLoadingToken(true);
-		try {
-			setPersonalToken(await McpInstructionHelper.createPersonalToken(mcpHttpClient));
-			setHasPersonalToken(true);
-			setUsesKnownToken(false);
-		} catch (error) {
-			console.error('Could not create the MCP token:', error);
-			toast(translate(TranslationKeys.mcp_access_token_load_failed), 'error');
-		} finally {
-			setIsLoadingToken(false);
-		}
-	}, [toast, translate]);
-
-	const revokePersonalToken = useCallback(async () => {
-		closeModal();
-		setIsLoadingToken(true);
-		try {
-			await McpInstructionHelper.revokePersonalToken(mcpHttpClient);
-			setPersonalToken(null);
-			setHasPersonalToken(false);
-			setUsesKnownToken(false);
-			// Without a token the steps are gone - the account choice opens again for a new start.
-			setAccessMode(null);
-			setIsAccountSectionCollapsed(false);
-			toast(translate(TranslationKeys.mcp_access_token_revoked), 'success');
-		} catch (error) {
-			console.error('Could not revoke the MCP token:', error);
-			toast(translate(TranslationKeys.mcp_access_token_revoke_failed), 'error');
-		} finally {
-			setIsLoadingToken(false);
-		}
-	}, [closeModal, toast, translate]);
-
-	const confirmRevokePersonalToken = () => {
-		showModal({
-			title: translate(TranslationKeys.mcp_access_token_revoke),
-			children: (
-				<View style={styles.modalContent}>
-					<Text style={[styles.modalText, { color: theme.screen.text }]}>{translate(TranslationKeys.mcp_access_token_revoke_confirm)}</Text>
-					<ProjectButton text={translate(TranslationKeys.mcp_access_token_revoke)} onPress={() => void revokePersonalToken()} style={styles.modalButton} />
-					<TouchableOpacity onPress={closeModal} style={styles.modalCancel}>
-						<Text style={{ color: theme.screen.text }}>{translate(TranslationKeys.cancel)}</Text>
-					</TouchableOpacity>
-				</View>
-			),
-		});
 	};
 
 	const copyToClipboard = useCallback(
@@ -291,7 +194,7 @@ const McpInstruction = () => {
 		public: translate(TranslationKeys.mcp_continue_without_account),
 	};
 	const accessModeIcons: Record<McpAccessMode, React.ComponentProps<typeof MaterialCommunityIcons>['name']> = {
-		personal: 'account-key',
+		personal: 'login',
 		public: 'earth',
 	};
 	const isProviderCollapsed = isProviderSectionCollapsed && provider !== null;
@@ -303,7 +206,7 @@ const McpInstruction = () => {
 			<View style={styles.choiceGroup}>
 				{hasAccount ? (
 					<SettingsList
-						leftIcon={<MaterialCommunityIcons name="account-key" size={24} color={theme.screen.icon} />}
+						leftIcon={<MaterialCommunityIcons name="login" size={24} color={theme.screen.icon} />}
 						title={translate(TranslationKeys.mcp_connect_with_account)}
 						rightIcon={renderRadioIcon(accessMode === 'personal')}
 						handleFunction={() => selectAccessMode('personal')}
@@ -329,59 +232,17 @@ const McpInstruction = () => {
 		</>
 	);
 
-	/** With the account chosen: a spinner while the token is checked or created, or the question whether the saved one is still known. */
-	const renderPersonalTokenState = () => {
-		if (accessMode !== 'personal' || personalToken) {
-			return null;
-		}
-		if (hasPersonalToken === null || (isLoadingToken && !hasPersonalToken)) {
-			return (
-				<View style={styles.sectionContent}>
-					<LoadingIndicator color={theme.screen.text} />
-				</View>
-			);
-		}
-		if (!hasPersonalToken) {
-			return null;
-		}
-		return (
-			<View style={styles.sectionContent}>
-				<MyMarkdownProjectColored content={translate(TranslationKeys.mcp_access_token_exists_hint)} />
-				<View style={styles.choiceGroup}>
-					<SettingsList
-						leftIcon={<MaterialCommunityIcons name="key-outline" size={24} color={theme.screen.icon} />}
-						title={translate(TranslationKeys.mcp_access_token_known_yes)}
-						rightIcon={renderRadioIcon(usesKnownToken)}
-						handleFunction={() => setUsesKnownToken(true)}
-						groupPosition="top"
-					/>
-					<SettingsList
-						leftIcon={<MaterialCommunityIcons name="key-change" size={24} color={theme.screen.icon} />}
-						title={translate(TranslationKeys.mcp_access_token_known_no)}
-						rightIcon={isLoadingToken ? <LoadingIndicator color={theme.screen.text} /> : renderRadioIcon(false)}
-						handleFunction={isLoadingToken ? undefined : () => void createPersonalToken()}
-						groupPosition="bottom"
-					/>
-				</View>
-			</View>
-		);
-	};
-
 	const renderSteps = () => {
-		if (!provider || token === null) {
+		if (!provider || !accessMode) {
 			return null;
 		}
-		const firstCopyIndex = McpInstructionHelper.getFirstCopyStepIndex(provider);
+		const steps = McpInstructionHelper.getStepsForConnectMode(provider, accessMode === 'personal' ? 'oauth' : 'public');
+		const firstCopyIndex = steps.findIndex((step) => !!step.copy);
 		return (
 			<>
 				<SettingsGroupTitle>{translate(TranslationKeys.mcp_steps_title)}</SettingsGroupTitle>
-				{isTokenPlaceholder ? (
-					<View style={styles.placeholderHint}>
-						<MyMarkdownProjectColored content={translate(TranslationKeys.mcp_access_token_placeholder_hint)} />
-					</View>
-				) : null}
 				<View style={styles.groupContainer}>
-					{McpInstructionHelper.STEPS_BY_PROVIDER[provider].map((step, index) => {
+					{steps.map((step, index) => {
 						const copyValue = step.copy ? McpInstructionHelper.getCopyValue(step.copy, copyValueContext) : null;
 						return (
 							<View key={step.textKey} style={styles.step}>
@@ -401,37 +262,6 @@ const McpInstruction = () => {
 						<MaterialCommunityIcons name="lifebuoy" size={16} color={theme.modal.placeholder} />
 						<Text style={[styles.supportText, { color: theme.modal.placeholder }]}>{translate(TranslationKeys.mcp_step_problems)}</Text>
 					</TouchableOpacity>
-				</View>
-			</>
-		);
-	};
-
-	/** The personal token, shown once after creating it, and the way to revoke it. Nothing for the public token. */
-	const renderPersonalTokenManagement = () => {
-		if (accessMode !== 'personal' || !hasPersonalToken) {
-			return null;
-		}
-		return (
-			<>
-				<SettingsGroupTitle>{translate(TranslationKeys.mcp_access_token)}</SettingsGroupTitle>
-				<View style={styles.groupContainer}>
-					{personalToken ? (
-						<>
-							<MyMarkdownProjectColored content={translate(TranslationKeys.mcp_access_token_personal_hint)} />
-							<View style={styles.tokenCopy}>{renderCopyRow(personalToken, false)}</View>
-						</>
-					) : (
-						<MyMarkdownProjectColored content={translate(TranslationKeys.mcp_access_token_unknown_hint)} />
-					)}
-					<View style={styles.tokenCopy}>
-						<SettingsList
-							leftIcon={<MaterialCommunityIcons name="key-remove" size={24} color={theme.screen.icon} />}
-							title={translate(TranslationKeys.mcp_access_token_revoke)}
-							rightIcon={isLoadingToken ? <LoadingIndicator color={theme.screen.text} /> : undefined}
-							handleFunction={isLoadingToken ? undefined : confirmRevokePersonalToken}
-							groupPosition="single"
-						/>
-					</View>
 				</View>
 			</>
 		);
@@ -489,13 +319,10 @@ const McpInstruction = () => {
 						<CollapsibleView collapsed={isAccountCollapsed}>
 							<View style={styles.sectionContent}>{renderAccessChoice()}</View>
 						</CollapsibleView>
-						{renderPersonalTokenState()}
 					</View>
 				) : null}
 
 				{renderSteps()}
-
-				{renderPersonalTokenManagement()}
 
 				<Text style={[styles.trademarkNotice, { color: theme.modal.placeholder }]}>{translate(TranslationKeys.mcp_trademark_notice)}</Text>
 			</View>
@@ -520,9 +347,6 @@ const styles = StyleSheet.create({
 	sectionContent: {
 		paddingTop: 12,
 	},
-	placeholderHint: {
-		marginBottom: 12,
-	},
 	support: {
 		flexDirection: 'row',
 		alignItems: 'center',
@@ -541,9 +365,6 @@ const styles = StyleSheet.create({
 		fontFamily: 'Poppins_400Regular',
 		marginTop: 4,
 		marginLeft: 4,
-	},
-	tokenCopy: {
-		marginTop: 8,
 	},
 	trademarkNotice: {
 		fontSize: 12,
@@ -576,20 +397,6 @@ const styles = StyleSheet.create({
 	stepCopy: {
 		marginTop: 8,
 		marginLeft: 40,
-	},
-	modalContent: {
-		gap: 12,
-	},
-	modalText: {
-		fontSize: 16,
-		fontFamily: 'Poppins_400Regular',
-	},
-	modalButton: {
-		marginVertical: 0,
-	},
-	modalCancel: {
-		alignSelf: 'center',
-		paddingVertical: 6,
 	},
 });
 

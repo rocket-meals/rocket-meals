@@ -37,6 +37,13 @@ export class AiConnectHelper {
   /** Zustimmungsseite, die das Backend selbst ausliefert (mit Anmeldung per SSO über Directus). */
   static readonly CONSENT_PAGE_SUB_PATH = '/consent-page';
 
+  /**
+   * Für die Zustimmung in der App: `GET` liefert Anfrage, Branding und Einmal-Token als JSON, `POST` mit
+   * `{ request, consent_token, allow }` beantwortet sie und gibt die Rücksprungadresse zurück. Beides nur mit
+   * dem Token der App im Header `Authorization`, nie über das Sitzungs-Cookie.
+   */
+  static readonly APP_CONSENT_SUB_PATH = '/app-consent';
+
   /** Query-Parameter der Zustimmungsseite mit der Id der offenen Anfrage. */
   static readonly CONSENT_REQUEST_PARAM = 'request';
   /** Formularfeld mit dem Einmal-Token der Zustimmungsseite (Schutz gegen untergeschobene Zustimmung). */

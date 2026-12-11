@@ -10,6 +10,7 @@ import {
 	ALL_COMMON_TRANSLATION_KEYS,
 	CommonTranslationKeys,
 } from '../translations/CommonTranslationKeys';
+import { StringHelper } from '../StringHelper';
 import { commonTranslations } from '../translations/commonTranslations';
 import { createTranslator, toI18nextResources } from '../translations/TranslationHelper';
 import { ALL_TRANSLATION_LANGUAGES, TranslationLanguage } from '../translations/TranslationLanguage';
@@ -73,12 +74,16 @@ describe('commonTranslations', () => {
 	});
 
 	it('contains no text that is only whitespace or a leftover placeholder', () => {
+		// Placeholders like {{app}} are fine when they are well formed and every language has the same ones.
+		const placeholdersOf = (text: string | undefined) => [...(text ?? '').matchAll(/\{\{([A-Za-z0-9_]+)\}\}/g)].map(match => match[1]).sort();
 		for (const key of ALL_COMMON_TRANSLATION_KEYS) {
+			const expected = placeholdersOf(commonTranslations[key]?.[TranslationLanguage.DE]);
 			for (const language of ALL_TRANSLATION_LANGUAGES) {
 				const text = commonTranslations[key]?.[language];
 				expect(text).toBeDefined();
 				expect(text?.trim()).not.toBe('');
-				expect(text).not.toContain('{{');
+				expect(StringHelper.replaceAllWithOptions({ str: text ?? '', find: '\\{\\{[A-Za-z0-9_]+\\}\\}', replace: '' })).not.toContain('{{');
+				expect({ key, language, placeholders: placeholdersOf(text) }).toEqual({ key, language, placeholders: expected });
 			}
 		}
 	});
