@@ -12,6 +12,15 @@ inputs:
     required: false
     default: previewIos
     description: EAS Build-Profil, das für den iOS-Preview-Build verwendet wird
+  refresh-ad-hoc-profile:
+    required: false
+    default: 'false'
+    description: >-
+      Wenn 'true', erneuert eas build das Ad-hoc Provisioning Profile selbst
+      (--refresh-ad-hoc-provisioning-profile, alle registrierten Geräte). Braucht
+      den App Store Connect API Key (EXPO_APPLE_APPSTORECONNECT_API_KEY_CONTENT an
+      setup-and-install). Nötig, sobald ein Profil ungültig wird, z.B. nach einer
+      neuen Capability wie iCloud.
   app-key:
     required: true
     description: Kurzer Slug der App für den README-Marker (z.B. frontend, geonexia, score-tracker)
@@ -37,7 +46,7 @@ runs:
   steps:
     - name: "🧪 Build iOS with ${{ inputs.eas-profile }} profile"
       shell: bash
-      run: eas build --platform ios --non-interactive --profile "${{ inputs.eas-profile }}" --json | tee eas-build-output-ios.json
+      run: eas build --platform ios --non-interactive --profile "${{ inputs.eas-profile }}" ${{ inputs.refresh-ad-hoc-profile == 'true' && '--refresh-ad-hoc-provisioning-profile' || '' }} --json | tee eas-build-output-ios.json
       working-directory: ${{ inputs.working-directory }}
       env:
         EXPO_TOKEN: ${{ inputs.EXPO_TOKEN }}

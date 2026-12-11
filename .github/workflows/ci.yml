@@ -878,11 +878,13 @@ jobs:
         uses: ./.github/actions/setup-and-install
         with:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EXPO_APPLE_APPSTORECONNECT_API_KEY_CONTENT: ${{ secrets.EXPO_APPLE_APPSTORECONNECT_API_KEY_CONTENT }}
       - name: "🧪 Build Geonexia iOS Preview & update README"
         uses: ./.github/actions/build-ios-preview
         with:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
           working-directory: ./apps/geonexia/frontend
+          refresh-ad-hoc-profile: 'true'
           app-key: geonexia
           app-label: "Geonexia"
           update-readme: 'true'
@@ -911,11 +913,13 @@ jobs:
         uses: ./.github/actions/setup-and-install
         with:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EXPO_APPLE_APPSTORECONNECT_API_KEY_CONTENT: ${{ secrets.EXPO_APPLE_APPSTORECONNECT_API_KEY_CONTENT }}
       - name: "🧪 Build Score Tracker iOS Preview & update README"
         uses: ./.github/actions/build-ios-preview
         with:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
           working-directory: ./apps/score-tracker/frontend
+          refresh-ad-hoc-profile: 'true'
           app-key: score-tracker
           app-label: "Score Tracker"
           update-readme: 'true'
