@@ -64,6 +64,7 @@
     "react-dom": "19.3.0",
     "react-native": "0.88.1",
     "react-native-calendars": "^1.1307.0",
+    "react-native-cloud-storage": "^3.3.0",
     "react-native-gesture-handler": "~3.3.0",
     "react-native-qrcode-svg": "^6.3.15",
     "react-native-reanimated": "4.7.1",

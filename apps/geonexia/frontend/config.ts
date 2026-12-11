@@ -18,7 +18,8 @@ export function getBuildNumber() {
 	// up the stable runtime version plus the update-on-start loader.
 	// 23: Expo SDK 58 (React Native 0.88, built with Xcode 27.1 - fills the
 	//    screens of the iPhone Duo instead of sitting letterboxed)
-	return 23;
+	// 24: react-native-cloud-storage (iCloud Drive container for the automatic backup)
+	return 24;
 }
 
 // DO NOT CHANGE THE NAME OF THIS FUNCTION: getMajorVersion
@@ -144,7 +145,8 @@ export function getVersionPatch() {
 	// 116: common: AiConnectHelper uses the built-in Directus MCP, more CollectionNames for directus tables
 	// 117: common: AiConnectHelper consent page served by the backend, MCP instruction steps for OAuth
 	// 118: common: AiConnectHelper login path and CollectionNames.DIRECTUS_SETTINGS
-	return 122;
+	// 123: automatic iCloud backup with restore question on a fresh install (build 24)
+	return 123;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates

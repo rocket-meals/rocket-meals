@@ -416,7 +416,8 @@ export function getVersionPatch() {
         // 266: common: ServerHelper web app per server, AI connect "Open in the app" on the backend sign-in page
         // 267: AI connect: after the login the app returns to the consent request instead of the start screen,
         //      app schemes from ServerHelper (backend opens the consent in the native app)
-        return 267;
+        // 268: common: cloud_backup texts, common-ui: automatic iCloud backup (CloudKvAutoBackup)
+        return 268;
 }
 
 export function getVersionInternalForAppsettingsScreen() {

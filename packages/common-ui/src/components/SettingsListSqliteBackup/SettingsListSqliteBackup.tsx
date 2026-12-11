@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { MaterialCommunityIcons, Octicons } from '@expo/vector-icons';
 import SettingsList from '../SettingsList';
 import type { SqliteSettingsGroupBaseProps } from '../SettingsList/formFieldTypes';
@@ -10,6 +10,7 @@ import type { KvBackupFile } from '../../helpers/KvBackupHelper';
 import { buildJsonExportFilename, pickJsonFromFile, saveJsonToFile } from '../../helpers/JsonFileTransferHelper';
 import type { SaveJsonResult } from '../../helpers/JsonFileTransferHelper';
 import PrintHidden from '../PrintHidden';
+import { reloadApp } from '../../helpers/AppReloadHelper';
 
 export type SettingsListSqliteBackupTexts = Partial<{
 	exportLabel: string;
@@ -70,29 +71,6 @@ export interface SettingsListSqliteBackupProps extends SqliteSettingsGroupBasePr
 	/** Called after a successful restore, right before the restart prompt is shown. */
 	onImported?: (restoredEntryCount: number) => void;
 	onError?: (error: unknown) => void;
-}
-
-// Restart so every storage-backed slice re-hydrates from the imported data. Returns
-// false when no programmatic reload is available (e.g. dev client without expo-updates),
-// in which case the caller asks the user to restart manually. expo-updates is required
-// lazily so common-ui does not hard-depend on it at bundle evaluation time.
-async function reloadApp(): Promise<boolean> {
-	if (Platform.OS === 'web') {
-		if (typeof window !== 'undefined') {
-			window.location.reload();
-			return true;
-		}
-		return false;
-	}
-	try {
-		// eslint-disable-next-line @typescript-eslint/no-var-requires
-		const Updates = require('expo-updates') as typeof import('expo-updates');
-		await Updates.reloadAsync();
-		return true;
-	} catch (error) {
-		console.warn('[SettingsListSqliteBackup] Programmatic reload failed:', error);
-		return false;
-	}
 }
 
 function ModalButton({
