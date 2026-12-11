@@ -5,10 +5,10 @@
 | Category | Total Issues | Shown |
 |----------|-------------|-------|
 | 🔒 Security | 11 | 11 |
-| 🐛 Reliability | 53 | 39 |
-| 🔧 Maintainability | 103 | 0 |
+| 🐛 Reliability | 54 | 39 |
+| 🔧 Maintainability | 108 | 0 |
 
-**Total issues:** 167 (showing top 50 prioritized by: Security > Reliability > Maintainability)
+**Total issues:** 173 (showing top 50 prioritized by: Security > Reliability > Maintainability)
 
 ---
 
@@ -58,15 +58,19 @@
   apps/scripts/store-screenshots-load.ts:55
   https://github.com/rocket-meals/rocket-meals/blob/master/apps/scripts/store-screenshots-load.ts#L55
 
-## 🐛 Reliability (39/53)
+## 🐛 Reliability (39/54)
 
 - **Prefer `String#codePointAt()` over `String#charCodeAt()`.**
-  apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/ai-connect-endpoint/index.ts:92
-  https://github.com/rocket-meals/rocket-meals/blob/master/apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/ai-connect-endpoint/index.ts#L92
+  apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/ai-connect-endpoint/index.ts:101
+  https://github.com/rocket-meals/rocket-meals/blob/master/apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/ai-connect-endpoint/index.ts#L101
 
 - **Review this async function: it has no await expression.**
   apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/food-feedback-comment-history-hook/index.ts:24
   https://github.com/rocket-meals/rocket-meals/blob/master/apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/food-feedback-comment-history-hook/index.ts#L24
+
+- **Prefer `String#codePointAt()` over `String#charCodeAt()`.**
+  apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/ai-connect/AiConnectAppHandoff.ts:146
+  https://github.com/rocket-meals/rocket-meals/blob/master/apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/ai-connect/AiConnectAppHandoff.ts#L146
 
 - **Prefer `String#codePointAt()` over `String#charCodeAt()`.**
   apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/ai-connect/AiConnectOAuthHelper.ts:205
@@ -211,8 +215,4 @@
 - **Review this async function: it has no await expression.**
   apps/frontend/app/components/AppPlaybook/FoodFeedbackCommentTimelinePlaybook.tsx:54
   https://github.com/rocket-meals/rocket-meals/blob/master/apps/frontend/app/components/AppPlaybook/FoodFeedbackCommentTimelinePlaybook.tsx#L54
-
-- **Review this async function: it has no await expression.**
-  apps/frontend/app/components/AppPlaybook/FoodFeedbackCommentTimelinePlaybook.tsx:55
-  https://github.com/rocket-meals/rocket-meals/blob/master/apps/frontend/app/components/AppPlaybook/FoodFeedbackCommentTimelinePlaybook.tsx#L55
 
