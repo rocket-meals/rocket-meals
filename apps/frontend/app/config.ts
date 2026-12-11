@@ -416,7 +416,8 @@ export function getVersionPatch() {
         // 266: common: ServerHelper web app per server, AI connect "Open in the app" on the backend sign-in page
         // 267: AI connect: after the login the app returns to the consent request instead of the start screen,
         //      app schemes from ServerHelper (backend opens the consent in the native app)
-        return 267;
+        // 268: AI connect: consent screen in the app, open in app and return after login removed again (backend page only)
+        return 268;
 }
 
 export function getVersionInternalForAppsettingsScreen() {
@@ -446,7 +447,7 @@ export const devConfig: CustomerConfig = {
 	projectSlug: 'rocket-meals-dev',
 	easUpdateId: '36f72583-5997-4602-8609-05f39444f2e7',
 	easProjectId: '36f72583-5997-4602-8609-05f39444f2e7',
-	appScheme: ServerHelper.TEST_SERVER_CONFIG.app_scheme,
+	appScheme: 'app-rocket-meals',
 	bundleIdIos: 'de.baumgartner-software.rocket-meals-demo',
 	bundleIdAndroid: 'com.baumgartnersoftware.rocketmealsdev',
 	baseUrl: '/rocket-meals',
@@ -467,7 +468,7 @@ export const swosyConfig: CustomerConfig = {
 	projectSlug: 'rocket-meals-swosy',
 	easUpdateId: '4147159f-d7b5-4db5-b6eb-f9988519950c',
 	easProjectId: '4147159f-d7b5-4db5-b6eb-f9988519950c',
-	appScheme: ServerHelper.SWOSY_SERVER_CONFIG.app_scheme,
+	appScheme: 'app-rocket-meals-swosy',
 	bundleIdIos: 'de.baumgartner-software.swosy',
 	bundleIdAndroid: 'de.baumgartnersoftware.swosy',
 	baseUrl: '/swosy',
@@ -487,7 +488,7 @@ export const studiFutterConfig: CustomerConfig = {
         projectSlug: 'rocket-meals-studi-futter',
 	easUpdateId: '461671f9-774f-4bc4-80a8-5601313539b0',
 	easProjectId: '461671f9-774f-4bc4-80a8-5601313539b0',
-	appScheme: ServerHelper.STUDI_FUTTER_SERVER_CONFIG.app_scheme,
+	appScheme: 'app-rocket-meals-studi-futter',
 	bundleIdIos: 'de.stwh.app',
 	bundleIdAndroid: 'de.baumgartnersoftware.studifutter',
 	baseUrl: '/studi-futter',
