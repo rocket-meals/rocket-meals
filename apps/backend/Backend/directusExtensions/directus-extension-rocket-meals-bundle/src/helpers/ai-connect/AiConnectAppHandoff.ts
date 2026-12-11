@@ -13,10 +13,11 @@ import { KeyValueStore } from '../RedisHelper';
  *
  * Das langlebige Token der App verlässt die App nie, in der Adresse steht nur der kurzlebige Code.
  *
- * Zweiter Weg, für jeden Browser und jedes Gerät: Die App zeigt einen Anmeldecode aus Ziffern
- * ({@link issueLoginCode}, `POST /ai-connect/app-code`). Der Nutzer tippt ihn auf der Anmeldeseite des
- * Assistenten ein ({@link redeemLoginCode}). Pro Anfrage gibt es nur {@link MAX_LOGIN_CODE_ATTEMPTS} Versuche,
- * danach muss der Assistent neu starten. So lässt sich der Code nicht durchprobieren.
+ * Zweiter Weg, für jeden Browser und jedes Gerät (wie beim Fernseher, der einen Code zeigt): Die Anmeldeseite
+ * des Assistenten zeigt einen Code ({@link getOrCreatePairing}), der Nutzer tippt ihn in der angemeldeten App ein
+ * ({@link confirmPairing}, `POST /ai-connect/app-pair`). Die Seite fragt nach (`GET /ai-connect/pair-status`) und
+ * geht weiter zur Zustimmung. Auf der Webseite lässt sich nichts durchprobieren, und in der App nur mit Konto
+ * und {@link MAX_PAIRING_ATTEMPTS} Versuchen.
  */
 
 export type AiConnectAppHandoffDeps = {
@@ -27,11 +28,14 @@ export type AiConnectAppHandoffDeps = {
 const CODE_PREFIX = 'ai_connect_handoff_';
 const CODE_CLAIM_PREFIX = 'ai_connect_handoff_claim_';
 const SESSION_PREFIX = 'ai_connect_browser_session_';
-const LOGIN_CODE_PREFIX = 'ai_connect_app_login_code_';
-const LOGIN_CODE_ATTEMPTS_PREFIX = 'ai_connect_app_login_code_attempts_';
-const LOGIN_CODE_DIGITS = 8;
-const LOGIN_CODE_PATTERN = /^\d{8}$/;
-const MAX_LOGIN_CODE_TRIES = 5;
+const PAIRING_CODE_PREFIX = 'ai_connect_pairing_code_';
+const PAIRING_REQUEST_PREFIX = 'ai_connect_pairing_request_';
+const PAIRING_ATTEMPTS_PREFIX = 'ai_connect_pairing_attempts_';
+const PAIRING_CODE_DIGITS = 8;
+const PAIRING_CODE_PATTERN = /^\d{8}$/;
+const MAX_PAIRING_CODE_TRIES = 5;
+
+type PairingRecord = { code: string; secret: string; userId: string | null };
 
 const CODE_LENGTH = 48;
 const SESSION_TOKEN_LENGTH = 48;
@@ -47,49 +51,98 @@ export class AiConnectAppHandoff {
   /** Name des Cookies mit dem Token der Browser-Sitzung. */
   static readonly SESSION_COOKIE_NAME = 'rocket_meals_ai_connect_session';
 
-  /** So lange gilt ein Anmeldecode aus der App. */
-  static readonly LOGIN_CODE_TTL_MS = 5 * 60 * 1000;
-  /** Falsche Versuche pro Anfrage des Assistenten, danach ist die Anfrage verbraucht. */
-  static readonly MAX_LOGIN_CODE_ATTEMPTS = 5;
+  /** So lange gilt der Code der Anmeldeseite, so lange wie die Anfrage des Assistenten. */
+  static readonly PAIRING_TTL_MS = 15 * 60 * 1000;
+  /** Falsche Codes pro Nutzer der App in {@link PAIRING_TTL_MS}, danach muss er warten. */
+  static readonly MAX_PAIRING_ATTEMPTS = 10;
+  /** Name des Cookies, das den Browser an den angezeigten Code bindet. */
+  static readonly PAIRING_COOKIE_NAME = 'rocket_meals_ai_connect_pairing';
 
   constructor(private readonly deps: AiConnectAppHandoffDeps) {}
 
-  /** Anmeldecode aus {@link LOGIN_CODE_DIGITS} Ziffern für den angemeldeten Nutzer der App. Jeder Code ist gerade nur einmal vergeben. */
-  async issueLoginCode(userId: string): Promise<string> {
-    for (const _attempt of Array.from({ length: MAX_LOGIN_CODE_TRIES })) {
-      const code = AiConnectAppHandoff.toDigits(await this.deps.randomString(LOGIN_CODE_DIGITS * 2));
-      const stored = await this.deps.store.setIfAbsent({ key: LOGIN_CODE_PREFIX + code, value: userId, ttlMs: AiConnectAppHandoff.LOGIN_CODE_TTL_MS });
-      if (stored) {
-        return code;
+  /**
+   * Code für die Anmeldeseite einer Anfrage des Assistenten. Die Seite zeigt ihn, der Nutzer tippt ihn in der
+   * angemeldeten App ein ({@link confirmPairing}). Das Geheimnis kommt in ein Cookie dieses Browsers: Nur
+   * er kann die Anmeldung danach abholen ({@link takePairedUser}), nicht wer nur den Code kennt.
+   * Mit dem Geheimnis aus dem Cookie bleibt es beim Neuladen derselbe Code.
+   */
+  async getOrCreatePairing(requestId: string, browserSecret: unknown): Promise<{ code: string; browserSecret: string }> {
+    const existing = await this.readPairing(requestId);
+    if (existing && typeof browserSecret === 'string' && existing.secret === browserSecret && !existing.userId) {
+      return { code: existing.code, browserSecret: existing.secret };
+    }
+    if (existing) {
+      await this.deps.store.del(PAIRING_CODE_PREFIX + existing.code);
+    }
+    for (const _attempt of Array.from({ length: MAX_PAIRING_CODE_TRIES })) {
+      const code = AiConnectAppHandoff.toDigits(await this.deps.randomString(PAIRING_CODE_DIGITS));
+      const free = await this.deps.store.setIfAbsent({ key: PAIRING_CODE_PREFIX + code, value: requestId, ttlMs: AiConnectAppHandoff.PAIRING_TTL_MS });
+      if (free) {
+        const secret = await this.deps.randomString(SESSION_TOKEN_LENGTH);
+        const record: PairingRecord = { code, secret, userId: null };
+        await this.deps.store.set({ key: PAIRING_REQUEST_PREFIX + requestId, value: JSON.stringify(record), ttlMs: AiConnectAppHandoff.PAIRING_TTL_MS });
+        return { code, browserSecret: secret };
       }
     }
-    throw new Error('Could not find a free login code');
+    throw new Error('Could not find a free pairing code');
   }
 
   /**
-   * Prüft einen eingetippten Anmeldecode für eine Anfrage des Assistenten. Richtig: der Code ist verbraucht
-   * und es gibt eine Browser-Sitzung. Falsch: zählt einen Versuch, `attemptsLeft` sagt, wie viele bleiben.
+   * Die App bestätigt den Code der Anmeldeseite für ihren Nutzer. Falsche Codes zählen pro Nutzer, so kann
+   * auch ein angemeldeter Nutzer keine fremden Codes durchprobieren.
    */
-  async redeemLoginCode(rawCode: unknown, requestId: string): Promise<{ kind: 'ok'; userId: string; sessionToken: string } | { kind: 'invalid'; attemptsLeft: number }> {
-    const attemptsKey = LOGIN_CODE_ATTEMPTS_PREFIX + requestId;
+  async confirmPairing(userId: string, rawCode: unknown): Promise<'ok' | 'invalid' | 'too_many_attempts'> {
+    const attemptsKey = PAIRING_ATTEMPTS_PREFIX + userId;
     const attempts = Number.parseInt((await this.deps.store.get(attemptsKey)) ?? '0', 10) || 0;
-    if (attempts >= AiConnectAppHandoff.MAX_LOGIN_CODE_ATTEMPTS) {
-      return { kind: 'invalid', attemptsLeft: 0 };
+    if (attempts >= AiConnectAppHandoff.MAX_PAIRING_ATTEMPTS) {
+      return 'too_many_attempts';
     }
     const code = typeof rawCode === 'string' ? rawCode.replace(/\D/g, '') : '';
-    const userId = LOGIN_CODE_PATTERN.test(code) ? await this.deps.store.get(LOGIN_CODE_PREFIX + code) : null;
-    if (!userId || !(await this.deps.store.setIfAbsent({ key: CODE_CLAIM_PREFIX + 'login_' + code, value: '1', ttlMs: AiConnectAppHandoff.LOGIN_CODE_TTL_MS }))) {
-      await this.deps.store.set({ key: attemptsKey, value: String(attempts + 1), ttlMs: AiConnectAppHandoff.LOGIN_CODE_TTL_MS * 3 });
-      return { kind: 'invalid', attemptsLeft: AiConnectAppHandoff.MAX_LOGIN_CODE_ATTEMPTS - attempts - 1 };
+    const requestId = PAIRING_CODE_PATTERN.test(code) ? await this.deps.store.get(PAIRING_CODE_PREFIX + code) : null;
+    const record = requestId ? await this.readPairing(requestId) : null;
+    if (!requestId || !record || record.code !== code || record.userId) {
+      await this.deps.store.set({ key: attemptsKey, value: String(attempts + 1), ttlMs: AiConnectAppHandoff.PAIRING_TTL_MS });
+      return 'invalid';
     }
-    await this.deps.store.del(LOGIN_CODE_PREFIX + code, attemptsKey);
-    return { kind: 'ok', userId, sessionToken: await this.createSession(userId) };
+    await this.deps.store.del(PAIRING_CODE_PREFIX + code);
+    await this.deps.store.set({ key: PAIRING_REQUEST_PREFIX + requestId, value: JSON.stringify({ ...record, userId }), ttlMs: AiConnectAppHandoff.PAIRING_TTL_MS });
+    return 'ok';
   }
 
-  /** Ziffern aus einer zufälligen Zeichenkette, gleich verteilt genug für einen kurzlebigen Code mit Versuchsgrenze. */
+  /** Ob der Code der Anfrage schon in der App bestätigt ist. Mehr verrät die Seite beim Nachfragen nicht. */
+  async isPaired(requestId: string): Promise<boolean> {
+    return !!(await this.readPairing(requestId))?.userId;
+  }
+
+  /** Holt die bestätigte Anmeldung ab, nur mit dem Geheimnis aus dem Cookie, und nur einmal. Legt die Browser-Sitzung an. */
+  async takePairedUser(requestId: string, browserSecret: unknown): Promise<{ userId: string; sessionToken: string } | null> {
+    const record = await this.readPairing(requestId);
+    if (!record?.userId || typeof browserSecret !== 'string' || record.secret !== browserSecret) {
+      return null;
+    }
+    if (!(await this.deps.store.setIfAbsent({ key: CODE_CLAIM_PREFIX + 'pairing_' + requestId, value: '1', ttlMs: AiConnectAppHandoff.PAIRING_TTL_MS }))) {
+      return null;
+    }
+    await this.deps.store.del(PAIRING_REQUEST_PREFIX + requestId);
+    return { userId: record.userId, sessionToken: await this.createSession(record.userId) };
+  }
+
+  private async readPairing(requestId: string): Promise<PairingRecord | null> {
+    if (!requestId) {
+      return null;
+    }
+    const raw = await this.deps.store.get(PAIRING_REQUEST_PREFIX + requestId);
+    try {
+      return raw ? (JSON.parse(raw) as PairingRecord) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /** Ziffern aus einer zufälligen Zeichenkette. Leicht ungleich verteilt, für einen kurzlebigen Code mit Versuchsgrenze genug. */
   private static toDigits(random: string): string {
     return [...random]
-      .slice(0, LOGIN_CODE_DIGITS)
+      .slice(0, PAIRING_CODE_DIGITS)
       .map(char => String(char.charCodeAt(0) % 10))
       .join('');
   }
@@ -135,10 +188,10 @@ export class AiConnectAppHandoff {
     return await this.deps.store.get(SESSION_PREFIX + sessionToken);
   }
 
-  /** Liest das Cookie der Browser-Sitzung aus dem `Cookie`-Kopf. */
-  static readSessionCookie(cookieHeader: unknown): string | null {
+  /** Liest ein Cookie aus dem `Cookie`-Kopf, falls Directus die Cookies nicht schon gelesen hat. */
+  static readCookie(cookieHeader: unknown, name: string): string | null {
     const header = typeof cookieHeader === 'string' ? cookieHeader : '';
-    const prefix = AiConnectAppHandoff.SESSION_COOKIE_NAME + '=';
+    const prefix = name + '=';
     const entry = header
       .split(';')
       .map(part => part.trim())

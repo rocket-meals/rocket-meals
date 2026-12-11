@@ -50,11 +50,13 @@ export class AiConnectHelper {
   /** Query-Parameter von `/handoff` mit dem Einmal-Code. */
   static readonly HANDOFF_CODE_PARAM = 'code';
   /**
-   * Anmeldecode aus der App für jeden Browser: `POST /ai-connect/app-code` (mit dem Token der App) gibt Ziffern
-   * zurück, die der Nutzer auf der Anmeldeseite des Assistenten eintippt (`POST /ai-connect/code-login`).
+   * Anmelden mit Code für jeden Browser: Die Anmeldeseite des Assistenten zeigt Ziffern, der Nutzer tippt sie in
+   * der angemeldeten App ein (`POST /ai-connect/app-pair` mit dem Token der App, Feld {@link PAIRING_CODE_PARAM}).
+   * Die Seite fragt `GET /ai-connect/pair-status?request=<id>` und geht dann von selbst zur Zustimmung.
    */
-  static readonly APP_CODE_SUB_PATH = '/app-code';
-  static readonly CODE_LOGIN_SUB_PATH = '/code-login';
+  static readonly APP_PAIR_SUB_PATH = '/app-pair';
+  static readonly PAIR_STATUS_SUB_PATH = '/pair-status';
+  static readonly PAIRING_CODE_PARAM = 'code';
 
   /** Query-Parameter der Zustimmungsseite mit der Id der offenen Anfrage. */
   static readonly CONSENT_REQUEST_PARAM = 'request';

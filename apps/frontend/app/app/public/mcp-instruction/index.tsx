@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { resolveSettingsGroupPosition } from '@/helper/settingsListGroupPosition';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { MaterialCommunityIcons, Octicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -164,23 +164,29 @@ const McpInstruction = () => {
 		});
 	};
 
-	/** Login code for the sign in page of the assistant, for when its sign in window does not know the browser sign in. */
-	const [loginCode, setLoginCode] = useState<{ code: string; expiresAt: number } | null>(null);
-	const showLoginCode = () => {
-		AiConnectHandoffHelper.requestLoginCode()
-			.then(({ code, expiresInSeconds }) => setLoginCode({ code, expiresAt: Date.now() + expiresInSeconds * 1000 }))
-			.catch((error) => {
-				console.error('Could not get an AI connect login code:', error);
-				toast(translate(TranslationKeys.ai_connect_error), 'error');
-			});
-	};
-	useEffect(() => {
-		if (!loginCode) {
+	/** The code the sign in page of the assistant shows: typed in here, the page then continues signed in. */
+	const [pairingCode, setPairingCode] = useState('');
+	const [isConfirmingPairing, setIsConfirmingPairing] = useState(false);
+	const confirmPairingCode = () => {
+		if (isConfirmingPairing || pairingCode.replace(/\D/g, '').length === 0) {
 			return;
 		}
-		const timeout = setTimeout(() => setLoginCode(null), Math.max(0, loginCode.expiresAt - Date.now()));
-		return () => clearTimeout(timeout);
-	}, [loginCode]);
+		setIsConfirmingPairing(true);
+		AiConnectHandoffHelper.confirmPairingCode(pairingCode)
+			.then((result) => {
+				if (result === 'ok') {
+					setPairingCode('');
+					toast(translate(TranslationKeys.ai_connect_app_code_success), 'success');
+				} else {
+					toast(translate(result === 'too_many_attempts' ? TranslationKeys.ai_connect_app_code_no_attempts : TranslationKeys.ai_connect_app_code_invalid), 'error');
+				}
+			})
+			.catch((error) => {
+				console.error('Could not confirm the AI connect code:', error);
+				toast(translate(TranslationKeys.ai_connect_error), 'error');
+			})
+			.finally(() => setIsConfirmingPairing(false));
+	};
 
 	const copyValueContext = { appName, backendUrl: Server.ServerUrl, token };
 
@@ -311,22 +317,32 @@ const McpInstruction = () => {
 						/>
 						<Text style={[styles.tapHint, { color: theme.modal.placeholder }]}>{translate(TranslationKeys.ai_connect_mcp_button_hint)}</Text>
 						<View style={styles.loginCodeGroup}>
-							<SettingsList
-								iconBgColor={primaryColor}
-								leftIcon={<MaterialCommunityIcons name="numeric" size={24} color={contrastColor} />}
-								title={translate(TranslationKeys.ai_connect_app_code_show)}
-								rightIcon={<MaterialCommunityIcons name={loginCode ? 'refresh' : 'chevron-right'} size={24} color={theme.screen.icon} />}
-								handleFunction={showLoginCode}
-								groupPosition="single"
-							/>
-							{loginCode ? (
-								<View style={styles.loginCodeBox}>
-									<Text style={[styles.loginCode, { color: theme.screen.text }]} selectable>
-										{AiConnectHandoffHelper.formatLoginCode(loginCode.code)}
-									</Text>
-									<Text style={[styles.tapHint, { color: theme.modal.placeholder }]}>{translate(TranslationKeys.ai_connect_app_code_app_hint)}</Text>
-								</View>
-							) : null}
+							<SettingsGroupTitle>{translate(TranslationKeys.ai_connect_app_code_show)}</SettingsGroupTitle>
+							<Text style={[styles.tapHint, { color: theme.modal.placeholder }]}>{translate(TranslationKeys.ai_connect_app_code_app_hint)}</Text>
+							<View style={styles.loginCodeRow}>
+								<TextInput
+									style={[styles.loginCodeInput, { color: theme.screen.text, borderColor: theme.screen.icon, backgroundColor: theme.screen.background }]}
+									value={pairingCode}
+									onChangeText={setPairingCode}
+									placeholder="1234 5678"
+									placeholderTextColor={theme.modal.placeholder}
+									keyboardType="number-pad"
+									autoComplete="one-time-code"
+									textContentType="oneTimeCode"
+									maxLength={12}
+									returnKeyType="done"
+									onSubmitEditing={confirmPairingCode}
+									accessibilityLabel={translate(TranslationKeys.ai_connect_app_code_show)}
+								/>
+								<TouchableOpacity
+									style={[styles.loginCodeButton, { backgroundColor: primaryColor, opacity: isConfirmingPairing ? 0.6 : 1 }]}
+									onPress={confirmPairingCode}
+									disabled={isConfirmingPairing}
+									accessibilityRole="button"
+								>
+									<Text style={[styles.loginCodeButtonText, { color: contrastColor }]}>{translate(TranslationKeys.sign_in)}</Text>
+								</TouchableOpacity>
+							</View>
 						</View>
 					</View>
 				) : null}
@@ -403,14 +419,30 @@ const styles = StyleSheet.create({
 	loginCodeGroup: {
 		marginTop: 12,
 	},
-	loginCodeBox: {
+	loginCodeRow: {
+		flexDirection: 'row',
 		alignItems: 'center',
-		paddingTop: 12,
+		gap: 10,
+		marginTop: 10,
 	},
-	loginCode: {
+	loginCodeInput: {
+		flex: 1,
+		borderWidth: 1,
+		borderRadius: 10,
+		paddingHorizontal: 12,
+		paddingVertical: 10,
+		fontSize: 20,
 		fontFamily: 'Poppins_700Bold',
-		fontSize: 32,
-		letterSpacing: 4,
+		letterSpacing: 2,
+	},
+	loginCodeButton: {
+		borderRadius: 10,
+		paddingHorizontal: 16,
+		paddingVertical: 12,
+	},
+	loginCodeButtonText: {
+		fontFamily: 'Poppins_700Bold',
+		fontSize: 15,
 	},
 	choiceGroup: {
 		marginBottom: 12,

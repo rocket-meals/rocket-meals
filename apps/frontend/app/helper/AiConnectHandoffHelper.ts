@@ -32,26 +32,23 @@ export class AiConnectHandoffHelper {
 	}
 
 	/**
-	 * Anmeldecode für die Anmeldeseite des Assistenten. Geht in jedem Browser und auf jedem Gerät, auch wenn
-	 * das Anmeldefenster des Assistenten die Anmeldung aus dem System-Browser nicht kennt.
+	 * Bestätigt den Code, den die Anmeldeseite des Assistenten zeigt. Danach geht die Seite von selbst weiter,
+	 * in jedem Browser und auf jedem Gerät. Ausprobieren lässt sich so nur mit Konto und wenigen Versuchen.
 	 */
-	static async requestLoginCode(): Promise<{ code: string; expiresInSeconds: number }> {
-		const response = await authorizedFetch(AiConnectHelper.buildBaseUrl('') + AiConnectHelper.APP_CODE_SUB_PATH, { method: 'POST' });
-		if (!response.ok) {
-			throw new Error('AI connect login code failed with status ' + response.status);
+	static async confirmPairingCode(code: string): Promise<'ok' | 'invalid' | 'too_many_attempts'> {
+		const response = await authorizedFetch(AiConnectHelper.buildBaseUrl('') + AiConnectHelper.APP_PAIR_SUB_PATH, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ [AiConnectHelper.PAIRING_CODE_PARAM]: code }),
+		});
+		if (response.status === 400 || response.status === 429 || response.ok) {
+			const json = (await response.json()) as { data?: { result?: unknown } };
+			const result = json?.data?.result;
+			if (result === 'ok' || result === 'invalid' || result === 'too_many_attempts') {
+				return result;
+			}
 		}
-		const json = (await response.json()) as { data?: { code?: unknown; expires_in?: unknown } };
-		const code = json?.data?.code;
-		if (typeof code !== 'string' || code.length === 0) {
-			throw new Error('AI connect login code missing in the answer');
-		}
-		const expiresIn = json?.data?.expires_in;
-		return { code, expiresInSeconds: typeof expiresIn === 'number' ? expiresIn : 300 };
-	}
-
-	/** `12345678` → `1234 5678`, leichter abzulesen. Die Anmeldeseite ignoriert Leerzeichen. */
-	static formatLoginCode(code: string): string {
-		return code.match(/.{1,4}/g)?.join(' ') ?? code;
+		throw new Error('AI connect pairing failed with status ' + response.status);
 	}
 
 	static async openMcpPageInBrowser(): Promise<void> {

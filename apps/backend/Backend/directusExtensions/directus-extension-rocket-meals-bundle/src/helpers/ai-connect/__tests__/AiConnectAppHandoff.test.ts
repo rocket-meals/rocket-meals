@@ -9,7 +9,7 @@ function createHandoff() {
     store,
     randomString: async length => {
       random.counter += 1;
-      return String(random.counter).padStart(length, 'x');
+      return (String(random.counter).padStart(4, '0').repeat(Math.ceil(length / 4)) + 'x'.repeat(length)).slice(0, length);
     },
   });
   return { handoff, clock };
@@ -44,9 +44,9 @@ describe('AiConnectAppHandoff', () => {
   });
 
   it('reads its cookie and scopes it to the ai-connect path', () => {
-    expect(AiConnectAppHandoff.readSessionCookie('a=1; ' + AiConnectAppHandoff.SESSION_COOKIE_NAME + '=abc; b=2')).toBe('abc');
-    expect(AiConnectAppHandoff.readSessionCookie('a=1')).toBeNull();
-    expect(AiConnectAppHandoff.readSessionCookie(undefined)).toBeNull();
+    expect(AiConnectAppHandoff.readCookie('a=1; ' + AiConnectAppHandoff.SESSION_COOKIE_NAME + '=abc; b=2', AiConnectAppHandoff.SESSION_COOKIE_NAME)).toBe('abc');
+    expect(AiConnectAppHandoff.readCookie('a=1', 'x')).toBeNull();
+    expect(AiConnectAppHandoff.readCookie(undefined, 'x')).toBeNull();
     expect(AiConnectAppHandoff.buildCookieOptions('https://test.rocket-meals.de/rocket-meals/api/ai-connect')).toEqual({
       httpOnly: true,
       secure: true,
@@ -57,33 +57,37 @@ describe('AiConnectAppHandoff', () => {
     expect(AiConnectAppHandoff.buildCookieOptions('http://localhost:8055/ai-connect').secure).toBe(false);
   });
 
-  it('signs in with a login code from the app once, with a limit of wrong attempts per request', async () => {
+  it('pairs the browser that shows the code with the user who enters it in the app', async () => {
     const { handoff } = createHandoff();
-    const code = await handoff.issueLoginCode('user-1');
-    expect(code).toMatch(/^\d{8}$/);
-    const wrongCode = code === '00000000' ? '11111111' : '00000000';
-    expect(await handoff.redeemLoginCode(wrongCode, 'request-1')).toEqual({ kind: 'invalid', attemptsLeft: 4 });
-    const result = await handoff.redeemLoginCode(code.slice(0, 4) + ' ' + code.slice(4), 'request-1');
-    expect(result.kind).toBe('ok');
-    expect(result.kind === 'ok' ? await handoff.getUserOfSession(result.sessionToken) : null).toBe('user-1');
-    expect((await handoff.redeemLoginCode(code, 'request-2')).kind).toBe('invalid');
+    const pairing = await handoff.getOrCreatePairing('request-1', null);
+    expect(pairing.code).toMatch(/^\d{8}$/);
+    expect(await handoff.getOrCreatePairing('request-1', pairing.browserSecret)).toEqual(pairing);
+    expect(await handoff.isPaired('request-1')).toBe(false);
+    expect(await handoff.confirmPairing('user-1', pairing.code.slice(0, 4) + ' ' + pairing.code.slice(4))).toBe('ok');
+    expect(await handoff.isPaired('request-1')).toBe(true);
+    expect(await handoff.confirmPairing('user-2', pairing.code)).toBe('invalid');
+    expect(await handoff.takePairedUser('request-1', 'other browser')).toBeNull();
+    const taken = await handoff.takePairedUser('request-1', pairing.browserSecret);
+    expect(taken?.userId).toBe('user-1');
+    expect(await handoff.getUserOfSession(taken?.sessionToken)).toBe('user-1');
+    expect(await handoff.takePairedUser('request-1', pairing.browserSecret)).toBeNull();
   });
 
-  it('blocks a request after too many wrong login codes', async () => {
+  it('limits wrong codes per user of the app', async () => {
     const { handoff } = createHandoff();
-    const code = await handoff.issueLoginCode('user-1');
-    const wrongCode = code === '00000000' ? '11111111' : '00000000';
-    for (const _try of Array.from({ length: AiConnectAppHandoff.MAX_LOGIN_CODE_ATTEMPTS })) {
-      await handoff.redeemLoginCode(wrongCode, 'request-1');
+    const pairing = await handoff.getOrCreatePairing('request-1', null);
+    const wrongCode = pairing.code === '99999999' ? '11111111' : '99999999';
+    for (const _try of Array.from({ length: AiConnectAppHandoff.MAX_PAIRING_ATTEMPTS })) {
+      expect(await handoff.confirmPairing('user-1', wrongCode)).toBe('invalid');
     }
-    expect(await handoff.redeemLoginCode(code, 'request-1')).toEqual({ kind: 'invalid', attemptsLeft: 0 });
-    expect((await handoff.redeemLoginCode(code, 'request-2')).kind).toBe('ok');
+    expect(await handoff.confirmPairing('user-1', pairing.code)).toBe('too_many_attempts');
+    expect(await handoff.confirmPairing('user-2', pairing.code)).toBe('ok');
   });
 
-  it('expires a login code after its lifetime', async () => {
+  it('expires the code with the request', async () => {
     const { handoff, clock } = createHandoff();
-    const code = await handoff.issueLoginCode('user-1');
-    clock.now += AiConnectAppHandoff.LOGIN_CODE_TTL_MS + 1;
-    expect((await handoff.redeemLoginCode(code, 'request-1')).kind).toBe('invalid');
+    const pairing = await handoff.getOrCreatePairing('request-1', null);
+    clock.now += AiConnectAppHandoff.PAIRING_TTL_MS + 1;
+    expect(await handoff.confirmPairing('user-1', pairing.code)).toBe('invalid');
   });
 });

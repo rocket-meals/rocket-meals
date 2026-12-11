@@ -21,8 +21,8 @@
  *   mit Einmal-Code zurück (`AiConnectAppHandoff`)
  * - `GET  /handoff?code=<code>` löst den Code im Browser ein, setzt das Cookie der Browser-Sitzung und leitet zur MCP-Seite
  * - `GET  /mcp-page`   Seite mit der MCP-Adresse zum Kopieren (mit `?tenant=` die Adresse des Tenants)
- * - `POST /app-code`   Anmeldecode aus Ziffern für die App, nur mit dem Token der App
- * - `POST /code-login` Anmeldecode auf der Anmeldeseite eintippen (Formular), setzt das Cookie der Browser-Sitzung
+ * - `POST /app-pair`   Code der Anmeldeseite in der App bestätigen, nur mit dem Token der App
+ * - `GET  /pair-status?request=<id>` ob der Code der Anfrage bestätigt ist (die Anmeldeseite fragt nach)
  *
  * Env:
  * - `AI_CONNECT_REDIRECT_HOSTS` Optional: erlaubte Rücksprung-Hosts, Komma-getrennt, `*.` für Subdomains.
@@ -35,7 +35,7 @@ import { ApiContext } from '../helpers/ApiContext';
 import { MyDatabaseHelper } from '../helpers/MyDatabaseHelper';
 import { SharedStore } from '../helpers/RedisHelper';
 import { AiConnectOAuthHelper } from '../helpers/ai-connect/AiConnectOAuthHelper';
-import { AiConnectAppCodeError, AiConnectBranding, AiConnectConsentPage, AiConnectConsentPageState, AiConnectLoginError } from '../helpers/ai-connect/AiConnectConsentPage';
+import { AiConnectBranding, AiConnectConsentPage, AiConnectConsentPageState, AiConnectLoginError } from '../helpers/ai-connect/AiConnectConsentPage';
 import { AiConnectOAuthService, OAuthJsonResult } from '../helpers/ai-connect/AiConnectOAuthService';
 import { AiConnectServiceFactory } from '../helpers/ai-connect/AiConnectServiceFactory';
 import { AiConnectAppHandoff } from '../helpers/ai-connect/AiConnectAppHandoff';
@@ -100,6 +100,10 @@ function sendSessionCheckHop(res: any, url: string) {
   res.set('Referrer-Policy', 'no-referrer');
   const escaped = url.replace(/[&<>"']/g, char => '&#' + char.charCodeAt(0) + ';');
   return res.status(200).send('<!DOCTYPE html><html><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=' + escaped + '"></head><body></body></html>');
+}
+
+function readCookie(req: any, name: string): string | null {
+  return req.cookies?.[name] ?? AiConnectAppHandoff.readCookie(req.headers?.cookie, name);
 }
 
 function consentPageUrlFor(service: AiConnectOAuthService, requestId: string): string {
@@ -224,8 +228,7 @@ export default defineEndpoint({
       if (directusUser) {
         return directusUser;
       }
-      const sessionToken = req.cookies?.[AiConnectAppHandoff.SESSION_COOKIE_NAME] ?? AiConnectAppHandoff.readSessionCookie(req.headers?.cookie);
-      return await appHandoff.getUserOfSession(sessionToken);
+      return await appHandoff.getUserOfSession(readCookie(req, AiConnectAppHandoff.SESSION_COOKIE_NAME));
     };
 
     const handle = (name: string, fn: (req: any, res: any) => Promise<unknown>) => async (req: any, res: any) => {
@@ -282,14 +285,18 @@ export default defineEndpoint({
 
     const env = apiContext.env as Record<string, unknown>;
 
-    const showLogin = async (req: any, res: any, service: AiConnectOAuthService, branding: AiConnectBranding, requestId: string, error: AiConnectLoginError, email: string, codeError: AiConnectAppCodeError = null) => {
+    const showLogin = async (req: any, res: any, service: AiConnectOAuthService, branding: AiConnectBranding, requestId: string, error: AiConnectLoginError, email: string) => {
       const request = await service.getRequestInfo(requestId);
       if (!request) {
         return sendConsentPage(req, res, { kind: 'expired', branding });
       }
       const loginLinks = AiConnectConsentPage.buildLoginLinks(env, service.publicUrl, consentPageUrlFor(service, requestId));
       const loginUrl = AiConnectConsentPage.isPasswordLoginEnabled(env) ? service.baseUrl + AiConnectHelper.LOGIN_SUB_PATH : null;
-      return sendConsentPage(req, res, { kind: 'login', branding, request, requestId, loginUrl, loginLinks, error, email, codeLoginUrl: service.baseUrl + AiConnectHelper.CODE_LOGIN_SUB_PATH, codeError });
+      const pairing = await appHandoff.getOrCreatePairing(requestId, readCookie(req, AiConnectAppHandoff.PAIRING_COOKIE_NAME));
+      res.cookie(AiConnectAppHandoff.PAIRING_COOKIE_NAME, pairing.browserSecret, { ...AiConnectAppHandoff.buildCookieOptions(service.baseUrl), maxAge: AiConnectAppHandoff.PAIRING_TTL_MS });
+      const statusUrl = service.baseUrl + AiConnectHelper.PAIR_STATUS_SUB_PATH + '?' + AiConnectHelper.CONSENT_REQUEST_PARAM + '=' + encodeURIComponent(requestId);
+      const scriptNonce = await NanoidHelper.getNanoid(SCRIPT_NONCE_LENGTH);
+      return sendConsentPage(req, res, { kind: 'login', branding, request, requestId, loginUrl, loginLinks, error, email, pairing: { code: pairing.code, statusUrl, scriptNonce } });
     };
 
     router.get(
@@ -302,7 +309,12 @@ export default defineEndpoint({
           return sendConsentPage(req, res, { kind: 'expired', branding: await readBranding(apiContext, service.publicUrl) });
         }
         const branding = await readBranding(apiContext, service.publicUrl, request.tenant);
-        const userId = await resolvePageUser(req);
+        // Code in der App bestätigt: dieser Browser (Cookie mit dem Geheimnis zum Code) bekommt seine Sitzung.
+        const paired = await appHandoff.takePairedUser(requestId, readCookie(req, AiConnectAppHandoff.PAIRING_COOKIE_NAME));
+        if (paired) {
+          res.cookie(AiConnectAppHandoff.SESSION_COOKIE_NAME, paired.sessionToken, AiConnectAppHandoff.buildCookieOptions(service.baseUrl));
+        }
+        const userId = paired?.userId ?? (await resolvePageUser(req));
         if (!userId) {
           if (!req.query?.[SESSION_CHECK_PARAM]) {
             return sendSessionCheckHop(res, withSessionCheck(consentPageUrlFor(service, requestId)));
@@ -414,10 +426,10 @@ export default defineEndpoint({
       })
     );
 
-    /** Anmeldecode für die App. Wie `app-handoff` nur mit dem Token der App. */
+    /** Code der Anmeldeseite in der App bestätigen. Wie `app-handoff` nur mit dem Token der App. */
     router.post(
-      AiConnectHelper.APP_CODE_SUB_PATH,
-      handle('app-code', async (req, res) => {
+      AiConnectHelper.APP_PAIR_SUB_PATH,
+      handle('app-pair', async (req, res) => {
         res.set('Cache-Control', 'no-store');
         const userId = req.accountability?.user;
         const hasBearer = /^Bearer\s+\S+/i.test(String(req.headers?.authorization ?? ''));
@@ -428,28 +440,19 @@ export default defineEndpoint({
         if (!(await readUser(myDatabaseHelper, userId)).profileId) {
           return res.status(403).json({ errors: [{ message: 'Only accounts with a profile can connect an AI assistant.', extensions: { code: 'FORBIDDEN' } }] });
         }
-        const code = await appHandoff.issueLoginCode(userId);
-        return res.json({ data: { code, expires_in: Math.round(AiConnectAppHandoff.LOGIN_CODE_TTL_MS / 1000) } });
+        const body = req.body && typeof req.body === 'object' ? (req.body as Record<string, unknown>) : {};
+        const result = await appHandoff.confirmPairing(userId, body[AiConnectHelper.PAIRING_CODE_PARAM]);
+        const status = result === 'ok' ? 200 : result === 'too_many_attempts' ? 429 : 400;
+        return res.status(status).json({ data: { result } });
       })
     );
 
-    /** Anmeldecode auf der Anmeldeseite: richtig setzt das Cookie der Browser-Sitzung und zeigt die Zustimmung. */
-    router.post(
-      AiConnectHelper.CODE_LOGIN_SUB_PATH,
-      handlePage('code-login', async (req, res) => {
-        const body = await readBody(req);
-        const requestId = String(body[AiConnectHelper.CONSENT_REQUEST_PARAM] ?? '');
-        const { service } = createContext();
-        const request = await service.getRequestInfo(requestId);
-        if (!request) {
-          return sendConsentPage(req, res, { kind: 'expired', branding: await readBranding(apiContext, service.publicUrl) });
-        }
-        const result = await appHandoff.redeemLoginCode(body['code'], requestId);
-        if (result.kind === 'invalid') {
-          return showLogin(req, res, service, await readBranding(apiContext, service.publicUrl, request.tenant), requestId, null, '', { attemptsLeft: result.attemptsLeft });
-        }
-        res.cookie(AiConnectAppHandoff.SESSION_COOKIE_NAME, result.sessionToken, AiConnectAppHandoff.buildCookieOptions(service.baseUrl));
-        return res.redirect(303, consentPageUrlFor(service, requestId));
+    /** Die Anmeldeseite fragt hier nach, ob die App ihren Code bestätigt hat. */
+    router.get(
+      AiConnectHelper.PAIR_STATUS_SUB_PATH,
+      handle('pair-status', async (req, res) => {
+        res.set('Cache-Control', 'no-store');
+        return res.json({ paired: await appHandoff.isPaired(String(req.query?.[AiConnectHelper.CONSENT_REQUEST_PARAM] ?? '')) });
       })
     );
 
