@@ -46,7 +46,7 @@ function getRouteKey(id: string): string {
 	return `geonexia-route-${id}.json`;
 }
 
-async function getRouteIds(): Promise<string[]> {
+export async function getRouteIds(): Promise<string[]> {
 	try {
 		const raw = await getStorageItem(ROUTES_INDEX_KEY);
 		if (raw === null) return [];

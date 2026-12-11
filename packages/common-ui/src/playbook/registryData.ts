@@ -331,6 +331,15 @@ export const playbookRegistryData: PlaybookEntryData[] = [
 		},
 	},
 	{
+		name: 'SettingsListCloudKvBackup',
+		description: 'Automatic iCloud backup row with an in-memory demo cloud. Tap it without local data to see the restore question.',
+		knobs: {
+			cloudState: { type: 'select', defaultValue: 'saved', options: ['saved', 'none', 'unavailable'], passAsProp: false },
+			hasLocalData: { type: 'boolean', defaultValue: true, passAsProp: false },
+			language: { type: 'select', defaultValue: 'de', options: ['de', 'en'], passAsProp: false },
+		},
+	},
+	{
 		name: 'MyScrollViewModal',
 		description: 'Global scroll-view modal opened via useMyScrollViewModal.',
 		knobs: {

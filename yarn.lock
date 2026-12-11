@@ -19571,6 +19571,7 @@ __metadata:
     react-dom: "npm:19.3.0"
     react-native: "npm:0.88.1"
     react-native-calendars: "npm:^1.1307.0"
+    react-native-cloud-storage: "npm:^3.3.0"
     react-native-gesture-handler: "npm:~3.3.0"
     react-native-qrcode-svg: "npm:^6.3.15"
     react-native-reanimated: "npm:4.7.1"
@@ -28040,6 +28041,20 @@ __metadata:
   languageName: node
   linkType: hard
 
+"react-native-cloud-storage@npm:^3.3.0":
+  version: 3.3.0
+  resolution: "react-native-cloud-storage@npm:3.3.0"
+  peerDependencies:
+    expo: ">=48.0.0"
+    react: "*"
+    react-native: ">=0.76"
+  peerDependenciesMeta:
+    expo:
+      optional: true
+  checksum: 10c0/159a7bdea2a1e1bfdb8b4e61f7ec870a63cf2c71b73d75b0b2c4565f4c7bc66867c154d40063aa370afe82467317aff2cbe8da3314a516dfbcc39cc07cb6df1e
+  languageName: node
+  linkType: hard
+
 "react-native-drawer-layout@npm:^4.2.0":
   version: 4.2.0
   resolution: "react-native-drawer-layout@npm:4.2.0"
@@ -30000,6 +30015,7 @@ __metadata:
     react: "npm:19.3.0"
     react-dom: "npm:19.3.0"
     react-native: "npm:0.88.1"
+    react-native-cloud-storage: "npm:^3.3.0"
     react-native-gesture-handler: "npm:~3.3.0"
     react-native-reanimated: "npm:4.7.1"
     react-native-render-html: "npm:^6.3.4"

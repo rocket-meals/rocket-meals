@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons, MaterialCommunityIcons, Feather, MaterialIcons } from '@expo/vector-icons';
 import {
@@ -11,6 +11,8 @@ import {
 	SettingsListSelectOption,
 	SettingsListMyMapThemeSelection,
 	SettingsListSqliteBackup,
+	SettingsListCloudKvBackup,
+	buildCloudKvBackupTexts,
 	SettingsListSqliteStorage,
 	useMyScrollViewModal,
 	useTheme,
@@ -64,8 +66,12 @@ import {
 import { getCompanyLogoLocalSaved, getVersionInternalForAppsettingsScreen } from '../../config';
 import { loadTTSLog, clearTTSLog, type TTSLogEntry } from '../../helpers/TTSLogStorage';
 import useGeonexiaAlert from '../../hooks/useGeonexiaAlert';
+import { useTranslation } from '../../hooks/useTranslation';
+import { GEONEXIA_CLOUD_BACKUP_APP, geonexiaCloudBackupStorage, hasGeonexiaLocalData } from '../../helpers/CloudBackupStorage';
 
 const PRIMARY_COLOR = '#2563eb';
+/** Keeps the iOS scroll indicator at the right edge, see the ScrollView below. */
+const SCROLL_INDICATOR_INSETS = { right: 1 };
 const NOTIFICATION_COLOR = '#16a34a';
 const NEUTRAL_COLOR = '#6b7280';
 const DANGER_COLOR = '#dc2626';
@@ -353,6 +359,8 @@ export default function SettingsScreen() {
 	const [notifications, setNotifications] = useState(true);
 	const [showDeveloper, setShowDeveloper] = useState(false);
 	const { theme } = useTheme();
+	const { translate } = useTranslation();
+	const cloudBackupTexts = useMemo(() => buildCloudKvBackupTexts(translate), [translate]);
 	const dispatch = useDispatch<AppDispatch>();
 	const selectedTheme = useSelector((state: RootState) => state.theme.selectedMode);
 	const selectedGpsInterval = useSelector((state: RootState) => state.gpsInterval.intervalSeconds);
@@ -629,7 +637,10 @@ export default function SettingsScreen() {
 
 	return (
 		<View style={[styles.container, { backgroundColor: theme.screen.background }]}>
-			<ScrollView contentContainerStyle={styles.listContent}>
+			{/* scrollIndicatorInsets right 1: iOS otherwise draws the vertical scroll
+			    indicator further and further left the longer the list gets, so it ran
+			    through the middle of the settings (react-native issue 28085). */}
+			<ScrollView contentContainerStyle={styles.listContent} scrollIndicatorInsets={SCROLL_INDICATOR_INSETS}>
 				<SettingsListGroupTitle title="Appearance" />
 			<SettingsList
 				iconBgColor={PRIMARY_COLOR}
@@ -823,8 +834,21 @@ export default function SettingsScreen() {
 				/>
 
 				<SettingsListGroupTitle title="Datensicherung" />
+				{geonexiaCloudBackupStorage ? (
+					<SettingsListCloudKvBackup
+						storage={geonexiaCloudBackupStorage}
+						app={GEONEXIA_CLOUD_BACKUP_APP}
+						hasLocalData={hasGeonexiaLocalData}
+						texts={cloudBackupTexts}
+						iconBgColor={PRIMARY_COLOR}
+						iconColor="#ffffff"
+						textColor={theme.screen.text}
+						groupPosition="top"
+					/>
+				) : null}
 				<SettingsListSqliteBackup
 					appName="geonexia"
+					groupPositionExport={geonexiaCloudBackupStorage ? 'middle' : 'top'}
 					iconBgColor={PRIMARY_COLOR}
 					iconColor="#ffffff"
 					textColor={theme.screen.text}

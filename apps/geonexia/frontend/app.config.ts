@@ -17,6 +17,7 @@ const {
 	getExpoBuildPropertiesPlugin,
 	getExpoSplashScreenPlugin,
 	getExpoUpdatesPlugin,
+	getICloudBackupPlugin,
 	getMealPhotoImagePickerPlugin,
 	getPrivacyManifests,
 	getRuntimeVersion,
@@ -80,6 +81,10 @@ module.exports = function getExpoConfig({ config }: ConfigContext): ExpoConfig {
 			package: 'com.geonexia.app',
 			blockedPermissions: ['android.permission.READ_MEDIA_IMAGES', 'android.permission.READ_MEDIA_VIDEO'],
 			versionCode: buildNumber,
+			// Android Auto Backup copies the app's database to the user's Google Drive and
+			// restores it on reinstall (max 25 MB). Expo's default, set explicitly because
+			// iOS relies on the iCloud backup (getICloudBackupPlugin) for the same purpose.
+			allowBackup: true,
 		},
 		web: getWebConfig('./assets/generated/favicon.png'),
 		plugins: [
@@ -107,6 +112,7 @@ module.exports = function getExpoConfig({ config }: ConfigContext): ExpoConfig {
 			getExpoSplashScreenPlugin({ image: './assets/generated/splash.png', backgroundColor: '#ffffff' }),
 			getExpoUpdatesPlugin(),
 			getMealPhotoImagePickerPlugin(),
+			getICloudBackupPlugin(),
 			getExpoBuildPropertiesPlugin(),
 			'expo-localization',
 			'expo-asset',

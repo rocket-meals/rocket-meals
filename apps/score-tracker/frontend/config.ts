@@ -17,7 +17,8 @@ export function getBuildNumber() {
 	// 25: shared expo-build-properties plugin from repo-depkit-common/appconfig
 	// 26: Expo SDK 58 (React Native 0.88, built with Xcode 27.1 - fills the
 	//    screens of the iPhone Duo instead of sitting letterboxed)
-	return 26;
+	// 27: react-native-cloud-storage (iCloud Drive container for the automatic backup)
+	return 27;
 }
 
 // DO NOT CHANGE THE NAME OF THIS FUNCTION: getMajorVersion
@@ -137,8 +138,9 @@ export function getVersionPatch() {
 	// 109: common: AiConnectHelper uses the built-in Directus MCP, more CollectionNames for directus tables
 	// 110: common: AiConnectHelper consent page served by the backend, MCP instruction steps for OAuth
 	// 111: common: AiConnectHelper login path and CollectionNames.DIRECTUS_SETTINGS
-	// 115: common-ui: MapLocationButton accepts a style prop
-	return 115;
+	// 117: automatic iCloud backup with restore question on a fresh install (build 27)
+	// 118: common-ui: MapLocationButton accepts a style prop
+	return 118;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates

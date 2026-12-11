@@ -14,7 +14,9 @@
  * new entry up automatically.
  */
 
-import React from 'react';
+import React, { useMemo } from 'react';
+import { commonTranslations, createTranslator, TranslationLanguage } from 'repo-depkit-common';
+import type { CommonTranslationKeys } from 'repo-depkit-common';
 import { Text } from 'react-native';
 import type { ViewStyle } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -38,6 +40,9 @@ import SettingsListSelectOptionSingle from '../components/SettingsListSelectOpti
 import SettingsListSelectOption from '../components/SettingsListSelectOption';
 import SettingsListCoordinate from '../components/SettingsListCoordinate';
 import FeatureWishesScreen from '../components/FeatureWishesScreen';
+import SettingsListCloudKvBackup from '../components/SettingsListCloudKvBackup';
+import { buildCloudKvBackupTexts } from '../helpers/CloudKvBackupHelper';
+import type { CloudKvBackupStorage } from '../helpers/CloudKvBackupHelper';
 import { useMyScrollViewModal } from '../components/GlobalModal/useMyScrollViewModal';
 import CardWithText from '../components/CardWithText';
 import QrCode from '../components/QrCode';
@@ -131,6 +136,56 @@ const ScrollViewModalDemo: React.FC<{ modalTitle: string; modalBody: string }> =
 					{},
 				)
 			}
+		/>
+	);
+};
+
+/** Fixed demo date, so playbook screenshots stay stable. */
+const CLOUD_BACKUP_DEMO_DATE = new Date('2026-12-11T08:42:00');
+
+/**
+ * SettingsListCloudKvBackup against an in-memory fake cloud. Restoring is refused on
+ * purpose (readFile rejects), so the playbook can never replace the real local data.
+ */
+const CloudKvBackupDemo: React.FC<{ cloudState: string; hasLocalData: boolean; language: string }> = ({
+	cloudState,
+	hasLocalData,
+	language,
+}) => {
+	const { theme } = useTheme();
+	const storage = useMemo<CloudKvBackupStorage>(
+		() => ({
+			isAvailable: async () => cloudState !== 'unavailable',
+			exists: async () => cloudState === 'saved',
+			readFile: async () => {
+				throw new Error('Playbook demo cloud cannot be restored');
+			},
+			writeFile: async () => undefined,
+			getModifiedAt: async () => (cloudState === 'saved' ? CLOUD_BACKUP_DEMO_DATE : null),
+		}),
+		[cloudState],
+	);
+	const texts = useMemo(
+		() =>
+			buildCloudKvBackupTexts(
+				createTranslator<CommonTranslationKeys>({
+					resources: commonTranslations,
+					language: language === 'en' ? TranslationLanguage.EN : TranslationLanguage.DE,
+				}),
+			),
+		[language],
+	);
+	return (
+		<SettingsListCloudKvBackup
+			key={`${cloudState}-${String(hasLocalData)}`}
+			storage={storage}
+			app="playbook"
+			hasLocalData={async () => hasLocalData}
+			texts={texts}
+			iconBgColor="#2563eb"
+			iconColor="#ffffff"
+			textColor={theme.screen.text}
+			formatDate={(date: Date) => date.toLocaleString(language === 'en' ? 'en-GB' : 'de-DE')}
 		/>
 	);
 };
@@ -294,6 +349,14 @@ const runtimeByName: Record<string, PlaybookEntryRuntime> = {
 		bindProps: (values) => ({
 			location: { latitude: Number(values.latitude), longitude: Number(values.longitude) },
 			value: `${values.latitude}, ${values.longitude}`,
+		}),
+	},
+	SettingsListCloudKvBackup: {
+		component: CloudKvBackupDemo,
+		bindProps: (values) => ({
+			cloudState: String(values.cloudState ?? 'saved'),
+			hasLocalData: values.hasLocalData !== false,
+			language: String(values.language ?? 'de'),
 		}),
 	},
 	MyScrollViewModal: {

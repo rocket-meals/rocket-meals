@@ -414,8 +414,12 @@ export function getVersionPatch() {
         // 264: common: AiConnectHelper tenant parameter of the MCP address
         // 265: AI connect: consent screen in the app (/public/ai-connect), debug entry, MCP instruction with sign-in
         // 266: common: ServerHelper web app per server, AI connect "Open in the app" on the backend sign-in page
-        // 267: common-ui: MapLocationButton accepts a style prop
-        return 267;
+        // 267: AI connect: after the login the app returns to the consent request instead of the start screen,
+        //      app schemes from ServerHelper (backend opens the consent in the native app)
+        // 268: AI connect: consent screen in the app, open in app and return after login removed again (backend page only)
+        // 269: common: cloud_backup texts, common-ui: automatic iCloud backup (CloudKvAutoBackup)
+        // 270: common-ui: MapLocationButton accepts a style prop
+        return 270;
 }
 
 export function getVersionInternalForAppsettingsScreen() {
