@@ -70,6 +70,8 @@ import { useTranslation } from '../../hooks/useTranslation';
 import { GEONEXIA_CLOUD_BACKUP_APP, geonexiaCloudBackupStorage, hasGeonexiaLocalData } from '../../helpers/CloudBackupStorage';
 
 const PRIMARY_COLOR = '#2563eb';
+/** Keeps the iOS scroll indicator at the right edge, see the ScrollView below. */
+const SCROLL_INDICATOR_INSETS = { right: 1 };
 const NOTIFICATION_COLOR = '#16a34a';
 const NEUTRAL_COLOR = '#6b7280';
 const DANGER_COLOR = '#dc2626';
@@ -635,7 +637,10 @@ export default function SettingsScreen() {
 
 	return (
 		<View style={[styles.container, { backgroundColor: theme.screen.background }]}>
-			<ScrollView contentContainerStyle={styles.listContent}>
+			{/* scrollIndicatorInsets right 1: iOS otherwise draws the vertical scroll
+			    indicator further and further left the longer the list gets, so it ran
+			    through the middle of the settings (react-native issue 28085). */}
+			<ScrollView contentContainerStyle={styles.listContent} scrollIndicatorInsets={SCROLL_INDICATOR_INSETS}>
 				<SettingsListGroupTitle title="Appearance" />
 			<SettingsList
 				iconBgColor={PRIMARY_COLOR}

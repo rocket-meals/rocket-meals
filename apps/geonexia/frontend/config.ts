@@ -146,7 +146,8 @@ export function getVersionPatch() {
 	// 117: common: AiConnectHelper consent page served by the backend, MCP instruction steps for OAuth
 	// 118: common: AiConnectHelper login path and CollectionNames.DIRECTUS_SETTINGS
 	// 124: automatic iCloud backup with restore question on a fresh install (build 24)
-	return 124;
+	// 125: settings: scroll indicator stays at the right edge (iOS drew it in the middle of the list)
+	return 125;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates
