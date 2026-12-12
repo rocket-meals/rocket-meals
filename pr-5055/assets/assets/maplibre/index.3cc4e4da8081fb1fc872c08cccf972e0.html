@@ -863,36 +863,8 @@
         }
       }
 
-      // Last view (MyMap persistLastViewKey): report the camera, take a small picture on request.
-      function sendCameraChanged() {
-        var c = map.getCenter();
-        sendToRN({ tag: 'MapCameraChanged', center: { lat: c.lat, lng: c.lng }, zoom: map.getZoom(), pitch: map.getPitch() });
-      }
-
-      // Read the WebGL canvas inside 'render' (buffer still valid), once all tiles are loaded.
-      function requestSnapshot() {
-        map.once('idle', function () {
-          map.once('render', function () {
-            try {
-              var src = map.getCanvas(), scale = Math.min(1, 480 / src.width), c = map.getCenter();
-              var out = document.createElement('canvas');
-              out.width = Math.round(src.width * scale);
-              out.height = Math.round(src.height * scale);
-              out.getContext('2d').drawImage(src, 0, 0, out.width, out.height);
-              sendToRN({ tag: 'MapSnapshot', dataUrl: out.toDataURL('image/jpeg', 0.6), camera: { center: { lat: c.lat, lng: c.lng }, zoom: map.getZoom(), pitch: map.getPitch() } });
-            } catch (e) {}
-          });
-          map.triggerRepaint();
-        });
-        map.triggerRepaint();
-      }
-
       function applyMessage(data) {
         if (!map) return;
-
-        if (data.requestSnapshot) {
-          requestSnapshot();
-        }
 
         if (data.resetBearing) {
           map.resetNorth({ animate: true });
@@ -1174,10 +1146,7 @@
             pendingMessage = null;
           }
           sendToRN({ tag: 'MapComponentMounted', version: '1.0' });
-          sendCameraChanged();
         });
-
-        map.on('moveend', sendCameraChanged);
 
         map.on('error', function (e) {
           console.error('MapLibre error:', e.error);
@@ -1287,9 +1256,8 @@
           var lat = parseFloat(params.get('lat'));
           var lng = parseFloat(params.get('lng'));
           var zoom = parseFloat(params.get('zoom'));
-          var pitch = parseFloat(params.get('pitch'));
           if (!isNaN(lat) && !isNaN(lng)) {
-            initMap([lng, lat], !isNaN(zoom) ? zoom : null, !isNaN(pitch) ? pitch : null);
+            initMap([lng, lat], !isNaN(zoom) ? zoom : null);
             return;
           }
         } catch (e) {}

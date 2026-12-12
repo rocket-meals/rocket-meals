@@ -5576,36 +5576,14 @@
       }
       // ───────────────────────────────────────────────────────────────────────────
 
-      // Last view (MyMap persistLastViewKey): report the camera, take a small picture on request.
+      // Reports the camera so MyMap (persistLastViewKey) can open at the same place next start.
       function sendCameraChanged() {
         var c = map.getCenter();
         sendToRN({ tag: 'MapCameraChanged', center: { lat: c.lat, lng: c.lng }, zoom: map.getZoom(), pitch: map.getPitch() });
       }
 
-      // Read the WebGL canvas inside 'render' (buffer still valid), once all tiles are loaded.
-      function requestSnapshot() {
-        map.once('idle', function () {
-          map.once('render', function () {
-            try {
-              var src = map.getCanvas(), scale = Math.min(1, 480 / src.width), c = map.getCenter();
-              var out = document.createElement('canvas');
-              out.width = Math.round(src.width * scale);
-              out.height = Math.round(src.height * scale);
-              out.getContext('2d').drawImage(src, 0, 0, out.width, out.height);
-              sendToRN({ tag: 'MapSnapshot', dataUrl: out.toDataURL('image/jpeg', 0.6), camera: { center: { lat: c.lat, lng: c.lng }, zoom: map.getZoom(), pitch: map.getPitch() } });
-            } catch (e) {}
-          });
-          map.triggerRepaint();
-        });
-        map.triggerRepaint();
-      }
-
       function applyMessage(data) {
         if (!map) return;
-
-        if (data.requestSnapshot) {
-          requestSnapshot();
-        }
 
         // Auto-rotate control messages
         if (data.autoRotate !== undefined) {
