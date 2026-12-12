@@ -46,6 +46,7 @@ import SpeechSettingsContent from '../../components/SpeechSettingsModal';
 import AdvancedSettingsContent from '../../components/AdvancedSettingsContent';
 import { GEONEXIA_BLUE } from '../../components/StartupLoader';
 import type { RouteSmoothingLevel } from '../../helpers/RouteSmootherHelper';
+import type { CardBackdropMode } from '../../helpers/PlaceImageHelper';
 import { AppDispatch, RootState, store } from '../../store/store';
 import { updateDisplaySettings } from '../../store/displaySettingsSlice';
 import {
@@ -114,6 +115,12 @@ const THEME_LABEL_KEYS: Record<ThemeMode, GeonexiaTranslationKeys> = {
 	light: GeonexiaTranslationKeys.settings_theme_light,
 	dark: GeonexiaTranslationKeys.settings_theme_dark,
 	systematic: GeonexiaTranslationKeys.settings_theme_system,
+};
+
+const BACKDROP_LABEL_KEYS: Record<CardBackdropMode, GeonexiaTranslationKeys> = {
+	photo: GeonexiaTranslationKeys.settings_card_backdrop_photo,
+	satellite: GeonexiaTranslationKeys.settings_card_backdrop_satellite,
+	drawn: GeonexiaTranslationKeys.settings_card_backdrop_drawn,
 };
 
 const ROUTE_SMOOTHING_LABEL_KEYS: Record<RouteSmoothingLevel, GeonexiaTranslationKeys> = {
@@ -485,6 +492,7 @@ export default function SettingsScreen() {
 	const hexTextureAdaptionOpacity = useSelector((state: RootState) => state.displaySettings.hexTextureAdaptionOpacity);
 	const hexObjectOpacity = useSelector((state: RootState) => state.displaySettings.hexObjectOpacity);
 	const selectedMapTheme = useSelector((state: RootState) => state.displaySettings.mapTheme);
+	const cardBackdropMode = useSelector((state: RootState) => state.displaySettings.cardBackdropMode);
 	const hexLineOpacity = useSelector((state: RootState) => state.displaySettings.hexLineOpacity);
 	const hexLineWidth = useSelector((state: RootState) => state.displaySettings.hexLineWidth);
 	const routeSmoothingLevel = useSelector((state: RootState) => state.displaySettings.routeSmoothingLevel);
@@ -495,6 +503,7 @@ export default function SettingsScreen() {
 	const { show: showTTSLogModal, close: closeTTSLogModal } = useMyScrollViewModal();
 	const { show: showAdvancedModal } = useMyScrollViewModal();
 	const { show: showLicensesModal } = useMyScrollViewModal();
+	const { show: showBackdropModal, close: closeBackdropModal } = useMyScrollViewModal();
 	const { showAlert } = useGeonexiaAlert();
 
 	// Version straight from the JS bundle (config.ts), NOT from
@@ -534,6 +543,35 @@ export default function SettingsScreen() {
 			),
 		});
 	}, [showModal, closeModal, dispatch, selectedTheme, themeOptions, translate]);
+
+	const backdropOptions = useMemo(
+		() => [
+			{ id: 'photo' as CardBackdropMode, label: translate(GeonexiaTranslationKeys.settings_card_backdrop_photo), icon: <MaterialCommunityIcons name="image-filter-hdr" size={22} color={WHITE} /> },
+			{ id: 'satellite' as CardBackdropMode, label: translate(GeonexiaTranslationKeys.settings_card_backdrop_satellite), icon: <MaterialCommunityIcons name="satellite-variant" size={22} color={WHITE} /> },
+			{ id: 'drawn' as CardBackdropMode, label: translate(GeonexiaTranslationKeys.settings_card_backdrop_drawn), icon: <MaterialCommunityIcons name="hexagon-multiple-outline" size={22} color={WHITE} /> },
+		],
+		[translate],
+	);
+
+	const handleOpenBackdropSelection = useCallback(() => {
+		showBackdropModal({
+			title: translate(GeonexiaTranslationKeys.settings_card_backdrop),
+			children: (
+				<View>
+					<SettingsListSelectOption
+						options={backdropOptions}
+						selectedOption={cardBackdropMode}
+						onSelect={(option) => {
+							dispatch(updateDisplaySettings({ cardBackdropMode: option.id }));
+							closeBackdropModal();
+						}}
+						iconBgColor={MAP_COLOR}
+					/>
+					<Text style={[styles.backdropHint, { color: theme.screen.placeholder }]}>{translate(GeonexiaTranslationKeys.settings_card_backdrop_hint)}</Text>
+				</View>
+			),
+		});
+	}, [showBackdropModal, closeBackdropModal, dispatch, cardBackdropMode, backdropOptions, translate, theme.screen.placeholder]);
 
 	const handleOpenGpsIntervalSelection = useCallback(() => {
 		showGpsModal({
@@ -820,7 +858,17 @@ export default function SettingsScreen() {
 					leftIcon={<MaterialCommunityIcons name="map-outline" size={22} color={WHITE} />}
 					label={translate(GeonexiaTranslationKeys.settings_map_style)}
 					modalTitle={translate(GeonexiaTranslationKeys.settings_map_style)}
-					groupPosition="single"
+					groupPosition="top"
+				/>
+				<SettingsList
+					iconBgColor={MAP_COLOR}
+					leftIcon={<MaterialCommunityIcons name="image-filter-hdr" size={22} color={WHITE} />}
+					label={translate(GeonexiaTranslationKeys.settings_card_backdrop)}
+					value={translate(BACKDROP_LABEL_KEYS[cardBackdropMode])}
+					rightIcon={chevron}
+					handleFunction={handleOpenBackdropSelection}
+					titleNumberOfLines={1}
+					groupPosition="bottom"
 				/>
 
 				<SettingsListGroupTitle title={translate(GeonexiaTranslationKeys.settings_group_hex_display)} />
@@ -994,6 +1042,13 @@ export default function SettingsScreen() {
 }
 
 const styles = StyleSheet.create({
+	backdropHint: {
+		fontSize: 13,
+		lineHeight: 18,
+		paddingHorizontal: 16,
+		paddingTop: 10,
+		paddingBottom: 6,
+	},
 	container: {
 		flex: 1,
 	},

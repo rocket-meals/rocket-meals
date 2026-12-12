@@ -35,13 +35,27 @@ export const HEX_TILE_SCRIPT = `
   // Hex grid line appearance (user-adjustable via hexLineOpacity / hexLineWidth messages)
   var HEX_LINE_OPACITY_SCALE = 1.0;  // multiplier applied to the zoom-dependent base opacity
   var HEX_LINE_WIDTH_SCALE = 1.0;    // multiplier applied to the zoom-dependent base width
-  // Territory border: thick, dark line between level-0 and level>0 tiles
-  var HEX_BORDER_COLOR = '#1e3a1e';
-  var HEX_BORDER_WIDTH = 2.5;
-  var HEX_BORDER_OPACITY = 0.85;
-  // Walk path: red for tiles the user has physically walked on
-  var WALK_PATH_COLOR = 'rgba(220, 38, 38, 0.85)';
-  var WALK_PATH_WIDTH = 2.5;
+  // Territory border: deep green line between level-0 and level>0 tiles.
+  // A soft white halo underneath keeps it readable on any map style and the
+  // hex corners are rounded off (Chaikin smoothing) so the territory reads as
+  // one calm shape instead of a jagged zig-zag.
+  var HEX_BORDER_COLOR = '#166534';
+  var HEX_BORDER_WIDTH = ['interpolate', ['linear'], ['zoom'], 10, 1.6, 14, 2.6, 17, 3.6];
+  var HEX_BORDER_OPACITY = 0.9;
+  var HEX_BORDER_HALO_COLOR = '#ffffff';
+  var HEX_BORDER_HALO_WIDTH = ['interpolate', ['linear'], ['zoom'], 10, 4, 14, 6, 17, 8];
+  var HEX_BORDER_HALO_OPACITY = 0.45;
+  var HEX_BORDER_SMOOTH_ITERATIONS = 2;
+  var HEX_BORDER_AVERAGE_RADIUS = 1;
+  // Walk path: red line for the way the user has physically walked. Drawn on a
+  // white casing with rounded curves (Chaikin smoothing of the cell-centre chain).
+  var WALK_PATH_COLOR = '#e11d48';
+  var WALK_PATH_WIDTH = ['interpolate', ['linear'], ['zoom'], 10, 2, 14, 3, 17, 5];
+  var WALK_PATH_CASING_COLOR = '#ffffff';
+  var WALK_PATH_CASING_WIDTH = ['interpolate', ['linear'], ['zoom'], 10, 3.5, 14, 5.5, 17, 8.5];
+  var WALK_PATH_CASING_OPACITY = 0.85;
+  var WALK_PATH_SMOOTH_ITERATIONS = 3;
+  var WALK_PATH_AVERAGE_RADIUS = 2;
 
   // ── MapLibre source / layer IDs ───────────────────────────────────────────
   var HEX_TILE_SOURCE = 'hex-tile-source';
@@ -49,8 +63,10 @@ export const HEX_TILE_SCRIPT = `
   var HEX_TILE_STROKE_LAYER = 'hex-tile-stroke';
   var HEX_BORDER_SOURCE = 'hex-border-source';
   var HEX_BORDER_LAYER = 'hex-border-layer';
+  var HEX_BORDER_HALO_LAYER = 'hex-border-halo-layer';
   var HEX_WALK_PATH_SOURCE = 'hex-walk-path-source';
   var HEX_WALK_PATH_LAYER = 'hex-walk-path-layer';
+  var HEX_WALK_PATH_CASING_LAYER = 'hex-walk-path-casing-layer';
   var HEX_VERTICES_SOURCE = 'hex-vertices-source';
   var HEX_VERTICES_LAYER = 'hex-vertices-layer';
   var HEX_CENTERS_SOURCE = 'hex-centers-source';
@@ -166,6 +182,131 @@ export const HEX_TILE_SCRIPT = `
     }
 
     return { type: 'FeatureCollection', features: borderFeatures };
+  }
+
+  // ── Rounded line rendering ───────────────────────────────────────────────
+  // Border edges and walk-path edges arrive as many tiny two-point segments.
+  // chainLineSegments joins them into continuous polylines (stopping at
+  // junctions and dead ends, detecting closed rings), and chaikinSmooth rounds
+  // the corners so the map shows smooth curves instead of hard hex zig-zags.
+  function chainLineSegments(features) {
+    var PRECISION = 7;
+    function pointKey(pt) {
+      return pt[0].toFixed(PRECISION) + ',' + pt[1].toFixed(PRECISION);
+    }
+    var segments = [];
+    var adjacency = {};
+    var points = {};
+    for (var i = 0; i < features.length; i++) {
+      var coords = features[i] && features[i].geometry && features[i].geometry.coordinates;
+      if (!coords || coords.length < 2) continue;
+      for (var c = 0; c < coords.length - 1; c++) {
+        var ka = pointKey(coords[c]);
+        var kb = pointKey(coords[c + 1]);
+        if (ka === kb) continue;
+        points[ka] = coords[c];
+        points[kb] = coords[c + 1];
+        var idx = segments.length;
+        segments.push([ka, kb]);
+        (adjacency[ka] = adjacency[ka] || []).push(idx);
+        (adjacency[kb] = adjacency[kb] || []).push(idx);
+      }
+    }
+    var used = new Array(segments.length);
+    function walk(startKey, firstSeg) {
+      var line = [points[startKey]];
+      var current = startKey;
+      var seg = firstSeg;
+      while (seg !== -1) {
+        used[seg] = true;
+        var next = segments[seg][0] === current ? segments[seg][1] : segments[seg][0];
+        line.push(points[next]);
+        current = next;
+        seg = -1;
+        var nextEdges = adjacency[current];
+        if (current !== startKey && nextEdges.length === 2) {
+          for (var n = 0; n < 2; n++) {
+            if (!used[nextEdges[n]]) seg = nextEdges[n];
+          }
+        }
+      }
+      return { coords: line, closed: current === startKey && line.length > 3 };
+    }
+    var lines = [];
+    // Open chains: start at every dead end or junction
+    for (var key in adjacency) {
+      if (adjacency[key].length === 2) continue;
+      for (var e = 0; e < adjacency[key].length; e++) {
+        if (!used[adjacency[key][e]]) lines.push(walk(key, adjacency[key][e]));
+      }
+    }
+    // Remaining segments form closed rings
+    for (var s = 0; s < segments.length; s++) {
+      if (!used[s]) lines.push(walk(segments[s][0], s));
+    }
+    return lines;
+  }
+
+  // Moving average over the chain: removes the small stair steps of the
+  // cell-centre path before the corners get rounded. Open chains keep their
+  // end points so junctions still meet exactly.
+  function movingAverage(coords, closed, radius) {
+    if (radius <= 0 || coords.length < 3) return coords;
+    var ring = closed ? coords.slice(0, coords.length - 1) : coords;
+    var n = ring.length;
+    var out = [];
+    for (var i = 0; i < n; i++) {
+      if (!closed && (i === 0 || i === n - 1)) { out.push(ring[i]); continue; }
+      var sx = 0, sy = 0, count = 0;
+      for (var k = -radius; k <= radius; k++) {
+        var j = i + k;
+        if (closed) j = ((j % n) + n) % n;
+        else if (j < 0 || j >= n) continue;
+        sx += ring[j][0];
+        sy += ring[j][1];
+        count++;
+      }
+      out.push([sx / count, sy / count]);
+    }
+    if (closed) out.push(out[0]);
+    return out;
+  }
+
+  function chaikinSmooth(coords, closed, iterations) {
+    var result = coords;
+    for (var it = 0; it < iterations; it++) {
+      if (result.length < 3) return result;
+      var out = [];
+      var count = result.length - 1;
+      if (!closed) out.push(result[0]);
+      for (var i = 0; i < count; i++) {
+        var p = result[i];
+        var q = result[i + 1];
+        var isFirst = !closed && i === 0;
+        var isLast = !closed && i === count - 1;
+        if (!isFirst) out.push([0.75 * p[0] + 0.25 * q[0], 0.75 * p[1] + 0.25 * q[1]]);
+        if (!isLast) out.push([0.25 * p[0] + 0.75 * q[0], 0.25 * p[1] + 0.75 * q[1]]);
+      }
+      if (closed) out.push(out[0]);
+      else out.push(result[result.length - 1]);
+      result = out;
+    }
+    return result;
+  }
+
+  function smoothLineCollection(fc, iterations, averageRadius) {
+    var features = (fc && fc.features) || [];
+    if (features.length === 0 || iterations <= 0) return fc || EMPTY_FC;
+    var lines = chainLineSegments(features);
+    var smoothed = [];
+    for (var i = 0; i < lines.length; i++) {
+      smoothed.push({
+        type: 'Feature',
+        geometry: { type: 'LineString', coordinates: chaikinSmooth(movingAverage(lines[i].coords, lines[i].closed, averageRadius || 0), lines[i].closed, iterations) },
+        properties: {},
+      });
+    }
+    return { type: 'FeatureCollection', features: smoothed };
   }
 
   // ── Compute route-tile outer-boundary edges ───────────────────────────────
@@ -464,9 +605,22 @@ export const HEX_TILE_SCRIPT = `
     // Territory border: separate source/layer for thick dark boundary lines
     map.addSource(HEX_BORDER_SOURCE, { type: 'geojson', data: EMPTY_FC });
     map.addLayer({
+      id: HEX_BORDER_HALO_LAYER,
+      type: 'line',
+      source: HEX_BORDER_SOURCE,
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: {
+        'line-color': HEX_BORDER_HALO_COLOR,
+        'line-width': HEX_BORDER_HALO_WIDTH,
+        'line-opacity': HEX_BORDER_HALO_OPACITY,
+        'line-blur': 1.5,
+      },
+    });
+    map.addLayer({
       id: HEX_BORDER_LAYER,
       type: 'line',
       source: HEX_BORDER_SOURCE,
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: {
         'line-color': HEX_BORDER_COLOR,
         'line-width': HEX_BORDER_WIDTH,
@@ -475,6 +629,17 @@ export const HEX_TILE_SCRIPT = `
     });
     // Walk path: red lines connecting centres of adjacent visited tiles
     map.addSource(HEX_WALK_PATH_SOURCE, { type: 'geojson', data: EMPTY_FC });
+    map.addLayer({
+      id: HEX_WALK_PATH_CASING_LAYER,
+      type: 'line',
+      source: HEX_WALK_PATH_SOURCE,
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: {
+        'line-color': WALK_PATH_CASING_COLOR,
+        'line-width': WALK_PATH_CASING_WIDTH,
+        'line-opacity': WALK_PATH_CASING_OPACITY,
+      },
+    });
     map.addLayer({
       id: HEX_WALK_PATH_LAYER,
       type: 'line',
@@ -592,8 +757,10 @@ export const HEX_TILE_SCRIPT = `
     if (map.getLayer(HEX_VERTICES_LAYER)) map.removeLayer(HEX_VERTICES_LAYER);
     if (map.getSource(HEX_VERTICES_SOURCE)) map.removeSource(HEX_VERTICES_SOURCE);
     if (map.getLayer(HEX_WALK_PATH_LAYER)) map.removeLayer(HEX_WALK_PATH_LAYER);
+    if (map.getLayer(HEX_WALK_PATH_CASING_LAYER)) map.removeLayer(HEX_WALK_PATH_CASING_LAYER);
     if (map.getSource(HEX_WALK_PATH_SOURCE)) map.removeSource(HEX_WALK_PATH_SOURCE);
     if (map.getLayer(HEX_BORDER_LAYER)) map.removeLayer(HEX_BORDER_LAYER);
+    if (map.getLayer(HEX_BORDER_HALO_LAYER)) map.removeLayer(HEX_BORDER_HALO_LAYER);
     if (map.getSource(HEX_BORDER_SOURCE)) map.removeSource(HEX_BORDER_SOURCE);
     if (map.getLayer(HEX_TILE_STROKE_LAYER)) map.removeLayer(HEX_TILE_STROKE_LAYER);
     if (map.getLayer(HEX_TILE_FILL_LAYER)) map.removeLayer(HEX_TILE_FILL_LAYER);
@@ -819,7 +986,7 @@ export const HEX_TILE_SCRIPT = `
       if (src) src.setData(fc);
       // Recompute territory border edges whenever tile data changes
       var borderSrc = map && map.getSource(HEX_BORDER_SOURCE);
-      if (borderSrc) borderSrc.setData(routeOutlineMode ? buildRouteBorderEdges(fc.features || []) : buildBorderEdges(fc.features || []));
+      if (borderSrc) borderSrc.setData(smoothLineCollection(routeOutlineMode ? buildRouteBorderEdges(fc.features || []) : buildBorderEdges(fc.features || []), HEX_BORDER_SMOOTH_ITERATIONS, HEX_BORDER_AVERAGE_RADIUS));
       // Update green corner-vertex dots
       var verticesSrc = map && map.getSource(HEX_VERTICES_SOURCE);
       if (verticesSrc) verticesSrc.setData(buildVerticesGeoJson(fc.features || []));
@@ -833,7 +1000,7 @@ export const HEX_TILE_SCRIPT = `
     if (data.hexWalkPathGeoJson !== undefined) {
       if (!hexTileActive) return;
       var walkSrc = map && map.getSource(HEX_WALK_PATH_SOURCE);
-      if (walkSrc) walkSrc.setData(data.hexWalkPathGeoJson || EMPTY_FC);
+      if (walkSrc) walkSrc.setData(smoothLineCollection(data.hexWalkPathGeoJson || EMPTY_FC, WALK_PATH_SMOOTH_ITERATIONS, WALK_PATH_AVERAGE_RADIUS));
     }
     if (data.hexEnclosedGeoJson !== undefined) {
       if (!hexTileActive) return;
@@ -900,6 +1067,8 @@ export const HEX_TILE_SCRIPT = `
       hexOverlayLayersQuery[HEX_TILE_STROKE_LAYER] = true;
       hexOverlayLayersQuery[HEX_BORDER_LAYER] = true;
       hexOverlayLayersQuery[HEX_WALK_PATH_LAYER] = true;
+      hexOverlayLayersQuery[HEX_WALK_PATH_CASING_LAYER] = true;
+      hexOverlayLayersQuery[HEX_BORDER_HALO_LAYER] = true;
       hexOverlayLayersQuery[HEX_VERTICES_LAYER] = true;
       hexOverlayLayersQuery[HEX_CENTERS_LAYER] = true;
       hexOverlayLayersQuery[HEX_MIDPOINTS_LAYER] = true;
@@ -1118,6 +1287,8 @@ export const HEX_TILE_SCRIPT = `
       hexOverlayLayers[HEX_TILE_STROKE_LAYER] = true;
       hexOverlayLayers[HEX_BORDER_LAYER] = true;
       hexOverlayLayers[HEX_WALK_PATH_LAYER] = true;
+      hexOverlayLayers[HEX_WALK_PATH_CASING_LAYER] = true;
+      hexOverlayLayers[HEX_BORDER_HALO_LAYER] = true;
       hexOverlayLayers[HEX_VERTICES_LAYER] = true;
       hexOverlayLayers[HEX_CENTERS_LAYER] = true;
       hexOverlayLayers[HEX_MIDPOINTS_LAYER] = true;

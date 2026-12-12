@@ -46,6 +46,11 @@ export function translateText(key: GeonexiaTranslationKeys): string {
 	return translator(key);
 }
 
+/** The app language (resolved once from the device locale), for date and number formatting. */
+export function getAppLanguage(): TranslationLanguage {
+	return language;
+}
+
 export function useTranslation() {
 	const translate = useMemo(() => translator, []);
 	return { translate, language };
