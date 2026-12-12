@@ -1,12 +1,12 @@
 import React, { useCallback } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import {
 	MaterialIcons,
 	MaterialCommunityIcons,
 	Ionicons,
 	FontAwesome5,
 } from '@expo/vector-icons';
-import { SettingsList, SettingsListGroupTitle, useMyScrollViewModal, useTheme } from 'repo-depkit-common-ui';
+import { SettingsList, SettingsListGroupTitle, useMyScrollViewModal } from 'repo-depkit-common-ui';
 
 import { SavedActivity } from '../../helpers/ActivityStorage';
 import {
@@ -17,6 +17,9 @@ import {
 	formatPace,
 } from '../../helpers/ActivityStatsHelper';
 import MetricHistoryBarChart, { MetricHistoryEntry } from './MetricHistoryBarChart';
+import EmptyState from '../EmptyState';
+import { useTranslation } from '../../hooks/useTranslation';
+import { GeonexiaTranslationKeys } from '../../locales/keys';
 
 const PRIMARY_COLOR = '#2563eb';
 
@@ -61,7 +64,7 @@ function buildMetricHistory(
  * activity over time (x-axis: activity date).
  */
 const ActivityAggregateStatsSection: React.FC<Props> = ({ activities, emptyLabel }) => {
-	const { theme } = useTheme();
+	const { translate } = useTranslation();
 	const { show: showHistoryModal } = useMyScrollViewModal();
 
 	const openHistoryModal = useCallback(
@@ -122,12 +125,11 @@ const ActivityAggregateStatsSection: React.FC<Props> = ({ activities, emptyLabel
 
 	if (activities.length === 0) {
 		return (
-			<View style={{ alignItems: 'center', marginTop: 24, gap: 10 }}>
-				<Ionicons name="bar-chart-outline" size={40} color={theme.screen.icon} />
-				<Text style={{ fontSize: 15, textAlign: 'center', color: theme.screen.icon }}>
-					{emptyLabel ?? 'Keine Aktivitäten vorhanden'}
-				</Text>
-			</View>
+			<EmptyState
+				renderIcon={(color) => <Ionicons name="bar-chart-outline" size={36} color={color} />}
+				title={translate(GeonexiaTranslationKeys.empty_statistics_title)}
+				description={emptyLabel ?? translate(GeonexiaTranslationKeys.empty_activities_description)}
+			/>
 		);
 	}
 

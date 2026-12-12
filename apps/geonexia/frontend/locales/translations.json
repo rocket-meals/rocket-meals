@@ -562,5 +562,113 @@
   "distance": {
     "de": "Streckenlänge",
     "en": "Distance"
+  },
+  "app_tagline": {
+    "de": "Erkunde deine Welt, Feld für Feld",
+    "en": "Explore your world, one tile at a time"
+  },
+  "update_checking": {
+    "de": "Suche nach Updates",
+    "en": "Checking for updates"
+  },
+  "update_downloading": {
+    "de": "Update wird geladen",
+    "en": "Downloading update"
+  },
+  "update_skip": {
+    "de": "Überspringen",
+    "en": "Skip"
+  },
+  "map_preparing": {
+    "de": "Karte wird vorbereitet",
+    "en": "Preparing map"
+  },
+  "error_title": {
+    "de": "Da ist etwas schiefgelaufen",
+    "en": "Something went wrong"
+  },
+  "error_description": {
+    "de": "Die App ist auf einen unerwarteten Fehler gestoßen. Versuche es erneut oder kopiere das Problem und schick es uns.",
+    "en": "The app ran into an unexpected error. Try again or copy the problem and send it to us."
+  },
+  "error_details": {
+    "de": "Technische Details",
+    "en": "Technical details"
+  },
+  "error_copy": {
+    "de": "Problem kopieren",
+    "en": "Copy problem"
+  },
+  "error_copied": {
+    "de": "Kopiert",
+    "en": "Copied"
+  },
+  "error_retry": {
+    "de": "Erneut versuchen",
+    "en": "Try again"
+  },
+  "empty_activities_title": {
+    "de": "Noch keine Aktivitäten",
+    "en": "No activities yet"
+  },
+  "empty_activities_description": {
+    "de": "Starte eine Aufnahme und deine Läufe und Fahrten erscheinen hier.",
+    "en": "Start a recording and your runs and rides will show up here."
+  },
+  "empty_routes_title": {
+    "de": "Noch keine Routen",
+    "en": "No routes yet"
+  },
+  "empty_routes_description": {
+    "de": "Schließe eine Aktivität ab und speichere sie als Route, um sie immer wieder zu laufen.",
+    "en": "Finish an activity and save it as a route to run it again and again."
+  },
+  "empty_statistics_title": {
+    "de": "Noch keine Statistiken",
+    "en": "No statistics yet"
+  },
+  "nav_record": {
+    "de": "Aufnahme",
+    "en": "Record"
+  },
+  "nav_activity": {
+    "de": "Aktivität",
+    "en": "Activity"
+  },
+  "nav_routes": {
+    "de": "Routen",
+    "en": "Routes"
+  },
+  "nav_route": {
+    "de": "Route",
+    "en": "Route"
+  },
+  "nav_statistics": {
+    "de": "Statistiken",
+    "en": "Statistics"
+  },
+  "nav_achievements": {
+    "de": "Erfolge",
+    "en": "Achievements"
+  },
+  "nav_challenges": {
+    "de": "Challenges",
+    "en": "Challenges"
+  },
+  "nav_feature_wishes": {
+    "de": "Funktionswünsche",
+    "en": "Feature wishes"
+  },
+  "nav_imprint": {
+    "de": "Impressum",
+    "en": "Imprint"
+  },
+  "nav_loading_screens": {
+    "de": "Ladebildschirme",
+    "en": "Loading screens"
+  },
+  "nav_privacy_policy": {
+    "de": "Datenschutzerklärung",
+    "en": "Privacy policy"
   }
 }

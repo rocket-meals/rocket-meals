@@ -244,6 +244,7 @@ interface WeekRowProps {
 }
 
 function WeekRow({ weekNum, challenge, groupPosition, showSeparator, isDebug, isPast }: Readonly<WeekRowProps>) {
+  const { theme } = useTheme();
   const { label, iconName, color } = challengeConfig(challenge.type);
   const iconColor = isPast ? COLOR_PAST : color;
   const titleText = isDebug
@@ -252,7 +253,9 @@ function WeekRow({ weekNum, challenge, groupPosition, showSeparator, isDebug, is
   return (
     <SettingsList
       title={titleText}
-      value={`Gesamtstrecke ${challenge.totalKm} km | Langer Lauf: ${challenge.longestKm} km`}
+      value={`Gesamtstrecke ${challenge.totalKm} km · Langer Lauf ${challenge.longestKm} km`}
+      stackedValue
+      valueColor={theme.screen.placeholder}
       iconBgColor={iconColor}
       leftIcon={<Ionicons name={iconName} size={20} color="#ffffff" />}
       groupPosition={groupPosition}
@@ -376,7 +379,9 @@ export default function ChallengesScreen() {
               ? `KW ${currentWeek} · ${currentConfig.label}\n${currentChallenge.debugInfo}`
               : `KW ${currentWeek} · ${currentConfig.label}`
           }
-          value={`Gesamtstrecke ${currentChallenge.totalKm} km | Langer Lauf: ${currentChallenge.longestKm} km`}
+          value={`Gesamtstrecke ${currentChallenge.totalKm} km · Langer Lauf ${currentChallenge.longestKm} km`}
+          stackedValue
+          valueColor={theme.screen.placeholder}
           iconBgColor={currentConfig.color}
           leftIcon={<Ionicons name={currentConfig.iconName} size={20} color="#ffffff" />}
           groupPosition="single"

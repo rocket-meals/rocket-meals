@@ -107,7 +107,7 @@ export default function StatisticsScreen() {
 	}, [showFilterModal, closeFilterModal, selectedFilter]);
 
 	const emptyLabel = selectedFilter === 'all'
-		? 'Keine Aktivitäten vorhanden'
+		? undefined
 		: `Keine ${filterLabel}-Aktivitäten vorhanden`;
 
 	return (
