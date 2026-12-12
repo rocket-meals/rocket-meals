@@ -39,7 +39,7 @@ import type { AppDispatch, RootState } from '../../store/store';
 import { startRun, markVisited, markEnclosed, addWalkedEdges } from '../../store/hexTileSlice';
 import { useDebugMode } from '../../hooks/useDebugMode';
 import useGeonexiaAlert from '../../hooks/useGeonexiaAlert';
-import { useTranslation } from '../../hooks/useTranslation';
+import { getAppLanguage, useTranslation } from '../../hooks/useTranslation';
 import { GeonexiaTranslationKeys } from '../../locales/keys';
 import DetailHeroCard, { DetailHeroAction, DetailHeroActionRow, formatHeroDate, getSportHeroIcon, splitDistance, splitDuration, type DetailHeroStat } from '../../components/DetailHeroCard';
 import EmptyState from '../../components/EmptyState';
@@ -158,7 +158,7 @@ function computeEnclosedTilesForRoute(route: SavedRoute): string[] {
 }
 
 function formatDate(timestamp: number): string {
-	return new Date(timestamp).toLocaleDateString(undefined, {
+	return new Date(timestamp).toLocaleDateString(getAppLanguage(), {
 		weekday: 'long',
 		day: '2-digit',
 		month: 'long',
@@ -1319,9 +1319,8 @@ export default function RouteDetailScreen() {
 				)}
 			</View>
 
-			{/* Hero card, softly overlapping the map (not while editing, so the map controls stay free) */}
+			{/* Hero card below the map, never covering the map attribution */}
 			<DetailHeroCard
-				overlap={!isEditing}
 				icon={getSportHeroIcon(route.sportType)}
 				eyebrow={sportLabel ? `${translate(GeonexiaTranslationKeys.detail_route)} · ${sportLabel}` : translate(GeonexiaTranslationKeys.detail_route)}
 				title={route.name}

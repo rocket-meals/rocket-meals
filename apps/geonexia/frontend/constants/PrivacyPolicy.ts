@@ -17,13 +17,17 @@ Geonexia funktioniert aktuell **ohne Konto und ohne eigenen Server**. Alle Aktiv
 
 ## GPS- und Aktivitätsdaten
 
-Wenn du eine Aktivität (z. B. einen Lauf) aufzeichnest, erfasst die App deine GPS-Position, Höhe, Geschwindigkeit und Zeitstempel in kurzen Intervallen sowie daraus abgeleitete Werte (Strecke, Tempo, Kalorien, Schritte, Höhenmeter) und den Akkustand deines Geräts. GPS-Daten können Rückschlüsse auf Wohnort, Arbeitsplatz und Bewegungsgewohnheiten zulassen – deshalb werden sie besonders sorgfältig behandelt: Diese Daten verbleiben **ausschließlich lokal auf deinem Gerät** und werden nicht an uns oder Dritte übertragen. Du kannst einzelne Aktivitäten selbst als Datei exportieren, um sie z. B. mit anderen Apps oder Geräten zu teilen – das geschieht nur, wenn du es aktiv auslöst.
+Wenn du eine Aktivität (z. B. einen Lauf) aufzeichnest, erfasst die App deine GPS-Position, Höhe, Geschwindigkeit und Zeitstempel in kurzen Intervallen sowie daraus abgeleitete Werte (Strecke, Tempo, Kalorien, Schritte, Höhenmeter) und den Akkustand deines Geräts. GPS-Daten können Rückschlüsse auf Wohnort, Arbeitsplatz und Bewegungsgewohnheiten zulassen – deshalb werden sie besonders sorgfältig behandelt: Diese Daten verbleiben **ausschließlich lokal auf deinem Gerät** und werden nicht an uns oder Dritte übertragen. Einzige Ausnahme ist der gerundete Mittelpunkt einer Route für die Bilder in Aktivitäten und Routen (siehe unten), den du in den Einstellungen abschalten kannst. Du kannst einzelne Aktivitäten selbst als Datei exportieren, um sie z. B. mit anderen Apps oder Geräten zu teilen – das geschieht nur, wenn du es aktiv auslöst.
 
 Du kannst alle Aktivitäten, Routen und deinen Kartenfortschritt jederzeit vollständig löschen, z. B. über **Einstellungen → Daten Verwaltung → „Alle Daten zurücksetzen"**, oder durch Deinstallation der App.
 
 ## Kartendarstellung
 
 Zur Anzeige der Karte lädt die App Kartenkacheln vom Open-Source-Dienst **OpenFreeMap** (basierend auf Daten von OpenStreetMap). Dabei wird – wie bei jedem Internet-Abruf – deine IP-Adresse technisch bedingt an den Kartendienst übermittelt. Wir erhalten dabei keine personenbezogenen Daten von OpenFreeMap und nutzen die Kartenfunktion nicht zu Analyse- oder Trackingzwecken.
+
+## Bilder in Aktivitäten und Routen
+
+Als Hintergrund der Aktivitäts- und Routenkarten zeigt die App ein freies Foto des Ortes oder ein Satellitenbild. Dafür wird der ungefähre Mittelpunkt der Route (auf etwa 100 Meter gerundet) und gegebenenfalls der Routenname an **Wikipedia** (Wikimedia Foundation, https://wikimediafoundation.org) geschickt, um einen Artikel mit Foto in der Nähe zu finden. Das Foto selbst und die Satellitenbilder (**Sentinel-2 cloudless** von EOX IT Services GmbH, https://eox.at) werden als Bildkacheln für diesen Bereich geladen. Dabei wird deine IP-Adresse technisch bedingt an diese Dienste übermittelt. Die eigentlichen GPS-Aufzeichnungen verlassen dein Gerät dabei nicht. Unter **Einstellungen → Karte → „Bild in Aktivitäten und Routen“** kannst du „Gezeichnete Karte“ wählen, dann werden keine Bilder geladen.
 
 ## App-Updates
 

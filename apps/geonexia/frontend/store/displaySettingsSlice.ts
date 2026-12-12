@@ -2,6 +2,7 @@ import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { MapStyleKey } from 'repo-depkit-common-ui';
 import type { RouteSmoothingLevel } from '../helpers/RouteSmootherHelper';
 import type { RoadMatchJunctionMode } from '../helpers/RoadMatchHelper';
+import type { CardBackdropMode } from '../helpers/PlaceImageHelper';
 
 // ─── State type ───────────────────────────────────────────────────────────────
 
@@ -28,6 +29,8 @@ export type DisplaySettingsState = {
 	showRoadMatch: boolean;
 	/** How road-matching connects a transition between two different matched ways (junctions). */
 	roadMatchJunctionMode: RoadMatchJunctionMode;
+	/** Background of the activity and route cards: place photo (falls back to satellite), satellite image or drawn map. */
+	cardBackdropMode: CardBackdropMode;
 };
 
 export const DISPLAY_SETTINGS_DEFAULTS: DisplaySettingsState = {
@@ -37,11 +40,12 @@ export const DISPLAY_SETTINGS_DEFAULTS: DisplaySettingsState = {
 	hexTextureOpacity: 0.9,
 	hexTextureAdaptionOpacity: 0.9,
 	hexObjectOpacity: 0.9,
-	routeSmoothingLevel: 'off',
+	routeSmoothingLevel: 'light',
 	showGpsPoints: false,
 	showRawGpsRoute: false,
 	showRoadMatch: false,
 	roadMatchJunctionMode: 'network',
+	cardBackdropMode: 'photo',
 };
 
 const initialState: DisplaySettingsState = { ...DISPLAY_SETTINGS_DEFAULTS };
