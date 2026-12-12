@@ -420,8 +420,8 @@ export function getVersionPatch() {
         // 269: common: cloud_backup texts, common-ui: automatic iCloud backup (CloudKvAutoBackup)
         // 270: AI connect: "MCP anbinden" opens the backend MCP page signed in via a one-time code (app-handoff)
         // 271: AI connect: one MCP screen (account or public, address and one time code to copy, guide folded away), code pasted on the sign in page
-        // 273: campus map shows a picture of the last map while loading
-        // 274: map last view slimmer, picture only when the map stands still
+        // 273: common-ui: MyMap can remember its last view
+        // 274: common-ui: MyMap can remember its last camera
         return 274;
 }
 

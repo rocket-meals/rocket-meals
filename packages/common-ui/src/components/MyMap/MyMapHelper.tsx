@@ -96,11 +96,11 @@ export interface MyMapCoreProps {
 	initialCenter?: { lat: number; lng: number };
 	initialPitch?: number;
 	loadingText?: string;
-	/** Remember camera + a small picture under this key. Next start: open there and show the picture while loading. */
-	persistLastViewKey?: string;
 }
 
 export interface MyMapProps extends MyMapCoreProps {
+	/** Remember the camera under this key. Without initialCenter the next start opens exactly there. */
+	persistLastViewKey?: string;
 	initialZoom?: number;
 	/**
 	 * Optional React node rendered as an overlay on top of the map while it is loading.

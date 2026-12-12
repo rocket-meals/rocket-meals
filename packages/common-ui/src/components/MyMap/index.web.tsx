@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import * as Location from 'expo-location';
 import { LIBERTY_STYLE_URL, MAP_STYLE_DEFINITIONS } from './MyMapHelper';
 import type { MyMapHandle, MyMapProps } from './MyMapHelper';
-import { MyMapLastViewPlaceholder, useMyMapLastView } from './MyMapLastView';
+import { useMyMapLastView } from './MyMapLastView';
 
 const DEFAULT_ZOOM = 16;
 
@@ -22,39 +22,26 @@ const MyMap = forwardRef<MyMapHandle, MyMapProps>(
 
 		// Overlay state: visible until MapComponentMounted fires.
 		const [overlayVisible, setOverlayVisible] = useState(true);
-
-		const sendToMap = useCallback((data: object) => {
-			if (iframeRef.current?.contentWindow) {
-				iframeRef.current.contentWindow.postMessage(data, window.location.origin);
-			}
-		}, []);
-
-		// Last camera + picture from the previous start (only with persistLastViewKey).
-		const { ready: lastViewReady, initialView, placeholder, handleMapMessage: handleLastViewMessage } = useMyMapLastView(
-			persistLastViewKey,
-			{ center: initialCenter, zoom: initialZoom, pitch: initialPitch },
-			sendToMap,
-		);
-		const [mapMounted, setMapMounted] = useState(false);
+		// Without initialCenter the map opens where it was left last time (only with persistLastViewKey).
+		const lastView = useMyMapLastView(persistLastViewKey, { center: initialCenter, zoom: initialZoom, pitch: initialPitch });
+		const startView = lastView.initialView;
 
 		const iframeSrc = useMemo(
-			// Computed only once (when the stored last view was read): the iframe src is set with the
-			// initial map position. Subsequent position/marker updates are sent via sendToMap()
-			// messages so the iframe doesn't reload.
+			// Computed only once: the iframe src is set on mount with the initial map position.
+			// Subsequent position/marker updates are sent via sendToMap() messages so the iframe
+			// doesn't reload.
 			() => {
-				if (!lastViewReady) return null;
+				if (!lastView.ready) return null;
 				const initialStyleKey = mapStyleKeyRef.current;
 				const initialStyleUrl = initialStyleKey ? MAP_STYLE_DEFINITIONS[initialStyleKey]?.styleUrl : undefined;
 
 				// Build query params systematically to avoid fragile string concatenation.
 				const queryParts: string[] = [];
-				if (initialView.center) {
-					// Without a stored view the zoom stays at DEFAULT_ZOOM like before.
-					const zoom = persistLastViewKey ? (initialView.zoom ?? DEFAULT_ZOOM) : DEFAULT_ZOOM;
-					queryParts.push(`lat=${initialView.center.lat}`, `lng=${initialView.center.lng}`, `zoom=${zoom}`);
-					if (persistLastViewKey && initialView.pitch !== undefined) {
-						queryParts.push(`pitch=${initialView.pitch}`);
-					}
+				if (startView.center) {
+					// A stored view brings its own zoom and pitch. Otherwise the zoom stays at DEFAULT_ZOOM like before.
+					const stored = !initialCenter;
+					queryParts.push(`lat=${startView.center.lat}`, `lng=${startView.center.lng}`, `zoom=${stored ? startView.zoom : DEFAULT_ZOOM}`);
+					if (stored) queryParts.push(`pitch=${startView.pitch}`);
 				}
 				if (initialStyleUrl && initialStyleUrl !== LIBERTY_STYLE_URL) {
 					queryParts.push(`style=${encodeURIComponent(initialStyleUrl)}`);
@@ -69,8 +56,14 @@ const MyMap = forwardRef<MyMapHandle, MyMapProps>(
 				return `${htmlBase}${query}`;
 			},
 			// eslint-disable-next-line react-hooks/exhaustive-deps
-			[lastViewReady],
+			[lastView.ready],
 		);
+
+		const sendToMap = useCallback((data: object) => {
+			if (iframeRef.current?.contentWindow) {
+				iframeRef.current.contentWindow.postMessage(data, window.location.origin);
+			}
+		}, []);
 
 		useImperativeHandle(ref, () => ({ sendToMap }), [sendToMap]);
 
@@ -148,7 +141,6 @@ const MyMap = forwardRef<MyMapHandle, MyMapProps>(
 				sendToMap({ mapCenterPosition: locationForInitRef.current, animate: false });
 			}
 			setOverlayVisible(false);
-			setMapMounted(true);
 			applyInitialColorMap();
 		}, [applyInitialColorMap, sendToMap, initialCenter, centerAtUserLocationIfNoInitialPosition]);
 
@@ -164,7 +156,7 @@ const MyMap = forwardRef<MyMapHandle, MyMapProps>(
 				if (!isMessageFromMapIframe(event)) return;
 				try {
 					const data = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
-					handleLastViewMessage(data);
+					lastView.handleMapMessage(data);
 					if (data.tag === 'MapComponentMounted') {
 						handleMapMounted();
 					}
@@ -175,7 +167,7 @@ const MyMap = forwardRef<MyMapHandle, MyMapProps>(
 			};
 			window.addEventListener('message', handler);
 			return () => window.removeEventListener('message', handler);
-		}, [onMessage, handleMapMounted, isMessageFromMapIframe, handleLastViewMessage]);
+		}, [onMessage, handleMapMounted, isMessageFromMapIframe, lastView.handleMapMessage]);
 
 		const handleIframeLoad = useCallback(() => {
 			if (!injectScript) return;
@@ -202,12 +194,11 @@ const MyMap = forwardRef<MyMapHandle, MyMapProps>(
 						onLoad={handleIframeLoad}
 					/>
 				)}
-				{loadingOverlay && overlayVisible && !placeholder && (
+				{loadingOverlay && overlayVisible && (
 					<View style={StyleSheet.absoluteFill} pointerEvents="box-none">
 						{loadingOverlay}
 					</View>
 				)}
-				{placeholder && <MyMapLastViewPlaceholder snapshot={placeholder} hidden={mapMounted} />}
 			</View>
 		);
 	},

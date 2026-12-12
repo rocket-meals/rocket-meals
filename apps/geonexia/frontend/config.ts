@@ -157,7 +157,7 @@ export function getVersionPatch() {
 	//      achievements and challenges heroes, settings hero and translated labels, feature wishes,
 	//      activity and route detail hero cards, demo data in Experimental
 	// 133: map opens at the last view and shows a picture of it while loading (record screen)
-	// 134: map last view slimmer, picture only when the map stands still
+	// 134: map last view: only the camera is stored, no picture
 	return 134;
 }
 

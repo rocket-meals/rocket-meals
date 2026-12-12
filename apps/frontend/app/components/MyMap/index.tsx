@@ -7,7 +7,6 @@ import * as FileSystem from 'expo-file-system/legacy';
 import { CommonSystemActionHelper } from '@/helper/SystemActionHelper';
 import type { MyMapHandle, MyMapProps } from './MyMapHelper';
 import { StringHelper } from 'repo-depkit-common';
-import { MyMapLastViewPlaceholder, useMyMapLastView } from 'repo-depkit-common-ui';
 
 function escapeHtml(text: string): string {
 	let result = StringHelper.replaceAllLiteralWithOptions({ str: text, find: '&', replace: '&amp;' });
@@ -18,26 +17,11 @@ function escapeHtml(text: string): string {
 	return result;
 }
 
-const MyMap = forwardRef<MyMapHandle, MyMapProps>(({ initialCenter, initialPitch, loadingText, onMessage, persistLastViewKey }, ref) => {
+const MyMap = forwardRef<MyMapHandle, MyMapProps>(({ initialCenter, initialPitch, loadingText, onMessage }, ref) => {
 	const webViewRef = useRef<WebView<{}>>(null);
 	const [html, setHtml] = useState<string | null>(null);
-	// True once the live map is there (hides the stored picture of the last start).
-	const [mapMounted, setMapMounted] = useState(false);
-
-	const sendToMap = useCallback((data: object) => {
-		const json = JSON.stringify(data);
-		webViewRef.current?.injectJavaScript(
-			`window.dispatchEvent(new MessageEvent('message',{data:${json}}));true;`,
-		);
-	}, []);
-
-	useImperativeHandle(ref, () => ({ sendToMap }), [sendToMap]);
-
-	// Picture of the map from the last start, shown until the live map is there (only with persistLastViewKey).
-	const { ready: lastViewReady, placeholder, handleMapMessage: handleLastViewMessage } = useMyMapLastView(persistLastViewKey, { center: initialCenter }, sendToMap);
 
 	useEffect(() => {
-		if (!lastViewReady) return;
 		let isMounted = true;
 		const loadHtml = async () => {
 			const htmlAsset = Asset.fromModule(require('@/assets/maplibre/index.html'));
@@ -67,23 +51,28 @@ const MyMap = forwardRef<MyMapHandle, MyMapProps>(({ initialCenter, initialPitch
 			isMounted = false;
 		};
 		// initialCenter and initialPitch are intentionally excluded: the HTML is loaded only
-		// once (when the stored last view was read). Subsequent position/style updates are sent via sendToMap() messages.
-	}, [lastViewReady]); // eslint-disable-line react-hooks/exhaustive-deps
+		// once on mount. Subsequent position/style updates are sent via sendToMap() messages.
+	}, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+	const sendToMap = useCallback((data: object) => {
+		const json = JSON.stringify(data);
+		webViewRef.current?.injectJavaScript(
+			`window.dispatchEvent(new MessageEvent('message',{data:${json}}));true;`,
+		);
+	}, []);
+
+	useImperativeHandle(ref, () => ({ sendToMap }), [sendToMap]);
 
 	const handleMessage = useCallback(
 		(event: WebViewMessageEvent) => {
 			try {
 				const data = JSON.parse(event.nativeEvent.data);
-				handleLastViewMessage(data);
-				if (data.tag === 'MapComponentMounted') {
-					setMapMounted(true);
-				}
 				onMessage(data);
 			} catch {
 				// ignore malformed messages
 			}
 		},
-		[onMessage, handleLastViewMessage],
+		[onMessage],
 	);
 
 	const handleShouldStartLoadWithRequest = useCallback((request: ShouldStartLoadRequest): boolean => {
@@ -95,10 +84,8 @@ const MyMap = forwardRef<MyMapHandle, MyMapProps>(({ initialCenter, initialPitch
 		return false;
 	}, []);
 
-	const placeholderElement = placeholder ? <MyMapLastViewPlaceholder snapshot={placeholder} hidden={mapMounted} /> : null;
-
 	if (!html) {
-		return <View style={styles.container}>{placeholderElement}</View>;
+		return <View style={styles.container} />;
 	}
 
 	return (
@@ -113,7 +100,6 @@ const MyMap = forwardRef<MyMapHandle, MyMapProps>(({ initialCenter, initialPitch
 				onMessage={handleMessage}
 				onShouldStartLoadWithRequest={handleShouldStartLoadWithRequest}
 			/>
-			{placeholderElement}
 		</View>
 	);
 });

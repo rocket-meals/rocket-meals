@@ -8,7 +8,7 @@ import * as Location from 'expo-location';
 import { StringHelper } from 'repo-depkit-common';
 import { LIBERTY_STYLE_URL, MAP_STYLE_DEFINITIONS } from './MyMapHelper';
 import type { MyMapHandle, MyMapProps } from './MyMapHelper';
-import { MyMapLastViewPlaceholder, useMyMapLastView } from './MyMapLastView';
+import { useMyMapLastView } from './MyMapLastView';
 
 function escapeHtml(text: string): string {
 	let result = StringHelper.replaceAllLiteralWithOptions({ str: text, find: '&', replace: '&amp;' });
@@ -116,8 +116,6 @@ const MyMap = forwardRef<MyMapHandle, MyMapProps>(
 		// Overlay state: visible until MapComponentMounted fires, then fades out.
 		const [overlayVisible, setOverlayVisible] = useState(true);
 		const overlayOpacity = useRef(new Animated.Value(1)).current;
-		// True once the live map is there (hides the stored picture of the last start).
-		const [mapMounted, setMapMounted] = useState(false);
 
 		// Refs used to coordinate auto-centering on user location (only when no initialCenter is given).
 		const locationForInitRef = useRef<{ lat: number; lng: number } | null>(null);
@@ -126,31 +124,17 @@ const MyMap = forwardRef<MyMapHandle, MyMapProps>(
 		// Keep the latest colorMap and mapStyleKey values accessible inside callbacks.
 		const colorMapRef = useRef(colorMap);
 		const mapStyleKeyRef = useRef(mapStyleKey);
-
-		const sendToMap = useCallback((data: object) => {
-			const json = JSON.stringify(data);
-			webViewRef.current?.injectJavaScript(
-				`window.dispatchEvent(new MessageEvent('message',{data:${json}}));true;`,
-			);
-		}, []);
-
-		useImperativeHandle(ref, () => ({ sendToMap }), [sendToMap]);
-
-		// Last camera + picture from the previous start (only with persistLastViewKey).
-		const { ready: lastViewReady, initialView, placeholder, handleMapMessage: handleLastViewMessage } = useMyMapLastView(
-			persistLastViewKey,
-			{ center: initialCenter, zoom: initialZoom, pitch: initialPitch },
-			sendToMap,
-		);
+		// Without initialCenter the map opens where it was left last time (only with persistLastViewKey).
+		const lastView = useMyMapLastView(persistLastViewKey, { center: initialCenter, zoom: initialZoom, pitch: initialPitch });
 
 		useEffect(() => {
-			if (!lastViewReady) return;
+			if (!lastView.ready) return;
 			let isMounted = true;
 			const loadHtml = async () => {
 				const htmlAsset = Asset.fromModule(require('../../../assets/maplibre/index.html'));
 				await htmlAsset.downloadAsync();
 				let htmlContent = await FileSystem.readAsStringAsync(htmlAsset.localUri!);
-				htmlContent = applyInitialPositionPatch(htmlContent, initialView.center, initialView.zoom, initialView.pitch);
+				htmlContent = applyInitialPositionPatch(htmlContent, lastView.initialView.center, lastView.initialView.zoom, lastView.initialView.pitch);
 				htmlContent = applyInitialStylePatch(htmlContent, mapStyleKeyRef.current);
 				htmlContent = applyLoadingTextPatch(htmlContent, loadingText);
 				htmlContent = applyInjectScriptPatch(htmlContent, injectScript);
@@ -172,10 +156,17 @@ const MyMap = forwardRef<MyMapHandle, MyMapProps>(
 				isMounted = false;
 			};
 			// initialCenter, initialPitch, centerAtUserLocationIfNoInitialPosition, and mapStyleKey are
-			// intentionally excluded: the HTML is loaded only once (when the stored last view was read).
-			// Subsequent updates go via sendToMap().
-		}, [lastViewReady]); // eslint-disable-line react-hooks/exhaustive-deps
+			// intentionally excluded: the HTML is loaded only once on mount. Subsequent updates go via sendToMap().
+		}, [lastView.ready]); // eslint-disable-line react-hooks/exhaustive-deps
 
+		const sendToMap = useCallback((data: object) => {
+			const json = JSON.stringify(data);
+			webViewRef.current?.injectJavaScript(
+				`window.dispatchEvent(new MessageEvent('message',{data:${json}}));true;`,
+			);
+		}, []);
+
+		useImperativeHandle(ref, () => ({ sendToMap }), [sendToMap]);
 
 		// When the colorMap prop changes, keep the ref up to date and apply the new colors
 		// to the live map (if the map is already ready).
@@ -226,7 +217,7 @@ const MyMap = forwardRef<MyMapHandle, MyMapProps>(
 			(event: WebViewMessageEvent) => {
 				try {
 					const data = JSON.parse(event.nativeEvent.data);
-					handleLastViewMessage(data);
+					lastView.handleMapMessage(data);
 					// When the map signals it is ready and we need to auto-center, send the queued location.
 					if (
 						data.tag === 'MapComponentMounted' &&
@@ -242,7 +233,6 @@ const MyMap = forwardRef<MyMapHandle, MyMapProps>(
 					// Fade out and remove the loading overlay when the map is ready.
 					if (data.tag === 'MapComponentMounted') {
 						mapReadyRef.current = true;
-						setMapMounted(true);
 						Animated.timing(overlayOpacity, {
 							toValue: 0,
 							duration: 600,
@@ -265,7 +255,7 @@ const MyMap = forwardRef<MyMapHandle, MyMapProps>(
 					// ignore malformed messages
 				}
 			},
-			[onMessage, sendToMap, initialCenter, centerAtUserLocationIfNoInitialPosition, handleLastViewMessage],
+			[onMessage, sendToMap, initialCenter, centerAtUserLocationIfNoInitialPosition, lastView.handleMapMessage],
 		);
 
 		const handleShouldStartLoadWithRequest = useCallback((request: ShouldStartLoadRequest): boolean => {
@@ -278,11 +268,8 @@ const MyMap = forwardRef<MyMapHandle, MyMapProps>(
 			return false;
 		}, []);
 
-		// The stored picture of the last start replaces the loading overlay: it already shows the map.
-		const placeholderElement = placeholder ? <MyMapLastViewPlaceholder snapshot={placeholder} hidden={mapMounted} /> : null;
-
 		if (!htmlUri) {
-			return <View style={styles.container}>{placeholderElement}</View>;
+			return <View style={styles.container} />;
 		}
 
 		return (
@@ -300,12 +287,11 @@ const MyMap = forwardRef<MyMapHandle, MyMapProps>(
 					onMessage={handleMessage}
 					onShouldStartLoadWithRequest={handleShouldStartLoadWithRequest}
 				/>
-				{loadingOverlay && overlayVisible && !placeholder && (
+				{loadingOverlay && overlayVisible && (
 					<Animated.View style={[StyleSheet.absoluteFill, { opacity: overlayOpacity }]} pointerEvents="box-none">
 						{loadingOverlay}
 					</Animated.View>
 				)}
-				{placeholderElement}
 			</View>
 		);
 	},

@@ -142,7 +142,7 @@ export function getVersionPatch() {
 	// 118: common: AiConnectHelper app handoff paths and texts
 	// 119: common: AiConnectHelper one time code paths and texts
 	// 121: common-ui: MyMap can remember its last view
-	// 122: common-ui: MyMap last view slimmer
+	// 122: common-ui: MyMap last view stores only the camera
 	return 122;
 }
 

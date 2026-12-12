@@ -1650,7 +1650,6 @@ const OsmVectorMapScreen: React.FC = () => {
 							ref={myMapRef}
 							initialCenter={centerPosition}
 							initialPitch={initialMapPitch}
-							persistLastViewKey="campus-map"
 							loadingText={translate(TranslationKeys.loading_vector_map)}
 							onMessage={handleMessage}
 						/>
