@@ -5576,6 +5576,12 @@
       }
       // ───────────────────────────────────────────────────────────────────────────
 
+      // Reports the camera so MyMap (persistLastViewKey) can open at the same place next start.
+      function sendCameraChanged() {
+        var c = map.getCenter();
+        sendToRN({ tag: 'MapCameraChanged', center: { lat: c.lat, lng: c.lng }, zoom: map.getZoom(), pitch: map.getPitch() });
+      }
+
       function applyMessage(data) {
         if (!map) return;
 
@@ -5962,7 +5968,10 @@
             window._mapExtensions.onMapReady(map);
           }
           sendToRN({ tag: 'MapComponentMounted', version: '1.0' });
+          sendCameraChanged();
         });
+
+        map.on('moveend', sendCameraChanged);
 
         map.on('error', function (e) {
           console.error('MapLibre error:', e.error);
@@ -6124,8 +6133,9 @@
           var lat = parseFloat(params.get('lat'));
           var lng = parseFloat(params.get('lng'));
           var zoom = parseFloat(params.get('zoom'));
+          var pitch = parseFloat(params.get('pitch'));
           if (!isNaN(lat) && !isNaN(lng)) {
-            initMap([lng, lat], !isNaN(zoom) ? zoom : null, null, styleParam);
+            initMap([lng, lat], !isNaN(zoom) ? zoom : null, !isNaN(pitch) ? pitch : null, styleParam);
             return;
           } else {
             initMap(null, null, null, styleParam);

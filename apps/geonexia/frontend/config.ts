@@ -156,7 +156,9 @@ export function getVersionPatch() {
 	// 132: screens redesigned: activity and route cards with route preview, statistics with weekly chart,
 	//      achievements and challenges heroes, settings hero and translated labels, feature wishes,
 	//      activity and route detail hero cards, demo data in Experimental
-	return 132;
+	// 133: map opens at the last view and shows a picture of it while loading (record screen)
+	// 134: map last view: only the camera is stored, no picture
+	return 134;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates
