@@ -1020,6 +1020,7 @@ export default function ActivityDetailScreen() {
 	const replaySpeed = useSelector((state: RootState) => state.replaySettings.speed);
 	const routeSmoothingLevel = useSelector((state: RootState) => state.displaySettings.routeSmoothingLevel);
 	const showGpsPoints = useSelector((state: RootState) => state.displaySettings.showGpsPoints);
+	const smoothMapLines = useSelector((state: RootState) => state.displaySettings.smoothMapLines);
 	const showRawGpsRoute = useSelector((state: RootState) => state.displaySettings.showRawGpsRoute);
 	const showRoadMatch = useSelector((state: RootState) => state.displaySettings.showRoadMatch);
 	const roadMatchJunctionMode = useSelector((state: RootState) => state.displaySettings.roadMatchJunctionMode);
@@ -1330,6 +1331,12 @@ export default function ActivityDetailScreen() {
 			`${filteredRoutePoints.length} GPS-Punkte, ${filteredMatchedRoadCoordinates.length} Linienpunkte und ${filteredWays.length} Straßen/Wege in die Zwischenablage kopiert.`,
 		);
 	}, [activity, selectedHexIds, lastMatchedRoadCoords, lastRoadWays, roadMatchJunctionMode, showAlert]);
+
+	// Smooth or classic border lines (display setting). Sent before the hex data.
+	useEffect(() => {
+		if (!mapMounted || !mapRef.current) return;
+		mapRef.current.sendToMap({ hexSmoothLines: smoothMapLines });
+	}, [mapMounted, smoothMapLines]);
 
 	// Once both activity and map are ready, send the route with speed segments
 	useEffect(() => {

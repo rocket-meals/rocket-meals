@@ -451,6 +451,7 @@ export default function RouteDetailScreen() {
 	const [routeActivities, setRouteActivities] = useState<SavedActivity[]>([]);
 	const hexTileRecords = useSelector((state: RootState) => state.hexTiles.records);
 	const showRoadMatch = useSelector((state: RootState) => state.displaySettings.showRoadMatch);
+	const smoothMapLines = useSelector((state: RootState) => state.displaySettings.smoothMapLines);
 	const roadMatchJunctionMode = useSelector((state: RootState) => state.displaySettings.roadMatchJunctionMode);
 	const dispatch = useDispatch<AppDispatch>();
 	const isDebugMode = useDebugMode();
@@ -591,6 +592,12 @@ export default function RouteDetailScreen() {
 			// Non-critical: display will fall back to walkedEdges
 		}
 	}, [route, routeActivities]);
+
+	// Smooth or classic border and walk path lines (display setting). Sent before the line data.
+	useEffect(() => {
+		if (!mapMounted || !mapRef.current) return;
+		mapRef.current.sendToMap({ hexSmoothLines: smoothMapLines });
+	}, [mapMounted, smoothMapLines]);
 
 	// Once both route and map are ready, send hex tiles and fit bounds
 	useEffect(() => {

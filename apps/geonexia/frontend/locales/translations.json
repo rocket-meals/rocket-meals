@@ -1906,5 +1906,25 @@
   "settings_card_backdrop_hint": {
     "de": "Für Foto und Satellitenbild wird nur der ungefähre Mittelpunkt der Route an Wikipedia bzw. EOX geschickt. Mit „Gezeichnete Karte“ werden keine Bilder geladen.",
     "en": "For photo and satellite image only the approximate centre of the route is sent to Wikipedia or EOX. With “Drawn map” no images are loaded."
+  },
+  "settings_map_lines_group": {
+    "de": "Linien auf der Karte",
+    "en": "Lines on the map"
+  },
+  "settings_map_lines_smooth": {
+    "de": "Weiche Linien",
+    "en": "Smooth lines"
+  },
+  "settings_map_lines_smooth_on": {
+    "de": "Standard, weiche Kurven",
+    "en": "Default, smooth curves"
+  },
+  "settings_map_lines_smooth_off": {
+    "de": "Klassisch, Hex Kanten",
+    "en": "Classic, hex edges"
+  },
+  "settings_map_lines_hint": {
+    "de": "Zeichnet Grenzen und deinen gelaufenen Weg als weiche Kurven. Ausgeschaltet siehst du die genauen Kanten der Hex Felder.",
+    "en": "Draws borders and your walked path as smooth curves. When off you see the exact edges of the hex tiles."
   }
 }

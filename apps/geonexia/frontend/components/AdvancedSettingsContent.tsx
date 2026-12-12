@@ -8,6 +8,8 @@ import { updateDisplaySettings, DISPLAY_SETTINGS_DEFAULTS } from '../store/displ
 import type { RouteSmoothingLevel } from '../helpers/RouteSmootherHelper';
 import type { RoadMatchJunctionMode } from '../helpers/RoadMatchHelper';
 import type { AppDispatch, RootState } from '../store/store';
+import { useTranslation } from '../hooks/useTranslation';
+import { GeonexiaTranslationKeys } from '../locales/keys';
 
 const MAP_COLOR = '#0891b2';
 const RESET_COLOR = '#6b7280';
@@ -29,6 +31,8 @@ export default function AdvancedSettingsContent() {
 	const dispatch = useDispatch<AppDispatch>();
 	const routeSmoothingLevel = useSelector((state: RootState) => state.displaySettings.routeSmoothingLevel);
 	const showGpsPoints = useSelector((state: RootState) => state.displaySettings.showGpsPoints);
+	const smoothMapLines = useSelector((state: RootState) => state.displaySettings.smoothMapLines);
+	const { translate } = useTranslation();
 	const showRoadMatch = useSelector((state: RootState) => state.displaySettings.showRoadMatch);
 	const roadMatchJunctionMode = useSelector((state: RootState) => state.displaySettings.roadMatchJunctionMode);
 
@@ -36,6 +40,7 @@ export default function AdvancedSettingsContent() {
 		dispatch(updateDisplaySettings({
 			routeSmoothingLevel: DISPLAY_SETTINGS_DEFAULTS.routeSmoothingLevel,
 			showGpsPoints: DISPLAY_SETTINGS_DEFAULTS.showGpsPoints,
+			smoothMapLines: DISPLAY_SETTINGS_DEFAULTS.smoothMapLines,
 			showRoadMatch: DISPLAY_SETTINGS_DEFAULTS.showRoadMatch,
 			roadMatchJunctionMode: DISPLAY_SETTINGS_DEFAULTS.roadMatchJunctionMode,
 		}));
@@ -43,6 +48,19 @@ export default function AdvancedSettingsContent() {
 
 	return (
 		<ScrollView>
+			<SettingsListGroupTitle title={translate(GeonexiaTranslationKeys.settings_map_lines_group)} />
+			<SettingsListBoolean
+				leftIcon={<MaterialIcons name="gesture" size={22} color="#ffffff" />}
+				iconBgColor={MAP_COLOR}
+				label={translate(GeonexiaTranslationKeys.settings_map_lines_smooth)}
+				valueActive={translate(GeonexiaTranslationKeys.settings_map_lines_smooth_on)}
+				valueInactive={translate(GeonexiaTranslationKeys.settings_map_lines_smooth_off)}
+				isEnabled={smoothMapLines}
+				onToggle={() => dispatch(updateDisplaySettings({ smoothMapLines: !smoothMapLines }))}
+				groupPosition="single"
+			/>
+			<Text style={[styles.hint, { color: theme.screen.icon }]}>{translate(GeonexiaTranslationKeys.settings_map_lines_hint)}</Text>
+
 			<SettingsListGroupTitle title="GPS" />
 			<SettingsListBoolean
 				leftIcon={<MaterialIcons name="location-on" size={22} color="#ffffff" />}
