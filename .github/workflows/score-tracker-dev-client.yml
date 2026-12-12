@@ -91,6 +91,7 @@ jobs:
         uses: ./.github/actions/setup-and-install
         with:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EXPO_APPLE_APPSTORECONNECT_API_KEY_CONTENT: ${{ secrets.EXPO_APPLE_APPSTORECONNECT_API_KEY_CONTENT }}
 
       - name: "🤖 Build Android Dev Client"
         run: eas build --platform android --profile development --non-interactive --json > eas-build-dev-android.json
@@ -98,12 +99,22 @@ jobs:
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
 
+      # Switches the ad-hoc credentials to the team's current distribution
+      # certificate and renews an invalid ad-hoc profile headless (ASC API key).
+      - name: "🔐 Ensure Score Tracker iOS dev client credentials"
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/eas-ios-build-credentials
+        with:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          working-directory: ./apps/score-tracker/frontend
+          build-profile: development
       # Runs even if the Android build failed so both platforms report
-      # independently. One-time setup per app: ad-hoc credentials must exist
-      # on EAS (eas device:create + one interactive ios build).
+      # independently. --refresh-ad-hoc-provisioning-profile renews an invalid
+      # ad-hoc profile (e.g. after a new capability like iCloud) headless with the
+      # App Store Connect API key passed to setup-and-install above.
       - name: "🍏 Build iOS Dev Client"
         if: ${{ !cancelled() }}
-        run: eas build --platform ios --profile development --non-interactive --json > eas-build-dev-ios.json
+        run: eas build --platform ios --profile development --non-interactive --refresh-ad-hoc-provisioning-profile --json > eas-build-dev-ios.json
         working-directory: ./apps/score-tracker/frontend
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}

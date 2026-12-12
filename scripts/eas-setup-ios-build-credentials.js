@@ -14,7 +14,8 @@
 // command in-process and patches its prompt helpers to auto-answer:
 // - confirms are answered with "yes" (reuse the team's distribution
 //   certificate, generate missing provisioning profiles),
-// - selects pick the first (recommended) choice.
+// - selects pick the first (recommended) choice,
+// - multiselects (ad hoc device selection) keep the preselected choices.
 // Everything else (Apple authentication, certificate validation, provisioning
 // profile creation for every target incl. app extensions) is what eas-cli does
 // in interactive mode anyway. The run is idempotent: with valid credentials in
@@ -108,6 +109,11 @@ prompts.promptAsync = async (questions) => {
 	for (const question of list) {
 		if (question.type === 'select' && question.choices?.length) {
 			answers[question.name] = question.choices[0].value;
+		} else if (question.type === 'multiselect' && question.choices?.length) {
+			// e.g. "Select devices for the ad hoc build": keep eas-cli's preselection
+			// (the devices of the current profile, or all registered ones), else take all.
+			const preselected = question.choices.filter((choice) => choice.selected);
+			answers[question.name] = (preselected.length > 0 ? preselected : question.choices).map((choice) => choice.value);
 		} else if (question.type === 'confirm' || question.type === 'toggle') {
 			answers[question.name] = true;
 		} else if (question.initial !== undefined) {
@@ -115,7 +121,8 @@ prompts.promptAsync = async (questions) => {
 		} else {
 			throw new Error(`Cannot auto-answer interactive prompt: ${question.message}`);
 		}
-		console.log(`[auto-answer] ${question.message} -> ${answers[question.name]}`);
+		const answer = answers[question.name];
+		console.log(`[auto-answer] ${question.message} -> ${Array.isArray(answer) ? `${answer.length} selected` : answer}`);
 	}
 	return answers;
 };
