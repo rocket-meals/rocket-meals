@@ -153,7 +153,10 @@ export function getVersionPatch() {
 	//      friendly error screen, animated empty states, translated menu and screen titles
 	// 130: settings lists get the 16 px side margin of Rocket Meals
 	// 131: side menu lies over the screen (drawerType front) like Rocket Meals
-	return 131;
+	// 132: screens redesigned: activity and route cards with route preview, statistics with weekly chart,
+	//      achievements and challenges heroes, settings hero and translated labels, feature wishes,
+	//      activity and route detail hero cards, demo data in Experimental
+	return 132;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates

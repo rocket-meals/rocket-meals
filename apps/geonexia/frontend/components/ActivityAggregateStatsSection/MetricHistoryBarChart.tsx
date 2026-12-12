@@ -19,6 +19,8 @@ export type MetricHistoryBarChartProps = {
 	formatValue: (value: number) => string;
 	/** Unit label shown once in the chart header (e.g. "km/h" or "min/km"). */
 	unitLabel?: string;
+	/** Text shown when there are no entries. */
+	emptyText: string;
 };
 
 const CHART_HEIGHT = 160;
@@ -44,13 +46,14 @@ const MetricHistoryBarChart: React.FC<MetricHistoryBarChartProps> = ({
 	barColor,
 	formatValue,
 	unitLabel,
+	emptyText,
 }) => {
 	const { theme } = useTheme();
 
 	if (entries.length === 0) {
 		return (
 			<Text style={[styles.emptyText, { color: theme.screen.placeholder }]}>
-				Keine Daten vorhanden
+				{emptyText}
 			</Text>
 		);
 	}

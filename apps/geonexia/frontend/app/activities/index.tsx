@@ -1,5 +1,6 @@
 import React, { useCallback, useLayoutEffect, useState } from 'react';
 import {
+	Pressable,
 	ScrollView,
 	StyleSheet,
 	Text,
@@ -8,10 +9,11 @@ import {
 } from 'react-native';
 import { useFocusEffect, useNavigation, useRouter } from 'expo-router';
 import { Ionicons, MaterialIcons } from '@expo/vector-icons';
-import { SettingsList, SettingsListGroupTitle, useMyScrollViewModal, useTheme, FontHelper } from 'repo-depkit-common-ui';
+import { SettingsList, useMyScrollViewModal, useTheme, FontHelper } from 'repo-depkit-common-ui';
 
 import ModalTextInput from '../../components/ModalTextInput';
-import SettingsListActivity from '../../components/SettingsListActivity';
+import ActivityCard from '../../components/ActivityCard';
+import { formatCardDistance } from '../../components/PreviewCard';
 import CalendarDatePickerContent from '../../components/CalendarDatePicker';
 import { useDispatch } from 'react-redux';
 
@@ -514,7 +516,7 @@ function resolveRouteForImportedActivity(
 
 export default function ActivitiesScreen() {
 	const { theme } = useTheme();
-	const { translate } = useTranslation();
+	const { translate, language } = useTranslation();
 	const router = useRouter();
 	const navigation = useNavigation();
 	const dispatch = useDispatch<AppDispatch>();
@@ -824,17 +826,18 @@ export default function ActivitiesScreen() {
 		router.push(`/activities/${id}`);
 	}, [router]);
 
+	const manualButton = (
+		<ManualActivityButton
+			onPress={openManualActivityModal}
+			title={translate(GeonexiaTranslationKeys.cards_add_manual_activity)}
+			hint={translate(GeonexiaTranslationKeys.cards_add_manual_activity_hint)}
+		/>
+	);
+
 	if (!loading && activities.length === 0) {
 		return (
 			<ScrollView style={[styles.container, { backgroundColor: theme.screen.background }]} contentContainerStyle={styles.listContent}>
-				<SettingsList
-					leftIcon={<MaterialIcons name="add" size={20} color="#ffffff" />}
-					iconBackgroundColor="#22c55e"
-					title="Manuelle Aktivität hinzufügen"
-					groupPosition="single"
-					onPress={openManualActivityModal}
-					rightIcon={<MaterialIcons name="chevron-right" size={20} color={theme.screen.icon} />}
-				/>
+				{manualButton}
 				<EmptyState
 					style={styles.emptyState}
 					renderIcon={(color) => <Ionicons name="fitness-outline" size={38} color={color} />}
@@ -845,65 +848,102 @@ export default function ActivitiesScreen() {
 		);
 	}
 
-	// Build a map from routeId → SavedRoute for quick lookups
 	const routeMap = new Map<string, SavedRoute>(routes.map((r) => [r.id, r]));
-
-	// Group activities by routeId; undefined/null go into the 'unassigned' bucket
-	const groupMap = new Map<string | null, SavedActivity[]>();
-	for (const activity of activities) {
-		const key = activity.routeId ?? null;
-		if (!groupMap.has(key)) groupMap.set(key, []);
-		groupMap.get(key)!.push(activity);
-	}
-
-	// Sort groups: named routes first (by name), then unassigned last
-	const assignedRouteIds = [...groupMap.keys()]
-		.filter((k): k is string => k !== null)
-		.sort((a, b) => {
-			const nameA = routeMap.get(a)?.name ?? a;
-			const nameB = routeMap.get(b)?.name ?? b;
-			return nameA.localeCompare(nameB);
-		});
-	const groupOrder: Array<string | null> = [...assignedRouteIds];
-	if (groupMap.has(null)) groupOrder.push(null);
+	const monthGroups = groupActivitiesByMonth(activities, language);
 
 	return (
 		<ScrollView style={[styles.container, { backgroundColor: theme.screen.background }]} contentContainerStyle={styles.listContent}>
-			<SettingsList
-				leftIcon={<MaterialIcons name="add" size={20} color="#ffffff" />}
-				iconBackgroundColor="#22c55e"
-				title="Manuelle Aktivität hinzufügen"
-				groupPosition="single"
-				onPress={openManualActivityModal}
-				rightIcon={<MaterialIcons name="chevron-right" size={20} color={theme.screen.icon} />}
-			/>
-			{groupOrder.map((routeId) => {
-				const groupActivities = groupMap.get(routeId) ?? [];
-				const routeName = routeId !== null ? (routeMap.get(routeId)?.name ?? routeId) : 'Ohne Route';
+			{manualButton}
+			{monthGroups.map((group, groupIdx) => {
+				const totalKm = group.activities.reduce((sum, a) => sum + (a.stats.distanceKm || 0), 0);
+				const countLabel =
+					group.activities.length === 1
+						? translate(GeonexiaTranslationKeys.cards_activity_count_one)
+						: translate(GeonexiaTranslationKeys.cards_activity_count_other, { count: group.activities.length });
+				const indexOffset = monthGroups.slice(0, groupIdx).reduce((sum, g) => sum + g.activities.length, 0);
 				return (
-					<View key={routeId ?? '__unassigned__'}>
-						<SettingsListGroupTitle title={routeName} />
-						{groupActivities.map((item, idx) => {
-							const count = groupActivities.length;
-							let groupPosition: 'single' | 'top' | 'bottom' | 'middle';
-							if (count === 1) groupPosition = 'single';
-							else if (idx === 0) groupPosition = 'top';
-							else if (idx === count - 1) groupPosition = 'bottom';
-							else groupPosition = 'middle';
-							return (
-								<SettingsListActivity
-									key={item.id}
-									activity={item}
-									groupPosition={groupPosition}
-									showSeparator={idx < count - 1}
-									onPress={() => handleActivityPress(item.id)}
-								/>
-							);
-						})}
+					<View key={group.key} style={styles.monthGroup}>
+						<View style={styles.monthHeader}>
+							<Text style={[styles.monthTitle, { color: theme.screen.text }]}>{group.title}</Text>
+							<Text style={[styles.monthSummary, { color: theme.screen.placeholder }]}>
+								{`${countLabel} · ${formatCardDistance(totalKm, language)}`}
+							</Text>
+						</View>
+						{group.activities.map((item, idx) => (
+							<ActivityCard
+								key={item.id}
+								activity={item}
+								routeName={item.routeId ? routeMap.get(item.routeId)?.name : undefined}
+								index={indexOffset + idx}
+								onPress={() => handleActivityPress(item.id)}
+							/>
+						))}
 					</View>
 				);
 			})}
 		</ScrollView>
+	);
+}
+
+// ─── List helpers ─────────────────────────────────────────────────────────────
+
+type MonthGroup = { key: string; title: string; activities: SavedActivity[] };
+
+/** Newest first, grouped by calendar month ("Dezember 2026"). */
+function groupActivitiesByMonth(activities: SavedActivity[], language: string): MonthGroup[] {
+	const sorted = [...activities].sort((a, b) => b.startedAt - a.startedAt);
+	return sorted.reduce<MonthGroup[]>((groups, activity) => {
+		const date = new Date(activity.startedAt);
+		const key = `${date.getFullYear()}-${date.getMonth()}`;
+		const current = groups[groups.length - 1];
+		if (current?.key === key) {
+			current.activities.push(activity);
+			return groups;
+		}
+		groups.push({ key, title: formatMonthTitle(date, language), activities: [activity] });
+		return groups;
+	}, []);
+}
+
+function formatMonthTitle(date: Date, language: string): string {
+	try {
+		return date.toLocaleDateString(language, { month: 'long', year: 'numeric' });
+	} catch {
+		return `${String(date.getMonth() + 1).padStart(2, '0')}.${date.getFullYear()}`;
+	}
+}
+
+/** Primary entry point for adding an activity without GPS. */
+function ManualActivityButton({ onPress, title, hint }: Readonly<{ onPress: () => void; title: string; hint: string }>) {
+	const { theme, isDark } = useTheme();
+	return (
+		<Pressable
+			onPress={onPress}
+			accessibilityRole="button"
+			accessibilityLabel={title}
+			accessibilityHint={hint}
+			style={({ pressed }) => [
+				styles.manualButton,
+				{
+					backgroundColor: isDark ? 'rgba(37,99,235,0.18)' : 'rgba(37,99,235,0.08)',
+					borderColor: isDark ? 'rgba(96,165,250,0.35)' : 'rgba(37,99,235,0.22)',
+					transform: [{ scale: pressed ? 0.98 : 1 }],
+				},
+			]}
+		>
+			<View style={styles.manualButtonIcon}>
+				<MaterialIcons name="add" size={22} color="#ffffff" />
+			</View>
+			<View style={styles.manualButtonTexts}>
+				<Text style={[styles.manualButtonTitle, { color: isDark ? '#bfdbfe' : PRIMARY_COLOR }]} numberOfLines={1}>
+					{title}
+				</Text>
+				<Text style={[styles.manualButtonHint, { color: theme.screen.placeholder }]} numberOfLines={2}>
+					{hint}
+				</Text>
+			</View>
+			<MaterialIcons name="chevron-right" size={22} color={isDark ? '#bfdbfe' : PRIMARY_COLOR} />
+		</Pressable>
 	);
 }
 
@@ -913,9 +953,57 @@ const styles = StyleSheet.create({
 	},
 	listContent: {
 		paddingHorizontal: 16,
-		paddingTop: 12,
-		paddingBottom: 24,
+		paddingTop: 14,
+		paddingBottom: 32,
 		gap: 10,
+	},
+	monthGroup: {
+		gap: 14,
+		marginTop: 8,
+	},
+	monthHeader: {
+		flexDirection: 'row',
+		alignItems: 'baseline',
+		justifyContent: 'space-between',
+		paddingHorizontal: 4,
+		paddingTop: 10,
+	},
+	monthTitle: {
+		fontSize: 20,
+		fontWeight: '800',
+		letterSpacing: -0.3,
+	},
+	monthSummary: {
+		fontSize: 13,
+		fontWeight: '600',
+	},
+	manualButton: {
+		flexDirection: 'row',
+		alignItems: 'center',
+		gap: 12,
+		paddingVertical: 12,
+		paddingHorizontal: 12,
+		borderRadius: 16,
+		borderWidth: 1,
+	},
+	manualButtonIcon: {
+		width: 40,
+		height: 40,
+		borderRadius: 12,
+		backgroundColor: PRIMARY_COLOR,
+		alignItems: 'center',
+		justifyContent: 'center',
+	},
+	manualButtonTexts: {
+		flex: 1,
+		gap: 2,
+	},
+	manualButtonTitle: {
+		fontSize: 16,
+		fontWeight: '700',
+	},
+	manualButtonHint: {
+		fontSize: 13,
 	},
 	emptyContainer: {
 		flex: 1,

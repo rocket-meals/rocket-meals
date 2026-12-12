@@ -670,5 +670,1209 @@
   "nav_privacy_policy": {
     "de": "Datenschutzerklärung",
     "en": "Privacy policy"
+  },
+  "cards_sport_run": {
+    "de": "Lauf",
+    "en": "Run"
+  },
+  "cards_sport_walk": {
+    "de": "Spaziergang",
+    "en": "Walk"
+  },
+  "cards_sport_bicycle": {
+    "de": "Radtour",
+    "en": "Ride"
+  },
+  "cards_sport_motorcycle": {
+    "de": "Motorradtour",
+    "en": "Motorcycle ride"
+  },
+  "cards_sport_swim": {
+    "de": "Schwimmen",
+    "en": "Swim"
+  },
+  "cards_manual": {
+    "de": "Manuell",
+    "en": "Manual"
+  },
+  "cards_add_manual_activity": {
+    "de": "Manuelle Aktivität hinzufügen",
+    "en": "Add manual activity"
+  },
+  "cards_add_manual_activity_hint": {
+    "de": "Für Einheiten ohne GPS auf einer gespeicherten Route",
+    "en": "For sessions without GPS on a saved route"
+  },
+  "cards_activity_count_one": {
+    "de": "1 Aktivität",
+    "en": "1 activity"
+  },
+  "cards_activity_count_other": {
+    "de": "{{count}} Aktivitäten",
+    "en": "{{count}} activities"
+  },
+  "cards_tiles_count": {
+    "de": "{{count}} Felder",
+    "en": "{{count}} tiles"
+  },
+  "cards_conquered_count": {
+    "de": "{{count}} erobert",
+    "en": "{{count}} conquered"
+  },
+  "cards_saved_routes": {
+    "de": "Gespeicherte Routen",
+    "en": "Saved routes"
+  },
+  "cards_delete_all_routes": {
+    "de": "Alle Routen löschen",
+    "en": "Delete all routes"
+  },
+  "cards_delete_all_routes_message": {
+    "de": "Möchtest du wirklich alle gespeicherten Routen löschen? Das kann nicht rückgängig gemacht werden.",
+    "en": "Do you really want to delete all saved routes? This cannot be undone."
+  },
+  "cards_route_created": {
+    "de": "Erstellt: {{date}}",
+    "en": "Created: {{date}}"
+  },
+  "cards_last_activity": {
+    "de": "Zuletzt: {{date}}",
+    "en": "Last activity: {{date}}"
+  },
+  "stats_kpi_activities": {
+    "de": "Aktivitäten",
+    "en": "Activities"
+  },
+  "stats_kpi_distance": {
+    "de": "Strecke",
+    "en": "Distance"
+  },
+  "stats_kpi_time": {
+    "de": "Zeit",
+    "en": "Time"
+  },
+  "stats_group_speed": {
+    "de": "Geschwindigkeit",
+    "en": "Speed"
+  },
+  "stats_group_pace": {
+    "de": "Pace",
+    "en": "Pace"
+  },
+  "stats_group_elevation": {
+    "de": "Höhenprofil",
+    "en": "Elevation"
+  },
+  "stats_group_health": {
+    "de": "Gesundheit",
+    "en": "Health"
+  },
+  "stats_max_speed": {
+    "de": "Höchstgeschwindigkeit",
+    "en": "Top speed"
+  },
+  "stats_avg_speed": {
+    "de": "Ø Geschwindigkeit",
+    "en": "Average speed"
+  },
+  "stats_best_pace": {
+    "de": "Beste Pace",
+    "en": "Best pace"
+  },
+  "stats_avg_pace": {
+    "de": "Ø Pace",
+    "en": "Average pace"
+  },
+  "stats_last_pace": {
+    "de": "Letzte Pace",
+    "en": "Latest pace"
+  },
+  "stats_elevation_gain": {
+    "de": "Höhengewinn",
+    "en": "Elevation gain"
+  },
+  "stats_elevation_loss": {
+    "de": "Höhenverlust",
+    "en": "Elevation loss"
+  },
+  "stats_calories": {
+    "de": "Kalorien",
+    "en": "Calories"
+  },
+  "stats_steps": {
+    "de": "Schritte",
+    "en": "Steps"
+  },
+  "stats_fluid": {
+    "de": "Flüssigkeitsbedarf",
+    "en": "Fluid needs"
+  },
+  "stats_history_max_speed_title": {
+    "de": "Höchstgeschwindigkeit im Verlauf",
+    "en": "Top speed over time"
+  },
+  "stats_history_avg_speed_title": {
+    "de": "Geschwindigkeit im Verlauf",
+    "en": "Speed over time"
+  },
+  "stats_history_pace_title": {
+    "de": "Pace im Verlauf",
+    "en": "Pace over time"
+  },
+  "stats_history_avg_speed_unit": {
+    "de": "km/h, Durchschnitt pro Aktivität",
+    "en": "km/h, average per activity"
+  },
+  "stats_history_pace_unit": {
+    "de": "min/km pro Aktivität",
+    "en": "min/km per activity"
+  },
+  "stats_history_empty": {
+    "de": "Noch keine Daten vorhanden",
+    "en": "No data yet"
+  },
+  "stats_filter_all": {
+    "de": "Alle",
+    "en": "All"
+  },
+  "stats_sport_run": {
+    "de": "Laufen",
+    "en": "Running"
+  },
+  "stats_sport_walk": {
+    "de": "Gehen",
+    "en": "Walking"
+  },
+  "stats_sport_bicycle": {
+    "de": "Radfahren",
+    "en": "Cycling"
+  },
+  "stats_sport_motorcycle": {
+    "de": "Motorrad",
+    "en": "Motorcycle"
+  },
+  "stats_sport_swim": {
+    "de": "Schwimmen",
+    "en": "Swimming"
+  },
+  "stats_filter_empty": {
+    "de": "In der Kategorie {{sport}} gibt es noch keine Aktivitäten.",
+    "en": "There are no {{sport}} activities yet."
+  },
+  "stats_weekly_title": {
+    "de": "Wochenstrecke",
+    "en": "Weekly distance"
+  },
+  "stats_weekly_subtitle": {
+    "de": "Letzte {{count}} Wochen",
+    "en": "Last {{count}} weeks"
+  },
+  "stats_weekly_this_week": {
+    "de": "Diese Woche",
+    "en": "This week"
+  },
+  "stats_weekly_average": {
+    "de": "Ø pro Woche",
+    "en": "Avg per week"
+  },
+  "stats_week_label": {
+    "de": "KW {{week}}",
+    "en": "W{{week}}"
+  },
+  "stats_achievements_unlocked": {
+    "de": "Erfolge freigeschaltet",
+    "en": "Achievements unlocked"
+  },
+  "stats_achievements_of": {
+    "de": "von {{total}}",
+    "en": "of {{total}}"
+  },
+  "stats_achievements_next": {
+    "de": "Nächster Erfolg",
+    "en": "Next achievement"
+  },
+  "stats_achievements_all_done": {
+    "de": "Alle Erfolge freigeschaltet. Stark!",
+    "en": "All achievements unlocked. Impressive!"
+  },
+  "stats_achievement_unlocked_badge": {
+    "de": "Freigeschaltet",
+    "en": "Unlocked"
+  },
+  "stats_achievements_empty_hint": {
+    "de": "Starte deine erste Aktivität, um Erfolge freizuschalten.",
+    "en": "Start your first activity to unlock achievements."
+  },
+  "stats_pace_under": {
+    "de": "Pace unter {{pace}} min/km",
+    "en": "Pace under {{pace}} min/km"
+  },
+  "stats_category_explorer": {
+    "de": "Erkunder",
+    "en": "Explorer"
+  },
+  "stats_category_territory": {
+    "de": "Territorium",
+    "en": "Territory"
+  },
+  "stats_category_activities": {
+    "de": "Aktivitäten",
+    "en": "Activities"
+  },
+  "stats_category_distance": {
+    "de": "Distanz",
+    "en": "Distance"
+  },
+  "stats_category_speed": {
+    "de": "Geschwindigkeit",
+    "en": "Speed"
+  },
+  "stats_category_elevation": {
+    "de": "Höhenmeter",
+    "en": "Elevation"
+  },
+  "stats_ach_first_tile_title": {
+    "de": "Pathfinder",
+    "en": "Pathfinder"
+  },
+  "stats_ach_first_tile_desc": {
+    "de": "Betrete dein erstes Hex-Feld.",
+    "en": "Step onto your first hex tile."
+  },
+  "stats_ach_tiles_50_title": {
+    "de": "Nachbarschaftserkunder",
+    "en": "Neighbourhood explorer"
+  },
+  "stats_ach_tiles_50_desc": {
+    "de": "Betrete 50 verschiedene Hex-Felder.",
+    "en": "Visit 50 different hex tiles."
+  },
+  "stats_ach_tiles_200_title": {
+    "de": "Stadtentdecker",
+    "en": "City discoverer"
+  },
+  "stats_ach_tiles_200_desc": {
+    "de": "Betrete 200 verschiedene Hex-Felder.",
+    "en": "Visit 200 different hex tiles."
+  },
+  "stats_ach_tiles_1000_title": {
+    "de": "Territoriumsherrscher",
+    "en": "Territory ruler"
+  },
+  "stats_ach_tiles_1000_desc": {
+    "de": "Betrete 1 000 verschiedene Hex-Felder.",
+    "en": "Visit 1,000 different hex tiles."
+  },
+  "stats_ach_tiles_5000_title": {
+    "de": "Welteroberung",
+    "en": "World conquest"
+  },
+  "stats_ach_tiles_5000_desc": {
+    "de": "Betrete 5 000 verschiedene Hex-Felder.",
+    "en": "Visit 5,000 different hex tiles."
+  },
+  "stats_ach_first_enclosure_title": {
+    "de": "Loop-Künstler",
+    "en": "Loop artist"
+  },
+  "stats_ach_first_enclosure_desc": {
+    "de": "Schließe zum ersten Mal eine Gebietsschleife.",
+    "en": "Close your first territory loop."
+  },
+  "stats_ach_enclosed_tiles_10_title": {
+    "de": "Gebietsbauer",
+    "en": "Territory builder"
+  },
+  "stats_ach_enclosed_tiles_10_desc": {
+    "de": "Schließe 10 Hex-Felder durch Schleifen ein.",
+    "en": "Enclose 10 hex tiles with loops."
+  },
+  "stats_ach_enclosed_tiles_50_title": {
+    "de": "Expansions-Experte",
+    "en": "Expansion expert"
+  },
+  "stats_ach_enclosed_tiles_50_desc": {
+    "de": "Schließe 50 Hex-Felder durch Schleifen ein.",
+    "en": "Enclose 50 hex tiles with loops."
+  },
+  "stats_ach_first_activity_title": {
+    "de": "Erste Schritte",
+    "en": "First steps"
+  },
+  "stats_ach_first_activity_desc": {
+    "de": "Beende deine erste Aktivität.",
+    "en": "Finish your first activity."
+  },
+  "stats_ach_activities_10_title": {
+    "de": "Regelmäßiger Läufer",
+    "en": "Regular runner"
+  },
+  "stats_ach_activities_10_desc": {
+    "de": "Beende 10 Aktivitäten.",
+    "en": "Finish 10 activities."
+  },
+  "stats_ach_activities_50_title": {
+    "de": "Eiserner Athlet",
+    "en": "Iron athlete"
+  },
+  "stats_ach_activities_50_desc": {
+    "de": "Beende 50 Aktivitäten.",
+    "en": "Finish 50 activities."
+  },
+  "stats_ach_activities_200_title": {
+    "de": "Veteran",
+    "en": "Veteran"
+  },
+  "stats_ach_activities_200_desc": {
+    "de": "Beende 200 Aktivitäten.",
+    "en": "Finish 200 activities."
+  },
+  "stats_ach_dist_5km_title": {
+    "de": "5-km-Club",
+    "en": "5 km club"
+  },
+  "stats_ach_dist_5km_desc": {
+    "de": "Laufe insgesamt 5 km.",
+    "en": "Cover 5 km in total."
+  },
+  "stats_ach_dist_halfmarathon_title": {
+    "de": "Halbmarathon",
+    "en": "Half marathon"
+  },
+  "stats_ach_dist_halfmarathon_desc": {
+    "de": "Laufe insgesamt 21,1 km.",
+    "en": "Cover 21.1 km in total."
+  },
+  "stats_ach_dist_marathon_title": {
+    "de": "Marathon",
+    "en": "Marathon"
+  },
+  "stats_ach_dist_marathon_desc": {
+    "de": "Laufe insgesamt 42,195 km.",
+    "en": "Cover 42.195 km in total."
+  },
+  "stats_ach_dist_100km_title": {
+    "de": "Century",
+    "en": "Century"
+  },
+  "stats_ach_dist_100km_desc": {
+    "de": "Laufe insgesamt 100 km.",
+    "en": "Cover 100 km in total."
+  },
+  "stats_ach_dist_500km_title": {
+    "de": "Ultra-Läufer",
+    "en": "Ultra runner"
+  },
+  "stats_ach_dist_500km_desc": {
+    "de": "Laufe insgesamt 500 km.",
+    "en": "Cover 500 km in total."
+  },
+  "stats_ach_pace_5_title": {
+    "de": "Speed-Demon",
+    "en": "Speed demon"
+  },
+  "stats_ach_pace_5_desc": {
+    "de": "Laufe eine Aktivität mit einer Pace von unter 5:00 min/km.",
+    "en": "Finish an activity with a pace under 5:00 min/km."
+  },
+  "stats_ach_pace_4_title": {
+    "de": "Sprint-König",
+    "en": "Sprint king"
+  },
+  "stats_ach_pace_4_desc": {
+    "de": "Laufe eine Aktivität mit einer Pace von unter 4:00 min/km.",
+    "en": "Finish an activity with a pace under 4:00 min/km."
+  },
+  "stats_ach_elevation_500_title": {
+    "de": "Bergsteiger",
+    "en": "Climber"
+  },
+  "stats_ach_elevation_500_desc": {
+    "de": "Sammle insgesamt 500 m Höhengewinn.",
+    "en": "Collect 500 m of elevation gain in total."
+  },
+  "stats_ach_elevation_5000_title": {
+    "de": "Gipfelsucher",
+    "en": "Summit seeker"
+  },
+  "stats_ach_elevation_5000_desc": {
+    "de": "Sammle insgesamt 5 000 m Höhengewinn.",
+    "en": "Collect 5,000 m of elevation gain in total."
+  },
+  "stats_ach_elevation_20000_title": {
+    "de": "Gipfelmeister",
+    "en": "Summit master"
+  },
+  "stats_ach_elevation_20000_desc": {
+    "de": "Sammle insgesamt 20 000 m Höhengewinn. Das ist mehr als zweimal der Mount Everest!",
+    "en": "Collect 20,000 m of elevation gain in total. That is more than twice Mount Everest!"
+  },
+  "stats_challenge_this_week": {
+    "de": "Diese Woche",
+    "en": "This week"
+  },
+  "stats_challenge_week_label": {
+    "de": "KW {{week}}",
+    "en": "Week {{week}}"
+  },
+  "stats_challenge_type_volume": {
+    "de": "Volumen-Woche",
+    "en": "Volume week"
+  },
+  "stats_challenge_type_long_run": {
+    "de": "Langer-Lauf-Woche",
+    "en": "Long run week"
+  },
+  "stats_challenge_type_stabilization": {
+    "de": "Stabilisierungs-Woche",
+    "en": "Stabilisation week"
+  },
+  "stats_challenge_type_deload": {
+    "de": "Deload-Woche",
+    "en": "Deload week"
+  },
+  "stats_challenge_desc_volume": {
+    "de": "Steigere dein Wochenvolumen behutsam.",
+    "en": "Gently increase your weekly volume."
+  },
+  "stats_challenge_desc_long_run": {
+    "de": "Der Fokus liegt auf einem längeren Lauf.",
+    "en": "Focus on one longer run."
+  },
+  "stats_challenge_desc_stabilization": {
+    "de": "Halte das Niveau und festige deine Form.",
+    "en": "Hold the level and consolidate your form."
+  },
+  "stats_challenge_desc_deload": {
+    "de": "Weniger Umfang, damit sich dein Körper erholen kann.",
+    "en": "Less volume so your body can recover."
+  },
+  "stats_challenge_weekly_distance": {
+    "de": "Wochenstrecke",
+    "en": "Weekly distance"
+  },
+  "stats_challenge_long_run": {
+    "de": "Langer Lauf",
+    "en": "Long run"
+  },
+  "stats_challenge_days_left": {
+    "de": "Noch {{count}} Tage",
+    "en": "{{count}} days left"
+  },
+  "stats_challenge_last_day": {
+    "de": "Letzter Tag",
+    "en": "Last day"
+  },
+  "stats_challenge_completed": {
+    "de": "Geschafft",
+    "en": "Completed"
+  },
+  "stats_challenge_upcoming": {
+    "de": "Kommende Wochen",
+    "en": "Upcoming weeks"
+  },
+  "stats_challenge_past": {
+    "de": "Vergangene Wochen",
+    "en": "Past weeks"
+  },
+  "stats_challenge_show_past": {
+    "de": "Vergangene Wochen anzeigen",
+    "en": "Show past weeks"
+  },
+  "stats_challenge_hide_past": {
+    "de": "Vergangene Wochen ausblenden",
+    "en": "Hide past weeks"
+  },
+  "stats_challenge_targets": {
+    "de": "{{total}} km gesamt · {{long}} km langer Lauf",
+    "en": "{{total}} km total · {{long}} km long run"
+  },
+  "stats_challenge_date_range": {
+    "de": "{{start}} bis {{end}}",
+    "en": "{{start}} to {{end}}"
+  },
+  "stats_challenge_runs_hint": {
+    "de": "Gezählt werden deine Läufe dieser Kalenderwoche.",
+    "en": "Counts your runs in this calendar week."
+  },
+  "stats_challenge_progress_km": {
+    "de": "{{done}} von {{target}} km",
+    "en": "{{done}} of {{target}} km"
+  },
+  "stats_challenge_past_result": {
+    "de": "{{km}} km gelaufen",
+    "en": "{{km}} km run"
+  },
+  "settings_hero_version": {
+    "de": "Version {{version}}",
+    "en": "Version {{version}}"
+  },
+  "settings_group_appearance": {
+    "de": "Darstellung",
+    "en": "Appearance"
+  },
+  "settings_group_recording": {
+    "de": "Aufzeichnung",
+    "en": "Recording"
+  },
+  "settings_group_audio": {
+    "de": "Audio",
+    "en": "Audio"
+  },
+  "settings_group_notifications": {
+    "de": "Benachrichtigungen",
+    "en": "Notifications"
+  },
+  "settings_group_map": {
+    "de": "Karte",
+    "en": "Map"
+  },
+  "settings_group_hex_display": {
+    "de": "Hex Felder",
+    "en": "Hex tiles"
+  },
+  "settings_group_backup": {
+    "de": "Datensicherung",
+    "en": "Backup"
+  },
+  "settings_group_data": {
+    "de": "Daten verwalten",
+    "en": "Manage data"
+  },
+  "settings_group_storage": {
+    "de": "Speicher",
+    "en": "Storage"
+  },
+  "settings_group_about": {
+    "de": "Über Geonexia",
+    "en": "About Geonexia"
+  },
+  "settings_group_developer": {
+    "de": "Entwickler",
+    "en": "Developer"
+  },
+  "settings_theme": {
+    "de": "Erscheinungsbild",
+    "en": "Theme"
+  },
+  "settings_theme_light": {
+    "de": "Hell",
+    "en": "Light"
+  },
+  "settings_theme_dark": {
+    "de": "Dunkel",
+    "en": "Dark"
+  },
+  "settings_theme_system": {
+    "de": "System",
+    "en": "System"
+  },
+  "settings_on": {
+    "de": "An",
+    "en": "On"
+  },
+  "settings_off": {
+    "de": "Aus",
+    "en": "Off"
+  },
+  "settings_increase": {
+    "de": "Erhöhen",
+    "en": "Increase"
+  },
+  "settings_decrease": {
+    "de": "Verringern",
+    "en": "Decrease"
+  },
+  "settings_gps_interval": {
+    "de": "GPS Intervall",
+    "en": "GPS interval"
+  },
+  "settings_gps_custom": {
+    "de": "Eigener Wert",
+    "en": "Custom"
+  },
+  "settings_gps_custom_modal_title": {
+    "de": "Eigenes GPS Intervall",
+    "en": "Custom GPS interval"
+  },
+  "settings_gps_custom_placeholder": {
+    "de": "z. B. 5 oder 2,5",
+    "en": "e.g. 5 or 2.5"
+  },
+  "settings_advanced": {
+    "de": "Erweiterte Einstellungen",
+    "en": "Advanced settings"
+  },
+  "settings_smoothing_off": {
+    "de": "Standard",
+    "en": "Default"
+  },
+  "settings_smoothing_light": {
+    "de": "Leicht geglättet",
+    "en": "Lightly smoothed"
+  },
+  "settings_smoothing_strong": {
+    "de": "Stark geglättet",
+    "en": "Strongly smoothed"
+  },
+  "settings_speech": {
+    "de": "Sprachansagen",
+    "en": "Voice announcements"
+  },
+  "settings_tts_log": {
+    "de": "Ansagen Verlauf",
+    "en": "Announcement history"
+  },
+  "settings_tts_log_clear": {
+    "de": "Verlauf leeren ({{count}})",
+    "en": "Clear history ({{count}})"
+  },
+  "settings_tts_log_empty": {
+    "de": "Noch keine Ansagen im Verlauf.",
+    "en": "No announcements in the history yet."
+  },
+  "settings_push_notifications": {
+    "de": "Push Mitteilungen",
+    "en": "Push notifications"
+  },
+  "settings_map_style": {
+    "de": "Kartenstil",
+    "en": "Map style"
+  },
+  "settings_hex_texture": {
+    "de": "Textur",
+    "en": "Texture"
+  },
+  "settings_hex_texture_adaption": {
+    "de": "Texturübergänge",
+    "en": "Texture blending"
+  },
+  "settings_hex_objects": {
+    "de": "Objekte",
+    "en": "Objects"
+  },
+  "settings_hex_line_opacity": {
+    "de": "Linien",
+    "en": "Lines"
+  },
+  "settings_hex_line_width": {
+    "de": "Linienstärke",
+    "en": "Line width"
+  },
+  "settings_hex_display_hint": {
+    "de": "Prozentwerte geben an, wie deckend die Elemente auf der Karte gezeichnet werden.",
+    "en": "Percentages set how opaque each element is drawn on the map."
+  },
+  "settings_recalculate": {
+    "de": "Werte neu berechnen",
+    "en": "Recalculate values"
+  },
+  "settings_recalculate_title": {
+    "de": "Berechnete Werte neu berechnen",
+    "en": "Recalculate computed values"
+  },
+  "settings_recalculate_message": {
+    "de": "Die berechneten Werte aller Aktivitäten werden neu berechnet. Fortfahren?",
+    "en": "The computed values of all activities will be recalculated. Continue?"
+  },
+  "settings_recalculate_confirm": {
+    "de": "Neu berechnen",
+    "en": "Recalculate"
+  },
+  "settings_recalculate_done": {
+    "de": "Neu berechnete Aktivitäten: {{count}}",
+    "en": "Recalculated activities: {{count}}"
+  },
+  "settings_rebuild_world": {
+    "de": "Welt neu aufbauen",
+    "en": "Rebuild world"
+  },
+  "settings_rebuild_message": {
+    "de": "Die Karte wird aus allen gespeicherten Aktivitäten neu berechnet. Alle Karten Anpassungen, auch manuell gesetzte Felder, werden zurückgesetzt. Fortfahren?",
+    "en": "The map will be rebuilt from all saved activities. All map adjustments, including manually set tiles, will be reset. Continue?"
+  },
+  "settings_rebuild_confirm": {
+    "de": "Neu aufbauen",
+    "en": "Rebuild"
+  },
+  "settings_rebuild_done_title": {
+    "de": "Welt neu aufgebaut",
+    "en": "World rebuilt"
+  },
+  "settings_rebuild_done_message": {
+    "de": "Die Karte wurde aus deinen Aktivitäten neu aufgebaut. Verarbeitete Aktivitäten: {{count}}",
+    "en": "The map was rebuilt from your activities. Processed activities: {{count}}"
+  },
+  "settings_reset_all": {
+    "de": "Alle Daten zurücksetzen",
+    "en": "Reset all data"
+  },
+  "settings_reset_message": {
+    "de": "Alle Aktivitäten und dein gesamter Fortschritt auf der Karte werden endgültig gelöscht. Das kann nicht rückgängig gemacht werden.",
+    "en": "All activities and your entire map progress will be deleted permanently. This cannot be undone."
+  },
+  "settings_not_available_title": {
+    "de": "Nicht verfügbar",
+    "en": "Not available"
+  },
+  "settings_h3_unavailable_message": {
+    "de": "Die H3 Bibliothek ist auf diesem Gerät nicht verfügbar.",
+    "en": "The H3 library is not available on this device."
+  },
+  "settings_no_activities_title": {
+    "de": "Keine Aktivitäten",
+    "en": "No activities"
+  },
+  "settings_no_activities_message": {
+    "de": "Es sind noch keine Aktivitäten vorhanden.",
+    "en": "There are no activities yet."
+  },
+  "settings_done_title": {
+    "de": "Fertig",
+    "en": "Done"
+  },
+  "settings_app_version": {
+    "de": "App Version",
+    "en": "App version"
+  },
+  "settings_open_source": {
+    "de": "Open Source Lizenzen",
+    "en": "Open source licenses"
+  },
+  "settings_licenses_count": {
+    "de": "{{count}} Pakete",
+    "en": "{{count}} packages"
+  },
+  "settings_debug_mode": {
+    "de": "Debug Modus",
+    "en": "Debug mode"
+  },
+  "settings_dev_mode": {
+    "de": "Dev Modus",
+    "en": "Dev mode"
+  },
+  "settings_dev_tiles_active": {
+    "de": "Dev Felder aktiv",
+    "en": "Dev tiles active"
+  },
+  "settings_production_tiles": {
+    "de": "Echte Felder",
+    "en": "Production tiles"
+  },
+  "settings_wishes_hero_title": {
+    "de": "Gestalte Geonexia mit",
+    "en": "Help shape Geonexia"
+  },
+  "settings_wishes_hero_text": {
+    "de": "Geonexia wächst mit deinen Ideen. Markiere, was du dir am meisten wünschst, und schick uns deine Auswahl oder eine eigene Idee.",
+    "en": "Geonexia grows with your ideas. Mark what you want most and send us your picks or an idea of your own."
+  },
+  "settings_wishes_selected_count": {
+    "de": "{{count}} ausgewählt",
+    "en": "{{count}} selected"
+  },
+  "settings_wishes_section_title": {
+    "de": "Ideen für die Zukunft",
+    "en": "Ideas for the future"
+  },
+  "settings_wishes_vote": {
+    "de": "Will ich",
+    "en": "I want this"
+  },
+  "settings_wishes_voted": {
+    "de": "Gewünscht",
+    "en": "Wanted"
+  },
+  "settings_wishes_own_title": {
+    "de": "Eigene Idee?",
+    "en": "Got an idea of your own?"
+  },
+  "settings_wishes_own_text": {
+    "de": "Schreib uns, was dir in Geonexia fehlt. Deine markierten Wünsche hängen wir automatisch an.",
+    "en": "Tell us what you are missing in Geonexia. Your marked wishes are attached automatically."
+  },
+  "settings_wishes_send": {
+    "de": "Per E-Mail senden",
+    "en": "Send by email"
+  },
+  "settings_wishes_mail_subject": {
+    "de": "Geonexia Funktionswünsche",
+    "en": "Geonexia feature wishes"
+  },
+  "settings_wishes_mail_selected": {
+    "de": "Diese Ideen wünsche ich mir:",
+    "en": "These are the ideas I want:"
+  },
+  "settings_wishes_mail_own_idea": {
+    "de": "Meine eigene Idee:",
+    "en": "My own idea:"
+  },
+  "settings_wishes_mail_error_title": {
+    "de": "E-Mail App nicht gefunden",
+    "en": "No email app found"
+  },
+  "settings_wishes_mail_error_message": {
+    "de": "Schreib uns gern direkt an {{email}}.",
+    "en": "Feel free to write to us at {{email}}."
+  },
+  "settings_wish_friends_title": {
+    "de": "Gemeinsam erkunden",
+    "en": "Explore together"
+  },
+  "settings_wish_friends_text": {
+    "de": "Hex Felder zusammen mit Freunden erobern und sehen, wer welche Gegend entdeckt hat.",
+    "en": "Claim hex tiles together with friends and see who discovered which area."
+  },
+  "settings_wish_watch_title": {
+    "de": "Smartwatch",
+    "en": "Smartwatch"
+  },
+  "settings_wish_watch_text": {
+    "de": "Aktivitäten direkt auf der Apple Watch oder mit Wear OS aufzeichnen.",
+    "en": "Record activities right on your Apple Watch or with Wear OS."
+  },
+  "settings_wish_offline_title": {
+    "de": "Offline Karten",
+    "en": "Offline maps"
+  },
+  "settings_wish_offline_text": {
+    "de": "Karten vorab laden, damit du auch ohne Netz alles siehst.",
+    "en": "Download maps ahead of time so you can see everything without a connection."
+  },
+  "settings_wish_planning_title": {
+    "de": "Routen planen",
+    "en": "Plan routes"
+  },
+  "settings_wish_planning_text": {
+    "de": "Neue Runden durch unentdeckte Hex Felder planen, bevor du losgehst.",
+    "en": "Plan new loops through undiscovered hex tiles before you head out."
+  },
+  "settings_wish_import_title": {
+    "de": "GPX Import",
+    "en": "GPX import"
+  },
+  "settings_wish_import_text": {
+    "de": "Bisherige Aktivitäten aus GPX Dateien oder anderen Apps übernehmen.",
+    "en": "Bring in past activities from GPX files or other apps."
+  },
+  "settings_wish_heatmap_title": {
+    "de": "Heatmap",
+    "en": "Heatmap"
+  },
+  "settings_wish_heatmap_text": {
+    "de": "Sehen, wo du am häufigsten unterwegs bist.",
+    "en": "See where you go most often."
+  },
+  "settings_wish_widgets_title": {
+    "de": "Widgets",
+    "en": "Widgets"
+  },
+  "settings_wish_widgets_text": {
+    "de": "Wochenziel und Fortschritt direkt auf dem Startbildschirm.",
+    "en": "Weekly goal and progress right on your home screen."
+  },
+  "settings_legal_imprint_subtitle": {
+    "de": "Angaben zum Anbieter dieser App",
+    "en": "Information about the provider of this app"
+  },
+  "settings_legal_privacy_subtitle": {
+    "de": "So gehen wir mit deinen Daten um",
+    "en": "How we handle your data"
+  },
+  "detail_activity": {
+    "de": "Aktivität",
+    "en": "Activity"
+  },
+  "detail_activity_not_found": {
+    "de": "Aktivität nicht gefunden",
+    "en": "Activity not found"
+  },
+  "detail_route": {
+    "de": "Route",
+    "en": "Route"
+  },
+  "detail_sport_run": {
+    "de": "Lauf",
+    "en": "Run"
+  },
+  "detail_sport_walk": {
+    "de": "Spaziergang",
+    "en": "Walk"
+  },
+  "detail_sport_bicycle": {
+    "de": "Radtour",
+    "en": "Bike ride"
+  },
+  "detail_sport_motorcycle": {
+    "de": "Motorradtour",
+    "en": "Motorcycle ride"
+  },
+  "detail_sport_swim": {
+    "de": "Schwimmen",
+    "en": "Swim"
+  },
+  "detail_time_range": {
+    "de": "{{start}} bis {{end}} Uhr",
+    "en": "{{start}} to {{end}}"
+  },
+  "detail_created_on": {
+    "de": "Erstellt am {{date}}",
+    "en": "Created on {{date}}"
+  },
+  "detail_distance": {
+    "de": "Distanz",
+    "en": "Distance"
+  },
+  "detail_duration": {
+    "de": "Dauer",
+    "en": "Duration"
+  },
+  "detail_pace": {
+    "de": "Pace",
+    "en": "Pace"
+  },
+  "detail_calories": {
+    "de": "Kalorien",
+    "en": "Calories"
+  },
+  "detail_elevation_gain": {
+    "de": "Anstieg",
+    "en": "Elevation gain"
+  },
+  "detail_elevation_loss": {
+    "de": "Abstieg",
+    "en": "Elevation loss"
+  },
+  "detail_avg_speed": {
+    "de": "Durchschnitt",
+    "en": "Average speed"
+  },
+  "detail_median_speed": {
+    "de": "Median",
+    "en": "Median speed"
+  },
+  "detail_max_speed": {
+    "de": "Schnellster Abschnitt",
+    "en": "Fastest segment"
+  },
+  "detail_min_speed": {
+    "de": "Langsamster Abschnitt",
+    "en": "Slowest segment"
+  },
+  "detail_steps": {
+    "de": "Schritte (geschätzt)",
+    "en": "Steps (estimated)"
+  },
+  "detail_fluid_needs": {
+    "de": "Flüssigkeitsbedarf",
+    "en": "Fluid needs"
+  },
+  "detail_gps_points": {
+    "de": "GPS Punkte",
+    "en": "GPS points"
+  },
+  "detail_tiles_walked": {
+    "de": "Besuchte Kacheln",
+    "en": "Tiles visited"
+  },
+  "detail_enclosed_short": {
+    "de": "Umschlossen",
+    "en": "Enclosed"
+  },
+  "detail_time_per_tile": {
+    "de": "Zeit pro Kachel",
+    "en": "Time per tile"
+  },
+  "detail_hex_diameter": {
+    "de": "Kacheldurchmesser",
+    "en": "Tile diameter"
+  },
+  "detail_speed_distribution": {
+    "de": "Geschwindigkeitsverteilung",
+    "en": "Speed distribution"
+  },
+  "detail_speed_distribution_description": {
+    "de": "Grün bedeutet: Geschwindigkeit innerhalb von ±{{band}} km/h um den Median, also die normale Schwankung. Langsamer ist rot, schneller ist blau. Dieselben Farben zeigt auch die Streckenlinie auf der Karte.",
+    "en": "Green means: speed within ±{{band}} km/h of the median, the normal variation. Slower is red, faster is blue. The route line on the map uses the same colours."
+  },
+  "detail_group_speed": {
+    "de": "Tempo und Geschwindigkeit",
+    "en": "Pace and speed"
+  },
+  "detail_group_details": {
+    "de": "Details",
+    "en": "Details"
+  },
+  "detail_group_tiles": {
+    "de": "Kacheln",
+    "en": "Tiles"
+  },
+  "detail_group_route": {
+    "de": "Route",
+    "en": "Route"
+  },
+  "detail_group_route_stats": {
+    "de": "Statistiken der Route",
+    "en": "Route statistics"
+  },
+  "detail_group_weather": {
+    "de": "Wetter und Bewertung",
+    "en": "Weather and rating"
+  },
+  "detail_group_map": {
+    "de": "Karte und Wiedergabe",
+    "en": "Map and replay"
+  },
+  "detail_group_tools": {
+    "de": "Werkzeuge",
+    "en": "Tools"
+  },
+  "detail_select_route": {
+    "de": "Route auswählen",
+    "en": "Select route"
+  },
+  "detail_open_route": {
+    "de": "Route öffnen",
+    "en": "Open route"
+  },
+  "detail_assign_route": {
+    "de": "Route zuordnen",
+    "en": "Assign route"
+  },
+  "detail_none": {
+    "de": "Keine",
+    "en": "None"
+  },
+  "detail_temperature": {
+    "de": "Temperatur",
+    "en": "Temperature"
+  },
+  "detail_weather": {
+    "de": "Wetter",
+    "en": "Weather"
+  },
+  "detail_rating": {
+    "de": "Bewertung",
+    "en": "Rating"
+  },
+  "detail_rating_stars": {
+    "de": "{{count}} von 5 Sternen",
+    "en": "{{count}} of 5 stars"
+  },
+  "detail_replay_show": {
+    "de": "Replay anzeigen",
+    "en": "Show replay"
+  },
+  "detail_replay_speed": {
+    "de": "Replay Geschwindigkeit",
+    "en": "Replay speed"
+  },
+  "detail_replay_slower": {
+    "de": "Langsamer",
+    "en": "Slower"
+  },
+  "detail_replay_faster": {
+    "de": "Schneller",
+    "en": "Faster"
+  },
+  "detail_raw_gps": {
+    "de": "Nur GPS Punkte (gerade Linien)",
+    "en": "GPS points only (straight lines)"
+  },
+  "detail_enabled": {
+    "de": "Eingeschaltet",
+    "en": "On"
+  },
+  "detail_disabled": {
+    "de": "Ausgeschaltet",
+    "en": "Off"
+  },
+  "detail_filter_points": {
+    "de": "Unrealistische Punkte filtern",
+    "en": "Filter unrealistic points"
+  },
+  "detail_recalculate": {
+    "de": "Berechnete Werte neu berechnen",
+    "en": "Recalculate computed values"
+  },
+  "detail_share": {
+    "de": "Teilen",
+    "en": "Share"
+  },
+  "detail_share_title": {
+    "de": "Aktivität teilen",
+    "en": "Share activity"
+  },
+  "detail_save_file": {
+    "de": "Als Datei speichern",
+    "en": "Save as file"
+  },
+  "detail_copy_json": {
+    "de": "JSON kopieren",
+    "en": "Copy JSON"
+  },
+  "detail_copied_message": {
+    "de": "Die Aktivität wurde in die Zwischenablage kopiert.",
+    "en": "The activity was copied to the clipboard."
+  },
+  "detail_exported_title": {
+    "de": "Exportiert",
+    "en": "Exported"
+  },
+  "detail_exported_message": {
+    "de": "Die Aktivität wurde als JSON Datei gespeichert.",
+    "en": "The activity was saved as a JSON file."
+  },
+  "detail_export_failed_title": {
+    "de": "Export fehlgeschlagen",
+    "en": "Export failed"
+  },
+  "detail_export_failed_message": {
+    "de": "Die Exportdatei konnte nicht gespeichert werden.",
+    "en": "The export file could not be saved."
+  },
+  "detail_qr_too_large": {
+    "de": "Für einen QR Code ist die Aktivität zu groß. Nutze stattdessen JSON kopieren.",
+    "en": "The activity is too large for a QR code. Use Copy JSON instead."
+  },
+  "detail_delete_activity": {
+    "de": "Aktivität löschen",
+    "en": "Delete activity"
+  },
+  "detail_delete_confirm": {
+    "de": "Möchtest du diese Aktivität wirklich löschen? Das kann nicht rückgängig gemacht werden.",
+    "en": "Do you really want to delete this activity? This cannot be undone."
+  },
+  "detail_route_length": {
+    "de": "Länge",
+    "en": "Length"
+  },
+  "detail_best_time": {
+    "de": "Bestzeit",
+    "en": "Best time"
+  },
+  "detail_total_distance": {
+    "de": "Insgesamt",
+    "en": "In total"
+  },
+  "detail_add_activity": {
+    "de": "Neue Aktivität",
+    "en": "New activity"
+  },
+  "detail_add_manual_activity": {
+    "de": "Manuelle Aktivität hinzufügen",
+    "en": "Add manual activity"
+  },
+  "detail_edit_route": {
+    "de": "Bearbeiten",
+    "en": "Edit"
+  },
+  "detail_name": {
+    "de": "Name",
+    "en": "Name"
+  },
+  "detail_show_activities": {
+    "de": "Alle Aktivitäten",
+    "en": "All activities"
   }
 }
