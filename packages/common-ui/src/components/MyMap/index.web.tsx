@@ -3,11 +3,12 @@ import { StyleSheet, View } from 'react-native';
 import * as Location from 'expo-location';
 import { LIBERTY_STYLE_URL, MAP_STYLE_DEFINITIONS } from './MyMapHelper';
 import type { MyMapHandle, MyMapProps } from './MyMapHelper';
+import { useMyMapLastView } from './MyMapLastView';
 
 const DEFAULT_ZOOM = 16;
 
 const MyMap = forwardRef<MyMapHandle, MyMapProps>(
-	({ initialCenter, loadingText, loadingOverlay, onMessage, centerAtUserLocationIfNoInitialPosition = true, injectScript, colorMap, mapStyleKey, hideLegalInfo }, ref) => {
+	({ initialCenter, initialZoom, initialPitch, loadingText, loadingOverlay, onMessage, centerAtUserLocationIfNoInitialPosition = true, injectScript, colorMap, mapStyleKey, hideLegalInfo, persistLastViewKey }, ref) => {
 		const iframeRef = useRef<HTMLIFrameElement>(null);
 		const htmlBase = require('../../../assets/maplibre/index.html') as string;
 
@@ -21,19 +22,26 @@ const MyMap = forwardRef<MyMapHandle, MyMapProps>(
 
 		// Overlay state: visible until MapComponentMounted fires.
 		const [overlayVisible, setOverlayVisible] = useState(true);
+		// Without initialCenter the map opens where it was left last time (only with persistLastViewKey).
+		const lastView = useMyMapLastView(persistLastViewKey, { center: initialCenter, zoom: initialZoom, pitch: initialPitch });
+		const startView = lastView.initialView;
 
 		const iframeSrc = useMemo(
 			// Computed only once: the iframe src is set on mount with the initial map position.
 			// Subsequent position/marker updates are sent via sendToMap() messages so the iframe
 			// doesn't reload.
 			() => {
+				if (!lastView.ready) return null;
 				const initialStyleKey = mapStyleKeyRef.current;
 				const initialStyleUrl = initialStyleKey ? MAP_STYLE_DEFINITIONS[initialStyleKey]?.styleUrl : undefined;
 
 				// Build query params systematically to avoid fragile string concatenation.
 				const queryParts: string[] = [];
-				if (initialCenter) {
-					queryParts.push(`lat=${initialCenter.lat}`, `lng=${initialCenter.lng}`, `zoom=${DEFAULT_ZOOM}`);
+				if (startView.center) {
+					// A stored view brings its own zoom and pitch. Otherwise the zoom stays at DEFAULT_ZOOM like before.
+					const stored = !initialCenter;
+					queryParts.push(`lat=${startView.center.lat}`, `lng=${startView.center.lng}`, `zoom=${stored ? startView.zoom : DEFAULT_ZOOM}`);
+					if (stored) queryParts.push(`pitch=${startView.pitch}`);
 				}
 				if (initialStyleUrl && initialStyleUrl !== LIBERTY_STYLE_URL) {
 					queryParts.push(`style=${encodeURIComponent(initialStyleUrl)}`);
@@ -48,7 +56,7 @@ const MyMap = forwardRef<MyMapHandle, MyMapProps>(
 				return `${htmlBase}${query}`;
 			},
 			// eslint-disable-next-line react-hooks/exhaustive-deps
-			[],
+			[lastView.ready],
 		);
 
 		const sendToMap = useCallback((data: object) => {
@@ -148,6 +156,7 @@ const MyMap = forwardRef<MyMapHandle, MyMapProps>(
 				if (!isMessageFromMapIframe(event)) return;
 				try {
 					const data = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
+					lastView.handleMapMessage(data);
 					if (data.tag === 'MapComponentMounted') {
 						handleMapMounted();
 					}
@@ -158,7 +167,7 @@ const MyMap = forwardRef<MyMapHandle, MyMapProps>(
 			};
 			window.addEventListener('message', handler);
 			return () => window.removeEventListener('message', handler);
-		}, [onMessage, handleMapMounted, isMessageFromMapIframe]);
+		}, [onMessage, handleMapMounted, isMessageFromMapIframe, lastView.handleMapMessage]);
 
 		const handleIframeLoad = useCallback(() => {
 			if (!injectScript) return;
@@ -176,13 +185,15 @@ const MyMap = forwardRef<MyMapHandle, MyMapProps>(
 
 		return (
 			<View style={styles.container}>
-				<iframe
-					ref={iframeRef}
-					src={iframeSrc}
-					style={{ width: '100%', height: '100%', border: 'none' }}
-					title="OSM Vector Map"
-					onLoad={handleIframeLoad}
-				/>
+				{iframeSrc && (
+					<iframe
+						ref={iframeRef}
+						src={iframeSrc}
+						style={{ width: '100%', height: '100%', border: 'none' }}
+						title="OSM Vector Map"
+						onLoad={handleIframeLoad}
+					/>
+				)}
 				{loadingOverlay && overlayVisible && (
 					<View style={StyleSheet.absoluteFill} pointerEvents="box-none">
 						{loadingOverlay}

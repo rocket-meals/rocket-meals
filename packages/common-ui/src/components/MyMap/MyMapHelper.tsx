@@ -99,6 +99,8 @@ export interface MyMapCoreProps {
 }
 
 export interface MyMapProps extends MyMapCoreProps {
+	/** Remember the camera under this key. Without initialCenter the next start opens exactly there. */
+	persistLastViewKey?: string;
 	initialZoom?: number;
 	/**
 	 * Optional React node rendered as an overlay on top of the map while it is loading.

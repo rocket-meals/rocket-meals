@@ -8,6 +8,7 @@ import * as Location from 'expo-location';
 import { StringHelper } from 'repo-depkit-common';
 import { LIBERTY_STYLE_URL, MAP_STYLE_DEFINITIONS } from './MyMapHelper';
 import type { MyMapHandle, MyMapProps } from './MyMapHelper';
+import { useMyMapLastView } from './MyMapLastView';
 
 function escapeHtml(text: string): string {
 	let result = StringHelper.replaceAllLiteralWithOptions({ str: text, find: '&', replace: '&amp;' });
@@ -102,7 +103,7 @@ function applyHideLegalInfoPatch(htmlContent: string, hideLegalInfo: boolean | u
 }
 
 const MyMap = forwardRef<MyMapHandle, MyMapProps>(
-	({ initialCenter, initialZoom, initialPitch, loadingText, loadingOverlay, onMessage, centerAtUserLocationIfNoInitialPosition = true, injectScript, colorMap, mapStyleKey, hideLegalInfo }, ref) => {
+	({ initialCenter, initialZoom, initialPitch, loadingText, loadingOverlay, onMessage, centerAtUserLocationIfNoInitialPosition = true, injectScript, colorMap, mapStyleKey, hideLegalInfo, persistLastViewKey }, ref) => {
 		const webViewRef = useRef<WebView<{}>>(null);
 		// The HTML is written to a local cache file and loaded via a file:// URI so that the WebView
 		// has a proper file:// origin and can fetch sibling local assets (e.g. GLB models, PNG tiles)
@@ -123,14 +124,17 @@ const MyMap = forwardRef<MyMapHandle, MyMapProps>(
 		// Keep the latest colorMap and mapStyleKey values accessible inside callbacks.
 		const colorMapRef = useRef(colorMap);
 		const mapStyleKeyRef = useRef(mapStyleKey);
+		// Without initialCenter the map opens where it was left last time (only with persistLastViewKey).
+		const lastView = useMyMapLastView(persistLastViewKey, { center: initialCenter, zoom: initialZoom, pitch: initialPitch });
 
 		useEffect(() => {
+			if (!lastView.ready) return;
 			let isMounted = true;
 			const loadHtml = async () => {
 				const htmlAsset = Asset.fromModule(require('../../../assets/maplibre/index.html'));
 				await htmlAsset.downloadAsync();
 				let htmlContent = await FileSystem.readAsStringAsync(htmlAsset.localUri!);
-				htmlContent = applyInitialPositionPatch(htmlContent, initialCenter, initialZoom, initialPitch);
+				htmlContent = applyInitialPositionPatch(htmlContent, lastView.initialView.center, lastView.initialView.zoom, lastView.initialView.pitch);
 				htmlContent = applyInitialStylePatch(htmlContent, mapStyleKeyRef.current);
 				htmlContent = applyLoadingTextPatch(htmlContent, loadingText);
 				htmlContent = applyInjectScriptPatch(htmlContent, injectScript);
@@ -153,7 +157,7 @@ const MyMap = forwardRef<MyMapHandle, MyMapProps>(
 			};
 			// initialCenter, initialPitch, centerAtUserLocationIfNoInitialPosition, and mapStyleKey are
 			// intentionally excluded: the HTML is loaded only once on mount. Subsequent updates go via sendToMap().
-		}, []); // eslint-disable-line react-hooks/exhaustive-deps
+		}, [lastView.ready]); // eslint-disable-line react-hooks/exhaustive-deps
 
 		const sendToMap = useCallback((data: object) => {
 			const json = JSON.stringify(data);
@@ -213,6 +217,7 @@ const MyMap = forwardRef<MyMapHandle, MyMapProps>(
 			(event: WebViewMessageEvent) => {
 				try {
 					const data = JSON.parse(event.nativeEvent.data);
+					lastView.handleMapMessage(data);
 					// When the map signals it is ready and we need to auto-center, send the queued location.
 					if (
 						data.tag === 'MapComponentMounted' &&
@@ -250,7 +255,7 @@ const MyMap = forwardRef<MyMapHandle, MyMapProps>(
 					// ignore malformed messages
 				}
 			},
-			[onMessage, sendToMap, initialCenter, centerAtUserLocationIfNoInitialPosition],
+			[onMessage, sendToMap, initialCenter, centerAtUserLocationIfNoInitialPosition, lastView.handleMapMessage],
 		);
 
 		const handleShouldStartLoadWithRequest = useCallback((request: ShouldStartLoadRequest): boolean => {
