@@ -46,6 +46,7 @@ export const HEX_TILE_SCRIPT = `
   var HEX_BORDER_HALO_WIDTH = ['interpolate', ['linear'], ['zoom'], 10, 4, 14, 6, 17, 8];
   var HEX_BORDER_HALO_OPACITY = 0.45;
   var HEX_BORDER_SMOOTH_ITERATIONS = 2;
+  var HEX_BORDER_AVERAGE_RADIUS = 1;
   // Walk path: red line for the way the user has physically walked. Drawn on a
   // white casing with rounded curves (Chaikin smoothing of the cell-centre chain).
   var WALK_PATH_COLOR = '#e11d48';
@@ -54,6 +55,7 @@ export const HEX_TILE_SCRIPT = `
   var WALK_PATH_CASING_WIDTH = ['interpolate', ['linear'], ['zoom'], 10, 3.5, 14, 5.5, 17, 8.5];
   var WALK_PATH_CASING_OPACITY = 0.85;
   var WALK_PATH_SMOOTH_ITERATIONS = 3;
+  var WALK_PATH_AVERAGE_RADIUS = 2;
 
   // ── MapLibre source / layer IDs ───────────────────────────────────────────
   var HEX_TILE_SOURCE = 'hex-tile-source';
@@ -245,6 +247,31 @@ export const HEX_TILE_SCRIPT = `
     return lines;
   }
 
+  // Moving average over the chain: removes the small stair steps of the
+  // cell-centre path before the corners get rounded. Open chains keep their
+  // end points so junctions still meet exactly.
+  function movingAverage(coords, closed, radius) {
+    if (radius <= 0 || coords.length < 3) return coords;
+    var ring = closed ? coords.slice(0, coords.length - 1) : coords;
+    var n = ring.length;
+    var out = [];
+    for (var i = 0; i < n; i++) {
+      if (!closed && (i === 0 || i === n - 1)) { out.push(ring[i]); continue; }
+      var sx = 0, sy = 0, count = 0;
+      for (var k = -radius; k <= radius; k++) {
+        var j = i + k;
+        if (closed) j = ((j % n) + n) % n;
+        else if (j < 0 || j >= n) continue;
+        sx += ring[j][0];
+        sy += ring[j][1];
+        count++;
+      }
+      out.push([sx / count, sy / count]);
+    }
+    if (closed) out.push(out[0]);
+    return out;
+  }
+
   function chaikinSmooth(coords, closed, iterations) {
     var result = coords;
     for (var it = 0; it < iterations; it++) {
@@ -267,7 +294,7 @@ export const HEX_TILE_SCRIPT = `
     return result;
   }
 
-  function smoothLineCollection(fc, iterations) {
+  function smoothLineCollection(fc, iterations, averageRadius) {
     var features = (fc && fc.features) || [];
     if (features.length === 0 || iterations <= 0) return fc || EMPTY_FC;
     var lines = chainLineSegments(features);
@@ -275,7 +302,7 @@ export const HEX_TILE_SCRIPT = `
     for (var i = 0; i < lines.length; i++) {
       smoothed.push({
         type: 'Feature',
-        geometry: { type: 'LineString', coordinates: chaikinSmooth(lines[i].coords, lines[i].closed, iterations) },
+        geometry: { type: 'LineString', coordinates: chaikinSmooth(movingAverage(lines[i].coords, lines[i].closed, averageRadius || 0), lines[i].closed, iterations) },
         properties: {},
       });
     }
@@ -959,7 +986,7 @@ export const HEX_TILE_SCRIPT = `
       if (src) src.setData(fc);
       // Recompute territory border edges whenever tile data changes
       var borderSrc = map && map.getSource(HEX_BORDER_SOURCE);
-      if (borderSrc) borderSrc.setData(smoothLineCollection(routeOutlineMode ? buildRouteBorderEdges(fc.features || []) : buildBorderEdges(fc.features || []), HEX_BORDER_SMOOTH_ITERATIONS));
+      if (borderSrc) borderSrc.setData(smoothLineCollection(routeOutlineMode ? buildRouteBorderEdges(fc.features || []) : buildBorderEdges(fc.features || []), HEX_BORDER_SMOOTH_ITERATIONS, HEX_BORDER_AVERAGE_RADIUS));
       // Update green corner-vertex dots
       var verticesSrc = map && map.getSource(HEX_VERTICES_SOURCE);
       if (verticesSrc) verticesSrc.setData(buildVerticesGeoJson(fc.features || []));
@@ -973,7 +1000,7 @@ export const HEX_TILE_SCRIPT = `
     if (data.hexWalkPathGeoJson !== undefined) {
       if (!hexTileActive) return;
       var walkSrc = map && map.getSource(HEX_WALK_PATH_SOURCE);
-      if (walkSrc) walkSrc.setData(smoothLineCollection(data.hexWalkPathGeoJson || EMPTY_FC, WALK_PATH_SMOOTH_ITERATIONS));
+      if (walkSrc) walkSrc.setData(smoothLineCollection(data.hexWalkPathGeoJson || EMPTY_FC, WALK_PATH_SMOOTH_ITERATIONS, WALK_PATH_AVERAGE_RADIUS));
     }
     if (data.hexEnclosedGeoJson !== undefined) {
       if (!hexTileActive) return;
