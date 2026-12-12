@@ -1,5 +1,6 @@
 import { getStorageItem, setStorageItem, removeStorageItem } from 'repo-depkit-common-ui';
 import type { RedLineRouteFields } from './ActivityRouteSharedTypes';
+import { DevDataSpace } from './DevDataSpace';
 
 // ─── Shared types ─────────────────────────────────────────────────────────────
 
@@ -40,15 +41,20 @@ export type SavedRoute = RedLineRouteFields & {
 // One key per route, plus an index key listing which route IDs exist (mirrors
 // the old one-file-per-route directory layout, since the sqlite kv store has
 // no directory-listing equivalent).
-const ROUTES_INDEX_KEY = 'geonexia-routes-index.json';
+// Keys live in the current data space (see DevDataSpace): real or dev mode.
+const ROUTES_INDEX_NAME = 'routes-index.json';
 
-function getRouteKey(id: string): string {
-	return `geonexia-route-${id}.json`;
+function getRouteKey(id: string): Promise<string> {
+	return DevDataSpace.key(`route-${id}.json`);
+}
+
+function getRoutesIndexKey(): Promise<string> {
+	return DevDataSpace.key(ROUTES_INDEX_NAME);
 }
 
 export async function getRouteIds(): Promise<string[]> {
 	try {
-		const raw = await getStorageItem(ROUTES_INDEX_KEY);
+		const raw = await getStorageItem(await getRoutesIndexKey());
 		if (raw === null) return [];
 		const ids = JSON.parse(raw);
 		return Array.isArray(ids) ? ids : [];
@@ -87,11 +93,11 @@ function migrateRoute(route: SavedRoute): SavedRoute {
 }
 
 export async function saveRoute(route: SavedRoute): Promise<void> {
-	await setStorageItem(getRouteKey(route.id), JSON.stringify(route));
+	await setStorageItem(await getRouteKey(route.id), JSON.stringify(route));
 	const ids = await getRouteIds();
 	if (!ids.includes(route.id)) {
 		ids.push(route.id);
-		await setStorageItem(ROUTES_INDEX_KEY, JSON.stringify(ids));
+		await setStorageItem(await getRoutesIndexKey(), JSON.stringify(ids));
 	}
 }
 
@@ -100,7 +106,7 @@ export async function loadRoutes(): Promise<SavedRoute[]> {
 	const routes: SavedRoute[] = [];
 	for (const id of ids) {
 		try {
-			const raw = await getStorageItem(getRouteKey(id)); // NOSONAR S9382 - sequential on purpose: expo-sqlite runs all queries over one shared connection anyway, and the loop keeps the existing per-item error handling
+			const raw = await getStorageItem(await getRouteKey(id)); // NOSONAR S9382 - sequential on purpose: expo-sqlite runs all queries over one shared connection anyway, and the loop keeps the existing per-item error handling
 			if (raw === null) continue;
 			const parsed = JSON.parse(raw);
 			if (isValidRoute(parsed)) {
@@ -117,7 +123,7 @@ export async function loadRoutes(): Promise<SavedRoute[]> {
 
 export async function loadRoute(id: string): Promise<SavedRoute | null> {
 	try {
-		const raw = await getStorageItem(getRouteKey(id));
+		const raw = await getStorageItem(await getRouteKey(id));
 		if (raw === null) return null;
 		const parsed = JSON.parse(raw);
 		return isValidRoute(parsed) ? migrateRoute(parsed) : null;
@@ -128,11 +134,11 @@ export async function loadRoute(id: string): Promise<SavedRoute | null> {
 
 export async function deleteRoute(id: string): Promise<void> {
 	try {
-		await removeStorageItem(getRouteKey(id));
+		await removeStorageItem(await getRouteKey(id));
 		const ids = await getRouteIds();
 		const filtered = ids.filter((existingId) => existingId !== id);
 		if (filtered.length !== ids.length) {
-			await setStorageItem(ROUTES_INDEX_KEY, JSON.stringify(filtered));
+			await setStorageItem(await getRoutesIndexKey(), JSON.stringify(filtered));
 		}
 	} catch {
 		// Ignore errors
@@ -143,9 +149,9 @@ export async function deleteAllRoutes(): Promise<void> {
 	try {
 		const ids = await getRouteIds();
 		for (const id of ids) {
-			await removeStorageItem(getRouteKey(id)); // NOSONAR S9382 - sequential on purpose: expo-sqlite runs all queries over one shared connection anyway, and the loop keeps the existing per-item error handling
+			await removeStorageItem(await getRouteKey(id)); // NOSONAR S9382 - sequential on purpose: expo-sqlite runs all queries over one shared connection anyway, and the loop keeps the existing per-item error handling
 		}
-		await removeStorageItem(ROUTES_INDEX_KEY);
+		await removeStorageItem(await getRoutesIndexKey());
 	} catch {
 		// Ignore errors
 	}

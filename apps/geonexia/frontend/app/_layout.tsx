@@ -34,6 +34,8 @@ import { loadSpeechSettings } from '../helpers/SpeechSettingsStorage';
 import { loadDisplaySettings } from '../helpers/DisplaySettingsStorage';
 import { loadReplaySettings } from '../helpers/ReplaySettingsStorage';
 import { loadPlayerInformation } from '../helpers/PlayerInformationStorage';
+import { DevDataSpace } from '../helpers/DevDataSpace';
+import { ensureDevTestData } from '../helpers/DemoDataHelper';
 import { WORLD_BUILDING_ID, rebuildMapFromActivities, applyRouteBenches, hasForestFeature, BILLBOARD_PINE_TREE_LARGE, BILLBOARD_PINE_TREE_SMALL, getSmallTreeAnchorForHexId } from '../helpers/ActivityMapRebuildHelper';
 import { loadActivities } from '../helpers/ActivityStorage';
 import { loadRoutes } from '../helpers/RouteStorage';
@@ -616,6 +618,7 @@ export default function Layout() {
 	useEffect(() => {
 		(async () => {
 			const isDevMode = await loadDevModeFlag();
+			DevDataSpace.setActive(isDevMode);
 			const [records, walkedEdges, walkedEdgesRedLine, storedBuildingId, playerInfo] = await Promise.all([
 				isDevMode ? loadDevHexTileState() : loadHexTileState(),
 				isDevMode ? loadDevWalkedEdges() : loadWalkedEdges(),
@@ -626,7 +629,10 @@ export default function Layout() {
 
 			store.dispatch(loadPersistedPlayerInformation(playerInfo));
 
-			if (await rebuildWorldFromActivitiesIfStale(storedBuildingId, isDevMode, playerInfo)) return;
+			// Dev mode has its own activities and routes. Fill them with test data
+			// on first use and rebuild the dev map from them right away.
+			const seededDevData = isDevMode && (await ensureDevTestData());
+			if (await rebuildWorldFromActivitiesIfStale(seededDevData ? null : storedBuildingId, isDevMode, playerInfo)) return;
 
 			store.dispatch(setDevMode({ isDevMode, records, walkedEdges, walkedEdgesRedLine }));
 			// Fire-and-forget: apply forest trees to enclosed tiles that are

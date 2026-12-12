@@ -163,7 +163,8 @@ export function getVersionPatch() {
 	// 137: cards show the real map instead of the satellite image
 	// 138: (master)
 	// 139: common: CountUpBuffer and CollectibleEventStatsHelper
-	return 139;
+	// 140: dev mode keeps its own test routes and test activities
+	return 140;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates

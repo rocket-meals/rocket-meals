@@ -23,6 +23,8 @@ import { useDispatch, useSelector } from 'react-redux';
 
 import { deleteAllActivities, getEffectiveEnclosedHexTiles, loadActivities, saveActivity, SavedActivity } from '../../helpers/ActivityStorage';
 import { loadRoutes } from '../../helpers/RouteStorage';
+import { DevDataSpace } from '../../helpers/DevDataSpace';
+import { ensureDevTestData } from '../../helpers/DemoDataHelper';
 import { isAvailable as isH3Available } from '../../helpers/H3Helper';
 import {
 	computeActivityData,
@@ -652,14 +654,29 @@ export default function SettingsScreen() {
 			void saveDevWalkedEdges(currentEdges);
 			void saveDevWalkedEdgesRedLine(currentEdgesRedLine);
 			const [prodRecords, prodEdges, prodEdgesRedLine] = await Promise.all([loadHexTileState(), loadWalkedEdges(), loadWalkedEdgesRedLine()]);
+			DevDataSpace.setActive(false);
 			void saveDevModeFlag(false);
 			dispatch(setDevMode({ isDevMode: false, records: prodRecords, walkedEdges: prodEdges, walkedEdgesRedLine: prodEdgesRedLine }));
 		} else {
 			void saveHexTileState(currentRecords);
 			void saveWalkedEdges(currentEdges);
 			void saveWalkedEdgesRedLine(currentEdgesRedLine);
-			const [devRecords, devEdges, devEdgesRedLine] = await Promise.all([loadDevHexTileState(), loadDevWalkedEdges(), loadDevWalkedEdgesRedLine()]);
+			DevDataSpace.setActive(true);
 			void saveDevModeFlag(true);
+			// The dev mode has its own activities and routes. Fill them with test
+			// data on first use and build the dev map from those activities.
+			if (await ensureDevTestData()) {
+				const devActivities = (await loadActivities()).sort((a, b) => a.startedAt - b.startedAt);
+				const hexTileFeatureCache = await loadHexTileFeatureCache();
+				const rebuilt = rebuildMapFromActivities(devActivities, hexTileFeatureCache, store.getState().playerInformation.homeHexTile);
+				applyRouteBenches(rebuilt.records, devActivities, await loadRoutes());
+				void saveDevHexTileState(rebuilt.records);
+				void saveDevWalkedEdges(rebuilt.walkedEdges);
+				void saveDevWalkedEdgesRedLine(rebuilt.walkedEdgesRedLine);
+				dispatch(setDevMode({ isDevMode: true, records: rebuilt.records, walkedEdges: rebuilt.walkedEdges, walkedEdgesRedLine: rebuilt.walkedEdgesRedLine }));
+				return;
+			}
+			const [devRecords, devEdges, devEdgesRedLine] = await Promise.all([loadDevHexTileState(), loadDevWalkedEdges(), loadDevWalkedEdgesRedLine()]);
 			dispatch(setDevMode({ isDevMode: true, records: devRecords, walkedEdges: devEdges, walkedEdgesRedLine: devEdgesRedLine }));
 		}
 	}, [dispatch]);
