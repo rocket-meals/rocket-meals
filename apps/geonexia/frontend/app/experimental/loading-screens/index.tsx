@@ -93,5 +93,6 @@ const styles = StyleSheet.create({
 	},
 	listContent: {
 		paddingVertical: 16,
+		paddingHorizontal: 16,
 	},
 });

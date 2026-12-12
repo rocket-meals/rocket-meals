@@ -85,7 +85,7 @@ export default function RoutesScreen() {
 	}
 
 	return (
-		<ScrollView style={[styles.container, { backgroundColor: theme.screen.background }]}>
+		<ScrollView style={[styles.container, { backgroundColor: theme.screen.background }]} contentContainerStyle={styles.listContent}>
 			<SettingsListGroupTitle title="Gespeicherte Routen" />
 			{routes.map((route, idx) => {
 				let groupPosition: 'single' | 'top' | 'bottom' | 'middle';
@@ -119,6 +119,10 @@ export default function RoutesScreen() {
 const styles = StyleSheet.create({
 	container: {
 		flex: 1,
+	},
+	listContent: {
+		paddingVertical: 16,
+		paddingHorizontal: 16,
 	},
 	emptyContainer: {
 		flex: 1,

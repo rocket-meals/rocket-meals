@@ -151,7 +151,8 @@ export function getVersionPatch() {
 	// 127: common: AiConnectHelper one time code paths and texts
 	// 129: polished look: branded startup loader with hex ripples, honeycomb map loader,
 	//      friendly error screen, animated empty states, translated menu and screen titles
-	return 129;
+	// 130: settings lists get the 16 px side margin of Rocket Meals
+	return 130;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates
