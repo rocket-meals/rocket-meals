@@ -13,6 +13,7 @@ import { useLanguage } from '@/hooks/useLanguage';
  * evenly over `stepDurationMs` (the poll interval of the screen). Up to two newer values wait
  * (`CountUpBuffer`), so the number keeps climbing between two polls. The digits are zero padded to
  * the length of the target and use a monospace font, so the badge keeps its width while counting.
+ * `small` fits as `rightElement` into a `SettingsList` row (event screen), `large` is for the monitor.
  */
 export type CountUpBadgeSize = 'small' | 'medium' | 'large';
 
@@ -34,7 +35,7 @@ const TICK_MS = 60;
 const COUNT_FONT_FAMILY = FontHelper.getMonospaceFontFamily();
 
 const SIZES: Record<CountUpBadgeSize, { fontSize: number; paddingHorizontal: number; paddingVertical: number; borderRadius: number; labelSize: number }> = {
-	small: { fontSize: 28, paddingHorizontal: 20, paddingVertical: 8, borderRadius: 16, labelSize: 14 },
+	small: { fontSize: 18, paddingHorizontal: 12, paddingVertical: 4, borderRadius: 10, labelSize: 14 },
 	medium: { fontSize: 48, paddingHorizontal: 32, paddingVertical: 16, borderRadius: 24, labelSize: 16 },
 	large: { fontSize: 96, paddingHorizontal: 48, paddingVertical: 20, borderRadius: 36, labelSize: 28 },
 };
@@ -85,6 +86,7 @@ const CountUpBadge: React.FC<CountUpBadgeProps> = ({ value, stepDurationMs = Cou
 			<View
 				style={[
 					styles.badge,
+					size !== 'small' && styles.badgeWide,
 					{
 						backgroundColor: primaryColor,
 						paddingHorizontal: sizeStyle.paddingHorizontal,
@@ -114,6 +116,8 @@ const styles = StyleSheet.create({
 	badge: {
 		alignItems: 'center',
 		justifyContent: 'center',
+	},
+	badgeWide: {
 		minWidth: '50%',
 	},
 	number: {

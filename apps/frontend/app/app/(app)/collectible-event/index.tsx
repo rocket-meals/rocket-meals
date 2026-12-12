@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { SafeAreaView, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import LoadingIndicator from '@/components/LoadingIndicator/LoadingIndicator';
-import { COLLECTABLE_AT_FIELDS, CollectibleAt, CollectibleAtType, CollectibleEventStatsHelper, DatabaseTypes, DateHelper, interpolateTranslation } from 'repo-depkit-common';
+import { COLLECTABLE_AT_FIELDS, CollectibleAt, CollectibleAtType, CollectibleEventStatsHelper, DatabaseTypes, DateHelper } from 'repo-depkit-common';
 
 import useActiveCollectibleEvent from '@/hooks/useActiveCollectibleEvent';
 import useSetPageTitle from '@/hooks/useSetPageTitle';
@@ -591,18 +591,6 @@ const CollectibleEventScreen = () => {
                                     </Text>
                             </View>
 
-                            {liveStats ? (
-                                <View style={{ marginTop: 20 }}>
-                                        <CountUpBadge
-                                            value={liveStats.collected_items}
-                                            stepDurationMs={CollectibleEventStatsHelper.POLL_INTERVAL_MS}
-                                            size="medium"
-                                            label={translate(TranslationKeys.collectible_event_found_by_all)}
-                                            caption={interpolateTranslation(translate(TranslationKeys.collectible_event_participants_count), { count: String(liveStats.participants) })}
-                                            testID="collectible-event-found-by-all"
-                                        />
-                                </View>
-                            ) : null}
 
                             <View style={{ marginTop: 16, gap: 0 }}>
                                     <SettingsList
@@ -611,6 +599,22 @@ const CollectibleEventScreen = () => {
                                         groupPosition="top"
                                         value={`${displayedCollectedCount}/${maxCollectibleKeys || '∞'}`}
                                     />
+                                    {liveStats ? (
+                                        <>
+                                            <SettingsList
+                                                leftIcon={<MaterialCommunityIcons name="account-group" size={22} color={theme.screen.icon} />}
+                                                label={translate(TranslationKeys.collectible_event_found_by_all)}
+                                                groupPosition="middle"
+                                                rightElement={<CountUpBadge value={liveStats.collected_items} stepDurationMs={CollectibleEventStatsHelper.POLL_INTERVAL_MS} size="small" testID="collectible-event-found-by-all" />}
+                                            />
+                                            <SettingsList
+                                                leftIcon={<MaterialCommunityIcons name="account-multiple-check" size={22} color={theme.screen.icon} />}
+                                                label={translate(TranslationKeys.collectible_event_monitor_participants)}
+                                                groupPosition="middle"
+                                                rightElement={<CountUpBadge value={liveStats.participants} stepDurationMs={CollectibleEventStatsHelper.POLL_INTERVAL_MS} size="small" testID="collectible-event-participants" />}
+                                            />
+                                        </>
+                                    ) : null}
                                     <SettingsList
                                         leftIcon={
                                                 <MaterialCommunityIcons name="calendar-start" size={22} color={theme.screen.icon} />

@@ -1,14 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { CollectibleEventStatsHelper, interpolateTranslation } from 'repo-depkit-common';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { CollectibleEventStatsHelper } from 'repo-depkit-common';
 
 import CountUpBadge from '@/components/CountUpBadge';
+import SettingsList from '@/components/SettingsList';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useTheme } from '@/hooks/useTheme';
 import { TranslationKeys } from '@/locales/keys';
 
 /**
- * Playbook page of the live numbers of a collectible event: the badge of the event screen and the
+ * Playbook page of the live numbers of a collectible event: the rows of the event screen (SettingsList) and the
  * two big numbers of the event monitor. Instead of the server a made up count grows every 10 seconds,
  * like the real poll, so the slow counting up can be watched. Developer page, its own labels are not
  * translated, like the rest of the playbook.
@@ -31,8 +33,12 @@ const CollectibleEventLiveCountPlaybook = () => {
 	return (
 		<View style={styles.container}>
 			<Text style={[styles.title, { color: theme.screen.text }]}>Event screen</Text>
-			<View style={[styles.block, { backgroundColor: theme.screen.iconBg }]} nativeID="collectible-live-count-event-screen">
-				<CountUpBadge value={stats.items} stepDurationMs={CollectibleEventStatsHelper.POLL_INTERVAL_MS} size="medium" label={translate(TranslationKeys.collectible_event_found_by_all)} caption={interpolateTranslation(translate(TranslationKeys.collectible_event_participants_count), { count: String(stats.participants) })} />
+			<View nativeID="collectible-live-count-event-screen">
+				<SettingsList leftIcon={<MaterialCommunityIcons name="counter" size={22} color={theme.screen.icon} />} label={translate(TranslationKeys.collectible_event_points)} groupPosition="top" value="7/20" />
+				<SettingsList leftIcon={<MaterialCommunityIcons name="account-group" size={22} color={theme.screen.icon} />} label={translate(TranslationKeys.collectible_event_found_by_all)} groupPosition="middle" rightElement={<CountUpBadge value={stats.items} stepDurationMs={CollectibleEventStatsHelper.POLL_INTERVAL_MS} size="small" />} />
+				<SettingsList leftIcon={<MaterialCommunityIcons name="account-multiple-check" size={22} color={theme.screen.icon} />} label={translate(TranslationKeys.collectible_event_monitor_participants)} groupPosition="middle" rightElement={<CountUpBadge value={stats.participants} stepDurationMs={CollectibleEventStatsHelper.POLL_INTERVAL_MS} size="small" />} />
+				<SettingsList leftIcon={<MaterialCommunityIcons name="calendar-start" size={22} color={theme.screen.icon} />} label={translate(TranslationKeys.collectible_event_start_date)} groupPosition="middle" value="01.12.2026 08:00" />
+				<SettingsList leftIcon={<MaterialCommunityIcons name="calendar-end" size={22} color={theme.screen.icon} />} label={translate(TranslationKeys.collectible_event_end_date)} groupPosition="bottom" value="31.12.2026 23:59" />
 			</View>
 
 			<Text style={[styles.title, { color: theme.screen.text }]}>Event monitor</Text>
@@ -42,12 +48,6 @@ const CollectibleEventLiveCountPlaybook = () => {
 					<CountUpBadge value={stats.items} stepDurationMs={CollectibleEventStatsHelper.POLL_INTERVAL_MS} size="large" label={translate(TranslationKeys.collectible_event_found_by_all)} textColor="#FFFFFF" />
 					<CountUpBadge value={stats.participants} stepDurationMs={CollectibleEventStatsHelper.POLL_INTERVAL_MS} size="large" label={translate(TranslationKeys.collectible_event_monitor_participants)} textColor="#FFFFFF" />
 				</View>
-			</View>
-
-			<Text style={[styles.title, { color: theme.screen.text }]}>Sizes</Text>
-			<View style={[styles.block, styles.sizes, { backgroundColor: theme.screen.iconBg }]}>
-				<CountUpBadge value={stats.participants} size="small" label="small" />
-				<CountUpBadge value={stats.participants} size="medium" label="medium" />
 			</View>
 		</View>
 	);
@@ -83,12 +83,6 @@ const styles = StyleSheet.create({
 		flexWrap: 'wrap',
 		justifyContent: 'center',
 		gap: 48,
-	},
-	sizes: {
-		flexDirection: 'row',
-		flexWrap: 'wrap',
-		justifyContent: 'center',
-		gap: 32,
 	},
 });
 

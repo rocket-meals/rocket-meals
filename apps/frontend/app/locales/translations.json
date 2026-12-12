@@ -9909,16 +9909,6 @@
     "tr": "Şimdiye kadar herkesin bulduğu",
     "zh": "到目前为止大家已找到"
   },
-  "collectible_event_participants_count": {
-    "de": "{{count}} Teilnehmer machen mit",
-    "en": "{{count}} participants are taking part",
-    "ar": "{{count}} مشاركين يشاركون",
-    "es": "{{count}} participantes participan",
-    "fr": "{{count}} participants y prennent part",
-    "ru": "Участвуют {{count}} человек",
-    "tr": "{{count}} katılımcı katılıyor",
-    "zh": "{{count}} 位参与者正在参与"
-  },
   "collectible_event_monitor_participants": {
     "de": "Teilnehmer",
     "en": "Participants",

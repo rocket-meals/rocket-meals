@@ -237,7 +237,6 @@ export const TranslationKeys = {
 	collectible_event_collected: 'collectible_event_collected',
 	collectible_event_preview_label: 'collectible_event_preview_label',
 	collectible_event_found_by_all: 'collectible_event_found_by_all',
-	collectible_event_participants_count: 'collectible_event_participants_count',
 	collectible_event_monitor_participants: 'collectible_event_monitor_participants',
 	collectible_event_monitor_no_numbers: 'collectible_event_monitor_no_numbers',
 	collectible_event_data_notice: 'collectible_event_data_notice',

@@ -34,7 +34,7 @@ export const appPlaybookEntries: readonly AppPlaybookEntry[] = [
 	},
 	{
 		name: 'CollectibleEventLiveCount',
-		description: 'Items found by all in a collectible event: the badge of the event screen and the big numbers of the monitor, counting up every 10 seconds.',
+		description: 'Items found by all in a collectible event: the rows of the event screen and the big numbers of the monitor, counting up every 10 seconds.',
 		component: CollectibleEventLiveCountPlaybook,
 	},
 ];
