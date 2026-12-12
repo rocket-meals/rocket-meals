@@ -10,6 +10,7 @@ import FeatureWishPage from './feature-wishes/feature-wish-page.vue';
 import FeatureWishSummaryPage from './feature-wishes/feature-wish-summary-page.vue';
 import McpInstructionPage from './mcp-instruction/mcp-instruction-page.vue';
 import LivePulsePage from './live-pulse/live-pulse-page.vue';
+import CollectibleEventsPage from './collectible-events/collectible-events-page.vue';
 import FriendshipNetworkPage from './friendship-network/friendship-network-page.vue';
 import WorkflowsPage from './workflows/workflows-page.vue';
 import WorkflowDetailPage from './workflows/workflow-detail-page.vue';
@@ -109,6 +110,15 @@ export default defineModule({
     {
       path: RocketMealsModulePages.LIVE_PULSE.path,
       component: LivePulsePage,
+    },
+    {
+      path: RocketMealsModulePages.COLLECTIBLE_EVENTS.path,
+      component: CollectibleEventsPage,
+    },
+    {
+      path: `${RocketMealsModulePages.COLLECTIBLE_EVENTS.path}/:eventId`,
+      component: CollectibleEventsPage,
+      props: true,
     },
     {
       path: RocketMealsModulePages.FRIENDSHIP_NETWORK.path,

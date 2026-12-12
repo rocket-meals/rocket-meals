@@ -149,6 +149,11 @@
         "source": "src/app-store-ratings-endpoint/index.ts"
       },
       {
+        "type": "endpoint",
+        "name": "collectible-event-stats-endpoint",
+        "source": "src/collectible-event-stats-endpoint/index.ts"
+      },
+      {
         "type": "hook",
         "name": "users-inactive-cleanup-workflow",
         "source": "src/users-inactive-cleanup-workflow/index.ts"

@@ -36,3 +36,50 @@ export const CollectibleAt = {
 export type CollectibleAtType = (typeof CollectibleAt)[keyof typeof CollectibleAt];
 
 export const COLLECTABLE_AT_FIELDS: CollectibleAtType[] = Object.values(CollectibleAt);
+
+/**
+ * Public numbers of one collectible event, answered by the backend endpoint
+ * `GET /collectible-event-stats/<eventId>`: how many take part and how many items they found in
+ * total. Nothing about single participants. The app shows them on the event screen and on the
+ * event monitor, the numbers count up with `CountUpBuffer`.
+ */
+export type CollectibleEventPublicStats = {
+  event: string;
+  participants: number;
+  collected_items: number;
+};
+
+export class CollectibleEventStatsHelper {
+  public static readonly ENDPOINT_ID = 'collectible-event-stats';
+
+  /** The app and the monitor ask again this often. */
+  public static readonly POLL_INTERVAL_MS = 10_000;
+
+  static getPath(eventId: string): string {
+    return `/${CollectibleEventStatsHelper.ENDPOINT_ID}/${encodeURIComponent(eventId)}`;
+  }
+
+  /** Items of one participant as the app saves them in `points` (a string in the database). */
+  static parsePoints(points: unknown): number {
+    const value = typeof points === 'number' ? points : Number.parseFloat(String(points ?? ''));
+    return Number.isFinite(value) && value > 0 ? Math.floor(value) : 0;
+  }
+
+  static sumPoints(pointsList: readonly unknown[]): number {
+    return pointsList.reduce<number>((total, points) => total + CollectibleEventStatsHelper.parsePoints(points), 0);
+  }
+
+  /** Reads the answer of the endpoint, `undefined` when it is not one. */
+  static parseResponse(body: unknown): CollectibleEventPublicStats | undefined {
+    const data = (body && typeof body === 'object' && 'data' in body ? (body as { data: unknown }).data : body) as Partial<CollectibleEventPublicStats> | null | undefined;
+    if (!data || typeof data !== 'object') {
+      return undefined;
+    }
+    const participants = Number(data.participants);
+    const collectedItems = Number(data.collected_items);
+    if (!Number.isFinite(participants) || !Number.isFinite(collectedItems)) {
+      return undefined;
+    }
+    return { event: String(data.event ?? ''), participants, collected_items: collectedItems };
+  }
+}
