@@ -1,4 +1,21 @@
 Key,Message,Component,Line
+"AaJrf1lkgqHku9kUOrOU","Refactor this function to reduce its Cognitive Complexity from 16 to the 15 allowed.","rocket-meals_rocket-meals:apps/geonexia/frontend/app/activities/[id].tsx",1000
+"AaJrf1lugqHku9kUOrOV","Prefer `.at(…)` over `[….length - index]`.","rocket-meals_rocket-meals:apps/geonexia/frontend/app/activities/index.tsx",898
+"AaJrf1l8gqHku9kUOrOW","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/geonexia/frontend/app/challenges/index.tsx",417
+"AaJrf1lQgqHku9kUOrOT","Refactor this function to reduce its Cognitive Complexity from 22 to the 15 allowed.","rocket-meals_rocket-meals:apps/geonexia/frontend/app/routes/[id].tsx",434
+"AaJrf1kvgqHku9kUOrOP","Refactor this code to not use nested template literals.","rocket-meals_rocket-meals:apps/geonexia/frontend/components/ActivityAggregateStatsSection/index.tsx",113
+"AaJrf1klgqHku9kUOrOO","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/geonexia/frontend/components/DetailHeroCard/index.tsx",340
+"AaJrf1k1gqHku9kUOrOQ","Use the opposite operator (<=) instead.","rocket-meals_rocket-meals:apps/geonexia/frontend/components/PreviewCard/index.tsx",163
+"AaJrf1k1gqHku9kUOrOR","Use the opposite operator (<=) instead.","rocket-meals_rocket-meals:apps/geonexia/frontend/components/PreviewCard/index.tsx",179
+"AaJrf1k1gqHku9kUOrOS","Prefer `Math.max()` to simplify ternary expressions.","rocket-meals_rocket-meals:apps/geonexia/frontend/components/PreviewCard/index.tsx",185
+"AaJrf1kfgqHku9kUOrOJ","Refactor this code to not use nested template literals.","rocket-meals_rocket-meals:apps/geonexia/frontend/components/RoutePreview/index.tsx",146
+"AaJrf1kfgqHku9kUOrOK","Prefer `.at(…)` over `[….length - index]`.","rocket-meals_rocket-meals:apps/geonexia/frontend/components/RoutePreview/index.tsx",154
+"AaJrf1kfgqHku9kUOrOL","Prefer `.at(…)` over `[….length - index]`.","rocket-meals_rocket-meals:apps/geonexia/frontend/components/RoutePreview/index.tsx",210
+"AaJrf1kfgqHku9kUOrOM","Refactor this function to reduce its Cognitive Complexity from 30 to the 15 allowed.","rocket-meals_rocket-meals:apps/geonexia/frontend/components/RoutePreview/index.tsx",219
+"AaJrf1kfgqHku9kUOrON","Prefer `String#replaceAll()` over `String#split().join()`.","rocket-meals_rocket-meals:apps/geonexia/frontend/components/RoutePreview/index.tsx",222
+"AaJrf1jHgqHku9kUOrOG","Prefer `.at(…)` over `[….length - index]`.","rocket-meals_rocket-meals:apps/geonexia/frontend/helpers/DemoDataHelper.ts",75
+"AaJrf1jHgqHku9kUOrOH","Prefer `.at(…)` over `[….length - index]`.","rocket-meals_rocket-meals:apps/geonexia/frontend/helpers/DemoDataHelper.ts",84
+"AaJrf1jHgqHku9kUOrOI","Prefer `.at(…)` over `[….length - index]`.","rocket-meals_rocket-meals:apps/geonexia/frontend/helpers/DemoDataHelper.ts",142
 "AaJpyOha4g4v9mwIPrJc","Refactor this function to reduce its Cognitive Complexity from 18 to the 15 allowed.","rocket-meals_rocket-meals:scripts/eas-setup-ios-build-credentials.js",106
 "AaJpyOha4g4v9mwIPrJd","Refactor this code to not use nested template literals.","rocket-meals_rocket-meals:scripts/eas-setup-ios-build-credentials.js",125
 "AaJpQR_V2JiwiDhIT7Z8","Async arrow function has too many parameters (8). Maximum allowed is 7.","rocket-meals_rocket-meals:apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/ai-connect-endpoint/index.ts",289

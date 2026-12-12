@@ -1,4 +1,5 @@
 Key,Message,Component,Line
+"AaJrf1kfgqHku9kUOrON","Prefer `String#replaceAll()` over `String#split().join()`.","rocket-meals_rocket-meals:apps/geonexia/frontend/components/RoutePreview/index.tsx",222
 "AaJpQR8m2JiwiDhIT7Z1","Prefer `String#codePointAt()` over `String#charCodeAt()`.","rocket-meals_rocket-meals:apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/ai-connect/AiConnectAppLoginCode.ts",152
 "AaJkuXEz-kkccsEcXfFt","Review this async function: it has no await expression.","rocket-meals_rocket-meals:packages/common-ui/src/playbook/registry.tsx",158
 "AaJkuXEz-kkccsEcXfFu","Review this async function: it has no await expression.","rocket-meals_rocket-meals:packages/common-ui/src/playbook/registry.tsx",159
