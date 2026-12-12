@@ -140,6 +140,9 @@ export { default as MyMap } from './src/components/MyMap';
 export type { MyMapHandle, MyMapProps, MyMapCoreProps } from './src/components/MyMap';
 export { MapColorKey, MapStyleKey, MAP_STYLE_DEFINITIONS, LIBERTY_STYLE_URL, getMapStyleDefinitions } from './src/components/MyMap/MyMapHelper';
 export type { MapColorMap, MapStyleDefinition } from './src/components/MyMap/MyMapHelper';
+export { MyMapLastViewPlaceholder, MyMapLastViewStore, useMyMapLastView } from './src/components/MyMap/MyMapLastView';
+export type { MyMapLastViewState } from './src/components/MyMap/MyMapLastView';
+export type { MyMapCamera, MyMapLastView, MyMapSnapshot } from './src/components/MyMap/MyMapLastViewHelper';
 
 export { MapNorthButton, MapLocationButton } from './src/components/MapOverlayButtons';
 export type { MapNorthButtonProps, MapLocationButtonProps } from './src/components/MapOverlayButtons';

@@ -141,7 +141,8 @@ export function getVersionPatch() {
 	// 117: automatic iCloud backup with restore question on a fresh install (build 27)
 	// 118: common: AiConnectHelper app handoff paths and texts
 	// 119: common: AiConnectHelper one time code paths and texts
-	return 120;
+	// 121: common-ui: MyMap can remember its last view
+	return 121;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates

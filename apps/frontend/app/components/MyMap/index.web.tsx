@@ -1,12 +1,34 @@
-import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef } from 'react';
+import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { MyMapLastViewPlaceholder, useMyMapLastView } from 'repo-depkit-common-ui';
 import type { MyMapHandle, MyMapProps } from './MyMapHelper';
 
 const DEFAULT_ZOOM = 16;
 
-const MyMap = forwardRef<MyMapHandle, MyMapProps>(({ initialCenter, loadingText, onMessage }, ref) => {
+const MyMap = forwardRef<MyMapHandle, MyMapProps>(({ initialCenter, loadingText, onMessage, persistLastViewKey }, ref) => {
 	const iframeRef = useRef<HTMLIFrameElement>(null);
 	const htmlBase = require('@/assets/maplibre/index.html') as string;
+	// True once the live map is there (hides the stored picture of the last start).
+	const [mapMounted, setMapMounted] = useState(false);
+
+	const sendToMap = useCallback((data: object) => {
+		if (iframeRef.current?.contentWindow) {
+			iframeRef.current.contentWindow.postMessage(data, window.location.origin);
+		}
+	}, []);
+
+	useImperativeHandle(ref, () => ({ sendToMap }), [sendToMap]);
+
+	// Picture of the map from the last start, shown until the live map is there (only with persistLastViewKey).
+	const {
+		ready: lastViewReady,
+		placeholder,
+		handleMapMessage: handleLastViewMessage,
+	} = useMyMapLastView({
+		persistKey: persistLastViewKey,
+		explicitInitialView: { center: initialCenter },
+		sendToMap,
+	});
 
 	const iframeSrc = useMemo(
 		// Computed only once: the iframe src is set on mount with the initial map position.
@@ -23,14 +45,6 @@ const MyMap = forwardRef<MyMapHandle, MyMapProps>(({ initialCenter, loadingText,
 		[],
 	);
 
-	const sendToMap = useCallback((data: object) => {
-		if (iframeRef.current?.contentWindow) {
-			iframeRef.current.contentWindow.postMessage(data, window.location.origin);
-		}
-	}, []);
-
-	useImperativeHandle(ref, () => ({ sendToMap }), [sendToMap]);
-
 	useEffect(() => {
 		const handler = (event: MessageEvent) => {
 			// The map html is a bundled, same-origin asset and sendToMap() already
@@ -40,6 +54,10 @@ const MyMap = forwardRef<MyMapHandle, MyMapProps>(({ initialCenter, loadingText,
 			if (iframeRef.current && event.source !== iframeRef.current.contentWindow) return;
 			try {
 				const data = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
+				handleLastViewMessage(data);
+				if (data.tag === 'MapComponentMounted') {
+					setMapMounted(true);
+				}
 				onMessage(data);
 			} catch {
 				// ignore malformed messages
@@ -47,16 +65,19 @@ const MyMap = forwardRef<MyMapHandle, MyMapProps>(({ initialCenter, loadingText,
 		};
 		window.addEventListener('message', handler);
 		return () => window.removeEventListener('message', handler);
-	}, [onMessage]);
+	}, [onMessage, handleLastViewMessage]);
 
 	return (
 		<View style={styles.container}>
-			<iframe
-				ref={iframeRef}
-				src={iframeSrc}
-				style={{ width: '100%', height: '100%', border: 'none' }}
-				title="OSM Vector Map"
-			/>
+			{lastViewReady && (
+				<iframe
+					ref={iframeRef}
+					src={iframeSrc}
+					style={{ width: '100%', height: '100%', border: 'none' }}
+					title="OSM Vector Map"
+				/>
+			)}
+			{placeholder && <MyMapLastViewPlaceholder snapshot={placeholder} hidden={mapMounted} />}
 		</View>
 	);
 });

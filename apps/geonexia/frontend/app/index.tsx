@@ -21,7 +21,7 @@ import * as FileSystem from 'expo-file-system/legacy';
 import { Ionicons, MaterialIcons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useFocusEffect, useNavigation, useRouter } from 'expo-router';
 import { useDispatch, useSelector } from 'react-redux';
-import { MapLocationButton, MyMap, MyMapHandle, QrCode, useTheme, useMyScrollViewModal, SettingsListSelectOptionSingle, SettingsListGroupTitle, SettingsList, SettingsListTextInput, SettingsListBoolean, SettingsListNumberInput, MapStyleKey, FontHelper } from 'repo-depkit-common-ui';
+import { MapLocationButton, MyMap, MyMapHandle, QrCode, useTheme, useMyScrollViewModal, SettingsListSelectOptionSingle, SettingsListGroupTitle, SettingsList, SettingsListTextInput, SettingsListBoolean, SettingsListNumberInput, MapStyleKey, FontHelper, MyMapLastViewStore } from 'repo-depkit-common-ui';
 import { MathHelper, fetchWeatherAtCoordinates } from 'repo-depkit-common';
 import type { MapOverlayIdentity } from 'repo-depkit-common';
 
@@ -257,6 +257,9 @@ function compareByCodeUnit(a: string, b: string): number {
 }
 
 const PRIMARY_COLOR = '#2563eb';
+
+/** Storage key for the record map's last camera and picture (MyMap persistLastViewKey). */
+const RECORD_MAP_LAST_VIEW_KEY = 'geonexia-record';
 
 /** Billboard key for the castle2 sprite. Used to mark the player's home tile. */
 const BILLBOARD_CASTLE2_KEY = 'objects:12';
@@ -4545,6 +4548,14 @@ export default function RecordScreen() {
 	// Becomes true once the last-known-position fetch has completed (or failed),
 	// preventing MyMap from mounting before we have an initial center to offer.
 	const [mapCanRender, setMapCanRender] = useState(false);
+	// With a stored map view from the last start the map can open right away at that place
+	// (and show a picture of it while loading) instead of waiting for the GPS position.
+	// The GPS position follows via centerMapOnPosition / handleMapComponentMounted.
+	useEffect(() => {
+		void MyMapLastViewStore.load(RECORD_MAP_LAST_VIEW_KEY).then((lastView) => {
+			if (lastView) setMapCanRender(true);
+		});
+	}, []);
 
 	// Current view heading (degrees clockwise from north). Updated by device
 	// compass or joystick movement direction when heading mode is active.
@@ -6241,7 +6252,7 @@ export default function RecordScreen() {
 			{/* Map fills remaining space above the panel */}
 			<View style={styles.mapWrapper}>
 				{mapCanRender && (
-					<MyMap ref={mapRef} initialZoom={17} initialCenter={mapInitialCenter} onMessage={handleMapMessage} injectScript={HEX_TILE_SCRIPT} loadingOverlay={<MapLoadingOverlay />} mapStyleKey={mapTheme as MapStyleKey} />
+					<MyMap ref={mapRef} initialZoom={17} initialCenter={mapInitialCenter} persistLastViewKey={RECORD_MAP_LAST_VIEW_KEY} onMessage={handleMapMessage} injectScript={HEX_TILE_SCRIPT} loadingOverlay={<MapLoadingOverlay />} mapStyleKey={mapTheme as MapStyleKey} />
 				)}
 
 				{/* Map overlay buttons – top-right */}

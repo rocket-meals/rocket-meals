@@ -96,6 +96,13 @@ export interface MyMapCoreProps {
 	initialCenter?: { lat: number; lng: number };
 	initialPitch?: number;
 	loadingText?: string;
+	/**
+	 * When set, the map remembers its last camera and a small picture of itself under this key
+	 * (native: cache file, web: localStorage). On the next start it opens at that camera when no
+	 * `initialCenter` is given, and shows the picture until the live map has loaded, so the user
+	 * sees their area immediately. Use one stable key per screen, e.g. `'geonexia-record'`.
+	 */
+	persistLastViewKey?: string;
 }
 
 export interface MyMapProps extends MyMapCoreProps {

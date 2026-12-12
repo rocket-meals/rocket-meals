@@ -420,7 +420,8 @@ export function getVersionPatch() {
         // 269: common: cloud_backup texts, common-ui: automatic iCloud backup (CloudKvAutoBackup)
         // 270: AI connect: "MCP anbinden" opens the backend MCP page signed in via a one-time code (app-handoff)
         // 271: AI connect: one MCP screen (account or public, address and one time code to copy, guide folded away), code pasted on the sign in page
-        return 272;
+        // 273: campus map shows a picture of the last map while loading
+        return 273;
 }
 
 export function getVersionInternalForAppsettingsScreen() {
