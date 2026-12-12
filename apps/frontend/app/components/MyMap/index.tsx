@@ -34,15 +34,7 @@ const MyMap = forwardRef<MyMapHandle, MyMapProps>(({ initialCenter, initialPitch
 	useImperativeHandle(ref, () => ({ sendToMap }), [sendToMap]);
 
 	// Picture of the map from the last start, shown until the live map is there (only with persistLastViewKey).
-	const {
-		ready: lastViewReady,
-		placeholder,
-		handleMapMessage: handleLastViewMessage,
-	} = useMyMapLastView({
-		persistKey: persistLastViewKey,
-		explicitInitialView: { center: initialCenter, pitch: initialPitch },
-		sendToMap,
-	});
+	const { ready: lastViewReady, placeholder, handleMapMessage: handleLastViewMessage } = useMyMapLastView(persistLastViewKey, { center: initialCenter }, sendToMap);
 
 	useEffect(() => {
 		if (!lastViewReady) return;

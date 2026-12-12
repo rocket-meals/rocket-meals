@@ -20,15 +20,7 @@ const MyMap = forwardRef<MyMapHandle, MyMapProps>(({ initialCenter, loadingText,
 	useImperativeHandle(ref, () => ({ sendToMap }), [sendToMap]);
 
 	// Picture of the map from the last start, shown until the live map is there (only with persistLastViewKey).
-	const {
-		ready: lastViewReady,
-		placeholder,
-		handleMapMessage: handleLastViewMessage,
-	} = useMyMapLastView({
-		persistKey: persistLastViewKey,
-		explicitInitialView: { center: initialCenter },
-		sendToMap,
-	});
+	const { ready: lastViewReady, placeholder, handleMapMessage: handleLastViewMessage } = useMyMapLastView(persistLastViewKey, { center: initialCenter }, sendToMap);
 
 	const iframeSrc = useMemo(
 		// Computed only once: the iframe src is set on mount with the initial map position.

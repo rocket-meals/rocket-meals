@@ -137,12 +137,11 @@ const MyMap = forwardRef<MyMapHandle, MyMapProps>(
 		useImperativeHandle(ref, () => ({ sendToMap }), [sendToMap]);
 
 		// Last camera + picture from the previous start (only with persistLastViewKey).
-		const lastView = useMyMapLastView({
-			persistKey: persistLastViewKey,
-			explicitInitialView: { center: initialCenter, zoom: initialZoom, pitch: initialPitch },
+		const { ready: lastViewReady, initialView, placeholder, handleMapMessage: handleLastViewMessage } = useMyMapLastView(
+			persistLastViewKey,
+			{ center: initialCenter, zoom: initialZoom, pitch: initialPitch },
 			sendToMap,
-		});
-		const { ready: lastViewReady, initialView, placeholder, handleMapMessage: handleLastViewMessage } = lastView;
+		);
 
 		useEffect(() => {
 			if (!lastViewReady) return;

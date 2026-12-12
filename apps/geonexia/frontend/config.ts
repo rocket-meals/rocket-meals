@@ -157,7 +157,8 @@ export function getVersionPatch() {
 	//      achievements and challenges heroes, settings hero and translated labels, feature wishes,
 	//      activity and route detail hero cards, demo data in Experimental
 	// 133: map opens at the last view and shows a picture of it while loading (record screen)
-	return 133;
+	// 134: map last view slimmer, picture only when the map stands still
+	return 134;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates

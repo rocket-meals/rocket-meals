@@ -30,16 +30,11 @@ const MyMap = forwardRef<MyMapHandle, MyMapProps>(
 		}, []);
 
 		// Last camera + picture from the previous start (only with persistLastViewKey).
-		const {
-			ready: lastViewReady,
-			initialView,
-			placeholder,
-			handleMapMessage: handleLastViewMessage,
-		} = useMyMapLastView({
-			persistKey: persistLastViewKey,
-			explicitInitialView: { center: initialCenter, zoom: initialZoom, pitch: initialPitch },
+		const { ready: lastViewReady, initialView, placeholder, handleMapMessage: handleLastViewMessage } = useMyMapLastView(
+			persistLastViewKey,
+			{ center: initialCenter, zoom: initialZoom, pitch: initialPitch },
 			sendToMap,
-		});
+		);
 		const [mapMounted, setMapMounted] = useState(false);
 
 		const iframeSrc = useMemo(
