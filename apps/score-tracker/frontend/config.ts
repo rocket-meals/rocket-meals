@@ -143,7 +143,8 @@ export function getVersionPatch() {
 	// 119: common: AiConnectHelper one time code paths and texts
 	// 121: common-ui: MyMap can remember its last view
 	// 122: common-ui: MyMap last view stores only the camera
-	return 122;
+	// 123: common: CountUpBuffer and CollectibleEventStatsHelper
+	return 123;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates

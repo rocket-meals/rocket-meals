@@ -1,10 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { SafeAreaView, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import LoadingIndicator from '@/components/LoadingIndicator/LoadingIndicator';
-import { COLLECTABLE_AT_FIELDS, CollectibleAt, CollectibleAtType, DatabaseTypes, DateHelper } from 'repo-depkit-common';
+import { COLLECTABLE_AT_FIELDS, CollectibleAt, CollectibleAtType, CollectibleEventStatsHelper, DatabaseTypes, DateHelper } from 'repo-depkit-common';
 
 import useActiveCollectibleEvent from '@/hooks/useActiveCollectibleEvent';
 import useSetPageTitle from '@/hooks/useSetPageTitle';
+import useCollectibleEventLiveStats from '@/hooks/useCollectibleEventLiveStats';
+import CountUpBadge from '@/components/CountUpBadge';
 import { useTheme } from '@/hooks/useTheme';
 import { useLanguage } from '@/hooks/useLanguage';
 import { TranslationKeys } from '@/locales/keys';
@@ -216,6 +218,8 @@ const CollectibleEventScreen = () => {
         // The simulated event only lives in the app, so nothing about it is loaded from or saved to the server.
         const isDebugEvent = SimulatedCollectibleEvent.isSimulated(activeCollectibleEvent);
         const participantsHelper = useMemo(() => new CollectibleEventParticipantsHelper(), []);
+        // Items found by all participants, asked every 10 seconds, counts up in the badge.
+        const liveStats = useCollectibleEventLiveStats(isDebugEvent ? undefined : activeCollectibleEvent?.id);
         const { collectedCount, collectibleDict } = useCollectibleDict(activeCollectibleEvent?.id);
         const [debugLogs, setDebugLogs] = useState<string[]>([]);
         const previousCollectedCountRef = useRef<number | null>(null);
@@ -587,6 +591,7 @@ const CollectibleEventScreen = () => {
                                     </Text>
                             </View>
 
+
                             <View style={{ marginTop: 16, gap: 0 }}>
                                     <SettingsList
                                         leftIcon={<MaterialCommunityIcons name="counter" size={22} color={theme.screen.icon} />}
@@ -594,6 +599,22 @@ const CollectibleEventScreen = () => {
                                         groupPosition="top"
                                         value={`${displayedCollectedCount}/${maxCollectibleKeys || '∞'}`}
                                     />
+                                    {liveStats ? (
+                                        <>
+                                            <SettingsList
+                                                leftIcon={<MaterialCommunityIcons name="account-group" size={22} color={theme.screen.icon} />}
+                                                label={translate(TranslationKeys.collectible_event_found_by_all)}
+                                                groupPosition="middle"
+                                                rightElement={<CountUpBadge value={liveStats.collected_items} stepDurationMs={CollectibleEventStatsHelper.POLL_INTERVAL_MS} size="small" testID="collectible-event-found-by-all" />}
+                                            />
+                                            <SettingsList
+                                                leftIcon={<MaterialCommunityIcons name="account-multiple-check" size={22} color={theme.screen.icon} />}
+                                                label={translate(TranslationKeys.collectible_event_monitor_participants)}
+                                                groupPosition="middle"
+                                                rightElement={<CountUpBadge value={liveStats.participants} stepDurationMs={CollectibleEventStatsHelper.POLL_INTERVAL_MS} size="small" testID="collectible-event-participants" />}
+                                            />
+                                        </>
+                                    ) : null}
                                     <SettingsList
                                         leftIcon={
                                                 <MaterialCommunityIcons name="calendar-start" size={22} color={theme.screen.icon} />

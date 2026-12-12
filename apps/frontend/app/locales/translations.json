@@ -9898,5 +9898,35 @@
     "ru": "Настройки: цветовая схема",
     "tr": "Ayarlar: renk şeması",
     "zh": "设置：配色方案"
+  },
+  "collectible_event_found_by_all": {
+    "de": "Von allen bisher gefunden",
+    "en": "Found by everyone so far",
+    "ar": "عثر عليها الجميع حتى الآن",
+    "es": "Encontrados por todos hasta ahora",
+    "fr": "Trouvés par tous jusqu'ici",
+    "ru": "Найдено всеми на данный момент",
+    "tr": "Şimdiye kadar herkesin bulduğu",
+    "zh": "到目前为止大家已找到"
+  },
+  "collectible_event_monitor_participants": {
+    "de": "Teilnehmer",
+    "en": "Participants",
+    "ar": "المشاركون",
+    "es": "Participantes",
+    "fr": "Participants",
+    "ru": "Участники",
+    "tr": "Katılımcılar",
+    "zh": "参与者"
+  },
+  "collectible_event_monitor_no_numbers": {
+    "de": "Bei diesem Event sind keine Zahlen für den Monitor aktiviert.",
+    "en": "No numbers are enabled for the monitor of this event.",
+    "ar": "لم يتم تفعيل أي أرقام للشاشة في هذه الفعالية.",
+    "es": "No hay números activados para el monitor de este evento.",
+    "fr": "Aucun chiffre n'est activé pour l'écran de cet événement.",
+    "ru": "Для монитора этой акции не включено ни одного числа.",
+    "tr": "Bu etkinliğin monitörü için etkin bir sayı yok.",
+    "zh": "此活动的显示屏未启用任何数字。"
   }
 }

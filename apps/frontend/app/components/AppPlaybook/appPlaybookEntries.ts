@@ -3,6 +3,7 @@ import PushNotificationOptInPlaybook from './PushNotificationOptInPlaybook';
 import FoodFeedbackCommentTimelinePlaybook from './FoodFeedbackCommentTimelinePlaybook';
 import FoodFeedbackResponsesPlaybook from './FoodFeedbackResponsesPlaybook';
 import ToastDesignsPlaybook from './ToastDesignsPlaybook';
+import CollectibleEventLiveCountPlaybook from './CollectibleEventLiveCountPlaybook';
 
 /**
  * Playbook pages of the app itself, next to the common-ui components of the registry. They use app
@@ -30,6 +31,11 @@ export const appPlaybookEntries: readonly AppPlaybookEntry[] = [
 		name: 'ToastDesigns',
 		description: 'The toast in every design and type, light and dark, and a real toast above an open modal.',
 		component: ToastDesignsPlaybook,
+	},
+	{
+		name: 'CollectibleEventLiveCount',
+		description: 'Items found by all in a collectible event: the rows of the event screen and the big numbers of the monitor, counting up every 10 seconds.',
+		component: CollectibleEventLiveCountPlaybook,
 	},
 ];
 

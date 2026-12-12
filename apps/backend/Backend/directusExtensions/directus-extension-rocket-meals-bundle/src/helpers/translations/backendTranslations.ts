@@ -6248,4 +6248,880 @@ export const backendTranslations: TranslationResources = {
     tr: 'Çalışanlar için',
     zh: '员工登录',
   },
+
+  /** Seite "Sammel Events" im Modul Rocket Meals. */
+  rocket_meals_module_collectible_events: {
+    de: 'Sammel Events',
+    en: 'Collectible events',
+    ar: 'فعاليات الجمع',
+    es: 'Eventos de colección',
+    fr: 'Événements à collectionner',
+    ru: 'Акции по сбору',
+    tr: 'Toplama etkinlikleri',
+    zh: '收集活动',
+  },
+
+  /** Beschreibung der Seite auf der Übersicht. */
+  rocket_meals_module_collectible_events_description: {
+    de: 'Teilnehmer, gesammelte Items, Fundorte und wie lange ein Sammel Event noch läuft.',
+    en: 'Participants, collected items, hiding places and how long a collectible event still runs.',
+    ar: 'المشاركون والعناصر المجمعة وأماكن الإخفاء والمدة المتبقية لفعالية الجمع.',
+    es: 'Participantes, objetos recogidos, escondites y cuánto dura aún un evento de colección.',
+    fr: 'Participants, objets collectés, cachettes et durée restante d\'un événement à collectionner.',
+    ru: 'Участники, собранные предметы, места тайников и сколько ещё длится акция.',
+    tr: 'Katılımcılar, toplanan öğeler, saklanma yerleri ve etkinliğin ne kadar süreceği.',
+    zh: '参与者、已收集物品、藏匿位置以及活动剩余时间。',
+  },
+
+  /** Auswahl des Events. */
+  rocket_meals_module_collectible_events_event: {
+    de: 'Sammel Event',
+    en: 'Collectible event',
+    ar: 'فعالية الجمع',
+    es: 'Evento de colección',
+    fr: 'Événement à collectionner',
+    ru: 'Акция по сбору',
+    tr: 'Toplama etkinliği',
+    zh: '收集活动',
+  },
+
+  /** Kein Event vorhanden. */
+  rocket_meals_module_collectible_events_none: {
+    de: 'Es gibt noch kein Sammel Event.',
+    en: 'There is no collectible event yet.',
+    ar: 'لا توجد فعالية جمع بعد.',
+    es: 'Todavía no hay ningún evento de colección.',
+    fr: 'Il n\'y a pas encore d\'événement à collectionner.',
+    ru: 'Пока нет ни одной акции по сбору.',
+    tr: 'Henüz toplama etkinliği yok.',
+    zh: '还没有收集活动。',
+  },
+
+  /** Event ohne Titel und Alias. */
+  rocket_meals_module_collectible_events_untitled: {
+    de: 'Sammel Event ohne Titel',
+    en: 'Collectible event without title',
+    ar: 'فعالية جمع بدون عنوان',
+    es: 'Evento de colección sin título',
+    fr: 'Événement à collectionner sans titre',
+    ru: 'Акция без названия',
+    tr: 'Başlıksız toplama etkinliği',
+    zh: '无标题的收集活动',
+  },
+
+  /** Status Chip. */
+  rocket_meals_module_collectible_events_phase_running: {
+    de: 'Läuft',
+    en: 'Running',
+    ar: 'جارية',
+    es: 'En curso',
+    fr: 'En cours',
+    ru: 'Идёт',
+    tr: 'Devam ediyor',
+    zh: '进行中',
+  },
+
+  /** Status Chip. */
+  rocket_meals_module_collectible_events_phase_upcoming: {
+    de: 'Startet bald',
+    en: 'Starts soon',
+    ar: 'تبدأ قريبًا',
+    es: 'Empieza pronto',
+    fr: 'Commence bientôt',
+    ru: 'Скоро начнётся',
+    tr: 'Yakında başlıyor',
+    zh: '即将开始',
+  },
+
+  /** Status Chip. */
+  rocket_meals_module_collectible_events_phase_ended: {
+    de: 'Beendet',
+    en: 'Ended',
+    ar: 'انتهت',
+    es: 'Terminado',
+    fr: 'Terminé',
+    ru: 'Завершена',
+    tr: 'Sona erdi',
+    zh: '已结束',
+  },
+
+  /** Hinweis wenn das Event nicht veröffentlicht ist. */
+  rocket_meals_module_collectible_events_not_published: {
+    de: 'Nicht veröffentlicht, die App zeigt es nicht an',
+    en: 'Not published, the app does not show it',
+    ar: 'غير منشورة، لا يعرضها التطبيق',
+    es: 'No publicado, la app no lo muestra',
+    fr: 'Non publié, l\'app ne l\'affiche pas',
+    ru: 'Не опубликована, приложение её не показывает',
+    tr: 'Yayınlanmadı, uygulama göstermiyor',
+    zh: '未发布，应用不会显示',
+  },
+
+  /** Countdown Überschrift. */
+  rocket_meals_module_collectible_events_ends_in: {
+    de: 'Endet in',
+    en: 'Ends in',
+    ar: 'تنتهي خلال',
+    es: 'Termina en',
+    fr: 'Se termine dans',
+    ru: 'Закончится через',
+    tr: 'Bitmesine kalan',
+    zh: '距结束还有',
+  },
+
+  /** Countdown Überschrift. */
+  rocket_meals_module_collectible_events_starts_in: {
+    de: 'Startet in',
+    en: 'Starts in',
+    ar: 'تبدأ خلال',
+    es: 'Empieza en',
+    fr: 'Commence dans',
+    ru: 'Начнётся через',
+    tr: 'Başlamasına kalan',
+    zh: '距开始还有',
+  },
+
+  /** Statt Countdown. {{date}} ist das Ende. */
+  rocket_meals_module_collectible_events_ended_on: {
+    de: 'Beendet am {{date}}',
+    en: 'Ended on {{date}}',
+    ar: 'انتهت في {{date}}',
+    es: 'Terminó el {{date}}',
+    fr: 'Terminé le {{date}}',
+    ru: 'Завершилась {{date}}',
+    tr: '{{date}} tarihinde sona erdi',
+    zh: '已于 {{date}} 结束',
+  },
+
+  /** Einheit im Countdown. */
+  rocket_meals_module_collectible_events_days: {
+    de: 'Tage',
+    en: 'Days',
+    ar: 'أيام',
+    es: 'Días',
+    fr: 'Jours',
+    ru: 'Дней',
+    tr: 'Gün',
+    zh: '天',
+  },
+
+  /** Einheit im Countdown. */
+  rocket_meals_module_collectible_events_hours: {
+    de: 'Stunden',
+    en: 'Hours',
+    ar: 'ساعات',
+    es: 'Horas',
+    fr: 'Heures',
+    ru: 'Часов',
+    tr: 'Saat',
+    zh: '小时',
+  },
+
+  /** Einheit im Countdown. */
+  rocket_meals_module_collectible_events_minutes: {
+    de: 'Minuten',
+    en: 'Minutes',
+    ar: 'دقائق',
+    es: 'Minutos',
+    fr: 'Minutes',
+    ru: 'Минут',
+    tr: 'Dakika',
+    zh: '分钟',
+  },
+
+  /** Fortschritt des Events. */
+  rocket_meals_module_collectible_events_progress: {
+    de: 'Tag {{day}} von {{total}}',
+    en: 'Day {{day}} of {{total}}',
+    ar: 'اليوم {{day}} من {{total}}',
+    es: 'Día {{day}} de {{total}}',
+    fr: 'Jour {{day}} sur {{total}}',
+    ru: 'День {{day}} из {{total}}',
+    tr: '{{total}} günün {{day}}. günü',
+    zh: '第 {{day}} 天，共 {{total}} 天',
+  },
+
+  /** Zeitraum des Events. */
+  rocket_meals_module_collectible_events_time_range: {
+    de: '{{start}} bis {{end}}',
+    en: '{{start}} to {{end}}',
+    ar: 'من {{start}} إلى {{end}}',
+    es: 'Del {{start}} al {{end}}',
+    fr: 'Du {{start}} au {{end}}',
+    ru: 'С {{start}} по {{end}}',
+    tr: '{{start}} ile {{end}} arası',
+    zh: '{{start}} 至 {{end}}',
+  },
+
+  /** Chip wenn das Event jedes Jahr wiederholt wird. */
+  rocket_meals_module_collectible_events_repeats_yearly: {
+    de: 'Wiederholt sich jährlich',
+    en: 'Repeats every year',
+    ar: 'تتكرر كل عام',
+    es: 'Se repite cada año',
+    fr: 'Se répète chaque année',
+    ru: 'Повторяется каждый год',
+    tr: 'Her yıl tekrarlanır',
+    zh: '每年重复',
+  },
+
+  /** Button zum Event im Inhaltsmodul. */
+  rocket_meals_module_collectible_events_edit: {
+    de: 'Event bearbeiten',
+    en: 'Edit event',
+    ar: 'تعديل الفعالية',
+    es: 'Editar evento',
+    fr: 'Modifier l\'événement',
+    ru: 'Изменить акцию',
+    tr: 'Etkinliği düzenle',
+    zh: '编辑活动',
+  },
+
+  /** Kennzahl. */
+  rocket_meals_module_collectible_events_participants: {
+    de: 'Teilnehmer',
+    en: 'Participants',
+    ar: 'المشاركون',
+    es: 'Participantes',
+    fr: 'Participants',
+    ru: 'Участники',
+    tr: 'Katılımcılar',
+    zh: '参与者',
+  },
+
+  /** Kennzahl. */
+  rocket_meals_module_collectible_events_collected_items: {
+    de: 'Gesammelte Items',
+    en: 'Collected items',
+    ar: 'العناصر المجمعة',
+    es: 'Objetos recogidos',
+    fr: 'Objets collectés',
+    ru: 'Собрано предметов',
+    tr: 'Toplanan öğeler',
+    zh: '已收集物品',
+  },
+
+  /** Untertitel: {{max}} Items pro Teilnehmer möglich. */
+  rocket_meals_module_collectible_events_collected_items_of: {
+    de: '{{max}} pro Teilnehmer möglich',
+    en: '{{max}} possible per participant',
+    ar: '{{max}} ممكنة لكل مشارك',
+    es: '{{max}} posibles por participante',
+    fr: '{{max}} possibles par participant',
+    ru: 'до {{max}} на участника',
+    tr: 'Katılımcı başına {{max}} mümkün',
+    zh: '每位参与者最多 {{max}} 个',
+  },
+
+  /** Kennzahl. */
+  rocket_meals_module_collectible_events_average: {
+    de: 'Items pro Teilnehmer im Schnitt',
+    en: 'Average items per participant',
+    ar: 'متوسط العناصر لكل مشارك',
+    es: 'Media de objetos por participante',
+    fr: 'Objets par participant en moyenne',
+    ru: 'В среднем предметов на участника',
+    tr: 'Katılımcı başına ortalama öğe',
+    zh: '每位参与者平均物品数',
+  },
+
+  /** Untertitel unter dem Schnitt. */
+  rocket_meals_module_collectible_events_median_hint: {
+    de: 'Median {{median}}',
+    en: 'Median {{median}}',
+    ar: 'الوسيط {{median}}',
+    es: 'Mediana {{median}}',
+    fr: 'Médiane {{median}}',
+    ru: 'Медиана {{median}}',
+    tr: 'Medyan {{median}}',
+    zh: '中位数 {{median}}',
+  },
+
+  /** Kennzahl. */
+  rocket_meals_module_collectible_events_completed: {
+    de: 'Alles gefunden',
+    en: 'Found everything',
+    ar: 'وجدوا كل شيء',
+    es: 'Lo encontraron todo',
+    fr: 'Tout trouvé',
+    ru: 'Нашли всё',
+    tr: 'Hepsini buldu',
+    zh: '全部找到',
+  },
+
+  /** Anteil an allen Teilnehmern. */
+  rocket_meals_module_collectible_events_share_of_participants: {
+    de: '{{percent}} der Teilnehmer',
+    en: '{{percent}} of participants',
+    ar: '{{percent}} من المشاركين',
+    es: '{{percent}} de los participantes',
+    fr: '{{percent}} des participants',
+    ru: '{{percent}} участников',
+    tr: 'Katılımcıların {{percent}} kadarı',
+    zh: '{{percent}} 的参与者',
+  },
+
+  /** Kennzahl. */
+  rocket_meals_module_collectible_events_contact_details: {
+    de: 'Kontaktdaten hinterlassen',
+    en: 'Left contact details',
+    ar: 'تركوا بيانات الاتصال',
+    es: 'Dejaron datos de contacto',
+    fr: 'Ont laissé leurs coordonnées',
+    ru: 'Оставили контакты',
+    tr: 'İletişim bilgisi bıraktı',
+    zh: '留下联系方式',
+  },
+
+  /** Kennzahl. */
+  rocket_meals_module_collectible_events_today: {
+    de: 'Neue Teilnehmer heute',
+    en: 'New participants today',
+    ar: 'مشاركون جدد اليوم',
+    es: 'Nuevos participantes hoy',
+    fr: 'Nouveaux participants aujourd\'hui',
+    ru: 'Новых участников сегодня',
+    tr: 'Bugün yeni katılımcılar',
+    zh: '今日新参与者',
+  },
+
+  /** Überschrift Box Plot. */
+  rocket_meals_module_collectible_events_boxplot: {
+    de: 'Items pro Teilnehmer',
+    en: 'Items per participant',
+    ar: 'العناصر لكل مشارك',
+    es: 'Objetos por participante',
+    fr: 'Objets par participant',
+    ru: 'Предметов на участника',
+    tr: 'Katılımcı başına öğe',
+    zh: '每位参与者的物品数',
+  },
+
+  /** Erklärung Box Plot. */
+  rocket_meals_module_collectible_events_boxplot_hint: {
+    de: 'Die Box zeigt die mittlere Hälfte der Teilnehmer, der Strich darin den Median. Die Antennen reichen bis zum kleinsten und größten Wert ohne Ausreißer, Punkte daneben sind Ausreißer.',
+    en: 'The box shows the middle half of the participants, the line in it the median. The whiskers reach to the smallest and largest value without outliers, dots beside them are outliers.',
+    ar: 'يُظهر الصندوق النصف الأوسط من المشاركين، والخط داخله هو الوسيط. تمتد الشعيرات إلى أصغر وأكبر قيمة دون القيم الشاذة، والنقاط بجانبها قيم شاذة.',
+    es: 'La caja muestra la mitad central de los participantes, la línea dentro la mediana. Los bigotes llegan al valor más pequeño y más grande sin atípicos, los puntos a su lado son atípicos.',
+    fr: 'La boîte montre la moitié centrale des participants, le trait la médiane. Les moustaches vont de la plus petite à la plus grande valeur hors valeurs aberrantes, les points à côté sont des valeurs aberrantes.',
+    ru: 'Ящик показывает среднюю половину участников, линия в нём это медиана. Усы доходят до наименьшего и наибольшего значения без выбросов, точки рядом это выбросы.',
+    tr: 'Kutu katılımcıların ortadaki yarısını, içindeki çizgi medyanı gösterir. Bıyıklar aykırı değerler hariç en küçük ve en büyük değere uzanır, yanlarındaki noktalar aykırı değerlerdir.',
+    zh: '箱体表示中间一半的参与者，箱内的线是中位数。须线延伸到不含异常值的最小值和最大值，旁边的点是异常值。',
+  },
+
+  /** Box Plot Wert. */
+  rocket_meals_module_collectible_events_minimum: {
+    de: 'Minimum',
+    en: 'Minimum',
+    ar: 'الحد الأدنى',
+    es: 'Mínimo',
+    fr: 'Minimum',
+    ru: 'Минимум',
+    tr: 'En düşük',
+    zh: '最小值',
+  },
+
+  /** Box Plot Wert. */
+  rocket_meals_module_collectible_events_lower_quartile: {
+    de: 'Unteres Quartil',
+    en: 'Lower quartile',
+    ar: 'الربيع الأدنى',
+    es: 'Cuartil inferior',
+    fr: 'Premier quartile',
+    ru: 'Нижний квартиль',
+    tr: 'Alt çeyrek',
+    zh: '下四分位数',
+  },
+
+  /** Box Plot Wert. */
+  rocket_meals_module_collectible_events_median: {
+    de: 'Median',
+    en: 'Median',
+    ar: 'الوسيط',
+    es: 'Mediana',
+    fr: 'Médiane',
+    ru: 'Медиана',
+    tr: 'Medyan',
+    zh: '中位数',
+  },
+
+  /** Box Plot Wert. */
+  rocket_meals_module_collectible_events_upper_quartile: {
+    de: 'Oberes Quartil',
+    en: 'Upper quartile',
+    ar: 'الربيع الأعلى',
+    es: 'Cuartil superior',
+    fr: 'Troisième quartile',
+    ru: 'Верхний квартиль',
+    tr: 'Üst çeyrek',
+    zh: '上四分位数',
+  },
+
+  /** Box Plot Wert. */
+  rocket_meals_module_collectible_events_maximum: {
+    de: 'Maximum',
+    en: 'Maximum',
+    ar: 'الحد الأقصى',
+    es: 'Máximo',
+    fr: 'Maximum',
+    ru: 'Максимум',
+    tr: 'En yüksek',
+    zh: '最大值',
+  },
+
+  /** Box Plot Wert. */
+  rocket_meals_module_collectible_events_mean: {
+    de: 'Durchschnitt',
+    en: 'Average',
+    ar: 'المتوسط',
+    es: 'Media',
+    fr: 'Moyenne',
+    ru: 'Среднее',
+    tr: 'Ortalama',
+    zh: '平均值',
+  },
+
+  /** Tooltip eines Ausreißers. */
+  rocket_meals_module_collectible_events_outlier: {
+    de: 'Ausreißer: {{count}} Teilnehmer mit {{items}} Items',
+    en: 'Outlier: {{count}} participants with {{items}} items',
+    ar: 'قيمة شاذة: {{count}} مشاركين لديهم {{items}} عناصر',
+    es: 'Atípico: {{count}} participantes con {{items}} objetos',
+    fr: 'Valeur aberrante : {{count}} participants avec {{items}} objets',
+    ru: 'Выброс: {{count}} участников с {{items}} предметами',
+    tr: 'Aykırı değer: {{items}} öğeye sahip {{count}} katılımcı',
+    zh: '异常值：{{count}} 位参与者有 {{items}} 个物品',
+  },
+
+  /** Überschrift Verteilung. */
+  rocket_meals_module_collectible_events_histogram: {
+    de: 'Verteilung der gesammelten Items',
+    en: 'Distribution of collected items',
+    ar: 'توزيع العناصر المجمعة',
+    es: 'Distribución de los objetos recogidos',
+    fr: 'Répartition des objets collectés',
+    ru: 'Распределение собранных предметов',
+    tr: 'Toplanan öğelerin dağılımı',
+    zh: '已收集物品的分布',
+  },
+
+  /** Tooltip eines Balkens. */
+  rocket_meals_module_collectible_events_histogram_bar: {
+    de: '{{count}} Teilnehmer mit {{items}} Items',
+    en: '{{count}} participants with {{items}} items',
+    ar: '{{count}} مشاركين لديهم {{items}} عناصر',
+    es: '{{count}} participantes con {{items}} objetos',
+    fr: '{{count}} participants avec {{items}} objets',
+    ru: '{{count}} участников с {{items}} предметами',
+    tr: '{{items}} öğeye sahip {{count}} katılımcı',
+    zh: '{{count}} 位参与者有 {{items}} 个物品',
+  },
+
+  /** Achsenbeschriftung. */
+  rocket_meals_module_collectible_events_items_axis: {
+    de: 'Anzahl Items',
+    en: 'Number of items',
+    ar: 'عدد العناصر',
+    es: 'Número de objetos',
+    fr: 'Nombre d\'objets',
+    ru: 'Количество предметов',
+    tr: 'Öğe sayısı',
+    zh: '物品数量',
+  },
+
+  /** Überschrift Verlauf. */
+  rocket_meals_module_collectible_events_per_day: {
+    de: 'Teilnehmer im Verlauf',
+    en: 'Participants over time',
+    ar: 'المشاركون عبر الزمن',
+    es: 'Participantes a lo largo del tiempo',
+    fr: 'Participants au fil du temps',
+    ru: 'Участники по дням',
+    tr: 'Zaman içinde katılımcılar',
+    zh: '参与者随时间变化',
+  },
+
+  /** Tooltip eines Tages. */
+  rocket_meals_module_collectible_events_per_day_bar: {
+    de: '{{date}}: {{count}} neu, {{total}} insgesamt',
+    en: '{{date}}: {{count}} new, {{total}} in total',
+    ar: '{{date}}: {{count}} جدد، {{total}} إجمالًا',
+    es: '{{date}}: {{count}} nuevos, {{total}} en total',
+    fr: '{{date}} : {{count}} nouveaux, {{total}} au total',
+    ru: '{{date}}: {{count}} новых, всего {{total}}',
+    tr: '{{date}}: {{count}} yeni, toplam {{total}}',
+    zh: '{{date}}：新增 {{count}}，共 {{total}}',
+  },
+
+  /** Legende. */
+  rocket_meals_module_collectible_events_new_participants: {
+    de: 'Neue Teilnehmer',
+    en: 'New participants',
+    ar: 'مشاركون جدد',
+    es: 'Nuevos participantes',
+    fr: 'Nouveaux participants',
+    ru: 'Новые участники',
+    tr: 'Yeni katılımcılar',
+    zh: '新参与者',
+  },
+
+  /** Legende. */
+  rocket_meals_module_collectible_events_total_participants: {
+    de: 'Teilnehmer insgesamt',
+    en: 'Participants in total',
+    ar: 'إجمالي المشاركين',
+    es: 'Participantes en total',
+    fr: 'Participants au total',
+    ru: 'Всего участников',
+    tr: 'Toplam katılımcı',
+    zh: '参与者总数',
+  },
+
+  /** Überschrift Fundorte. */
+  rocket_meals_module_collectible_events_spots: {
+    de: 'Fundorte',
+    en: 'Hiding places',
+    ar: 'أماكن الإخفاء',
+    es: 'Escondites',
+    fr: 'Cachettes',
+    ru: 'Места тайников',
+    tr: 'Saklanma yerleri',
+    zh: '藏匿位置',
+  },
+
+  /** Erklärung Fundorte. */
+  rocket_meals_module_collectible_events_spots_hint: {
+    de: 'Wie viele Teilnehmer das Item dort gefunden haben. Unten stehen die Verstecke, die am schwersten zu finden sind.',
+    en: 'How many participants found the item there. At the bottom are the places that are hardest to find.',
+    ar: 'عدد المشاركين الذين وجدوا العنصر هناك. في الأسفل الأماكن الأصعب في العثور عليها.',
+    es: 'Cuántos participantes encontraron el objeto allí. Abajo están los escondites más difíciles de encontrar.',
+    fr: 'Combien de participants y ont trouvé l\'objet. En bas se trouvent les cachettes les plus difficiles à trouver.',
+    ru: 'Сколько участников нашли там предмет. Внизу самые сложные тайники.',
+    tr: 'Kaç katılımcının öğeyi orada bulduğu. En altta bulunması en zor yerler var.',
+    zh: '有多少参与者在此找到了物品。最下面是最难找到的位置。',
+  },
+
+  /** Wert eines Fundorts. */
+  rocket_meals_module_collectible_events_spot_count: {
+    de: '{{count}} von {{total}}',
+    en: '{{count}} of {{total}}',
+    ar: '{{count}} من {{total}}',
+    es: '{{count}} de {{total}}',
+    fr: '{{count}} sur {{total}}',
+    ru: '{{count}} из {{total}}',
+    tr: '{{total}} içinden {{count}}',
+    zh: '{{total}} 中的 {{count}}',
+  },
+
+  /** Keine Fundorte aktiv. */
+  rocket_meals_module_collectible_events_no_spots: {
+    de: 'Bei diesem Event ist kein Fundort aktiviert.',
+    en: 'No hiding place is enabled for this event.',
+    ar: 'لا يوجد مكان إخفاء مفعّل لهذه الفعالية.',
+    es: 'No hay ningún escondite activado en este evento.',
+    fr: 'Aucune cachette n\'est activée pour cet événement.',
+    ru: 'Для этой акции не включено ни одного тайника.',
+    tr: 'Bu etkinlikte etkin bir saklanma yeri yok.',
+    zh: '此活动未启用任何藏匿位置。',
+  },
+
+  /** Noch keine Teilnehmer. */
+  rocket_meals_module_collectible_events_no_participants: {
+    de: 'Noch keine Teilnehmer.',
+    en: 'No participants yet.',
+    ar: 'لا يوجد مشاركون بعد.',
+    es: 'Todavía no hay participantes.',
+    fr: 'Pas encore de participants.',
+    ru: 'Пока нет участников.',
+    tr: 'Henüz katılımcı yok.',
+    zh: '还没有参与者。',
+  },
+
+  /** Überschrift der Liste aller Events. */
+  rocket_meals_module_collectible_events_all_events: {
+    de: 'Alle Sammel Events',
+    en: 'All collectible events',
+    ar: 'جميع فعاليات الجمع',
+    es: 'Todos los eventos de colección',
+    fr: 'Tous les événements à collectionner',
+    ru: 'Все акции по сбору',
+    tr: 'Tüm toplama etkinlikleri',
+    zh: '所有收集活动',
+  },
+
+  /** Wert in der Liste aller Events. */
+  rocket_meals_module_collectible_events_participants_count: {
+    de: '{{count}} Teilnehmer',
+    en: '{{count}} participants',
+    ar: '{{count}} مشاركين',
+    es: '{{count}} participantes',
+    fr: '{{count}} participants',
+    ru: '{{count}} участников',
+    tr: '{{count}} katılımcı',
+    zh: '{{count}} 位参与者',
+  },
+
+  /** Status des Events. */
+  rocket_meals_module_collectible_events_status_published: {
+    de: 'Veröffentlicht',
+    en: 'Published',
+    ar: 'منشورة',
+    es: 'Publicado',
+    fr: 'Publié',
+    ru: 'Опубликована',
+    tr: 'Yayınlandı',
+    zh: '已发布',
+  },
+
+  // Hiding places of a collectible event. Same texts as `collectible_event_hint_at_*` in the app catalogue.
+  collectible_event_hint_at_campus: {
+    de: 'Campus',
+    en: 'Campus',
+    ar: 'الحرم الجامعي',
+    es: 'Campus',
+    fr: 'Campus',
+    ru: 'Кампус',
+    tr: 'Kampüs',
+    zh: '校园',
+  },
+  collectible_event_hint_at_canteen_selection: {
+    de: 'Mensa auswählen',
+    en: 'Choose canteen',
+    ar: 'اختيار المطعم',
+    es: 'Elegir comedor',
+    fr: 'Choisir le restaurant universitaire',
+    ru: 'Выбор столовой',
+    tr: 'Yemekhane seçimi',
+    zh: '选择食堂',
+  },
+  collectible_event_hint_at_card_balance: {
+    de: 'Guthaben',
+    en: 'Account balance',
+    ar: 'الرصيد',
+    es: 'Saldo',
+    fr: 'Solde',
+    ru: 'Баланс',
+    tr: 'Bakiye',
+    zh: '余额',
+  },
+  collectible_event_hint_at_course_timetable: {
+    de: 'Stundenplan',
+    en: 'Course timetable',
+    ar: 'الجدول الدراسي',
+    es: 'Horario',
+    fr: 'Emploi du temps',
+    ru: 'Расписание занятий',
+    tr: 'Ders programı',
+    zh: '课程表',
+  },
+  collectible_event_hint_at_data_access: {
+    de: 'Einstellungen: Datenzugriff',
+    en: 'Settings: data access',
+    ar: 'الإعدادات: الوصول إلى البيانات',
+    es: 'Ajustes: acceso a datos',
+    fr: 'Paramètres : accès aux données',
+    ru: 'Настройки: доступ к данным',
+    tr: 'Ayarlar: veri erişimi',
+    zh: '设置：数据访问',
+  },
+  collectible_event_hint_at_drawer: {
+    de: 'Seitenmenü',
+    en: 'Side menu',
+    ar: 'القائمة الجانبية',
+    es: 'Menú lateral',
+    fr: 'Menu latéral',
+    ru: 'Боковое меню',
+    tr: 'Yan menü',
+    zh: '侧边菜单',
+  },
+  collectible_event_hint_at_faq: {
+    de: 'Hilfe und FAQ',
+    en: 'Help and FAQ',
+    ar: 'المساعدة والأسئلة الشائعة',
+    es: 'Ayuda y preguntas frecuentes',
+    fr: 'Aide et FAQ',
+    ru: 'Помощь и FAQ',
+    tr: 'Yardım ve SSS',
+    zh: '帮助和常见问题',
+  },
+  collectible_event_hint_at_foodoffers: {
+    de: 'Essensangebote',
+    en: 'Food offers',
+    ar: 'عروض الطعام',
+    es: 'Oferta de comidas',
+    fr: 'Offres de repas',
+    ru: 'Меню',
+    tr: 'Yemek menüsü',
+    zh: '餐品供应',
+  },
+  collectible_event_hint_at_foodoffers_details: {
+    de: 'Details eines Gerichts: Essensbewertungen',
+    en: 'Details of a dish: food feedbacks',
+    ar: 'تفاصيل طبق: تعليقات الطعام',
+    es: 'Detalles de un plato: comentarios sobre la comida',
+    fr: 'Détails d\'un plat : commentaires sur les aliments',
+    ru: 'Подробности блюда: отзывы о еде',
+    tr: 'Bir yemeğin ayrıntıları: yemek geri bildirimleri',
+    zh: '菜品详情：食品反馈',
+  },
+  collectible_event_hint_at_foodoffers_details_markings: {
+    de: 'Details eines Gerichts: Kennzeichnungen',
+    en: 'Details of a dish: labels',
+    ar: 'تفاصيل طبق: العلامات',
+    es: 'Detalles de un plato: etiquetas',
+    fr: 'Détails d\'un plat : étiquettes',
+    ru: 'Подробности блюда: маркировки',
+    tr: 'Bir yemeğin ayrıntıları: etiketler',
+    zh: '菜品详情：标识',
+  },
+  collectible_event_hint_at_foodoffers_details_nutritions: {
+    de: 'Details eines Gerichts: Nährwerte',
+    en: 'Details of a dish: nutritional values',
+    ar: 'تفاصيل طبق: القيم الغذائية',
+    es: 'Detalles de un plato: valores nutricionales',
+    fr: 'Détails d\'un plat : valeurs nutritionnelles',
+    ru: 'Подробности блюда: пищевая ценность',
+    tr: 'Bir yemeğin ayrıntıları: besin değerleri',
+    zh: '菜品详情：营养成分',
+  },
+  collectible_event_hint_at_foodoffers_select_date: {
+    de: 'Essensangebote: Datum auswählen',
+    en: 'Food offers: choose a date',
+    ar: 'عروض الطعام: اختيار التاريخ',
+    es: 'Oferta de comidas: elegir fecha',
+    fr: 'Offres de repas : choisir une date',
+    ru: 'Меню: выбор даты',
+    tr: 'Yemek menüsü: tarih seçimi',
+    zh: '餐品供应：选择日期',
+  },
+  collectible_event_hint_at_foodoffers_sort: {
+    de: 'Essensangebote: Sortierung',
+    en: 'Food offers: sorting',
+    ar: 'عروض الطعام: الترتيب',
+    es: 'Oferta de comidas: ordenar',
+    fr: 'Offres de repas : tri',
+    ru: 'Меню: сортировка',
+    tr: 'Yemek menüsü: sıralama',
+    zh: '餐品供应：排序',
+  },
+  collectible_event_hint_at_housing: {
+    de: 'Wohnen',
+    en: 'Housing',
+    ar: 'السكن',
+    es: 'Alojamiento',
+    fr: 'Logement',
+    ru: 'Жильё',
+    tr: 'Konaklama',
+    zh: '住宿',
+  },
+  collectible_event_hint_at_license_information: {
+    de: 'Einstellungen: Lizenzen',
+    en: 'Settings: licenses',
+    ar: 'الإعدادات: التراخيص',
+    es: 'Ajustes: licencias',
+    fr: 'Paramètres : licences',
+    ru: 'Настройки: лицензии',
+    tr: 'Ayarlar: lisanslar',
+    zh: '设置：许可证',
+  },
+  collectible_event_hint_at_markings: {
+    de: 'Essgewohnheiten',
+    en: 'Eating habits',
+    ar: 'عادات الأكل',
+    es: 'Hábitos alimentarios',
+    fr: 'Habitudes alimentaires',
+    ru: 'Пищевые привычки',
+    tr: 'Beslenme alışkanlıkları',
+    zh: '饮食习惯',
+  },
+  collectible_event_hint_at_markings_details: {
+    de: 'Essgewohnheiten: Details einer Kennzeichnung',
+    en: 'Eating habits: details of a label',
+    ar: 'عادات الأكل: تفاصيل علامة',
+    es: 'Hábitos alimentarios: detalles de una etiqueta',
+    fr: 'Habitudes alimentaires : détails d\'une étiquette',
+    ru: 'Пищевые привычки: подробности маркировки',
+    tr: 'Beslenme alışkanlıkları: etiket ayrıntıları',
+    zh: '饮食习惯：标识详情',
+  },
+  collectible_event_hint_at_news: {
+    de: 'News',
+    en: 'News',
+    ar: 'الأخبار',
+    es: 'Noticias',
+    fr: 'Actualités',
+    ru: 'Новости',
+    tr: 'Haberler',
+    zh: '新闻',
+  },
+  collectible_event_hint_at_notification: {
+    de: 'Benachrichtigungen',
+    en: 'Notifications',
+    ar: 'الإشعارات',
+    es: 'Notificaciones',
+    fr: 'Notifications',
+    ru: 'Уведомления',
+    tr: 'Bildirimler',
+    zh: '通知',
+  },
+  collectible_event_hint_at_price_group_selection: {
+    de: 'Einstellungen: Preisgruppe',
+    en: 'Settings: price group',
+    ar: 'الإعدادات: فئة السعر',
+    es: 'Ajustes: grupo de precios',
+    fr: 'Paramètres : catégorie de prix',
+    ru: 'Настройки: ценовая группа',
+    tr: 'Ayarlar: fiyat grubu',
+    zh: '设置：价格组',
+  },
+  collectible_event_hint_at_settings: {
+    de: 'Einstellungen',
+    en: 'Settings',
+    ar: 'الإعدادات',
+    es: 'Ajustes',
+    fr: 'Paramètres',
+    ru: 'Настройки',
+    tr: 'Ayarlar',
+    zh: '设置',
+  },
+  collectible_event_hint_at_settings_amount_column: {
+    de: 'Einstellungen: Anzahl der Spalten',
+    en: 'Settings: number of columns',
+    ar: 'الإعدادات: عدد الأعمدة',
+    es: 'Ajustes: número de columnas',
+    fr: 'Paramètres : nombre de colonnes',
+    ru: 'Настройки: количество столбцов',
+    tr: 'Ayarlar: sütun sayısı',
+    zh: '设置：列数',
+  },
+  collectible_event_hint_at_settings_first_day_of_week: {
+    de: 'Einstellungen: Erster Tag der Woche',
+    en: 'Settings: first day of the week',
+    ar: 'الإعدادات: أول يوم في الأسبوع',
+    es: 'Ajustes: primer día de la semana',
+    fr: 'Paramètres : premier jour de la semaine',
+    ru: 'Настройки: первый день недели',
+    tr: 'Ayarlar: haftanın ilk günü',
+    zh: '设置：每周第一天',
+  },
+  collectible_event_hint_at_settings_menuposition: {
+    de: 'Einstellungen: Position des Menüs',
+    en: 'Settings: menu position',
+    ar: 'الإعدادات: موضع القائمة',
+    es: 'Ajustes: posición del menú',
+    fr: 'Paramètres : position du menu',
+    ru: 'Настройки: положение меню',
+    tr: 'Ayarlar: menü konumu',
+    zh: '设置：菜单位置',
+  },
+  collectible_event_hint_at_settings_theme: {
+    de: 'Einstellungen: Farbschema',
+    en: 'Settings: color scheme',
+    ar: 'الإعدادات: نظام الألوان',
+    es: 'Ajustes: esquema de colores',
+    fr: 'Paramètres : jeu de couleurs',
+    ru: 'Настройки: цветовая схема',
+    tr: 'Ayarlar: renk şeması',
+    zh: '设置：配色方案',
+  },
 };
