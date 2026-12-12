@@ -161,7 +161,7 @@ export function getVersionPatch() {
 	// 135: smooth map lines, detail info below the map, photo or satellite card backgrounds
 	// 136: option for smooth or classic map lines
 	// 137: cards show the real map instead of the satellite image
-	return 137;
+	return 138;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates

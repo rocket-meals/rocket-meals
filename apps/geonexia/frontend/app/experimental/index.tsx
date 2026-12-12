@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { SettingsList, SettingsListGroupTitle, useTheme } from 'repo-depkit-common-ui';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { addDemoData } from '../../helpers/DemoDataHelper';
+import { addDemoData, addRouteVariationDemoData } from '../../helpers/DemoDataHelper';
 
 const EXPERIMENTAL_COLOR = '#7c3aed';
 
@@ -22,11 +22,23 @@ export default function ExperimentalScreen() {
 			});
 	}, []);
 
-	// `?demo=1` loads the demo data right away (used for screenshots).
+	const [routeDebugStatus, setRouteDebugStatus] = useState('1 Route, 6 leicht abweichende Aktivitäten');
+	const loadRouteDebugData = useCallback(() => {
+		setRouteDebugStatus('…');
+		addRouteVariationDemoData()
+			.then((count) => setRouteDebugStatus(`${count} Aktivitäten auf der Debug Strecke`))
+			.catch((err) => {
+				console.warn('[Experimental] Route debug data failed:', err);
+				setRouteDebugStatus('Fehler');
+			});
+	}, []);
+
+	// `?demo=1` loads the demo data right away, `?demo=route` the debug route (used for screenshots).
 	const { demo } = useLocalSearchParams<{ demo?: string }>();
 	useEffect(() => {
 		if (demo === '1') loadDemoData();
-	}, [demo, loadDemoData]);
+		if (demo === 'route') loadRouteDebugData();
+	}, [demo, loadDemoData, loadRouteDebugData]);
 
 	return (
 		<View style={[styles.container, { backgroundColor: theme.screen.background }]}>
@@ -59,6 +71,15 @@ export default function ExperimentalScreen() {
 					value={demoStatus}
 					rightIcon={<Ionicons name="add-circle-outline" size={20} color="#9ca3af" />}
 					handleFunction={loadDemoData}
+					groupPosition="middle"
+				/>
+				<SettingsList
+					iconBgColor={EXPERIMENTAL_COLOR}
+					leftIcon={<MaterialCommunityIcons name="map-marker-path" size={22} color="#ffffff" />}
+					label="Debug Aktivitäten auf einer Route"
+					value={routeDebugStatus}
+					rightIcon={<Ionicons name="add-circle-outline" size={20} color="#9ca3af" />}
+					handleFunction={loadRouteDebugData}
 					groupPosition="bottom"
 				/>
 

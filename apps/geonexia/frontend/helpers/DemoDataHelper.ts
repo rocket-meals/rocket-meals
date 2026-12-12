@@ -46,8 +46,27 @@ function haversineKm(a: RoutePoint, b: RoutePoint): number {
 	return 2 * EARTH_RADIUS_KM * Math.asin(Math.sqrt(h));
 }
 
+/**
+ * Small, smooth offset from the planned loop, like GPS drift or taking the
+ * other side of the path. `amplitudeM` is the largest sideways offset.
+ */
+type LoopDeviation = {
+	amplitudeM: number;
+	phase: number;
+	/** Extra per point noise in metres. */
+	noiseM: number;
+};
+
+const NO_DEVIATION: LoopDeviation = { amplitudeM: 0, phase: 0, noiseM: 0 };
+
+function deviationMetres(deviation: LoopDeviation, t: number, i: number): number {
+	const drift = deviation.amplitudeM * (0.6 * Math.sin(4 * t + deviation.phase) + 0.4 * Math.sin(9 * t + deviation.phase * 3));
+	const noise = deviation.noiseM * Math.sin(i * 78.233 + deviation.phase * 17);
+	return drift + noise;
+}
+
 /** Samples one closed loop as GPS points starting at `startedAt`. */
-function buildLoopPoints(spec: LoopSpec, startedAt: number, seed: number): RoutePoint[] {
+function buildLoopPoints(spec: LoopSpec, startedAt: number, seed: number, deviation: LoopDeviation = NO_DEVIATION): RoutePoint[] {
 	const metresPerDegLat = 111_320;
 	const metresPerDegLng = metresPerDegLat * Math.cos((spec.centerLat * Math.PI) / 180);
 	const circumferenceM = 2 * Math.PI * Math.sqrt((spec.radiusEastM ** 2 + spec.radiusNorthM ** 2) / 2) * (1 + spec.wobble / 2);
@@ -56,8 +75,9 @@ function buildLoopPoints(spec: LoopSpec, startedAt: number, seed: number): Route
 	return Array.from({ length: sampleCount + 1 }, (_, i) => {
 		const t = (i / sampleCount) * 2 * Math.PI;
 		const wobble = 1 + spec.wobble * Math.sin(3 * t + seed) * 0.6 + spec.wobble * Math.cos(5 * t + seed * 2) * 0.4;
-		const east = Math.cos(t) * spec.radiusEastM * wobble;
-		const north = Math.sin(t) * spec.radiusNorthM * wobble;
+		const offsetM = deviationMetres(deviation, t, i);
+		const east = Math.cos(t) * (spec.radiusEastM * wobble + offsetM);
+		const north = Math.sin(t) * (spec.radiusNorthM * wobble + offsetM);
 		const jitter = Math.sin(i * 12.9898 + seed) * 0.4;
 		return {
 			lat: spec.centerLat + north / metresPerDegLat,
@@ -77,16 +97,16 @@ function toOrderedHexTiles(points: RoutePoint[], resolution: number): string[] {
 	}, []);
 }
 
-function buildActivity(spec: LoopSpec, startedAt: number, seed: number): SavedActivity {
+function buildActivity(spec: LoopSpec, startedAt: number, seed: number, deviation: LoopDeviation = NO_DEVIATION, idSuffix: string = `demo${seed}`): SavedActivity {
 	const resolution = H3_RESOLUTION_FALLBACK;
-	const routePoints = buildLoopPoints(spec, startedAt, seed);
+	const routePoints = buildLoopPoints(spec, startedAt, seed, deviation);
 	const distanceKm = routePoints.slice(1).reduce((sum, point, i) => sum + haversineKm(routePoints[i], point), 0);
 	const durationSeconds = (routePoints[routePoints.length - 1].timestamp - startedAt) / 1000;
 	const hexTilesOrdered = toOrderedHexTiles(routePoints, resolution);
 	const enclosedHexTiles = hexTilesOrdered.length >= MIN_TILES_FOR_ENCLOSED_POLYGON ? findEnclosedCellsFromHexTiles(hexTilesOrdered, resolution) : [];
 	const avgSpeedKmh = durationSeconds > 0 ? (distanceKm / durationSeconds) * 3600 : 0;
 	const activity: SavedActivity = {
-		id: `${startedAt}-demo${seed}`,
+		id: `${startedAt}-${idSuffix}`,
 		startedAt,
 		endedAt: startedAt + durationSeconds * 1000,
 		routePoints,
@@ -151,4 +171,60 @@ export async function addDemoData(now: number = Date.now()): Promise<number> {
 		counter.activities += activities.length;
 	}
 	return counter.activities;
+}
+
+const DEBUG_ROUTE_LOOP: LoopSpec = {
+	routeId: 'debug-route-variations',
+	name: 'Debug Strecke',
+	centerLat: 52.2662,
+	centerLng: 8.0478,
+	radiusEastM: 520,
+	radiusNorthM: 380,
+	wobble: 0.2,
+	sportType: 'run',
+	speedKmh: 9.8,
+};
+const DEBUG_ROUTE_SEED = 7;
+/** Sideways drift of each debug activity, between 4 and 18 metres. */
+const DEBUG_ROUTE_DEVIATIONS: LoopDeviation[] = [
+	{ amplitudeM: 4, phase: 0.3, noiseM: 2 },
+	{ amplitudeM: 8, phase: 1.7, noiseM: 3 },
+	{ amplitudeM: 12, phase: 2.9, noiseM: 3 },
+	{ amplitudeM: 6, phase: 4.1, noiseM: 4 },
+	{ amplitudeM: 18, phase: 5.2, noiseM: 4 },
+	{ amplitudeM: 10, phase: 0.9, noiseM: 6 },
+];
+
+/**
+ * Debug helper: saves one route and several activities that run along it with
+ * small sideways drift (4 to 18 m), like real GPS tracks of the same lap.
+ * Useful to check how tiles, borders and the walk path handle near matches.
+ * Returns how many activities were added.
+ */
+export async function addRouteVariationDemoData(now: number = Date.now()): Promise<number> {
+	if (!isH3Available()) return 0;
+	const resolution = H3_RESOLUTION_FALLBACK;
+	const plannedPoints = buildLoopPoints(DEBUG_ROUTE_LOOP, now, DEBUG_ROUTE_SEED);
+	const plannedTiles = toOrderedHexTiles(plannedPoints, resolution);
+	const activities = DEBUG_ROUTE_DEVIATIONS.map((deviation, i) => {
+		const start = new Date(now - (i + 1) * DAY_MS);
+		start.setHours(17, 30 + i * 3, 0, 0);
+		return buildActivity(DEBUG_ROUTE_LOOP, start.getTime(), DEBUG_ROUTE_SEED, deviation, `debug-route-${i + 1}`);
+	});
+	const route: SavedRoute = {
+		id: DEBUG_ROUTE_LOOP.routeId,
+		name: DEBUG_ROUTE_LOOP.name,
+		hexTiles: plannedTiles,
+		h3Resolution: resolution,
+		createdAt: activities[activities.length - 1].startedAt,
+		activityIds: activities.map((a) => a.id),
+		sportType: DEBUG_ROUTE_LOOP.sportType,
+		enclosedTiles: plannedTiles.length >= MIN_TILES_FOR_ENCLOSED_POLYGON ? findEnclosedCellsFromHexTiles(plannedTiles, resolution) : [],
+	};
+	await saveRoute(route);
+	// Sequential on purpose: every save reads and rewrites the shared index.
+	for (const activity of activities) {
+		await saveActivity(activity); // NOSONAR S9382 - sequential on purpose, see above
+	}
+	return activities.length;
 }
