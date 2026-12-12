@@ -156,7 +156,7 @@ export function getVersionPatch() {
 	// 132: screens redesigned: activity and route cards with route preview, statistics with weekly chart,
 	//      achievements and challenges heroes, settings hero and translated labels, feature wishes,
 	//      activity and route detail hero cards, demo data in Experimental
-	return 133;
+	return 134;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates

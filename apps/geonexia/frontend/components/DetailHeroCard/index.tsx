@@ -94,7 +94,8 @@ function StatTile({ stat, columns, index }: Readonly<{ stat: DetailHeroStat; col
 }
 
 /**
- * Hero block for the activity and route detail screens: hexagon badge, title,
+ * Hero block for the activity and route detail screens, sitting flush in the
+ * area below the map (no own card): hexagon badge, title,
  * subtitle and a grid of big stat tiles in the brand colours. It sits below
  * the map and never covers it, so the map attribution stays visible.
  */
@@ -124,9 +125,6 @@ export default function DetailHeroCard({
 			style={[
 				styles.card,
 				{
-					backgroundColor: isDark ? theme.screen.iconBg : theme.screen.background,
-					borderColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.06)',
-					marginTop: 12,
 					opacity: intro,
 					transform: [{ translateY }],
 				},
@@ -170,17 +168,10 @@ export default function DetailHeroCard({
 
 const styles = StyleSheet.create({
 	card: {
-		marginHorizontal: 12,
-		borderRadius: 22,
-		borderWidth: StyleSheet.hairlineWidth,
-		padding: 16,
+		paddingHorizontal: 16,
+		paddingTop: 16,
+		paddingBottom: 8,
 		gap: 14,
-		zIndex: 2,
-		shadowColor: '#0f172a',
-		shadowOffset: { width: 0, height: 6 },
-		shadowOpacity: 0.12,
-		shadowRadius: 16,
-		elevation: 6,
 	},
 	header: {
 		flexDirection: 'row',
