@@ -56,6 +56,21 @@ export const HEX_TILE_SCRIPT = `
   var WALK_PATH_CASING_OPACITY = 0.85;
   var WALK_PATH_SMOOTH_ITERATIONS = 3;
   var WALK_PATH_AVERAGE_RADIUS = 2;
+  // User option "smooth map lines" (hexSmoothLines message). When off, the
+  // border and walk path are drawn as the raw hex edges / cell-centre chain.
+  var smoothLinesEnabled = true;
+  var lastBorderEdges = null;
+  var lastWalkPath = null;
+  function applyBorderData() {
+    var borderSrc = map && map.getSource(HEX_BORDER_SOURCE);
+    if (!borderSrc || !lastBorderEdges) return;
+    borderSrc.setData(smoothLinesEnabled ? smoothLineCollection(lastBorderEdges, HEX_BORDER_SMOOTH_ITERATIONS, HEX_BORDER_AVERAGE_RADIUS) : lastBorderEdges);
+  }
+  function applyWalkPathData() {
+    var walkSrc = map && map.getSource(HEX_WALK_PATH_SOURCE);
+    if (!walkSrc || !lastWalkPath) return;
+    walkSrc.setData(smoothLinesEnabled ? smoothLineCollection(lastWalkPath, WALK_PATH_SMOOTH_ITERATIONS, WALK_PATH_AVERAGE_RADIUS) : lastWalkPath);
+  }
 
   // ── MapLibre source / layer IDs ───────────────────────────────────────────
   var HEX_TILE_SOURCE = 'hex-tile-source';
@@ -972,6 +987,15 @@ export const HEX_TILE_SCRIPT = `
       }
       return;
     }
+    if (data.hexSmoothLines !== undefined) {
+      var nextSmooth = data.hexSmoothLines !== false;
+      if (nextSmooth !== smoothLinesEnabled) {
+        smoothLinesEnabled = nextSmooth;
+        applyBorderData();
+        applyWalkPathData();
+      }
+      return;
+    }
     if (data.hexRouteOutlineMode !== undefined) {
       routeOutlineMode = !!data.hexRouteOutlineMode;
       if (map && map.getLayer(HEX_ENCLOSED_STROKE_LAYER)) {
@@ -985,8 +1009,8 @@ export const HEX_TILE_SCRIPT = `
       var fc = data.hexTileGeoJson || EMPTY_FC;
       if (src) src.setData(fc);
       // Recompute territory border edges whenever tile data changes
-      var borderSrc = map && map.getSource(HEX_BORDER_SOURCE);
-      if (borderSrc) borderSrc.setData(smoothLineCollection(routeOutlineMode ? buildRouteBorderEdges(fc.features || []) : buildBorderEdges(fc.features || []), HEX_BORDER_SMOOTH_ITERATIONS, HEX_BORDER_AVERAGE_RADIUS));
+      lastBorderEdges = routeOutlineMode ? buildRouteBorderEdges(fc.features || []) : buildBorderEdges(fc.features || []);
+      applyBorderData();
       // Update green corner-vertex dots
       var verticesSrc = map && map.getSource(HEX_VERTICES_SOURCE);
       if (verticesSrc) verticesSrc.setData(buildVerticesGeoJson(fc.features || []));
@@ -999,8 +1023,8 @@ export const HEX_TILE_SCRIPT = `
     }
     if (data.hexWalkPathGeoJson !== undefined) {
       if (!hexTileActive) return;
-      var walkSrc = map && map.getSource(HEX_WALK_PATH_SOURCE);
-      if (walkSrc) walkSrc.setData(smoothLineCollection(data.hexWalkPathGeoJson || EMPTY_FC, WALK_PATH_SMOOTH_ITERATIONS, WALK_PATH_AVERAGE_RADIUS));
+      lastWalkPath = data.hexWalkPathGeoJson || EMPTY_FC;
+      applyWalkPathData();
     }
     if (data.hexEnclosedGeoJson !== undefined) {
       if (!hexTileActive) return;

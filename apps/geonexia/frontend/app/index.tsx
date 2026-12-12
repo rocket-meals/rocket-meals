@@ -4438,6 +4438,7 @@ export default function RecordScreen() {
 	const hexObjectOpacity = useSelector((state: RootState) => state.displaySettings.hexObjectOpacity);
 	const mapTheme = useSelector((state: RootState) => state.displaySettings.mapTheme);
 	const hexLineOpacity = useSelector((state: RootState) => state.displaySettings.hexLineOpacity);
+	const smoothMapLines = useSelector((state: RootState) => state.displaySettings.smoothMapLines);
 	const hexLineWidth = useSelector((state: RootState) => state.displaySettings.hexLineWidth);
 	const activeTileCount = useSelector((state: RootState) =>
 		Object.values(state.hexTiles.records).filter((r) => r.level > 0).length,
@@ -4667,6 +4668,12 @@ export default function RecordScreen() {
 		if (!mapWebViewReadyRef.current) return;
 		mapRef.current?.sendToMap({ hexLineOpacity });
 	}, [hexLineOpacity]);
+
+	// Smooth or classic border and walk path lines (display setting).
+	useEffect(() => {
+		if (!mapWebViewReadyRef.current) return;
+		mapRef.current?.sendToMap({ hexSmoothLines: smoothMapLines });
+	}, [smoothMapLines]);
 
 	// Send updated hex grid line width to the map whenever the setting changes.
 	useEffect(() => {
@@ -5036,6 +5043,7 @@ export default function RecordScreen() {
 			if (!mapWebViewReadyRef.current) return;
 			const { hexLineOpacity: currentHexLineOpacity, hexLineWidth: currentHexLineWidth } = store.getState().displaySettings;
 			mapRef.current?.sendToMap({ hexLineOpacity: currentHexLineOpacity });
+			mapRef.current?.sendToMap({ hexSmoothLines: store.getState().displaySettings.smoothMapLines });
 			mapRef.current?.sendToMap({ hexLineWidth: currentHexLineWidth });
 			loadAndSendCustomizations();
 			// Refresh hex tile data and route track so the map shows the latest state

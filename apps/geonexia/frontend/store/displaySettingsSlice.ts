@@ -29,6 +29,8 @@ export type DisplaySettingsState = {
 	showRoadMatch: boolean;
 	/** How road-matching connects a transition between two different matched ways (junctions). */
 	roadMatchJunctionMode: RoadMatchJunctionMode;
+	/** Draw territory borders and the walked path as smooth curves (true) or as raw hex edges (false). */
+	smoothMapLines: boolean;
 	/** Background of the activity and route cards: place photo (falls back to satellite), satellite image or drawn map. */
 	cardBackdropMode: CardBackdropMode;
 };
@@ -46,6 +48,7 @@ export const DISPLAY_SETTINGS_DEFAULTS: DisplaySettingsState = {
 	showRoadMatch: false,
 	roadMatchJunctionMode: 'network',
 	cardBackdropMode: 'photo',
+	smoothMapLines: true,
 };
 
 const initialState: DisplaySettingsState = { ...DISPLAY_SETTINGS_DEFAULTS };
