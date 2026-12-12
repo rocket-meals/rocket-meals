@@ -46,7 +46,7 @@ import SpeechSettingsContent from '../../components/SpeechSettingsModal';
 import AdvancedSettingsContent from '../../components/AdvancedSettingsContent';
 import { GEONEXIA_BLUE } from '../../components/StartupLoader';
 import type { RouteSmoothingLevel } from '../../helpers/RouteSmootherHelper';
-import type { CardBackdropMode } from '../../helpers/PlaceImageHelper';
+import { normalizeCardBackdropMode, type CardBackdropMode } from '../../helpers/PlaceImageHelper';
 import { AppDispatch, RootState, store } from '../../store/store';
 import { updateDisplaySettings } from '../../store/displaySettingsSlice';
 import {
@@ -119,7 +119,7 @@ const THEME_LABEL_KEYS: Record<ThemeMode, GeonexiaTranslationKeys> = {
 
 const BACKDROP_LABEL_KEYS: Record<CardBackdropMode, GeonexiaTranslationKeys> = {
 	photo: GeonexiaTranslationKeys.settings_card_backdrop_photo,
-	satellite: GeonexiaTranslationKeys.settings_card_backdrop_satellite,
+	map: GeonexiaTranslationKeys.settings_card_backdrop_map,
 	drawn: GeonexiaTranslationKeys.settings_card_backdrop_drawn,
 };
 
@@ -492,7 +492,7 @@ export default function SettingsScreen() {
 	const hexTextureAdaptionOpacity = useSelector((state: RootState) => state.displaySettings.hexTextureAdaptionOpacity);
 	const hexObjectOpacity = useSelector((state: RootState) => state.displaySettings.hexObjectOpacity);
 	const selectedMapTheme = useSelector((state: RootState) => state.displaySettings.mapTheme);
-	const cardBackdropMode = useSelector((state: RootState) => state.displaySettings.cardBackdropMode);
+	const cardBackdropMode = normalizeCardBackdropMode(useSelector((state: RootState) => state.displaySettings.cardBackdropMode));
 	const hexLineOpacity = useSelector((state: RootState) => state.displaySettings.hexLineOpacity);
 	const hexLineWidth = useSelector((state: RootState) => state.displaySettings.hexLineWidth);
 	const routeSmoothingLevel = useSelector((state: RootState) => state.displaySettings.routeSmoothingLevel);
@@ -547,7 +547,7 @@ export default function SettingsScreen() {
 	const backdropOptions = useMemo(
 		() => [
 			{ id: 'photo' as CardBackdropMode, label: translate(GeonexiaTranslationKeys.settings_card_backdrop_photo), icon: <MaterialCommunityIcons name="image-filter-hdr" size={22} color={WHITE} /> },
-			{ id: 'satellite' as CardBackdropMode, label: translate(GeonexiaTranslationKeys.settings_card_backdrop_satellite), icon: <MaterialCommunityIcons name="satellite-variant" size={22} color={WHITE} /> },
+			{ id: 'map' as CardBackdropMode, label: translate(GeonexiaTranslationKeys.settings_card_backdrop_map), icon: <MaterialCommunityIcons name="map-outline" size={22} color={WHITE} /> },
 			{ id: 'drawn' as CardBackdropMode, label: translate(GeonexiaTranslationKeys.settings_card_backdrop_drawn), icon: <MaterialCommunityIcons name="hexagon-multiple-outline" size={22} color={WHITE} /> },
 		],
 		[translate],

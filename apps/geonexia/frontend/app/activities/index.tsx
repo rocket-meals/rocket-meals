@@ -13,6 +13,7 @@ import { SettingsList, useMyScrollViewModal, useTheme, FontHelper } from 'repo-d
 
 import ModalTextInput from '../../components/ModalTextInput';
 import ActivityCard from '../../components/ActivityCard';
+import RouteMapSnapshotRenderer from '../../components/RouteMapSnapshotRenderer';
 import { formatCardDistance } from '../../components/PreviewCard';
 import CalendarDatePickerContent from '../../components/CalendarDatePicker';
 import { useDispatch } from 'react-redux';
@@ -852,36 +853,39 @@ export default function ActivitiesScreen() {
 	const monthGroups = groupActivitiesByMonth(activities, language);
 
 	return (
-		<ScrollView style={[styles.container, { backgroundColor: theme.screen.background }]} contentContainerStyle={styles.listContent}>
-			{manualButton}
-			{monthGroups.map((group, groupIdx) => {
-				const totalKm = group.activities.reduce((sum, a) => sum + (a.stats.distanceKm || 0), 0);
-				const countLabel =
-					group.activities.length === 1
-						? translate(GeonexiaTranslationKeys.cards_activity_count_one)
-						: translate(GeonexiaTranslationKeys.cards_activity_count_other, { count: group.activities.length });
-				const indexOffset = monthGroups.slice(0, groupIdx).reduce((sum, g) => sum + g.activities.length, 0);
-				return (
-					<View key={group.key} style={styles.monthGroup}>
-						<View style={styles.monthHeader}>
-							<Text style={[styles.monthTitle, { color: theme.screen.text }]}>{group.title}</Text>
-							<Text style={[styles.monthSummary, { color: theme.screen.placeholder }]}>
-								{`${countLabel} · ${formatCardDistance(totalKm, language)}`}
-							</Text>
+		<View style={styles.screen}>
+			<RouteMapSnapshotRenderer />
+			<ScrollView style={[styles.container, { backgroundColor: theme.screen.background }]} contentContainerStyle={styles.listContent}>
+				{manualButton}
+				{monthGroups.map((group, groupIdx) => {
+					const totalKm = group.activities.reduce((sum, a) => sum + (a.stats.distanceKm || 0), 0);
+					const countLabel =
+						group.activities.length === 1
+							? translate(GeonexiaTranslationKeys.cards_activity_count_one)
+							: translate(GeonexiaTranslationKeys.cards_activity_count_other, { count: group.activities.length });
+					const indexOffset = monthGroups.slice(0, groupIdx).reduce((sum, g) => sum + g.activities.length, 0);
+					return (
+						<View key={group.key} style={styles.monthGroup}>
+							<View style={styles.monthHeader}>
+								<Text style={[styles.monthTitle, { color: theme.screen.text }]}>{group.title}</Text>
+								<Text style={[styles.monthSummary, { color: theme.screen.placeholder }]}>
+									{`${countLabel} · ${formatCardDistance(totalKm, language)}`}
+								</Text>
+							</View>
+							{group.activities.map((item, idx) => (
+								<ActivityCard
+									key={item.id}
+									activity={item}
+									routeName={item.routeId ? routeMap.get(item.routeId)?.name : undefined}
+									index={indexOffset + idx}
+									onPress={() => handleActivityPress(item.id)}
+								/>
+							))}
 						</View>
-						{group.activities.map((item, idx) => (
-							<ActivityCard
-								key={item.id}
-								activity={item}
-								routeName={item.routeId ? routeMap.get(item.routeId)?.name : undefined}
-								index={indexOffset + idx}
-								onPress={() => handleActivityPress(item.id)}
-							/>
-						))}
-					</View>
-				);
-			})}
-		</ScrollView>
+					);
+				})}
+			</ScrollView>
+		</View>
 	);
 }
 
@@ -948,6 +952,9 @@ function ManualActivityButton({ onPress, title, hint }: Readonly<{ onPress: () =
 }
 
 const styles = StyleSheet.create({
+	screen: {
+		flex: 1,
+	},
 	container: {
 		flex: 1,
 	},

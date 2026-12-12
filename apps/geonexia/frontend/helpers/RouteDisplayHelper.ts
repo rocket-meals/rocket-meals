@@ -145,7 +145,7 @@ export function computeHexBounds(
  * always consistent.
  */
 export function buildRouteDisplayData(
-	route: SavedRoute,
+	route: Pick<SavedRoute, 'hexTiles' | 'walkedEdges' | 'walkedEdgesRedLine'>,
 	hexTileRecords: Record<string, HexTileRecord>,
 ): RouteDisplayData {
 	// ── Hex tile polygons ─────────────────────────────────────────────────

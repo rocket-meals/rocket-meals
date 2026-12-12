@@ -3,23 +3,26 @@ import { StringHelper } from 'repo-depkit-common';
 
 /**
  * PlaceImageHelper – finds a real, freely licensed photo for the place of a
- * route or activity and provides satellite tiles as a fallback backdrop for
- * the activity and route cards.
+ * route or activity, shown as the background of the activity and route cards.
  *
- * Sources (both legally usable with visible attribution):
- *  - Photo: the lead image of the nearest Wikipedia article (Wikipedia
- *    geosearch, only images under a free license, `pilicense=free`). Author
- *    and license come from the file's Wikimedia Commons metadata and must be
- *    shown next to the image.
- *  - Satellite: "Sentinel-2 cloudless 2016" by EOX IT Services GmbH, released
- *    under CC BY 4.0 (https://cloudless.eox.at). Later years are
- *    non-commercial only, so only the 2016 layer may be used.
+ * Source: the lead image of the nearest Wikipedia article (Wikipedia
+ * geosearch, only images under a free license, `pilicense=free`). Author and
+ * license come from the file's Wikimedia Commons metadata and must be shown
+ * next to the image. Without a photo the card shows the real map instead
+ * (RouteMapSnapshotRenderer).
  *
  * Only the rounded centre of a route (about 100 m precision) is sent to
  * Wikipedia. Results (including "nothing found") are cached on the device.
  */
 
-export type CardBackdropMode = 'photo' | 'satellite' | 'drawn';
+export type CardBackdropMode = 'photo' | 'map' | 'drawn';
+
+/** Maps stored values (also the removed 'satellite' mode) to a supported mode. */
+export function normalizeCardBackdropMode(value: string | undefined | null): CardBackdropMode {
+	if (value === 'drawn' || value === 'photo') return value;
+	if (value === 'map' || value === 'satellite') return 'map';
+	return 'photo';
+}
 
 export type PlacePhoto = {
 	/** Thumbnail URL of the image. */
@@ -54,11 +57,6 @@ const API_USER_AGENT = 'Geonexia/1.0 (https://rocket-meals.de)';
 
 /** File names that are rarely a nice picture of the place (maps, coats of arms, logos, diagrams). */
 const UNSUITABLE_FILE_PATTERN = /(wappen|coat[_ ]of[_ ]arms|karte|[_ ]map|locator|lageplan|grundriss|logo|flag|flagge|diagram|\.svg$|\.tif|\.gif$)/i;
-
-/** Satellite tile service, Sentinel-2 cloudless 2016 (CC BY 4.0) in Web Mercator. */
-export const SATELLITE_TILE_URL_TEMPLATE = 'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg';
-export const SATELLITE_MAX_ZOOM = 15;
-export const SATELLITE_MIN_ZOOM = 3;
 
 /** In-memory state shared by all cards (no module level `let`). */
 class PlacePhotoCache {
@@ -192,73 +190,4 @@ export function loadPlacePhoto(lat: number, lng: number, name: string | undefine
 export function getLoadedPlacePhoto(lat: number, lng: number, name: string | undefined, language: string): PlacePhoto | null | undefined {
 	const key = cacheKey(lat, lng, name, language);
 	return PlacePhotoCache.memory.has(key) ? (PlacePhotoCache.memory.get(key) ?? null) : undefined;
-}
-
-// ─── Satellite tiles ─────────────────────────────────────────────────────────
-
-export type TileRect = { key: string; url: string; left: number; top: number; width: number; height: number };
-
-/** Longitude of the left edge of tile column x at zoom z. */
-export function tileXToLng(x: number, z: number): number {
-	return (x / 2 ** z) * 360 - 180;
-}
-
-/** Latitude of the top edge of tile row y at zoom z (Web Mercator). */
-export function tileYToLat(y: number, z: number): number {
-	const n = Math.PI - (2 * Math.PI * y) / 2 ** z;
-	return (180 / Math.PI) * Math.atan(Math.sinh(n));
-}
-
-export function lngToTileX(lng: number, z: number): number {
-	return ((lng + 180) / 360) * 2 ** z;
-}
-
-export function latToTileY(lat: number, z: number): number {
-	const rad = (lat * Math.PI) / 180;
-	return ((1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2) * 2 ** z;
-}
-
-/**
- * Lays out satellite tiles so they cover a box of width × height pixels.
- * `toScreen` maps lat/lng to box pixels (the same mapping the route uses),
- * `pixelsPerDegreeLng` is the horizontal scale of that mapping.
- */
-export function layoutSatelliteTiles(options: {
-	width: number;
-	height: number;
-	pixelsPerDegreeLng: number;
-	fromScreen: (x: number, y: number) => { lat: number; lng: number };
-	toScreen: (lat: number, lng: number) => { x: number; y: number };
-}): TileRect[] {
-	const { width, height, pixelsPerDegreeLng, fromScreen, toScreen } = options;
-	if (width <= 0 || height <= 0 || !Number.isFinite(pixelsPerDegreeLng) || pixelsPerDegreeLng <= 0) return [];
-	// Pick the zoom whose tiles are drawn at roughly 256 px or more (sharp on retina screens).
-	const idealZoom = Math.log2((pixelsPerDegreeLng * 360) / 256);
-	const zoom = Math.max(SATELLITE_MIN_ZOOM, Math.min(SATELLITE_MAX_ZOOM, Math.ceil(idealZoom)));
-	const topLeft = fromScreen(0, 0);
-	const bottomRight = fromScreen(width, height);
-	const minX = Math.floor(lngToTileX(topLeft.lng, zoom));
-	const maxX = Math.floor(lngToTileX(bottomRight.lng, zoom));
-	const minY = Math.floor(latToTileY(topLeft.lat, zoom));
-	const maxY = Math.floor(latToTileY(bottomRight.lat, zoom));
-	if (maxX - minX > 8 || maxY - minY > 8) return [];
-	const tiles: TileRect[] = [];
-	for (const x of Array.from({ length: maxX - minX + 1 }, (_, i) => minX + i)) {
-		for (const y of Array.from({ length: maxY - minY + 1 }, (_, i) => minY + i)) {
-			const a = toScreen(tileYToLat(y, zoom), tileXToLng(x, zoom));
-			const b = toScreen(tileYToLat(y + 1, zoom), tileXToLng(x + 1, zoom));
-			const url = StringHelper.replaceAllLiteralWithOptions({
-				str: StringHelper.replaceAllLiteralWithOptions({
-					str: StringHelper.replaceAllLiteralWithOptions({ str: SATELLITE_TILE_URL_TEMPLATE, find: '{z}', replace: String(zoom) }),
-					find: '{x}',
-					replace: String(x),
-				}),
-				find: '{y}',
-				replace: String(y),
-			});
-			// Round outwards by half a pixel so neighbouring tiles never show a seam.
-			tiles.push({ key: `${zoom}/${x}/${y}`, url, left: Math.floor(a.x) - 0.5, top: Math.floor(a.y) - 0.5, width: Math.ceil(b.x - a.x) + 1, height: Math.ceil(b.y - a.y) + 1 });
-		}
-	}
-	return tiles;
 }

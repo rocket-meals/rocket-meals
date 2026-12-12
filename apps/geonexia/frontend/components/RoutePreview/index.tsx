@@ -7,7 +7,8 @@ import { useTheme } from 'repo-depkit-common-ui';
 
 import { GEONEXIA_BLUE, GEONEXIA_GREEN } from '../StartupLoader';
 import { cellToBoundary, cellToLatLng, isAvailable as isH3Available } from '../../helpers/H3Helper';
-import { getLoadedPlacePhoto, layoutSatelliteTiles, loadPlacePhoto, type CardBackdropMode, type PlacePhoto, type TileRect } from '../../helpers/PlaceImageHelper';
+import { getLoadedPlacePhoto, loadPlacePhoto, normalizeCardBackdropMode, type PlacePhoto } from '../../helpers/PlaceImageHelper';
+import { useRouteMapSnapshot, type RouteMapSnapshotData } from '../RouteMapSnapshotRenderer';
 import { getAppLanguage, useTranslation } from '../../hooks/useTranslation';
 import { GeonexiaTranslationKeys } from '../../locales/keys';
 import type { RootState } from '../../store/store';
@@ -20,9 +21,10 @@ import type { RootState } from '../../store/store';
  * on top as a smooth line with start and end marker.
  *
  * Backdrop (user setting "card backdrop"): a real, freely licensed photo of the
- * place (Wikipedia/Commons), otherwise a Sentinel-2 satellite image aligned
- * with the route, otherwise a light gradient with a faint hex grid. Photos and
- * satellite imagery always show their attribution in the corner.
+ * place (Wikipedia/Commons), otherwise a picture of the real map (same look as
+ * the detail screen, rendered by RouteMapSnapshotRenderer), otherwise a light
+ * gradient with a faint hex grid. Photos and map pictures show their
+ * attribution in the corner.
  */
 
 type LatLng = { lat: number; lng: number };
@@ -39,6 +41,8 @@ type RoutePreviewProps = {
 	accentColor?: string;
 	/** Name of the route or place, used to find a matching photo. */
 	placeName?: string;
+	/** Data for the real map picture of this route or activity. */
+	snapshot?: RouteMapSnapshotData;
 	style?: StyleProp<ViewStyle>;
 };
 
@@ -235,18 +239,6 @@ function fitToBox(world: WorldGeometry, width: number, height: number): ScreenGe
  * Stylized route map: backdrop gradient, faint hex grid, visited and enclosed
  * hex tiles and the GPS track with start and end marker.
  */
-/** Satellite tiles laid out in the same projection as the route. */
-function computeSatelliteTiles(world: WorldGeometry, screen: ScreenGeometry, width: number, height: number): TileRect[] {
-	const { scale, offsetX, offsetY } = screen;
-	return layoutSatelliteTiles({
-		width,
-		height,
-		pixelsPerDegreeLng: scale * world.lngScale,
-		toScreen: (lat, lng) => ({ x: offsetX + (lng * world.lngScale - world.minX) * scale, y: offsetY + (-lat - world.minY) * scale }),
-		fromScreen: (x, y) => ({ lng: ((x - offsetX) / scale + world.minX) / world.lngScale, lat: -((y - offsetY) / scale + world.minY) }),
-	});
-}
-
 /** Loads the place photo for the route centre when the photo backdrop is selected. */
 function usePlacePhoto(world: WorldGeometry | null, placeName: string | undefined, enabled: boolean): PlacePhoto | null | undefined {
 	const language = getAppLanguage();
@@ -273,10 +265,10 @@ function usePlacePhoto(world: WorldGeometry | null, placeName: string | undefine
 	return enabled ? photo : undefined;
 }
 
-/** Attribution shown on top of a photo or satellite backdrop. */
-function getCreditText(photo: PlacePhoto | null | undefined, showSatellite: boolean, translate: ReturnType<typeof useTranslation>['translate']): string | null {
+/** Attribution shown on top of a photo or map picture. */
+function getCreditText(photo: PlacePhoto | null | undefined, showMap: boolean, translate: ReturnType<typeof useTranslation>['translate']): string | null {
 	if (photo) return translate(GeonexiaTranslationKeys.cards_photo_credit, { author: photo.author, license: photo.license });
-	if (showSatellite) return translate(GeonexiaTranslationKeys.cards_satellite_credit);
+	if (showMap) return translate(GeonexiaTranslationKeys.cards_map_credit);
 	return null;
 }
 
@@ -296,10 +288,10 @@ function FadeInImage({ uri, style, onError }: Readonly<{ uri: string; style: Sty
 	);
 }
 
-export default function RoutePreview({ points, hexTiles, enclosedTiles, height, accentColor = GEONEXIA_BLUE, placeName, style }: Readonly<RoutePreviewProps>) {
+export default function RoutePreview({ points, hexTiles, enclosedTiles, height, accentColor = GEONEXIA_BLUE, placeName, snapshot, style }: Readonly<RoutePreviewProps>) {
 	const { isDark } = useTheme();
 	const { translate } = useTranslation();
-	const backdropMode: CardBackdropMode | undefined = useSelector((state: RootState) => state.displaySettings.cardBackdropMode);
+	const backdropMode = useSelector((state: RootState) => state.displaySettings.cardBackdropMode);
 	const [imageryFailed, setImageryFailed] = useState(false);
 	const handleImageryError = useCallback(() => setImageryFailed(true), []);
 	const [width, setWidth] = useState(0);
@@ -312,18 +304,15 @@ export default function RoutePreview({ points, hexTiles, enclosedTiles, height, 
 	const world = useMemo(() => buildWorldGeometry(points, hexTiles, enclosedTiles), [points, hexTiles, enclosedTiles]);
 	const screen = useMemo(() => (world && width > 0 ? fitToBox(world, width, height) : null), [world, width, height]);
 
-	const mode: CardBackdropMode = backdropMode ?? 'photo';
+	const mode = normalizeCardBackdropMode(backdropMode);
 	const photo = usePlacePhoto(world, placeName, mode === 'photo' && !imageryFailed);
 	const showPhoto = !!photo && !imageryFailed;
-	// The satellite image is the fallback for the photo mode once we know there is no photo.
-	const wantsSatellite = !imageryFailed && (mode === 'satellite' || (mode === 'photo' && photo === null));
-	const satelliteTiles = useMemo(
-		() => (wantsSatellite && world && screen ? computeSatelliteTiles(world, screen, width, height) : []),
-		[wantsSatellite, world, screen, width, height],
-	);
-	const showSatellite = satelliteTiles.length > 0;
-	const hasImagery = showPhoto || showSatellite;
-	const credit = getCreditText(showPhoto ? photo : null, showSatellite, translate);
+	// The real map is the fallback for the photo mode once we know there is no photo.
+	const wantsMap = !!snapshot && (mode === 'map' || (mode === 'photo' && (photo === null || imageryFailed)));
+	const mapPicture = useRouteMapSnapshot(wantsMap ? (snapshot ?? null) : null, width, height);
+	const showMap = wantsMap && !!mapPicture;
+	const hasImagery = showPhoto;
+	const credit = getCreditText(showPhoto ? photo : null, showMap, translate);
 
 	const palette = isDark
 		? { base: '#141c2b', baseEnd: '#13231c', grid: 'rgba(255,255,255,0.05)', visitedFill: 'rgba(96,165,250,0.20)', visitedStroke: 'rgba(147,197,253,0.45)', casing: 'rgba(10,14,22,0.85)', glow: 0.22 }
@@ -334,16 +323,6 @@ export default function RoutePreview({ points, hexTiles, enclosedTiles, height, 
 
 	return (
 		<View style={[styles.container, { height, backgroundColor: palette.base }, style]} onLayout={onLayout}>
-			{showSatellite
-				? satelliteTiles.map((tile) => (
-						<FadeInImage
-							key={tile.key}
-							uri={tile.url}
-							onError={handleImageryError}
-							style={[styles.tile, { left: tile.left, top: tile.top, width: tile.width, height: tile.height }]}
-						/>
-					))
-				: null}
 			{showPhoto && photo ? <FadeInImage uri={photo.url} onError={handleImageryError} style={StyleSheet.absoluteFill} /> : null}
 			{width > 0 ? (
 				<Svg width={width} height={height} style={StyleSheet.absoluteFill}>
@@ -398,6 +377,7 @@ export default function RoutePreview({ points, hexTiles, enclosedTiles, height, 
 					) : null}
 				</Svg>
 			) : null}
+			{showMap && mapPicture ? <FadeInImage uri={mapPicture} style={StyleSheet.absoluteFill} /> : null}
 			{credit ? (
 				<View style={styles.credit} pointerEvents="none">
 					<Text style={styles.creditText} numberOfLines={1}>
@@ -418,9 +398,6 @@ const styles = StyleSheet.create({
 	container: {
 		width: '100%',
 		overflow: 'hidden',
-	},
-	tile: {
-		position: 'absolute',
 	},
 	credit: {
 		position: 'absolute',
