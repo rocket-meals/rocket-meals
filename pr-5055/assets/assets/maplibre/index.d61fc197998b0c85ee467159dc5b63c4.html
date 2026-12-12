@@ -863,56 +863,35 @@
         }
       }
 
-      // ─── Last view: camera reports and snapshot pictures ─────────────────────
-      // The app stores the camera and a small picture of the map, so the next start can
-      // open at the same place and show the picture until the live map has loaded.
-      function getCameraPayload() {
-        var c = map.getCenter();
-        return { center: { lat: c.lat, lng: c.lng }, zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing() };
-      }
-
+      // Last view (MyMap persistLastViewKey): report the camera, take a small picture on request.
       function sendCameraChanged() {
-        var payload = getCameraPayload();
-        payload.tag = 'MapCameraChanged';
-        sendToRN(payload);
+        var c = map.getCenter();
+        sendToRN({ tag: 'MapCameraChanged', center: { lat: c.lat, lng: c.lng }, zoom: map.getZoom(), pitch: map.getPitch() });
       }
 
-      // Reads the WebGL canvas right after a frame was drawn (inside the 'render' event the
-      // drawing buffer is still valid, so preserveDrawingBuffer is not needed) and scales it down.
-      function captureSnapshotNow(opts) {
-        map.once('render', function () {
-          try {
-            var source = map.getCanvas();
-            var maxWidth = (opts && opts.maxWidth) || 480;
-            var scale = Math.min(1, maxWidth / source.width);
-            var target = document.createElement('canvas');
-            target.width = Math.max(1, Math.round(source.width * scale));
-            target.height = Math.max(1, Math.round(source.height * scale));
-            target.getContext('2d').drawImage(source, 0, 0, target.width, target.height);
-            var dataUrl = target.toDataURL('image/jpeg', (opts && opts.quality) || 0.6);
-            sendToRN({ tag: 'MapSnapshot', dataUrl: dataUrl, camera: getCameraPayload() });
-          } catch (e) {
-            console.warn('[map] snapshot failed', e);
-          }
+      // Read the WebGL canvas inside 'render' (buffer still valid), once all tiles are loaded.
+      function requestSnapshot() {
+        map.once('idle', function () {
+          map.once('render', function () {
+            try {
+              var src = map.getCanvas(), scale = Math.min(1, 480 / src.width), c = map.getCenter();
+              var out = document.createElement('canvas');
+              out.width = Math.round(src.width * scale);
+              out.height = Math.round(src.height * scale);
+              out.getContext('2d').drawImage(src, 0, 0, out.width, out.height);
+              sendToRN({ tag: 'MapSnapshot', dataUrl: out.toDataURL('image/jpeg', 0.6), camera: { center: { lat: c.lat, lng: c.lng }, zoom: map.getZoom(), pitch: map.getPitch() } });
+            } catch (e) {}
+          });
+          map.triggerRepaint();
         });
         map.triggerRepaint();
-      }
-
-      // Waits until all visible tiles are loaded, so the picture shows the full map.
-      function requestSnapshot(opts) {
-        if (!map) return;
-        if (map.loaded() && map.areTilesLoaded()) {
-          captureSnapshotNow(opts);
-        } else {
-          map.once('idle', function () { captureSnapshotNow(opts); });
-        }
       }
 
       function applyMessage(data) {
         if (!map) return;
 
         if (data.requestSnapshot) {
-          requestSnapshot(data.requestSnapshot);
+          requestSnapshot();
         }
 
         if (data.resetBearing) {
