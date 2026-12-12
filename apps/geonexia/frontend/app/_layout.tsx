@@ -7,7 +7,7 @@ import { StatusBar } from 'expo-status-bar';
 import { ThemeProvider, AppDrawer, DrawerItem, ModalProvider, SettingsProvider, useTheme, FontHelper } from 'repo-depkit-common-ui';
 import CloudBackupBridge from '../components/CloudBackupBridge';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
-import { Modal, ScrollView, TouchableOpacity, View, Text, StyleSheet, KeyboardAvoidingView, Platform, type ColorValue } from 'react-native';
+import { Appearance, ScrollView, TouchableOpacity, View, Text, StyleSheet, KeyboardAvoidingView, Platform, type ColorValue } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { Provider, useSelector } from 'react-redux';
 import { store } from '../store/store';
@@ -44,6 +44,8 @@ import type { RootState } from '../store/store';
 import { getAppIconInsideExpoLocalSaved, getVersionInternalForAppsettingsScreen } from '../config';
 import ExpoUpdateLoader from '../components/ExpoUpdateLoader';
 import { useExpoUpdateForegroundCheck } from '../hooks/useExpoUpdateForegroundCheck';
+import { translateText, useTranslation } from '../hooks/useTranslation';
+import { GeonexiaTranslationKeys } from '../locales/keys';
 
 // ─── Error Boundary ───────────────────────────────────────────────────────────
 
@@ -67,47 +69,56 @@ class AppErrorBoundary extends React.Component<{ children: React.ReactNode }, Er
 	render() {
 		if (this.state.hasError) {
 			const { error, copied } = this.state;
+			const isDark = Appearance.getColorScheme() === 'dark';
+			const palette = isDark
+				? { background: '#0b1220', card: '#111a2e', text: '#f8fafc', subtle: '#94a3b8', codeBg: '#0b1220', border: '#1e293b' }
+				: { background: '#f5f8ff', card: '#ffffff', text: '#0f172a', subtle: '#64748b', codeBg: '#f1f5f9', border: '#e2e8f0' };
 			return (
-				<View style={styles.errorContainer}>
-					<Modal visible transparent animationType="slide" accessibilityViewIsModal>
-						<View style={styles.errorOverlay}>
-							<View style={styles.errorSheet}>
-								<Text style={styles.errorTitle}>🚨 App Error</Text>
-								<Text style={styles.errorSubtitle}>{error?.name ?? 'Error'}</Text>
-								<ScrollView style={styles.errorScroll}>
-									<Text style={styles.errorMessage}>{error?.message ?? 'An unexpected error occurred.'}</Text>
-									{Boolean(error?.stack) && (
-										<Text style={styles.errorStack}>{error?.stack}</Text>
-									)}
-								</ScrollView>
-								<TouchableOpacity
-									accessibilityRole="button"
-									accessibilityLabel="Copy problem to clipboard"
-									style={styles.errorCopyButton}
-									onPress={() => {
-										const text = [
-											`Error: ${error?.name ?? 'Unknown'}`,
-											`Message: ${error?.message ?? ''}`,
-											error?.stack ? `Stack:\n${error.stack}` : '',
-										].filter(Boolean).join('\n\n');
-										Clipboard.setStringAsync(text);
-										this.setState({ copied: true });
-										setTimeout(() => this.setState({ copied: false }), 2000);
-									}}
-								>
-									<Text style={styles.errorCopyButtonText}>{copied ? '✅ Kopiert!' : '📋 Problem kopieren'}</Text>
-								</TouchableOpacity>
-								<TouchableOpacity
-									accessibilityRole="button"
-									accessibilityLabel="Dismiss error"
-									style={styles.errorButton}
-									onPress={() => this.setState({ hasError: false, error: null, copied: false })}
-								>
-									<Text style={styles.errorButtonText}>Dismiss</Text>
-								</TouchableOpacity>
-							</View>
+				<View style={[styles.errorContainer, { backgroundColor: palette.background }]}>
+					<View style={[styles.errorCard, { backgroundColor: palette.card, borderColor: palette.border }]}>
+						<View style={styles.errorBadge}>
+							<MaterialCommunityIcons name="hexagon" size={88} color="#ef4444" style={[styles.errorBadgeFill, { opacity: isDark ? 0.25 : 0.12 }]} />
+							<Ionicons name="alert-circle-outline" size={40} color="#ef4444" />
 						</View>
-					</Modal>
+						<Text style={[styles.errorTitle, { color: palette.text }]}>{translateText(GeonexiaTranslationKeys.error_title)}</Text>
+						<Text style={[styles.errorDescription, { color: palette.subtle }]}>{translateText(GeonexiaTranslationKeys.error_description)}</Text>
+						<Text style={[styles.errorDetailsLabel, { color: palette.subtle }]}>{translateText(GeonexiaTranslationKeys.error_details)}</Text>
+						<ScrollView style={[styles.errorScroll, { backgroundColor: palette.codeBg, borderColor: palette.border }]} contentContainerStyle={styles.errorScrollContent}>
+							<Text style={[styles.errorSubtitle, { color: palette.text }]}>{error?.name ?? 'Error'}: {error?.message ?? ''}</Text>
+							{Boolean(error?.stack) && (
+								<Text style={[styles.errorStack, { color: palette.subtle }]}>{error?.stack}</Text>
+							)}
+						</ScrollView>
+						<TouchableOpacity
+							accessibilityRole="button"
+							accessibilityLabel={translateText(GeonexiaTranslationKeys.error_retry)}
+							style={styles.errorButton}
+							onPress={() => this.setState({ hasError: false, error: null, copied: false })}
+						>
+							<Ionicons name="refresh" size={18} color="#ffffff" />
+							<Text style={styles.errorButtonText}>{translateText(GeonexiaTranslationKeys.error_retry)}</Text>
+						</TouchableOpacity>
+						<TouchableOpacity
+							accessibilityRole="button"
+							accessibilityLabel={translateText(GeonexiaTranslationKeys.error_copy)}
+							style={[styles.errorCopyButton, { borderColor: palette.border }]}
+							onPress={() => {
+								const text = [
+									`Error: ${error?.name ?? 'Unknown'}`,
+									`Message: ${error?.message ?? ''}`,
+									error?.stack ? `Stack:\n${error.stack}` : '',
+								].filter(Boolean).join('\n\n');
+								void Clipboard.setStringAsync(text);
+								this.setState({ copied: true });
+								setTimeout(() => this.setState({ copied: false }), 2000);
+							}}
+						>
+							<Ionicons name={copied ? 'checkmark' : 'copy-outline'} size={18} color={palette.text} />
+							<Text style={[styles.errorCopyButtonText, { color: palette.text }]}>
+								{translateText(copied ? GeonexiaTranslationKeys.error_copied : GeonexiaTranslationKeys.error_copy)}
+							</Text>
+						</TouchableOpacity>
+					</View>
 				</View>
 			);
 		}
@@ -138,6 +149,7 @@ const renderDrawerContent = (props: DrawerContentComponentProps) => <CustomDrawe
 
 function ThemedDrawerNavigator() {
 	const { theme } = useTheme();
+	const { translate } = useTranslation();
 
 	return (
 		<>
@@ -148,68 +160,72 @@ function ThemedDrawerNavigator() {
 				drawerActiveTintColor: '#2563eb',
 				headerStyle: { backgroundColor: theme.header.background },
 				headerTintColor: theme.header.text,
+				headerTitleStyle: { fontWeight: '700' },
+				// Keeps the scene behind each screen in the theme colour, so
+				// switching screens in dark mode never flashes white.
+				sceneStyle: { backgroundColor: theme.screen.background },
 			}}
 		>
 			<Drawer.Screen
 				name="index"
 				options={{
-					title: 'Record',
+					title: translate(GeonexiaTranslationKeys.nav_record),
 					drawerIcon: makeDrawerIcon(Ionicons, 'radio-button-on-outline'),
 				}}
 			/>
 			<Drawer.Screen
 				name="activities/index"
 				options={{
-					title: 'Activities',
+					title: translate(GeonexiaTranslationKeys.activities),
 					drawerIcon: makeDrawerIcon(Ionicons, 'list-outline'),
 				}}
 			/>
 			<Drawer.Screen
 				name="activities/[id]"
 				options={{
-					title: 'Activity',
+					title: translate(GeonexiaTranslationKeys.nav_activity),
 					drawerItemStyle: { display: 'none' },
 				}}
 			/>
 			<Drawer.Screen
 				name="statistics/index"
 				options={{
-					title: 'Statistics',
+					title: translate(GeonexiaTranslationKeys.nav_statistics),
 					drawerIcon: makeDrawerIcon(Ionicons, 'bar-chart-outline'),
 				}}
 			/>
 			<Drawer.Screen
 				name="achievements/index"
 				options={{
-					title: 'Achievements',
+					title: translate(GeonexiaTranslationKeys.nav_achievements),
 					drawerIcon: makeDrawerIcon(Ionicons, 'trophy-outline'),
 				}}
 			/>
 			<Drawer.Screen
 				name="challenges/index"
 				options={{
-					title: 'Challenges',
+					title: translate(GeonexiaTranslationKeys.nav_challenges),
 					drawerIcon: makeDrawerIcon(MaterialCommunityIcons, 'sword-cross'),
 				}}
 			/>
 			<Drawer.Screen
 				name="feature-wishes/index"
 				options={{
-					title: 'Feature Wishes',
+					title: translate(GeonexiaTranslationKeys.nav_feature_wishes),
 					drawerIcon: makeDrawerIcon(Ionicons, 'bulb-outline'),
 				}}
 			/>
 			<Drawer.Screen
 				name="routes/index"
 				options={{
-					title: 'Routes',
+					title: translate(GeonexiaTranslationKeys.nav_routes),
 					drawerIcon: makeDrawerIcon(Ionicons, 'map-outline'),
 				}}
 			/>
 			<Drawer.Screen
 				name="routes/[id]"
 				options={{
-					title: 'Route',
+					title: translate(GeonexiaTranslationKeys.nav_route),
 					drawerItemStyle: { display: 'none' },
 				}}
 			/>
@@ -263,6 +279,13 @@ function ThemedDrawerNavigator() {
 				}}
 			/>
 			<Drawer.Screen
+				name="experimental/loading-screens/index"
+				options={{
+					title: translate(GeonexiaTranslationKeys.nav_loading_screens),
+					drawerItemStyle: { display: 'none' },
+				}}
+			/>
+			<Drawer.Screen
 				name="experimental/onboarding/index"
 				options={{
 					title: 'Onboarding',
@@ -286,7 +309,7 @@ function ThemedDrawerNavigator() {
 			<Drawer.Screen
 				name="settings/index"
 				options={{
-					title: 'Settings',
+					title: translate(GeonexiaTranslationKeys.settings),
 					drawerIcon: makeDrawerIcon(Ionicons, 'settings-outline'),
 				}}
 			/>
@@ -294,14 +317,14 @@ function ThemedDrawerNavigator() {
 			<Drawer.Screen
 				name="privacy-policy/index"
 				options={{
-					title: 'Datenschutzerklärung',
+					title: translate(GeonexiaTranslationKeys.nav_privacy_policy),
 					drawerItemStyle: { display: 'none' },
 				}}
 			/>
 			<Drawer.Screen
 				name="impressum/index"
 				options={{
-					title: 'Impressum',
+					title: translate(GeonexiaTranslationKeys.nav_imprint),
 					drawerItemStyle: { display: 'none' },
 				}}
 			/>
@@ -312,49 +335,50 @@ function ThemedDrawerNavigator() {
 
 function CustomDrawerContent(props: DrawerContentComponentProps) {
 	const { theme } = useTheme();
+	const { translate } = useTranslation();
 	const activeKey = props.state.routes[props.state.index].name;
 	const isDebugMode = useSelector((state: RootState) => state.hexTiles.isDebugMode);
 
 	const items: DrawerItem[] = [
 		{
 			key: 'index',
-			label: 'Record',
+			label: translate(GeonexiaTranslationKeys.nav_record),
 			renderIcon: (_, color) => <Ionicons name="radio-button-on-outline" size={24} color={color} />,
 			onPress: () => props.navigation.navigate('index'),
 		},
 		{
 			key: 'activities/index',
-			label: 'Activities',
+			label: translate(GeonexiaTranslationKeys.activities),
 			renderIcon: (_, color) => <Ionicons name="list-outline" size={24} color={color} />,
 			onPress: () => props.navigation.navigate('activities/index'),
 		},
 		{
 			key: 'routes/index',
-			label: 'Routes',
+			label: translate(GeonexiaTranslationKeys.nav_routes),
 			renderIcon: (_, color) => <Ionicons name="map-outline" size={24} color={color} />,
 			onPress: () => props.navigation.navigate('routes/index'),
 		},
 		{
 			key: 'statistics/index',
-			label: 'Statistics',
+			label: translate(GeonexiaTranslationKeys.nav_statistics),
 			renderIcon: (_, color) => <Ionicons name="bar-chart-outline" size={24} color={color} />,
 			onPress: () => props.navigation.navigate('statistics/index'),
 		},
 		{
 			key: 'achievements/index',
-			label: 'Achievements',
+			label: translate(GeonexiaTranslationKeys.nav_achievements),
 			renderIcon: (_, color) => <Ionicons name="trophy-outline" size={24} color={color} />,
 			onPress: () => props.navigation.navigate('achievements/index'),
 		},
 		{
 			key: 'challenges/index',
-			label: 'Challenges',
+			label: translate(GeonexiaTranslationKeys.nav_challenges),
 			renderIcon: (_, color) => <MaterialCommunityIcons name="sword-cross" size={24} color={color} />,
 			onPress: () => props.navigation.navigate('challenges/index'),
 		},
 		{
 			key: 'feature-wishes/index',
-			label: 'Feature Wishes',
+			label: translate(GeonexiaTranslationKeys.nav_feature_wishes),
 			renderIcon: (_, color) => <Ionicons name="bulb-outline" size={24} color={color} />,
 			onPress: () => props.navigation.navigate('feature-wishes/index'),
 		},
@@ -380,7 +404,7 @@ function CustomDrawerContent(props: DrawerContentComponentProps) {
 		] : []),
 		{
 			key: 'settings/index',
-			label: 'Settings',
+			label: translate(GeonexiaTranslationKeys.settings),
 			renderIcon: (_, color) => <Ionicons name="settings-outline" size={24} color={color} />,
 			onPress: () => props.navigation.navigate('settings/index'),
 		},
@@ -389,11 +413,11 @@ function CustomDrawerContent(props: DrawerContentComponentProps) {
 	const footerContent = (
 		<>
 			<TouchableOpacity onPress={() => props.navigation.navigate('privacy-policy/index')}>
-				<Text style={[styles.footerLink, { color: theme.drawer.link }]}>Datenschutzerklärung</Text>
+				<Text style={[styles.footerLink, { color: theme.drawer.link }]}>{translate(GeonexiaTranslationKeys.nav_privacy_policy)}</Text>
 			</TouchableOpacity>
 			<Text style={[styles.footerBar, { color: theme.drawer.link }]}>|</Text>
 			<TouchableOpacity onPress={() => props.navigation.navigate('impressum/index')}>
-				<Text style={[styles.footerLink, { color: theme.drawer.link }]}>Impressum</Text>
+				<Text style={[styles.footerLink, { color: theme.drawer.link }]}>{translate(GeonexiaTranslationKeys.nav_imprint)}</Text>
 			</TouchableOpacity>
 		</>
 	);
@@ -711,68 +735,102 @@ const styles = StyleSheet.create({
 	},
 	errorContainer: {
 		flex: 1,
-		backgroundColor: '#fff',
-	},
-	errorOverlay: {
-		flex: 1,
-		backgroundColor: 'rgba(0,0,0,0.6)',
-		justifyContent: 'flex-end',
-	},
-	errorSheet: {
-		backgroundColor: '#fff',
-		borderTopLeftRadius: 16,
-		borderTopRightRadius: 16,
+		alignItems: 'center',
+		justifyContent: 'center',
 		padding: 20,
-		maxHeight: '80%',
 	},
-	errorTitle: {
-		fontSize: 18,
-		fontWeight: '700',
-		color: '#b91c1c',
-		marginBottom: 4,
+	errorCard: {
+		width: '100%',
+		maxWidth: 480,
+		maxHeight: '92%',
+		borderRadius: 24,
+		borderWidth: StyleSheet.hairlineWidth,
+		padding: 24,
+		alignItems: 'center',
+		shadowColor: '#0f172a',
+		shadowOpacity: 0.12,
+		shadowRadius: 24,
+		shadowOffset: { width: 0, height: 10 },
+		elevation: 6,
 	},
-	errorSubtitle: {
-		fontSize: 14,
-		fontWeight: '600',
-		color: '#374151',
+	errorBadge: {
+		width: 88,
+		height: 88,
+		alignItems: 'center',
+		justifyContent: 'center',
 		marginBottom: 12,
 	},
-	errorScroll: {
-		maxHeight: 300,
-		marginBottom: 16,
+	errorBadgeFill: {
+		position: 'absolute',
 	},
-	errorMessage: {
-		fontSize: 14,
-		color: '#374151',
+	errorTitle: {
+		fontSize: 22,
+		fontWeight: '800',
+		textAlign: 'center',
+		marginBottom: 8,
+	},
+	errorDescription: {
+		fontSize: 15,
+		lineHeight: 21,
+		textAlign: 'center',
+		marginBottom: 20,
+	},
+	errorDetailsLabel: {
+		alignSelf: 'flex-start',
+		fontSize: 12,
+		fontWeight: '700',
+		textTransform: 'uppercase',
+		letterSpacing: 0.6,
+		marginBottom: 6,
+	},
+	errorScroll: {
+		alignSelf: 'stretch',
+		maxHeight: 200,
+		borderRadius: 12,
+		borderWidth: StyleSheet.hairlineWidth,
+		marginBottom: 20,
+	},
+	errorScrollContent: {
+		padding: 12,
+	},
+	errorSubtitle: {
+		fontSize: 13,
+		fontWeight: '600',
 		marginBottom: 8,
 	},
 	errorStack: {
 		fontSize: 11,
-		color: '#6b7280',
 		fontFamily: FontHelper.getMonospaceFontFamily(),
 	},
 	errorButton: {
+		alignSelf: 'stretch',
+		flexDirection: 'row',
+		gap: 8,
 		backgroundColor: '#2563eb',
-		borderRadius: 8,
-		paddingVertical: 12,
+		borderRadius: 14,
+		paddingVertical: 14,
 		alignItems: 'center',
+		justifyContent: 'center',
+		marginBottom: 10,
 	},
 	errorButtonText: {
 		color: '#fff',
-		fontWeight: '600',
-		fontSize: 15,
+		fontWeight: '700',
+		fontSize: 16,
 	},
 	errorCopyButton: {
-		backgroundColor: '#f3f4f6',
-		borderRadius: 8,
-		paddingVertical: 12,
+		alignSelf: 'stretch',
+		flexDirection: 'row',
+		gap: 8,
+		borderRadius: 14,
+		borderWidth: 1,
+		paddingVertical: 14,
 		alignItems: 'center',
-		marginBottom: 8,
+		justifyContent: 'center',
 	},
 	errorCopyButtonText: {
-		color: '#374151',
 		fontWeight: '600',
-		fontSize: 15,
+		fontSize: 16,
 	},
 	footerLink: {
 		fontSize: 14,

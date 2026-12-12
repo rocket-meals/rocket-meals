@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import {
 	SettingsList,
@@ -11,9 +11,13 @@ import { SavedRoute, loadRoutes, deleteAllRoutes } from '../../helpers/RouteStor
 import { loadActivities } from '../../helpers/ActivityStorage';
 import SettingsListRoute from '../../components/SettingsListRoute';
 import useGeonexiaAlert from '../../hooks/useGeonexiaAlert';
+import EmptyState from '../../components/EmptyState';
+import { useTranslation } from '../../hooks/useTranslation';
+import { GeonexiaTranslationKeys } from '../../locales/keys';
 
 export default function RoutesScreen() {
 	const { theme } = useTheme();
+	const { translate } = useTranslation();
 	const { showAlert } = useGeonexiaAlert();
 	const router = useRouter();
 	const [routes, setRoutes] = useState<SavedRoute[]>([]);
@@ -70,16 +74,18 @@ export default function RoutesScreen() {
 	if (routes.length === 0) {
 		return (
 			<View style={[styles.emptyContainer, { backgroundColor: theme.screen.background }]}>
-				<MaterialIcons name="route" size={48} color={theme.screen.icon + '55'} />
-				<Text style={[styles.emptyText, { color: theme.screen.icon }]}>
-					No saved routes yet.{'\n'}Complete a run and save it as a route!
-				</Text>
+				<EmptyState
+					renderIcon={(color) => <MaterialIcons name="route" size={40} color={color} />}
+					color="#4caf50"
+					title={translate(GeonexiaTranslationKeys.empty_routes_title)}
+					description={translate(GeonexiaTranslationKeys.empty_routes_description)}
+				/>
 			</View>
 		);
 	}
 
 	return (
-		<ScrollView style={[styles.container, { backgroundColor: theme.screen.background }]}>
+		<ScrollView style={[styles.container, { backgroundColor: theme.screen.background }]} contentContainerStyle={styles.listContent}>
 			<SettingsListGroupTitle title="Gespeicherte Routen" />
 			{routes.map((route, idx) => {
 				let groupPosition: 'single' | 'top' | 'bottom' | 'middle';
@@ -114,16 +120,13 @@ const styles = StyleSheet.create({
 	container: {
 		flex: 1,
 	},
+	listContent: {
+		paddingVertical: 16,
+		paddingHorizontal: 16,
+	},
 	emptyContainer: {
 		flex: 1,
 		alignItems: 'center',
 		justifyContent: 'center',
-		gap: 12,
-		paddingHorizontal: 32,
-	},
-	emptyText: {
-		fontSize: 15,
-		textAlign: 'center',
-		lineHeight: 22,
 	},
 });

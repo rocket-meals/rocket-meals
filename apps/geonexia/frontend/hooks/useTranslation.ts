@@ -38,6 +38,14 @@ const translator: Translator<GeonexiaTranslationKeys> = createTranslator<Geonexi
 	language,
 });
 
+/**
+ * Translate outside of React function components (class components such as the error
+ * boundary, module level helpers). Same catalogue and language as {@link useTranslation}.
+ */
+export function translateText(key: GeonexiaTranslationKeys): string {
+	return translator(key);
+}
+
 export function useTranslation() {
 	const translate = useMemo(() => translator, []);
 	return { translate, language };

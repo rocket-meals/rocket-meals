@@ -24,6 +24,17 @@ export default function ExperimentalScreen() {
 					groupPosition="single"
 				/>
 
+				<SettingsListGroupTitle title="Design" />
+				<SettingsList
+					iconBgColor={EXPERIMENTAL_COLOR}
+					leftIcon={<MaterialCommunityIcons name="hexagon-multiple-outline" size={22} color="#ffffff" />}
+					label="Loading Screens"
+					value="Start, Karte, Fehler"
+					rightIcon={<Ionicons name="chevron-forward" size={20} color="#9ca3af" />}
+					handleFunction={() => router.push('/experimental/loading-screens')}
+					groupPosition="single"
+				/>
+
 				<SettingsListGroupTitle title="Audio" />
 				<SettingsList
 					iconBgColor={EXPERIMENTAL_COLOR}
@@ -116,5 +127,6 @@ const styles = StyleSheet.create({
 	},
 	listContent: {
 		paddingVertical: 16,
+		paddingHorizontal: 16,
 	},
 });

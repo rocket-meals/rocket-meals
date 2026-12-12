@@ -149,7 +149,10 @@ export function getVersionPatch() {
 	// 125: settings: scroll indicator stays at the right edge (iOS drew it in the middle of the list)
 	// 126: common: AiConnectHelper app handoff paths and texts
 	// 127: common: AiConnectHelper one time code paths and texts
-	return 128;
+	// 129: polished look: branded startup loader with hex ripples, honeycomb map loader,
+	//      friendly error screen, animated empty states, translated menu and screen titles
+	// 130: settings lists get the 16 px side margin of Rocket Meals
+	return 130;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates

@@ -27,6 +27,9 @@ import { BillboardAnchorPosition } from '../../helpers/HexTileStorage';
 import { queryTileFeaturesForHexCell } from '../../helpers/TileFeatureHelper';
 import { AppDispatch, store } from '../../store/store';
 import useGeonexiaAlert from '../../hooks/useGeonexiaAlert';
+import EmptyState from '../../components/EmptyState';
+import { useTranslation } from '../../hooks/useTranslation';
+import { GeonexiaTranslationKeys } from '../../locales/keys';
 import { findMatchingRoutes } from '../../helpers/RouteMatchingHelper';
 import { buildJsonExportFilename, pickJsonFromFile, saveJsonToFile } from '../../helpers/JsonFileTransferHelper';
 
@@ -511,6 +514,7 @@ function resolveRouteForImportedActivity(
 
 export default function ActivitiesScreen() {
 	const { theme } = useTheme();
+	const { translate } = useTranslation();
 	const router = useRouter();
 	const navigation = useNavigation();
 	const dispatch = useDispatch<AppDispatch>();
@@ -831,13 +835,12 @@ export default function ActivitiesScreen() {
 					onPress={openManualActivityModal}
 					rightIcon={<MaterialIcons name="chevron-right" size={20} color={theme.screen.icon} />}
 				/>
-				<View style={styles.emptyInnerContainer}>
-					<Ionicons name="fitness-outline" size={64} color={theme.screen.icon} />
-					<Text style={[styles.emptyTitle, { color: theme.screen.text }]}>No activities yet</Text>
-					<Text style={[styles.emptySubtitle, { color: theme.screen.icon }]}>
-						Start recording to see your activities here.
-					</Text>
-				</View>
+				<EmptyState
+					style={styles.emptyState}
+					renderIcon={(color) => <Ionicons name="fitness-outline" size={38} color={color} />}
+					title={translate(GeonexiaTranslationKeys.empty_activities_title)}
+					description={translate(GeonexiaTranslationKeys.empty_activities_description)}
+				/>
 			</ScrollView>
 		);
 	}
@@ -921,21 +924,8 @@ const styles = StyleSheet.create({
 		gap: 12,
 		paddingHorizontal: 32,
 	},
-	emptyInnerContainer: {
-		alignItems: 'center',
-		justifyContent: 'center',
-		gap: 12,
-		paddingHorizontal: 32,
+	emptyState: {
 		paddingTop: 48,
-	},
-	emptyTitle: {
-		fontSize: 20,
-		fontWeight: '700',
-	},
-	emptySubtitle: {
-		fontSize: 14,
-		textAlign: 'center',
-		lineHeight: 20,
 	},
 	headerImportButton: {
 		marginRight: 4,

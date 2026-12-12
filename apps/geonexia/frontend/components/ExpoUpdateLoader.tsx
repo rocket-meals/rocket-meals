@@ -1,8 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Image, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Animated, Platform, StyleSheet, View } from 'react-native';
 import * as Updates from 'expo-updates';
 import { areExpoUpdatesAvailable } from 'repo-depkit-common-ui';
-import { getCompanyLogoLocalSaved } from '../config';
+import StartupLoader from './StartupLoader';
+import { translateText } from '../hooks/useTranslation';
+import { GeonexiaTranslationKeys } from '../locales/keys';
 
 interface ExpoUpdateLoaderProps {
 	children?: React.ReactNode;
@@ -25,7 +27,7 @@ function createTimeoutPromise(ms: number): Promise<null> {
  */
 const ExpoUpdateLoader: React.FC<ExpoUpdateLoaderProps> = ({ children }) => {
 	const [loading, setLoading] = useState<boolean>(IS_SMARTPHONE);
-	const [status, setStatus] = useState('Suche nach Updates...');
+	const [status, setStatus] = useState(() => translateText(GeonexiaTranslationKeys.update_checking));
 	const [showCancel, setShowCancel] = useState(false);
 	const cancelUpdateRef = useRef(false);
 
@@ -39,7 +41,7 @@ const ExpoUpdateLoader: React.FC<ExpoUpdateLoaderProps> = ({ children }) => {
 			const timeoutPromise = createTimeoutPromise(TIMEOUT_MS);
 
 			try {
-				setStatus('Suche nach Updates...');
+				setStatus(translateText(GeonexiaTranslationKeys.update_checking));
 				const update = (await Promise.race([Updates.checkForUpdateAsync(), timeoutPromise])) as Awaited<
 					ReturnType<typeof Updates.checkForUpdateAsync>
 				> | null;
@@ -50,7 +52,7 @@ const ExpoUpdateLoader: React.FC<ExpoUpdateLoaderProps> = ({ children }) => {
 					return;
 				}
 
-				setStatus('Update wird heruntergeladen...');
+				setStatus(translateText(GeonexiaTranslationKeys.update_downloading));
 				const fetchResult = await Promise.race([Updates.fetchUpdateAsync(), timeoutPromise]);
 
 				if (cancelUpdateRef.current) return;
@@ -77,64 +79,35 @@ const ExpoUpdateLoader: React.FC<ExpoUpdateLoaderProps> = ({ children }) => {
 		setLoading(false);
 	};
 
-	if (!loading) {
-		return <>{children}</>;
+	// Once loading ends, the app is mounted underneath and the loader fades
+	// out on top of it instead of disappearing in a hard cut.
+	const [overlayVisible, setOverlayVisible] = useState<boolean>(IS_SMARTPHONE);
+	const overlayOpacity = useRef(new Animated.Value(1)).current;
+
+	useEffect(() => {
+		if (loading || !overlayVisible) return;
+		Animated.timing(overlayOpacity, { toValue: 0, duration: 350, useNativeDriver: true }).start(() => setOverlayVisible(false));
+	}, [loading, overlayVisible, overlayOpacity]);
+
+	if (loading) {
+		return <StartupLoader status={status} showCancel={showCancel} onCancel={handleCancel} />;
 	}
 
 	return (
-		<View style={styles.container}>
-			<Image source={getCompanyLogoLocalSaved()} style={styles.logo} resizeMode="contain" />
-			<View style={styles.bottomContainer}>
-				{showCancel && (
-					<TouchableOpacity style={styles.cancelButton} onPress={handleCancel}>
-						<Text style={styles.cancelLabel}>Abbrechen</Text>
-					</TouchableOpacity>
-				)}
-				<Text style={styles.title}>{status}</Text>
-				<ActivityIndicator size="large" style={styles.spinner} />
-			</View>
+		<View style={styles.root}>
+			{children}
+			{overlayVisible && (
+				<Animated.View style={[StyleSheet.absoluteFill, { opacity: overlayOpacity }]} pointerEvents="none">
+					<StartupLoader status={status} />
+				</Animated.View>
+			)}
 		</View>
 	);
 };
 
 const styles = StyleSheet.create({
-	container: {
+	root: {
 		flex: 1,
-		alignItems: 'center',
-		justifyContent: 'center',
-		backgroundColor: '#ffffff',
-	},
-	logo: {
-		width: 160,
-		height: 160,
-		marginBottom: 20,
-	},
-	bottomContainer: {
-		position: 'absolute',
-		bottom: 40,
-		left: 0,
-		right: 0,
-		flexDirection: 'column-reverse',
-		alignItems: 'center',
-	},
-	spinner: {
-		marginBottom: 15,
-	},
-	title: {
-		fontSize: 16,
-		marginBottom: 10,
-	},
-	cancelButton: {
-		width: 200,
-		height: 45,
-		justifyContent: 'center',
-		alignItems: 'center',
-		borderWidth: 1,
-		borderRadius: 10,
-		marginTop: 20,
-	},
-	cancelLabel: {
-		fontSize: 16,
 	},
 });
 

@@ -89,7 +89,7 @@ export default function PlaybookComponentScreen() {
 	};
 
 	return (
-		<ScrollView style={[styles.container, { backgroundColor: theme.screen.background }]} contentContainerStyle={{ backgroundColor: theme.screen.background, paddingBottom: insets.bottom + 32 }}>
+		<ScrollView style={[styles.container, { backgroundColor: theme.screen.background }]} contentContainerStyle={{ backgroundColor: theme.screen.background, paddingBottom: insets.bottom + 32, paddingHorizontal: 16 }}>
 			<View style={styles.content}>
 				<Text style={[styles.heading, { color: theme.screen.text }]}>{entry.name}</Text>
 				{!!entry.description && <Text style={[styles.body, { color: theme.screen.text }]}>{entry.description}</Text>}
