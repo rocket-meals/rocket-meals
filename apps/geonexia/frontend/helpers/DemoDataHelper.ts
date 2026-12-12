@@ -8,8 +8,8 @@
  * the same helpers a real recording uses.
  */
 
-import { saveActivity, type RoutePoint, type SavedActivity } from './ActivityStorage';
-import { saveRoute, type SavedRoute } from './RouteStorage';
+import { getActivityIds, saveActivity, type RoutePoint, type SavedActivity } from './ActivityStorage';
+import { getRouteIds, saveRoute, type SavedRoute } from './RouteStorage';
 import { isAvailable as isH3Available, latLngToCell } from './H3Helper';
 import { computeActivityData, findEnclosedCellsFromHexTiles, H3_RESOLUTION_FALLBACK, MIN_TILES_FOR_ENCLOSED_POLYGON } from './ActivityMapRebuildHelper';
 import type { SportType } from '../store/sportTypeSlice';
@@ -227,4 +227,17 @@ export async function addRouteVariationDemoData(now: number = Date.now()): Promi
 		await saveActivity(activity); // NOSONAR S9382 - sequential on purpose, see above
 	}
 	return activities.length;
+}
+
+/**
+ * Dev mode: fills the (separate) dev data space with test routes and test
+ * activities with GPS points, but only while it is still empty. Real data is
+ * never touched because the dev mode stores under its own keys (DevDataSpace).
+ * Returns true when test data was added.
+ */
+export async function ensureDevTestData(): Promise<boolean> {
+	const [activityIds, routeIds] = await Promise.all([getActivityIds(), getRouteIds()]);
+	if (activityIds.length > 0 || routeIds.length > 0) return false;
+	const added = (await addDemoData()) + (await addRouteVariationDemoData());
+	return added > 0;
 }
