@@ -1,6 +1,6 @@
 {
   "report_version": "^0.1.103",
-  "report_timestamp": "2026-12-12T18:20:34.856Z",
+  "report_timestamp": "2026-12-12T20:25:19.741Z",
   "target_language": "typescript",
   "report_summary": {
     "additional": {
@@ -8,65 +8,65 @@
         "invertedFieldToClasses": {
           "median": 1.5,
           "maximum": 146,
-          "average": 1.5151586925627665,
-          "amountSavedValuesForKeys": 6397,
+          "average": 1.5156176053005206,
+          "amountSavedValuesForKeys": 6405,
           "amountKeys": 33
         },
         "invertedParameterToMethods": {
-          "median": 1,
+          "median": 1.5,
           "maximum": 89,
-          "average": 2.26345213137666,
-          "amountSavedValuesForKeys": 3239,
+          "average": 2.2646648044692737,
+          "amountSavedValuesForKeys": 3243,
           "amountKeys": 28
         },
         "invertedParameterToClasses": {
           "median": 1,
           "maximum": 146,
-          "average": 1.5278242178170527,
-          "amountSavedValuesForKeys": 6397,
+          "average": 1.5282748747315675,
+          "amountSavedValuesForKeys": 6405,
           "amountKeys": 32
         }
       },
       "timer_information": {
-        "ast_generation_time_ms": 4505,
-        "detection_time_ms": 131,
+        "ast_generation_time_ms": 4572,
+        "detection_time_ms": 126,
         "machine_information": {
           "os": "Linux",
           "os_release": "7.0.0-1020-azure",
           "os_platform": "linux",
           "os_arch": "x64",
-          "os_uptime": 113.09,
-          "os_memory_free": 14644084736,
-          "os_memory_total": 16759431168,
+          "os_uptime": 172.98,
+          "os_memory_free": 14685650944,
+          "os_memory_total": 16759435264,
           "os_cpu_cores": 4,
           "os_cpu_model": "AMD EPYC 9V74 80-Core Processor",
           "os_cpu_speed": 0
         }
       }
     },
-    "amount_classes_or_interfaces_with_data_clumps": 20,
-    "amount_files_with_data_clumps": 18,
+    "amount_classes_or_interfaces_with_data_clumps": 22,
+    "amount_files_with_data_clumps": 19,
     "amount_methods_with_data_clumps": 10,
-    "fields_to_fields_data_clump": 20,
+    "fields_to_fields_data_clump": 22,
     "parameters_to_fields_data_clump": 0,
     "parameters_to_parameters_data_clump": 18,
-    "amount_data_clumps": 38
+    "amount_data_clumps": 40
   },
   "project_info": {
     "project_url": "https://github.com/rocket-meals/rocket-meals",
     "project_name": "rocket-meals",
-    "project_version": "06590b36a80f706c362ae98a6de032ff71963f3f",
-    "project_commit_hash": "06590b36a80f706c362ae98a6de032ff71963f3f",
+    "project_version": "d5173e82fa680d390f57e8850dba3012a3f5ac17",
+    "project_commit_hash": "d5173e82fa680d390f57e8850dba3012a3f5ac17",
     "project_tag": null,
-    "project_commit_date": "1797099517",
+    "project_commit_date": "1797107002",
     "additional": {
       "relative_path_to_source_folder_in_project": ""
     },
-    "number_of_files": 887,
-    "number_of_classes_or_interfaces": 2087,
-    "number_of_methods": 2692,
-    "number_of_data_fields": 6397,
-    "number_of_method_parameters": 3239
+    "number_of_files": 889,
+    "number_of_classes_or_interfaces": 2090,
+    "number_of_methods": 2695,
+    "number_of_data_fields": 6405,
+    "number_of_method_parameters": 3243
   },
   "detector": {
     "name": "data-clumps-doctor",
@@ -3489,6 +3489,200 @@
         "cluster_type": 2
       }
     },
+    "fields_to_fields_data_clump-packages/common-ui/src/components/MyMap/MyMapLastViewHelper.ts-packages/common-ui/src/components/MyMap/MyMapLastViewHelper.ts/interface/MyMapCamera-packages/common-ui/src/components/MyMap/MyMapLastViewHelper.ts/interface/MyMapInitialView-centerzoompitch": {
+      "type": "data_clump",
+      "key": "fields_to_fields_data_clump-packages/common-ui/src/components/MyMap/MyMapLastViewHelper.ts-packages/common-ui/src/components/MyMap/MyMapLastViewHelper.ts/interface/MyMapCamera-packages/common-ui/src/components/MyMap/MyMapLastViewHelper.ts/interface/MyMapInitialView-centerzoompitch",
+      "probability": 1,
+      "from_file_path": "packages/common-ui/src/components/MyMap/MyMapLastViewHelper.ts",
+      "from_class_or_interface_key": "packages/common-ui/src/components/MyMap/MyMapLastViewHelper.ts/interface/MyMapCamera",
+      "from_class_or_interface_name": "MyMapCamera",
+      "from_method_name": null,
+      "from_method_key": null,
+      "to_file_path": "packages/common-ui/src/components/MyMap/MyMapLastViewHelper.ts",
+      "to_class_or_interface_key": "packages/common-ui/src/components/MyMap/MyMapLastViewHelper.ts/interface/MyMapInitialView",
+      "to_class_or_interface_name": "MyMapInitialView",
+      "to_method_key": null,
+      "to_method_name": null,
+      "data_clump_type": "fields_to_fields_data_clump",
+      "data_clump_data": {
+        "packages/common-ui/src/components/MyMap/MyMapLastViewHelper.ts/interface/MyMapCamera/memberField/center": {
+          "key": "packages/common-ui/src/components/MyMap/MyMapLastViewHelper.ts/interface/MyMapCamera/memberField/center",
+          "name": "center",
+          "type": "{ lat: number; lng: number }",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "packages/common-ui/src/components/MyMap/MyMapLastViewHelper.ts/interface/MyMapInitialView/memberField/center",
+            "name": "center",
+            "type": "{ lat: number; lng: number }",
+            "modifiers": [],
+            "position": {
+              "startLine": 4,
+              "startColumn": 34,
+              "endLine": 4,
+              "endColumn": 72
+            }
+          },
+          "position": {
+            "startLine": 3,
+            "startColumn": 29,
+            "endLine": 3,
+            "endColumn": 66
+          }
+        },
+        "packages/common-ui/src/components/MyMap/MyMapLastViewHelper.ts/interface/MyMapCamera/memberField/zoom": {
+          "key": "packages/common-ui/src/components/MyMap/MyMapLastViewHelper.ts/interface/MyMapCamera/memberField/zoom",
+          "name": "zoom",
+          "type": "number",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "packages/common-ui/src/components/MyMap/MyMapLastViewHelper.ts/interface/MyMapInitialView/memberField/zoom",
+            "name": "zoom",
+            "type": "number",
+            "modifiers": [],
+            "position": {
+              "startLine": 4,
+              "startColumn": 73,
+              "endLine": 4,
+              "endColumn": 87
+            }
+          },
+          "position": {
+            "startLine": 3,
+            "startColumn": 67,
+            "endLine": 3,
+            "endColumn": 80
+          }
+        },
+        "packages/common-ui/src/components/MyMap/MyMapLastViewHelper.ts/interface/MyMapCamera/memberField/pitch": {
+          "key": "packages/common-ui/src/components/MyMap/MyMapLastViewHelper.ts/interface/MyMapCamera/memberField/pitch",
+          "name": "pitch",
+          "type": "number",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "packages/common-ui/src/components/MyMap/MyMapLastViewHelper.ts/interface/MyMapInitialView/memberField/pitch",
+            "name": "pitch",
+            "type": "number",
+            "modifiers": [],
+            "position": {
+              "startLine": 4,
+              "startColumn": 88,
+              "endLine": 4,
+              "endColumn": 102
+            }
+          },
+          "position": {
+            "startLine": 3,
+            "startColumn": 81,
+            "endLine": 3,
+            "endColumn": 94
+          }
+        }
+      },
+      "data_clump_type_additional": {
+        "cluster_id": 9,
+        "cluster_type": 2
+      }
+    },
+    "fields_to_fields_data_clump-packages/common-ui/src/components/MyMap/MyMapLastViewHelper.ts-packages/common-ui/src/components/MyMap/MyMapLastViewHelper.ts/interface/MyMapInitialView-packages/common-ui/src/components/MyMap/MyMapLastViewHelper.ts/interface/MyMapCamera-centerzoompitch": {
+      "type": "data_clump",
+      "key": "fields_to_fields_data_clump-packages/common-ui/src/components/MyMap/MyMapLastViewHelper.ts-packages/common-ui/src/components/MyMap/MyMapLastViewHelper.ts/interface/MyMapInitialView-packages/common-ui/src/components/MyMap/MyMapLastViewHelper.ts/interface/MyMapCamera-centerzoompitch",
+      "probability": 1,
+      "from_file_path": "packages/common-ui/src/components/MyMap/MyMapLastViewHelper.ts",
+      "from_class_or_interface_key": "packages/common-ui/src/components/MyMap/MyMapLastViewHelper.ts/interface/MyMapInitialView",
+      "from_class_or_interface_name": "MyMapInitialView",
+      "from_method_name": null,
+      "from_method_key": null,
+      "to_file_path": "packages/common-ui/src/components/MyMap/MyMapLastViewHelper.ts",
+      "to_class_or_interface_key": "packages/common-ui/src/components/MyMap/MyMapLastViewHelper.ts/interface/MyMapCamera",
+      "to_class_or_interface_name": "MyMapCamera",
+      "to_method_key": null,
+      "to_method_name": null,
+      "data_clump_type": "fields_to_fields_data_clump",
+      "data_clump_data": {
+        "packages/common-ui/src/components/MyMap/MyMapLastViewHelper.ts/interface/MyMapInitialView/memberField/center": {
+          "key": "packages/common-ui/src/components/MyMap/MyMapLastViewHelper.ts/interface/MyMapInitialView/memberField/center",
+          "name": "center",
+          "type": "{ lat: number; lng: number }",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "packages/common-ui/src/components/MyMap/MyMapLastViewHelper.ts/interface/MyMapCamera/memberField/center",
+            "name": "center",
+            "type": "{ lat: number; lng: number }",
+            "modifiers": [],
+            "position": {
+              "startLine": 3,
+              "startColumn": 29,
+              "endLine": 3,
+              "endColumn": 66
+            }
+          },
+          "position": {
+            "startLine": 4,
+            "startColumn": 34,
+            "endLine": 4,
+            "endColumn": 72
+          }
+        },
+        "packages/common-ui/src/components/MyMap/MyMapLastViewHelper.ts/interface/MyMapInitialView/memberField/zoom": {
+          "key": "packages/common-ui/src/components/MyMap/MyMapLastViewHelper.ts/interface/MyMapInitialView/memberField/zoom",
+          "name": "zoom",
+          "type": "number",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "packages/common-ui/src/components/MyMap/MyMapLastViewHelper.ts/interface/MyMapCamera/memberField/zoom",
+            "name": "zoom",
+            "type": "number",
+            "modifiers": [],
+            "position": {
+              "startLine": 3,
+              "startColumn": 67,
+              "endLine": 3,
+              "endColumn": 80
+            }
+          },
+          "position": {
+            "startLine": 4,
+            "startColumn": 73,
+            "endLine": 4,
+            "endColumn": 87
+          }
+        },
+        "packages/common-ui/src/components/MyMap/MyMapLastViewHelper.ts/interface/MyMapInitialView/memberField/pitch": {
+          "key": "packages/common-ui/src/components/MyMap/MyMapLastViewHelper.ts/interface/MyMapInitialView/memberField/pitch",
+          "name": "pitch",
+          "type": "number",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "packages/common-ui/src/components/MyMap/MyMapLastViewHelper.ts/interface/MyMapCamera/memberField/pitch",
+            "name": "pitch",
+            "type": "number",
+            "modifiers": [],
+            "position": {
+              "startLine": 3,
+              "startColumn": 81,
+              "endLine": 3,
+              "endColumn": 94
+            }
+          },
+          "position": {
+            "startLine": 4,
+            "startColumn": 88,
+            "endLine": 4,
+            "endColumn": 102
+          }
+        }
+      },
+      "data_clump_type_additional": {
+        "cluster_id": 9,
+        "cluster_type": 2
+      }
+    },
     "fields_to_fields_data_clump-packages/common-ui/src/components/SettingsListTextInput/SettingsListTextInput.tsx-packages/common-ui/src/components/SettingsListTextInput/SettingsListTextInput.tsx/interface/SettingsListTextInputSuggestion-apps/geonexia/frontend/components/DetailHeroCard/index.tsx/interface/DetailHeroStat-keyvaluelabel": {
       "type": "data_clump",
       "key": "fields_to_fields_data_clump-packages/common-ui/src/components/SettingsListTextInput/SettingsListTextInput.tsx-packages/common-ui/src/components/SettingsListTextInput/SettingsListTextInput.tsx/interface/SettingsListTextInputSuggestion-apps/geonexia/frontend/components/DetailHeroCard/index.tsx/interface/DetailHeroStat-keyvaluelabel",
@@ -3776,7 +3970,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 9,
+        "cluster_id": 10,
         "cluster_type": 2
       }
     },
@@ -3873,7 +4067,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 9,
+        "cluster_id": 10,
         "cluster_type": 2
       }
     }
