@@ -142,7 +142,11 @@ export class ParseSchedule {
 
         let noPreviousMealOffersHash = !previousMealOffersHash;
         let isSameHash = currentMealOffersHash.isSame(previousMealOffersHash);
-        if (noPreviousMealOffersHash || !isSameHash) {
+        const forcedRun = this.context.isForcedRun();
+        if (noPreviousMealOffersHash || !isSameHash || forcedRun) {
+          if (forcedRun && isSameHash && !noPreviousMealOffersHash) {
+            await this.context.logger.appendLog('Meal offers did not change, but the run was forced, start parsing anyway');
+          }
           await this.context.logger.appendLog('Meal offers changed, start parsing');
           await this.context.myDatabaseHelper.getWorkflowsRunsHelper().updateOneWithoutHookTrigger({
             primary_key: this.context.workflowRun.id,

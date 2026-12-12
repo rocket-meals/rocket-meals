@@ -144,7 +144,10 @@ export abstract class FormImportSyncWorkflow extends SingleWorkflowRun {
 
     const currentResultHash = await this.getCurrentResultHash();
     await context.logger.appendLog('Current Result Hash: ' + JSON.stringify(currentResultHash.getHash()));
-    if (currentResultHash.isSame(lastResultHash)) {
+    if (currentResultHash.isSame(lastResultHash) && context.isForcedRun()) {
+      await context.logger.appendLog('No new data found, but the run was forced. Running workflow anyway.');
+    }
+    if (currentResultHash.isSame(lastResultHash) && !context.isForcedRun()) {
       await context.logger.appendLog('No new data found. Skipping workflow run.');
       return context.logger.getFinalLogWithStateAndParams({
         state: WORKFLOW_RUN_STATE.SKIPPED,

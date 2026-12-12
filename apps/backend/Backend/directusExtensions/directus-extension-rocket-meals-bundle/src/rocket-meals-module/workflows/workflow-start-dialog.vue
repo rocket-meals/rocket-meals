@@ -1,8 +1,9 @@
 <script setup lang="ts">
-/** Asks for the input of a new run (JSON or empty) before starting a workflow by hand. */
+/** Asks for the input of a new run (JSON or empty) before starting a workflow by hand, optionally forced so it is not skipped. */
 import { ref, watch } from 'vue';
 import { useAppExtensionTranslate } from '../../helpers/app-extensions/useAppExtensionTranslate';
 import { WorkflowsPageHelper } from '../../helpers/rocket-meals-module/WorkflowsPageHelper';
+import { WorkflowRunInputHelper } from '../../helpers/WorkflowRunInputHelper';
 import { BackendTranslationKeys } from '../../helpers/translations/BackendTranslationKeys';
 
 const props = defineProps<{
@@ -19,8 +20,10 @@ const emit = defineEmits<{
 
 const { translate } = useAppExtensionTranslate();
 
-const inputText = ref(props.initialInput);
+const inputText = ref<string | null>(props.initialInput);
 const invalid = ref(false);
+const forceInvalid = ref(false);
+const force = ref(WorkflowRunInputHelper.isForced(props.initialInput));
 
 watch(
   () => [props.modelValue, props.initialInput] as const,
@@ -28,9 +31,16 @@ watch(
     if (open) {
       inputText.value = initialInput;
       invalid.value = false;
+      forceInvalid.value = false;
+      force.value = WorkflowRunInputHelper.isForced(initialInput);
     }
   }
 );
+
+function onInputChanged() {
+  invalid.value = false;
+  forceInvalid.value = false;
+}
 
 function close() {
   emit('update:modelValue', false);
@@ -42,7 +52,12 @@ function start() {
     invalid.value = true;
     return;
   }
-  emit('start', parsed.input);
+  const withForce = WorkflowRunInputHelper.withForce(parsed.input, force.value);
+  if (!withForce.ok) {
+    forceInvalid.value = true;
+    return;
+  }
+  emit('start', withForce.input);
   close();
 }
 </script>
@@ -54,8 +69,13 @@ function start() {
       <v-card-text>
         <p class="type-note hint">{{ translate(BackendTranslationKeys.rocket_meals_module_workflows_input_hint) }}</p>
         <div class="type-label label">{{ translate(BackendTranslationKeys.rocket_meals_module_workflows_input_label) }}</div>
-        <v-textarea v-model="inputText" class="input" @update:model-value="invalid = false" />
+        <v-textarea v-model="inputText" class="input" @update:model-value="onInputChanged" />
         <v-notice v-if="invalid" type="danger" class="invalid">{{ translate(BackendTranslationKeys.rocket_meals_module_workflows_input_invalid) }}</v-notice>
+        <div class="force">
+          <v-checkbox v-model="force" :label="translate(BackendTranslationKeys.rocket_meals_module_workflows_force_label)" @update:model-value="forceInvalid = false" />
+          <p class="type-note force-hint">{{ translate(BackendTranslationKeys.rocket_meals_module_workflows_force_hint) }}</p>
+        </div>
+        <v-notice v-if="forceInvalid" type="danger" class="invalid">{{ translate(BackendTranslationKeys.rocket_meals_module_workflows_force_invalid) }}</v-notice>
       </v-card-text>
       <v-card-actions>
         <v-button secondary @click="close">{{ translate(BackendTranslationKeys.cancel) }}</v-button>
@@ -80,6 +100,15 @@ function start() {
 .input :deep(textarea) {
   min-block-size: 8rem;
   font-family: var(--theme--fonts--monospace--font-family, monospace);
+}
+
+.force {
+  margin-block-start: 1rem;
+}
+
+.force-hint {
+  margin-block-start: 0.25rem;
+  margin-inline-start: 2rem;
 }
 
 .invalid {
