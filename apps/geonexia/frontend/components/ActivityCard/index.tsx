@@ -61,6 +61,7 @@ export default function ActivityCard({ activity, routeName, index, onPress }: Re
 						enclosedTiles={enclosed}
 						height={PREVIEW_HEIGHT}
 						accentColor={sport.color}
+						placeName={routeName}
 					/>
 					<PreviewOverlay
 						left={<OverlayPill icon={sport.icon} label={sportLabel} color={sport.color} />}

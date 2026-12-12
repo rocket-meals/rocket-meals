@@ -46,7 +46,7 @@ export default function RouteCard({ route, activityCount, lastActivityAt, index,
 			accessibilityLabel={`${route.name}, ${formatCardDistance(distanceKm, language)}, ${activityLabel}`}
 			visual={
 				<>
-					<RoutePreview hexTiles={route.hexTiles} enclosedTiles={enclosed} height={PREVIEW_HEIGHT} accentColor={sport.color} />
+					<RoutePreview hexTiles={route.hexTiles} enclosedTiles={enclosed} height={PREVIEW_HEIGHT} accentColor={sport.color} placeName={route.name} />
 					<PreviewOverlay
 						left={route.sportType ? <OverlayPill icon={sport.icon} label={translate(sport.labelKey)} color={sport.color} /> : null}
 						right={<OverlayPill icon={{ library: 'MaterialCommunityIcons', name: 'repeat' }} label={activityLabel} color={sport.color} />}

@@ -158,7 +158,8 @@ export function getVersionPatch() {
 	//      activity and route detail hero cards, demo data in Experimental
 	// 133: map opens at the last view and shows a picture of it while loading (record screen)
 	// 134: map last view: only the camera is stored, no picture
-	return 134;
+	// 135: smooth map lines, detail info below the map, photo or satellite card backgrounds
+	return 135;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates

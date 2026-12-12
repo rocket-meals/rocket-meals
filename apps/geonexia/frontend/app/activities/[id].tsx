@@ -38,7 +38,7 @@ import type { RoadWay } from '../../helpers/RoadMatchHelper';
 import DetailHeroCard, { DetailHeroAction, DetailHeroActionRow, formatHeroDate, getSportHeroIcon, splitDistance, splitDuration, splitPace, type DetailHeroStat } from '../../components/DetailHeroCard';
 import EmptyState from '../../components/EmptyState';
 import { GEONEXIA_BLUE, GEONEXIA_GREEN, LoadingDots } from '../../components/StartupLoader';
-import { useTranslation } from '../../hooks/useTranslation';
+import { getAppLanguage, useTranslation } from '../../hooks/useTranslation';
 import { GeonexiaTranslationKeys } from '../../locales/keys';
 
 const AUTO_ROTATE_SPEED_DEG_PER_S = 5; // slow rotation for activity view
@@ -226,7 +226,7 @@ function computeActivityStats(points: RoutePoint[]): RunStats {
 }
 
 function formatDate(timestamp: number): string {
-	return new Date(timestamp).toLocaleDateString(undefined, {
+	return new Date(timestamp).toLocaleDateString(getAppLanguage(), {
 		weekday: 'long',
 		day: '2-digit',
 		month: 'long',
@@ -235,7 +235,7 @@ function formatDate(timestamp: number): string {
 }
 
 function formatTime(timestamp: number): string {
-	return new Date(timestamp).toLocaleTimeString(undefined, {
+	return new Date(timestamp).toLocaleTimeString(getAppLanguage(), {
 		hour: '2-digit',
 		minute: '2-digit',
 	});
@@ -1808,9 +1808,8 @@ export default function ActivityDetailScreen() {
 				<MyMap key={mapKey} ref={mapRef} onMessage={handleMapMessage} injectScript={HEX_TILE_SCRIPT} centerAtUserLocationIfNoInitialPosition={false} initialCenter={routeInitialCenter} initialPitch={45} />
 			</View>
 
-			{/* Hero card softly overlapping the bottom edge of the map */}
+			{/* Hero card below the map, never covering the map attribution */}
 			<DetailHeroCard
-				overlap
 				icon={getSportHeroIcon(activity.sportType)}
 				eyebrow={sportLabel}
 				title={heroTitle}

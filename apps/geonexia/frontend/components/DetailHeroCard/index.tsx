@@ -3,6 +3,7 @@ import { Animated, Easing, StyleSheet, Text, TouchableOpacity, View, type StyleP
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTheme } from 'repo-depkit-common-ui';
 import { GEONEXIA_BLUE } from '../StartupLoader';
+import { getAppLanguage } from '../../hooks/useTranslation';
 
 export type DetailHeroStat = {
 	/** Stable key, also used as testID suffix. */
@@ -26,15 +27,12 @@ type DetailHeroCardProps = {
 	stats: DetailHeroStat[];
 	/** Number of stat tiles per row. */
 	columns?: 2 | 3;
-	/** Pull the card up so it softly overlaps the bottom edge of the map above. */
-	overlap?: boolean;
 	/** Optional content below the stat grid (chips, actions). */
 	footer?: React.ReactNode;
 	style?: StyleProp<ViewStyle>;
 };
 
 const BADGE_SIZE = 52;
-const OVERLAP = 28;
 const GRID_GAP = 8;
 
 /** Adds an alpha channel to a #rrggbb colour. */
@@ -96,9 +94,10 @@ function StatTile({ stat, columns, index }: Readonly<{ stat: DetailHeroStat; col
 }
 
 /**
- * Hero block for the activity and route detail screens: hexagon badge, title,
- * subtitle and a grid of big stat tiles in the brand colours. It may softly
- * overlap the map above it.
+ * Hero block for the activity and route detail screens, sitting flush in the
+ * area below the map (no own card): hexagon badge, title,
+ * subtitle and a grid of big stat tiles in the brand colours. It sits below
+ * the map and never covers it, so the map attribution stays visible.
  */
 export default function DetailHeroCard({
 	icon,
@@ -108,7 +107,6 @@ export default function DetailHeroCard({
 	subtitle,
 	stats,
 	columns = 3,
-	overlap = false,
 	footer,
 	style,
 }: Readonly<DetailHeroCardProps>) {
@@ -127,9 +125,6 @@ export default function DetailHeroCard({
 			style={[
 				styles.card,
 				{
-					backgroundColor: isDark ? theme.screen.iconBg : theme.screen.background,
-					borderColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.06)',
-					marginTop: overlap ? -OVERLAP : 12,
 					opacity: intro,
 					transform: [{ translateY }],
 				},
@@ -173,17 +168,10 @@ export default function DetailHeroCard({
 
 const styles = StyleSheet.create({
 	card: {
-		marginHorizontal: 12,
-		borderRadius: 22,
-		borderWidth: StyleSheet.hairlineWidth,
-		padding: 16,
+		paddingHorizontal: 16,
+		paddingTop: 16,
+		paddingBottom: 8,
 		gap: 14,
-		zIndex: 2,
-		shadowColor: '#0f172a',
-		shadowOffset: { width: 0, height: 6 },
-		shadowOpacity: 0.12,
-		shadowRadius: 16,
-		elevation: 6,
 	},
 	header: {
 		flexDirection: 'row',
@@ -279,7 +267,7 @@ export function getSportHeroIcon(sportType: string | undefined | null): HeroIcon
 
 /** Compact date for the hero subtitle, e.g. "So., 6. Dez. 2026". */
 export function formatHeroDate(timestamp: number): string {
-	return new Date(timestamp).toLocaleDateString(undefined, {
+	return new Date(timestamp).toLocaleDateString(getAppLanguage(), {
 		weekday: 'short',
 		day: 'numeric',
 		month: 'short',
@@ -290,7 +278,7 @@ export function formatHeroDate(timestamp: number): string {
 /** Splits a distance into a big value and a small unit for a stat tile. */
 export function splitDistance(km: number): { value: string; unit: string } {
 	if (km < 1) return { value: String(Math.round(km * 1000)), unit: 'm' };
-	return { value: km.toFixed(2), unit: 'km' };
+	return { value: km.toLocaleString(getAppLanguage(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }), unit: 'km' };
 }
 
 /** Formats a duration as h:mm (unit h) or m:ss (unit min). */

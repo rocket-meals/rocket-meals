@@ -1874,5 +1874,37 @@
   "detail_show_activities": {
     "de": "Alle Aktivitäten",
     "en": "All activities"
+  },
+  "cards_photo_credit": {
+    "de": "Foto: {{author}}, {{license}}, Wikimedia Commons",
+    "en": "Photo: {{author}}, {{license}}, Wikimedia Commons"
+  },
+  "cards_satellite_credit": {
+    "de": "Sentinel-2 cloudless 2016 von EOX IT Services GmbH, CC BY 4.0 (enthält modifizierte Copernicus Sentinel Daten 2016)",
+    "en": "Sentinel-2 cloudless 2016 by EOX IT Services GmbH, CC BY 4.0 (contains modified Copernicus Sentinel data 2016)"
+  },
+  "settings_card_backdrop": {
+    "de": "Bild in Aktivitäten und Routen",
+    "en": "Image in activities and routes"
+  },
+  "settings_card_backdrop_photo": {
+    "de": "Foto vom Ort",
+    "en": "Photo of the place"
+  },
+  "settings_card_backdrop_photo_description": {
+    "de": "Freies Foto aus Wikipedia in der Nähe, sonst Satellitenbild",
+    "en": "Free photo from nearby Wikipedia articles, otherwise satellite image"
+  },
+  "settings_card_backdrop_satellite": {
+    "de": "Satellitenbild",
+    "en": "Satellite image"
+  },
+  "settings_card_backdrop_drawn": {
+    "de": "Gezeichnete Karte",
+    "en": "Drawn map"
+  },
+  "settings_card_backdrop_hint": {
+    "de": "Für Foto und Satellitenbild wird nur der ungefähre Mittelpunkt der Route an Wikipedia bzw. EOX geschickt. Mit „Gezeichnete Karte“ werden keine Bilder geladen.",
+    "en": "For photo and satellite image only the approximate centre of the route is sent to Wikipedia or EOX. With “Drawn map” no images are loaded."
   }
 }
