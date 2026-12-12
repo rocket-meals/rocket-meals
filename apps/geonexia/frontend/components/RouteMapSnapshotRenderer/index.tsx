@@ -29,7 +29,7 @@ export type RouteMapSnapshotData = {
 
 type SnapshotRequest = RouteMapSnapshotData & { key: string; width: number; height: number };
 
-const STORAGE_PREFIX = 'geonexia_card_map_v1_';
+const STORAGE_PREFIX = 'geonexia_card_map_v2_';
 /** Upper bound for one render, then the card keeps its drawn preview. */
 const SNAPSHOT_TIMEOUT_MS = 15000;
 const PIXEL_RATIO = 2;

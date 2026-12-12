@@ -36,17 +36,19 @@ export const HEX_TILE_SCRIPT = `
   var HEX_LINE_OPACITY_SCALE = 1.0;  // multiplier applied to the zoom-dependent base opacity
   var HEX_LINE_WIDTH_SCALE = 1.0;    // multiplier applied to the zoom-dependent base width
   // Territory border: deep green line between level-0 and level>0 tiles.
-  // A soft white halo underneath keeps it readable on any map style and the
-  // hex corners are rounded off (Chaikin smoothing) so the territory reads as
-  // one calm shape instead of a jagged zig-zag.
+  // It always follows the exact hex edges (no smoothing) so the territory
+  // shows which tiles belong to it. A soft white halo underneath keeps it
+  // readable on any map style.
   var HEX_BORDER_COLOR = '#166534';
   var HEX_BORDER_WIDTH = ['interpolate', ['linear'], ['zoom'], 10, 1.6, 14, 2.6, 17, 3.6];
   var HEX_BORDER_OPACITY = 0.9;
   var HEX_BORDER_HALO_COLOR = '#ffffff';
   var HEX_BORDER_HALO_WIDTH = ['interpolate', ['linear'], ['zoom'], 10, 4, 14, 6, 17, 8];
   var HEX_BORDER_HALO_OPACITY = 0.45;
-  var HEX_BORDER_SMOOTH_ITERATIONS = 2;
-  var HEX_BORDER_AVERAGE_RADIUS = 1;
+  // Territory area: light green fill on every tile inside the border.
+  var HEX_TERRITORY_FILL_LAYER = 'hex-territory-fill';
+  var HEX_TERRITORY_FILL_COLOR = '#22c55e';
+  var HEX_TERRITORY_FILL_OPACITY = 0.18;
   // Walk path: red line for the way the user has physically walked. Drawn on a
   // white casing with rounded curves (Chaikin smoothing of the cell-centre chain).
   var WALK_PATH_COLOR = '#e11d48';
@@ -56,15 +58,22 @@ export const HEX_TILE_SCRIPT = `
   var WALK_PATH_CASING_OPACITY = 0.85;
   var WALK_PATH_SMOOTH_ITERATIONS = 3;
   var WALK_PATH_AVERAGE_RADIUS = 2;
-  // User option "smooth map lines" (hexSmoothLines message). When off, the
-  // border and walk path are drawn as the raw hex edges / cell-centre chain.
+  // User option "smooth map lines" (hexSmoothLines message). Only the walk
+  // path is smoothed. When off, it is drawn as the raw cell-centre chain.
   var smoothLinesEnabled = true;
   var lastBorderEdges = null;
   var lastWalkPath = null;
   function applyBorderData() {
     var borderSrc = map && map.getSource(HEX_BORDER_SOURCE);
     if (!borderSrc || !lastBorderEdges) return;
-    borderSrc.setData(smoothLinesEnabled ? smoothLineCollection(lastBorderEdges, HEX_BORDER_SMOOTH_ITERATIONS, HEX_BORDER_AVERAGE_RADIUS) : lastBorderEdges);
+    borderSrc.setData(lastBorderEdges);
+  }
+  // Normal mode: only explored tiles (level > 0) form the territory.
+  // Route outline mode: every tile of the route belongs to the area.
+  function territoryFillFilter() {
+    var notColored = ['!', ['has', 'colorIndex']];
+    if (routeOutlineMode) return notColored;
+    return ['all', notColored, ['>', ['coalesce', ['get', 'level'], 0], 0]];
   }
   function applyWalkPathData() {
     var walkSrc = map && map.getSource(HEX_WALK_PATH_SOURCE);
@@ -608,6 +617,17 @@ export const HEX_TILE_SCRIPT = `
       },
     });
     map.addLayer({
+      id: HEX_TERRITORY_FILL_LAYER,
+      type: 'fill',
+      source: HEX_TILE_SOURCE,
+      filter: territoryFillFilter(),
+      paint: {
+        'fill-color': HEX_TERRITORY_FILL_COLOR,
+        'fill-opacity': HEX_TERRITORY_FILL_OPACITY,
+        'fill-antialias': false,
+      },
+    });
+    map.addLayer({
       id: HEX_TILE_STROKE_LAYER,
       type: 'line',
       source: HEX_TILE_SOURCE,
@@ -778,6 +798,7 @@ export const HEX_TILE_SCRIPT = `
     if (map.getLayer(HEX_BORDER_HALO_LAYER)) map.removeLayer(HEX_BORDER_HALO_LAYER);
     if (map.getSource(HEX_BORDER_SOURCE)) map.removeSource(HEX_BORDER_SOURCE);
     if (map.getLayer(HEX_TILE_STROKE_LAYER)) map.removeLayer(HEX_TILE_STROKE_LAYER);
+    if (map.getLayer(HEX_TERRITORY_FILL_LAYER)) map.removeLayer(HEX_TERRITORY_FILL_LAYER);
     if (map.getLayer(HEX_TILE_FILL_LAYER)) map.removeLayer(HEX_TILE_FILL_LAYER);
     if (map.getSource(HEX_TILE_SOURCE)) map.removeSource(HEX_TILE_SOURCE);
     if (map.getLayer(HEX_ENCLOSED_STROKE_LAYER)) map.removeLayer(HEX_ENCLOSED_STROKE_LAYER);
@@ -991,7 +1012,6 @@ export const HEX_TILE_SCRIPT = `
       var nextSmooth = data.hexSmoothLines !== false;
       if (nextSmooth !== smoothLinesEnabled) {
         smoothLinesEnabled = nextSmooth;
-        applyBorderData();
         applyWalkPathData();
       }
       return;
@@ -1000,6 +1020,9 @@ export const HEX_TILE_SCRIPT = `
       routeOutlineMode = !!data.hexRouteOutlineMode;
       if (map && map.getLayer(HEX_ENCLOSED_STROKE_LAYER)) {
         map.setPaintProperty(HEX_ENCLOSED_STROKE_LAYER, 'line-opacity', routeOutlineMode ? 0 : 0.4);
+      }
+      if (map && map.getLayer(HEX_TERRITORY_FILL_LAYER)) {
+        map.setFilter(HEX_TERRITORY_FILL_LAYER, territoryFillFilter());
       }
       return;
     }

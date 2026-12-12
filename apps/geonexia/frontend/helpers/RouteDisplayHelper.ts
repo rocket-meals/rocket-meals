@@ -149,8 +149,10 @@ export function buildRouteDisplayData(
 	hexTileRecords: Record<string, HexTileRecord>,
 ): RouteDisplayData {
 	// ── Hex tile polygons ─────────────────────────────────────────────────
+	// A loop visits its start tile twice. Each tile is drawn once, otherwise the
+	// fill doubles and the border treats the shared edges as inner edges.
 	const tileFeatures: GeoJsonFeature[] = [];
-	for (const cell of route.hexTiles) {
+	for (const cell of new Set(route.hexTiles)) {
 		try {
 			const boundary = cellToBoundary(cell, H3_GEOJSON_ORDER);
 			if (boundary.length === 0) continue;
