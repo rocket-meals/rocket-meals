@@ -29,6 +29,10 @@ export default function RouteCard({ route, activityCount, lastActivityAt, index,
 	const distanceKm = useMemo(() => computeRouteLengthKm(route.hexTiles), [route.hexTiles]);
 	const tileCount = useMemo(() => new Set(route.hexTiles).size, [route.hexTiles]);
 	const enclosed = route.enclosedTiles ?? EMPTY_TILES;
+	const snapshot = useMemo(
+		() => ({ id: `route-${route.id}`, hexTiles: route.hexTiles, walkedEdges: route.walkedEdges, walkedEdgesRedLine: route.walkedEdgesRedLine }),
+		[route.id, route.hexTiles, route.walkedEdges, route.walkedEdgesRedLine],
+	);
 	const dateLabels = { today: translate(GeonexiaTranslationKeys.today), yesterday: translate(GeonexiaTranslationKeys.yesterday) };
 	const subtitle =
 		lastActivityAt === undefined
@@ -46,7 +50,7 @@ export default function RouteCard({ route, activityCount, lastActivityAt, index,
 			accessibilityLabel={`${route.name}, ${formatCardDistance(distanceKm, language)}, ${activityLabel}`}
 			visual={
 				<>
-					<RoutePreview hexTiles={route.hexTiles} enclosedTiles={enclosed} height={PREVIEW_HEIGHT} accentColor={sport.color} placeName={route.name} />
+					<RoutePreview hexTiles={route.hexTiles} enclosedTiles={enclosed} height={PREVIEW_HEIGHT} accentColor={sport.color} placeName={route.name} snapshot={snapshot} />
 					<PreviewOverlay
 						left={route.sportType ? <OverlayPill icon={sport.icon} label={translate(sport.labelKey)} color={sport.color} /> : null}
 						right={<OverlayPill icon={{ library: 'MaterialCommunityIcons', name: 'repeat' }} label={activityLabel} color={sport.color} />}

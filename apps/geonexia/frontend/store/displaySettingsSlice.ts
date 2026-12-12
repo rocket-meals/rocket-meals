@@ -31,7 +31,7 @@ export type DisplaySettingsState = {
 	roadMatchJunctionMode: RoadMatchJunctionMode;
 	/** Draw territory borders and the walked path as smooth curves (true) or as raw hex edges (false). */
 	smoothMapLines: boolean;
-	/** Background of the activity and route cards: place photo (falls back to satellite), satellite image or drawn map. */
+	/** Background of the activity and route cards: place photo (falls back to the map), picture of the real map or drawn map. */
 	cardBackdropMode: CardBackdropMode;
 };
 

@@ -27,7 +27,7 @@ Zur Anzeige der Karte lädt die App Kartenkacheln vom Open-Source-Dienst **OpenF
 
 ## Bilder in Aktivitäten und Routen
 
-Als Hintergrund der Aktivitäts- und Routenkarten zeigt die App ein freies Foto des Ortes oder ein Satellitenbild. Dafür wird der ungefähre Mittelpunkt der Route (auf etwa 100 Meter gerundet) und gegebenenfalls der Routenname an **Wikipedia** (Wikimedia Foundation, https://wikimediafoundation.org) geschickt, um einen Artikel mit Foto in der Nähe zu finden. Das Foto selbst und die Satellitenbilder (**Sentinel-2 cloudless** von EOX IT Services GmbH, https://eox.at) werden als Bildkacheln für diesen Bereich geladen. Dabei wird deine IP-Adresse technisch bedingt an diese Dienste übermittelt. Die eigentlichen GPS-Aufzeichnungen verlassen dein Gerät dabei nicht. Unter **Einstellungen → Karte → „Bild in Aktivitäten und Routen“** kannst du „Gezeichnete Karte“ wählen, dann werden keine Bilder geladen.
+Als Hintergrund der Aktivitäts- und Routenkarten zeigt die App ein freies Foto des Ortes oder die Karte. Für das Foto wird der ungefähre Mittelpunkt der Route (auf etwa 100 Meter gerundet) und gegebenenfalls der Routenname an **Wikipedia** (Wikimedia Foundation, https://wikimediafoundation.org) geschickt, um einen Artikel mit Foto in der Nähe zu finden. Das Foto wird anschließend von Wikimedia geladen, die Karte wie auf der Kartenansicht von **OpenFreeMap**. Dabei wird deine IP-Adresse technisch bedingt an diese Dienste übermittelt. Die eigentlichen GPS-Aufzeichnungen verlassen dein Gerät dabei nicht. Unter **Einstellungen → Karte → „Bild in Aktivitäten und Routen“** kannst du „Gezeichnete Karte“ wählen, dann werden keine Bilder geladen.
 
 ## App-Updates
 

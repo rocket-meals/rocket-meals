@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 
 import PreviewCard, {
 	CardTitle,
@@ -46,6 +46,13 @@ export default function ActivityCard({ activity, routeName, index, onPress }: Re
 	const enclosed = activity.computed?.enclosedHexTiles ?? getEffectiveEnclosedHexTiles(activity);
 	const conqueredCount = activity.enclosedTileCount ?? enclosed.length;
 	const { stats } = activity;
+	const snapshot = useMemo(
+		() =>
+			(activity.hexTilesOrdered?.length ?? 0) > 0
+				? { id: `activity-${activity.id}`, hexTiles: activity.hexTilesOrdered ?? EMPTY_TILES, walkedEdgesRedLine: activity.walkedEdgesRedLine }
+				: undefined,
+		[activity.id, activity.hexTilesOrdered, activity.walkedEdgesRedLine],
+	);
 	const tempoLabel = sport.usesSpeed ? formatCardSpeed(stats.avgSpeedKmh, language) : formatCardPace(stats.paceMinPerKm);
 
 	return (
@@ -62,6 +69,7 @@ export default function ActivityCard({ activity, routeName, index, onPress }: Re
 						height={PREVIEW_HEIGHT}
 						accentColor={sport.color}
 						placeName={routeName}
+						snapshot={snapshot}
 					/>
 					<PreviewOverlay
 						left={<OverlayPill icon={sport.icon} label={sportLabel} color={sport.color} />}

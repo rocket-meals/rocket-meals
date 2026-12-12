@@ -6,6 +6,7 @@ import { useRouter, useFocusEffect } from 'expo-router';
 import { SavedRoute, loadRoutes, deleteAllRoutes } from '../../helpers/RouteStorage';
 import { loadActivities } from '../../helpers/ActivityStorage';
 import RouteCard from '../../components/RouteCard';
+import RouteMapSnapshotRenderer from '../../components/RouteMapSnapshotRenderer';
 import useGeonexiaAlert from '../../hooks/useGeonexiaAlert';
 import EmptyState from '../../components/EmptyState';
 import { useTranslation } from '../../hooks/useTranslation';
@@ -91,33 +92,39 @@ export default function RoutesScreen() {
 	}
 
 	return (
-		<ScrollView style={[styles.container, { backgroundColor: theme.screen.background }]} contentContainerStyle={styles.listContent}>
-			<SettingsListGroupTitle title={translate(GeonexiaTranslationKeys.cards_saved_routes)} />
-			<View style={styles.cards}>
-				{sortedRoutes.map((route, idx) => (
-					<RouteCard
-						key={route.id}
-						route={route}
-						index={idx}
-						activityCount={activityCountByRouteId[route.id]}
-						lastActivityAt={lastActivityByRouteId[route.id]}
-						onPress={() => handleSelectRoute(route)}
-					/>
-				))}
-			</View>
-			<Pressable
-				onPress={handleDeleteAll}
-				accessibilityRole="button"
-				style={({ pressed }) => [styles.deleteAllButton, { opacity: pressed ? 0.6 : 1 }]}
-			>
-				<MaterialIcons name="delete-outline" size={18} color={theme.screen.errorText} />
-				<Text style={[styles.deleteAllText, { color: theme.screen.errorText }]}>{translate(GeonexiaTranslationKeys.cards_delete_all_routes)}</Text>
-			</Pressable>
-		</ScrollView>
+		<View style={styles.screen}>
+			<RouteMapSnapshotRenderer />
+			<ScrollView style={[styles.container, { backgroundColor: theme.screen.background }]} contentContainerStyle={styles.listContent}>
+				<SettingsListGroupTitle title={translate(GeonexiaTranslationKeys.cards_saved_routes)} />
+				<View style={styles.cards}>
+					{sortedRoutes.map((route, idx) => (
+						<RouteCard
+							key={route.id}
+							route={route}
+							index={idx}
+							activityCount={activityCountByRouteId[route.id]}
+							lastActivityAt={lastActivityByRouteId[route.id]}
+							onPress={() => handleSelectRoute(route)}
+						/>
+					))}
+				</View>
+				<Pressable
+					onPress={handleDeleteAll}
+					accessibilityRole="button"
+					style={({ pressed }) => [styles.deleteAllButton, { opacity: pressed ? 0.6 : 1 }]}
+				>
+					<MaterialIcons name="delete-outline" size={18} color={theme.screen.errorText} />
+					<Text style={[styles.deleteAllText, { color: theme.screen.errorText }]}>{translate(GeonexiaTranslationKeys.cards_delete_all_routes)}</Text>
+				</Pressable>
+			</ScrollView>
+		</View>
 	);
 }
 
 const styles = StyleSheet.create({
+	screen: {
+		flex: 1,
+	},
 	container: {
 		flex: 1,
 	},
