@@ -1,4 +1,6 @@
 Key,Message,Component,Line
+"AaJpyOha4g4v9mwIPrJc","Refactor this function to reduce its Cognitive Complexity from 18 to the 15 allowed.","rocket-meals_rocket-meals:scripts/eas-setup-ios-build-credentials.js",106
+"AaJpyOha4g4v9mwIPrJd","Refactor this code to not use nested template literals.","rocket-meals_rocket-meals:scripts/eas-setup-ios-build-credentials.js",125
 "AaJpQR_V2JiwiDhIT7Z8","Async arrow function has too many parameters (8). Maximum allowed is 7.","rocket-meals_rocket-meals:apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/ai-connect-endpoint/index.ts",289
 "AaJpQR_V2JiwiDhIT7Z9","'body[AiConnectHelper.CONSENT_REQUEST_PARAM] ?? ''' will use Object's default stringification format ('[object Object]') when stringified.","rocket-meals_rocket-meals:apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/ai-connect-endpoint/index.ts",426
 "AaJpQR_V2JiwiDhIT7Z-","'body[AiConnectHelper.CONSENT_REQUEST_PARAM] ?? ''' will use Object's default stringification format ('[object Object]') when stringified.","rocket-meals_rocket-meals:apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/ai-connect-endpoint/index.ts",513
