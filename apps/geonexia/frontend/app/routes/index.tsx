@@ -1,15 +1,11 @@
 import React, { useCallback, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
-import {
-	SettingsList,
-	SettingsListGroupTitle,
-	useTheme,
-} from 'repo-depkit-common-ui';
+import { SettingsListGroupTitle, useTheme } from 'repo-depkit-common-ui';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { SavedRoute, loadRoutes, deleteAllRoutes } from '../../helpers/RouteStorage';
 import { loadActivities } from '../../helpers/ActivityStorage';
-import SettingsListRoute from '../../components/SettingsListRoute';
+import RouteCard from '../../components/RouteCard';
 import useGeonexiaAlert from '../../hooks/useGeonexiaAlert';
 import EmptyState from '../../components/EmptyState';
 import { useTranslation } from '../../hooks/useTranslation';
@@ -22,22 +18,27 @@ export default function RoutesScreen() {
 	const router = useRouter();
 	const [routes, setRoutes] = useState<SavedRoute[]>([]);
 	const [activityCountByRouteId, setActivityCountByRouteId] = useState<Record<string, number>>({});
+	const [lastActivityByRouteId, setLastActivityByRouteId] = useState<Record<string, number>>({});
 
 	const refreshRoutes = useCallback(async () => {
 		try {
 			const [loaded, activities] = await Promise.all([loadRoutes(), loadActivities()]);
 			setRoutes(loaded);
 			const counts: Record<string, number> = {};
+			const lastStarted: Record<string, number> = {};
 			for (const activity of activities) {
 				if (activity.routeId) {
 					counts[activity.routeId] = (counts[activity.routeId] ?? 0) + 1;
+					lastStarted[activity.routeId] = Math.max(lastStarted[activity.routeId] ?? 0, activity.startedAt);
 				}
 			}
 			setActivityCountByRouteId(counts);
+			setLastActivityByRouteId(lastStarted);
 		} catch (err) {
 			console.error('[RoutesScreen] Failed to load routes or activities:', err);
 			setRoutes([]);
 			setActivityCountByRouteId({});
+			setLastActivityByRouteId({});
 		}
 	}, []);
 
@@ -51,10 +52,10 @@ export default function RoutesScreen() {
 	);
 
 	const handleDeleteAll = useCallback(() => {
-		showAlert('Delete All Routes', 'Are you sure you want to delete all saved routes? This cannot be undone.', [
-			{ text: 'Cancel', style: 'cancel' },
+		showAlert(translate(GeonexiaTranslationKeys.cards_delete_all_routes), translate(GeonexiaTranslationKeys.cards_delete_all_routes_message), [
+			{ text: translate(GeonexiaTranslationKeys.cancel), style: 'cancel' },
 			{
-				text: 'Delete All',
+				text: translate(GeonexiaTranslationKeys.delete),
 				style: 'destructive',
 				onPress: () => {
 					void deleteAllRoutes();
@@ -62,13 +63,18 @@ export default function RoutesScreen() {
 				},
 			},
 		]);
-	}, [refreshRoutes]);
+	}, [refreshRoutes, showAlert, translate]);
 
 	const handleSelectRoute = useCallback(
 		(route: SavedRoute) => {
 			router.navigate(`/routes/${route.id}`);
 		},
 		[router],
+	);
+
+	// Most recently used routes first, untouched routes by creation date.
+	const sortedRoutes = [...routes].sort(
+		(a, b) => (lastActivityByRouteId[b.id] ?? b.createdAt) - (lastActivityByRouteId[a.id] ?? a.createdAt),
 	);
 
 	if (routes.length === 0) {
@@ -86,32 +92,27 @@ export default function RoutesScreen() {
 
 	return (
 		<ScrollView style={[styles.container, { backgroundColor: theme.screen.background }]} contentContainerStyle={styles.listContent}>
-			<SettingsListGroupTitle title="Gespeicherte Routen" />
-			{routes.map((route, idx) => {
-				let groupPosition: 'single' | 'top' | 'bottom' | 'middle';
-				if (routes.length === 1) groupPosition = 'single';
-				else if (idx === 0) groupPosition = 'top';
-				else if (idx === routes.length - 1) groupPosition = 'bottom';
-				else groupPosition = 'middle';
-				return (
-					<SettingsListRoute
+			<SettingsListGroupTitle title={translate(GeonexiaTranslationKeys.cards_saved_routes)} />
+			<View style={styles.cards}>
+				{sortedRoutes.map((route, idx) => (
+					<RouteCard
 						key={route.id}
 						route={route}
+						index={idx}
 						activityCount={activityCountByRouteId[route.id]}
-						groupPosition={groupPosition}
-						showSeparator={idx < routes.length - 1}
+						lastActivityAt={lastActivityByRouteId[route.id]}
 						onPress={() => handleSelectRoute(route)}
 					/>
-				);
-			})}
-			<SettingsListGroupTitle title="Aktionen" />
-			<SettingsList
-				leftIcon={<MaterialIcons name="delete-sweep" size={20} color="#ffffff" />}
-				iconBackgroundColor="#e53935"
-				title="Alle Routen löschen"
-				groupPosition="single"
+				))}
+			</View>
+			<Pressable
 				onPress={handleDeleteAll}
-			/>
+				accessibilityRole="button"
+				style={({ pressed }) => [styles.deleteAllButton, { opacity: pressed ? 0.6 : 1 }]}
+			>
+				<MaterialIcons name="delete-outline" size={18} color={theme.screen.errorText} />
+				<Text style={[styles.deleteAllText, { color: theme.screen.errorText }]}>{translate(GeonexiaTranslationKeys.cards_delete_all_routes)}</Text>
+			</Pressable>
 		</ScrollView>
 	);
 }
@@ -121,8 +122,27 @@ const styles = StyleSheet.create({
 		flex: 1,
 	},
 	listContent: {
-		paddingVertical: 16,
+		paddingTop: 8,
+		paddingBottom: 32,
 		paddingHorizontal: 16,
+	},
+	cards: {
+		gap: 14,
+	},
+	deleteAllButton: {
+		flexDirection: 'row',
+		alignItems: 'center',
+		justifyContent: 'center',
+		alignSelf: 'center',
+		gap: 6,
+		marginTop: 24,
+		paddingVertical: 10,
+		paddingHorizontal: 16,
+		borderRadius: 999,
+	},
+	deleteAllText: {
+		fontSize: 15,
+		fontWeight: '600',
 	},
 	emptyContainer: {
 		flex: 1,

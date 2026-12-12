@@ -27,7 +27,7 @@ import SettingsListMapFeature from '../../components/SettingsListMapFeature';
 import ModalTextInput from '../../components/ModalTextInput';
 import CalendarDatePickerContent from '../../components/CalendarDatePicker';
 import { HEX_TILE_SCRIPT } from '../../assets/hexTileScript';
-import { isAvailable as isH3Available, computeRouteLengthKm, formatDistanceKm, gridDisk, cellToLatLng, cellToBoundary, getResolution, polygonToCells, areNeighborCells, type CoordPair } from '../../helpers/H3Helper';
+import { isAvailable as isH3Available, computeRouteLengthKm, gridDisk, cellToLatLng, cellToBoundary, getResolution, polygonToCells, areNeighborCells, type CoordPair } from '../../helpers/H3Helper';
 import { buildRouteDisplayData, computeHexBounds, computeEdgesFromHexTiles, computeEdgesFromRoutePoints } from '../../helpers/RouteDisplayHelper';
 import type { MapFeatureInfo } from '../../helpers/RouteNameSuggestionHelper';
 import { suggestRouteNamesForHexTiles } from '../../helpers/RouteNameSuggestionHelper';
@@ -39,6 +39,11 @@ import type { AppDispatch, RootState } from '../../store/store';
 import { startRun, markVisited, markEnclosed, addWalkedEdges } from '../../store/hexTileSlice';
 import { useDebugMode } from '../../hooks/useDebugMode';
 import useGeonexiaAlert from '../../hooks/useGeonexiaAlert';
+import { useTranslation } from '../../hooks/useTranslation';
+import { GeonexiaTranslationKeys } from '../../locales/keys';
+import DetailHeroCard, { DetailHeroAction, DetailHeroActionRow, formatHeroDate, getSportHeroIcon, splitDistance, splitDuration, type DetailHeroStat } from '../../components/DetailHeroCard';
+import EmptyState from '../../components/EmptyState';
+import { GEONEXIA_BLUE, GEONEXIA_GREEN, LoadingDots } from '../../components/StartupLoader';
 
 const DEFAULT_RUNNER_WEIGHT_KG = 75;
 const KCAL_PER_KG_PER_KM = 0.9;
@@ -383,20 +388,16 @@ function makeRouteHeaderLeft(color: string, onPress: () => void) {
 	return () => <RouteBackHeaderButton color={color} onPress={onPress} />;
 }
 
-type RouteInfoRow = { icon: React.ComponentProps<typeof MaterialIcons>['name']; label: string; value: string };
-
 /**
  * Compute the derived, non-render values for the route detail screen: the
  * currently active tile list (edited vs. saved), its length/tile count, the
- * initial map center from the route bounds, the info-list rows, and whether
- * an anchor tile is currently selected in "add" edit sub-mode.
+ * initial map center from the route bounds, and whether an anchor tile is
+ * currently selected in "add" edit sub-mode.
  */
 function computeRouteDetailDerivedState(
 	route: SavedRoute,
 	isEditing: boolean,
 	editedHexTiles: string[],
-	enclosedTilesReady: boolean,
-	enclosedTiles: string[],
 	mapEditSubMode: MapEditSubMode,
 	addAnchorTileIndex: number | null,
 ): {
@@ -404,8 +405,6 @@ function computeRouteDetailDerivedState(
 	distanceKm: number;
 	tileCount: number;
 	routeInitialCenter: { lat: number; lng: number } | undefined;
-	infoRows: RouteInfoRow[];
-	lastInfoIdx: number;
 	addModeHasAnchor: boolean;
 } {
 	const activeTiles = isEditing ? editedHexTiles : route.hexTiles;
@@ -418,24 +417,24 @@ function computeRouteDetailDerivedState(
 		? { lat: (bounds.minLat + bounds.maxLat) / 2, lng: (bounds.minLng + bounds.maxLng) / 2 }
 		: undefined;
 
-	const infoRows: RouteInfoRow[] = [
-		{ icon: 'straighten', label: 'Streckenlänge', value: formatDistanceKm(distanceKm) },
-		{ icon: 'grid-on', label: 'Kacheln', value: String(tileCount) },
-		{ icon: 'crop-free', label: 'Eingeschlossene Kacheln', value: enclosedTilesReady ? String(enclosedTiles.length) : '…' },
-		...(route.sportType
-			? [{ icon: 'directions-run' as React.ComponentProps<typeof MaterialIcons>['name'], label: 'Sportart', value: route.sportType }]
-			: []),
-	];
-
-	const lastInfoIdx = infoRows.length - 1;
 	const addModeHasAnchor = isEditing && mapEditSubMode === 'add' && addAnchorTileIndex !== null;
 
-	return { activeTiles, distanceKm, tileCount, routeInitialCenter, infoRows, lastInfoIdx, addModeHasAnchor };
+	return { activeTiles, distanceKm, tileCount, routeInitialCenter, addModeHasAnchor };
 }
+
+/** Translation key of the sport label shown in the hero eyebrow. */
+const SPORT_LABEL_KEYS: Record<string, GeonexiaTranslationKeys> = {
+	run: GeonexiaTranslationKeys.detail_sport_run,
+	walk: GeonexiaTranslationKeys.detail_sport_walk,
+	bicycle: GeonexiaTranslationKeys.detail_sport_bicycle,
+	motorcycle: GeonexiaTranslationKeys.detail_sport_motorcycle,
+	swim: GeonexiaTranslationKeys.detail_sport_swim,
+};
 
 export default function RouteDetailScreen() {
 	const { id } = useLocalSearchParams<{ id: string }>();
 	const { theme } = useTheme();
+	const { translate } = useTranslation();
 	const router = useRouter();
 	const navigation = useNavigation();
 	const mapRef = useRef<MyMapHandle>(null);
@@ -1185,10 +1184,12 @@ export default function RouteDetailScreen() {
 	if (notFound) {
 		return (
 			<View style={[styles.centeredContainer, { backgroundColor: theme.screen.background }]}>
-				<MaterialIcons name="error-outline" size={48} color={theme.screen.icon} />
-				<Text style={[styles.notFoundText, { color: theme.screen.text }]}>Route nicht gefunden.</Text>
+				<EmptyState
+					renderIcon={(color) => <MaterialIcons name="wrong-location" size={34} color={color} />}
+					title={translate(GeonexiaTranslationKeys.route_not_found)}
+				/>
 				<TouchableOpacity style={styles.backButton} onPress={() => router.navigate('/routes')}>
-					<Text style={styles.backButtonText}>Zurück</Text>
+					<Text style={styles.backButtonText}>{translate(GeonexiaTranslationKeys.back)}</Text>
 				</TouchableOpacity>
 			</View>
 		);
@@ -1197,20 +1198,38 @@ export default function RouteDetailScreen() {
 	if (!route) {
 		return (
 			<View style={[styles.centeredContainer, { backgroundColor: theme.screen.background }]}>
-				<Text style={[styles.loadingText, { color: theme.screen.icon }]}>Laden…</Text>
+				<LoadingDots color={GEONEXIA_BLUE} />
 			</View>
 		);
 	}
 
-	const { routeInitialCenter, infoRows, lastInfoIdx, addModeHasAnchor } = computeRouteDetailDerivedState(
+	const { routeInitialCenter, distanceKm, tileCount, addModeHasAnchor } = computeRouteDetailDerivedState(
 		route,
 		isEditing,
 		editedHexTiles,
-		enclosedTilesReady,
-		enclosedTiles,
 		mapEditSubMode,
 		addAnchorTileIndex,
 	);
+
+	// ── Hero: route name, sport, creation date and big stat tiles ───────────
+	const sportKey = route.sportType ? SPORT_LABEL_KEYS[route.sportType] : undefined;
+	const sportLabel = sportKey ? translate(sportKey) : route.sportType;
+	const heroStats: DetailHeroStat[] = [
+		{ key: 'length', icon: 'map-marker-distance', color: GEONEXIA_BLUE, label: translate(GeonexiaTranslationKeys.detail_route_length), ...splitDistance(distanceKm) },
+		{ key: 'tiles', icon: 'hexagon-multiple', color: GEONEXIA_GREEN, label: translate(GeonexiaTranslationKeys.tiles), value: String(tileCount) },
+		{ key: 'enclosed', icon: 'vector-polygon', color: '#0d9488', label: translate(GeonexiaTranslationKeys.detail_enclosed_short), value: enclosedTilesReady ? String(enclosedTiles.length) : '…' },
+		...(routeActivities.length > 0
+			? (() => {
+				const bestSeconds = Math.min(...routeActivities.map((a) => a.stats.durationSeconds));
+				const totalKm = routeActivities.reduce((sum, a) => sum + a.stats.distanceKm, 0);
+				return [
+					{ key: 'activities', icon: 'run-fast' as const, color: '#7c3aed', label: translate(GeonexiaTranslationKeys.activities), value: String(routeActivities.length) },
+					{ key: 'best', icon: 'trophy-outline' as const, color: '#f59e0b', label: translate(GeonexiaTranslationKeys.detail_best_time), ...splitDuration(bestSeconds) },
+					{ key: 'total', icon: 'sigma' as const, color: '#ef4444', label: translate(GeonexiaTranslationKeys.detail_total_distance), ...splitDistance(totalKm) },
+				];
+			})()
+			: []),
+	];
 
 	return (
 		<ScrollView
@@ -1265,8 +1284,8 @@ export default function RouteDetailScreen() {
 							<View style={styles.mapHintBanner}>
 								<Text style={styles.mapHintText} numberOfLines={1}>
 									{addModeHasAnchor
-										? 'Nachbar-Kachel antippen zum Einfügen'
-										: 'Kachel antippen als Einfügepunkt wählen'}
+										? translate(GeonexiaTranslationKeys.edit_hint_tap_neighbor)
+										: translate(GeonexiaTranslationKeys.edit_hint_select_anchor)}
 								</Text>
 								{addModeHasAnchor && (
 									<TouchableOpacity onPress={() => setAddAnchorTileIndex(null)} activeOpacity={0.8} style={styles.mapHintClose}>
@@ -1284,7 +1303,7 @@ export default function RouteDetailScreen() {
 								activeOpacity={0.8}
 							>
 								<MaterialIcons name="close" size={16} color="#ffffff" />
-								<Text style={styles.mapActionButtonText}>Abbrechen</Text>
+								<Text style={styles.mapActionButtonText}>{translate(GeonexiaTranslationKeys.cancel)}</Text>
 							</TouchableOpacity>
 							<TouchableOpacity
 								style={[styles.mapSaveButton, editedHexTiles.length === 0 && styles.mapSaveButtonDisabled]}
@@ -1293,34 +1312,55 @@ export default function RouteDetailScreen() {
 								activeOpacity={0.8}
 							>
 								<MaterialIcons name="save" size={16} color="#ffffff" />
-								<Text style={styles.mapActionButtonText}>Speichern</Text>
+								<Text style={styles.mapActionButtonText}>{translate(GeonexiaTranslationKeys.save)}</Text>
 							</TouchableOpacity>
 						</View>
 					</>
 				)}
 			</View>
 
+			{/* Hero card, softly overlapping the map (not while editing, so the map controls stay free) */}
+			<DetailHeroCard
+				overlap={!isEditing}
+				icon={getSportHeroIcon(route.sportType)}
+				eyebrow={sportLabel ? `${translate(GeonexiaTranslationKeys.detail_route)} · ${sportLabel}` : translate(GeonexiaTranslationKeys.detail_route)}
+				title={route.name}
+				subtitle={translate(GeonexiaTranslationKeys.detail_created_on, { date: formatHeroDate(route.createdAt) })}
+				stats={heroStats}
+				columns={3}
+				footer={
+					<DetailHeroActionRow>
+						<DetailHeroAction
+							testID="route-detail-add-activity"
+							icon="plus"
+							color={GEONEXIA_GREEN}
+							label={translate(GeonexiaTranslationKeys.detail_add_activity)}
+							onPress={handleAddManualActivity}
+						/>
+						<DetailHeroAction
+							testID="route-detail-edit"
+							variant="tinted"
+							icon={isEditing ? 'close' : 'pencil-outline'}
+							label={translate(isEditing ? GeonexiaTranslationKeys.cancel : GeonexiaTranslationKeys.detail_edit_route)}
+							onPress={isEditing ? handleCancelEditing : handleStartEditing}
+						/>
+					</DetailHeroActionRow>
+				}
+			/>
+
 			{/* Info list */}
 			<View style={styles.statsContent}>
-				<SettingsListGroupTitle title="Routen-Informationen" />
-				<SettingsList
-					leftIcon={<MaterialIcons name="event" size={20} color="#ffffff" />}
-					iconBackgroundColor={PRIMARY_COLOR}
-					title="Erstellt am"
-					value={formatDate(route.createdAt)}
-					showSeparator={true}
-					groupPosition="top"
-				/>
+				<SettingsListGroupTitle title={translate(GeonexiaTranslationKeys.route_info)} />
 				<SettingsListTextInput
 					leftIcon={<MaterialIcons name="edit" size={20} color="#ffffff" />}
-					iconBackgroundColor={PRIMARY_COLOR}
-					title="Name"
+					iconBackgroundColor={GEONEXIA_BLUE}
+					title={translate(GeonexiaTranslationKeys.detail_name)}
 					value={route.name}
-					placeholder="Route Name"
-					modalTitle="Route umbenennen"
+					placeholder={translate(GeonexiaTranslationKeys.route_name)}
+					modalTitle={translate(GeonexiaTranslationKeys.route_rename)}
 					initialValue={route.name}
-					groupPosition={infoRows.length === 0 ? 'bottom' : 'middle'}
-					showSeparator={infoRows.length > 0}
+					groupPosition="top"
+					showSeparator
 					onSave={async (newName) => {
 						const trimmed = newName.trim();
 						if (!trimmed) return;
@@ -1328,41 +1368,47 @@ export default function RouteDetailScreen() {
 						try {
 							await saveRoute(updated);
 						} catch {
-							showAlert('Fehler', 'Der Name der Route konnte nicht gespeichert werden.');
+							showAlert(translate(GeonexiaTranslationKeys.error_title), translate(GeonexiaTranslationKeys.route_name_save_error));
 							return;
 						}
 						setRoute(updated);
 					}}
 					suggestions={nameSuggestions.length > 0 ? nameSuggestions : undefined}
 				/>
-				{infoRows.map((row, idx) => (
+				<SettingsList
+					leftIcon={<MaterialIcons name="event" size={20} color="#ffffff" />}
+					iconBackgroundColor={GEONEXIA_BLUE}
+					title={translate(GeonexiaTranslationKeys.created_at)}
+					value={formatDate(route.createdAt)}
+					showSeparator={!!route.sportType}
+					groupPosition={route.sportType ? 'middle' : 'bottom'}
+				/>
+				{route.sportType ? (
 					<SettingsList
-						key={row.label}
-						leftIcon={<MaterialIcons name={row.icon} size={20} color="#ffffff" />}
-						iconBackgroundColor={PRIMARY_COLOR}
-						title={row.label}
-						value={row.value}
-						showSeparator={idx < lastInfoIdx}
-						groupPosition={idx === lastInfoIdx ? 'bottom' : 'middle'}
+						leftIcon={<MaterialIcons name="directions-run" size={20} color="#ffffff" />}
+						iconBackgroundColor={GEONEXIA_BLUE}
+						title={translate(GeonexiaTranslationKeys.sport_type)}
+						value={sportLabel ?? route.sportType}
+						groupPosition="bottom"
 					/>
-				))}
+				) : null}
 
-				<SettingsListGroupTitle title="Aktivitäten" />
+				<SettingsListGroupTitle title={translate(GeonexiaTranslationKeys.activities)} />
 				<SettingsList
 					leftIcon={<MaterialIcons name="directions-run" size={20} color="#ffffff" />}
-					iconBackgroundColor={PRIMARY_COLOR}
-					title="Aktivitäten"
+					iconBackgroundColor="#7c3aed"
+					title={translate(GeonexiaTranslationKeys.detail_show_activities)}
 					value={String(routeActivities.length)}
 					rightIcon={<MaterialIcons name="chevron-right" size={20} color={theme.screen.icon} />}
 					groupPosition="top"
 					showSeparator
 					onPress={() => {
 						showActivitiesModal({
-							title: '🏃 Aktivitäten',
+							title: translate(GeonexiaTranslationKeys.activities),
 							children: (
 								<View style={{ paddingBottom: 24 }}>
 									{routeActivities.length === 0 ? (
-										<Text style={{ color: theme.screen.icon, textAlign: 'center', marginTop: 16, fontSize: 14 }}>Keine Aktivitäten</Text>
+										<Text style={{ color: theme.screen.icon, textAlign: 'center', marginTop: 16, fontSize: 14 }}>{translate(GeonexiaTranslationKeys.no_activities)}</Text>
 									) : (
 										routeActivities.map((act, idx) => (
 											<SettingsListActivity
@@ -1381,8 +1427,8 @@ export default function RouteDetailScreen() {
 				/>
 				<SettingsList
 					leftIcon={<MaterialIcons name="add" size={20} color="#ffffff" />}
-					iconBackgroundColor="#22c55e"
-					title="Manuelle Aktivität hinzufügen"
+					iconBackgroundColor={GEONEXIA_GREEN}
+					title={translate(GeonexiaTranslationKeys.detail_add_manual_activity)}
 					groupPosition="bottom"
 					onPress={handleAddManualActivity}
 				/>
@@ -1390,11 +1436,10 @@ export default function RouteDetailScreen() {
 				{/* ── Route Statistics ────────────────────────────────────── */}
 				{routeActivities.length > 0 && (
 					<>
-						<SettingsListGroupTitle title="Statistiken" />
+						<SettingsListGroupTitle title={translate(GeonexiaTranslationKeys.detail_group_route_stats)} />
 						<ActivityAggregateStatsSection activities={routeActivities} />
 					</>
 				)}
-
 				{/* ── Hex Tile Feature Map (debug only) ───────────────────── */}
 				{isDebugMode && featuresLoading && (
 					<View style={styles.loadingFeatures}>
@@ -1514,7 +1559,7 @@ export default function RouteDetailScreen() {
 					activeOpacity={0.8}
 				>
 					<MaterialIcons name="delete-outline" size={18} color="#ef4444" />
-					<Text style={styles.deleteButtonText}>Route löschen</Text>
+					<Text style={styles.deleteButtonText}>{translate(GeonexiaTranslationKeys.route_delete)}</Text>
 				</TouchableOpacity>
 			</View>
 		</ScrollView>
@@ -1534,8 +1579,8 @@ const styles = StyleSheet.create({
 	},
 	statsContent: {
 		paddingHorizontal: 16,
-		paddingTop: 12,
-		paddingBottom: 32,
+		paddingTop: 4,
+		paddingBottom: 40,
 	},
 	centeredContainer: {
 		flex: 1,
@@ -1572,12 +1617,11 @@ const styles = StyleSheet.create({
 		flexDirection: 'row',
 		alignItems: 'center',
 		justifyContent: 'center',
-		marginTop: 16,
+		marginTop: 24,
 		marginBottom: 8,
-		paddingVertical: 12,
-		borderRadius: 10,
-		borderWidth: 1,
-		borderColor: '#ef4444',
+		paddingVertical: 13,
+		borderRadius: 12,
+		backgroundColor: 'rgba(239,68,68,0.10)',
 		gap: 8,
 	},
 	deleteButtonText: {

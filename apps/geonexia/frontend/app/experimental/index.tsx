@@ -1,14 +1,32 @@
-import React from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { SettingsList, SettingsListGroupTitle, useTheme } from 'repo-depkit-common-ui';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { addDemoData } from '../../helpers/DemoDataHelper';
 
 const EXPERIMENTAL_COLOR = '#7c3aed';
 
 export default function ExperimentalScreen() {
 	const { theme } = useTheme();
 	const router = useRouter();
+	const [demoStatus, setDemoStatus] = useState('3 Routen, 6 Aktivitäten');
+
+	const loadDemoData = useCallback(() => {
+		setDemoStatus('…');
+		addDemoData()
+			.then((count) => setDemoStatus(`${count} Aktivitäten hinzugefügt`))
+			.catch((err) => {
+				console.warn('[Experimental] Demo data failed:', err);
+				setDemoStatus('Fehler');
+			});
+	}, []);
+
+	// `?demo=1` loads the demo data right away (used for screenshots).
+	const { demo } = useLocalSearchParams<{ demo?: string }>();
+	useEffect(() => {
+		if (demo === '1') loadDemoData();
+	}, [demo, loadDemoData]);
 
 	return (
 		<View style={[styles.container, { backgroundColor: theme.screen.background }]}>
@@ -32,7 +50,16 @@ export default function ExperimentalScreen() {
 					value="Start, Karte, Fehler"
 					rightIcon={<Ionicons name="chevron-forward" size={20} color="#9ca3af" />}
 					handleFunction={() => router.push('/experimental/loading-screens')}
-					groupPosition="single"
+					groupPosition="top"
+				/>
+				<SettingsList
+					iconBgColor={EXPERIMENTAL_COLOR}
+					leftIcon={<MaterialCommunityIcons name="database-plus-outline" size={22} color="#ffffff" />}
+					label="Demo Daten"
+					value={demoStatus}
+					rightIcon={<Ionicons name="add-circle-outline" size={20} color="#9ca3af" />}
+					handleFunction={loadDemoData}
+					groupPosition="bottom"
 				/>
 
 				<SettingsListGroupTitle title="Audio" />

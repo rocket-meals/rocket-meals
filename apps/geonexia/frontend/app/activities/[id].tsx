@@ -12,7 +12,7 @@ import * as Clipboard from 'expo-clipboard';
 import { useFocusEffect, useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
 import { MaterialIcons, Ionicons } from '@expo/vector-icons';
 import { MyMap, MyMapHandle, QrCode, SettingsList, SettingsListBoolean, SettingsListBoxplot, SettingsListGroupTitle, SettingsListSelectOption, SettingsListSelectOptionItem, SettingsListSelectOptionSingle, useMyScrollViewModal, useTheme, FontHelper } from 'repo-depkit-common-ui';
-import { computeBoxplotStats, DateHelper } from 'repo-depkit-common';
+import { computeBoxplotStats } from 'repo-depkit-common';
 import { useDispatch, useSelector } from 'react-redux';
 
 import { deleteActivity, getEffectiveEnclosedHexTiles, loadActivity, loadActivities, RoutePoint, RunStats, saveActivity, SavedActivity, WEATHER_TYPES, WeatherType, ActivityRating } from '../../helpers/ActivityStorage';
@@ -35,6 +35,11 @@ import { buildJsonExportFilename, saveJsonToFile } from '../../helpers/JsonFileT
 import { snapToRoad, ROUTE_SMOOTHING_WINDOWS } from '../../helpers/RouteSmootherHelper';
 import { fetchRoadWaysForBounds, matchRouteToRoads } from '../../helpers/RoadMatchHelper';
 import type { RoadWay } from '../../helpers/RoadMatchHelper';
+import DetailHeroCard, { DetailHeroAction, DetailHeroActionRow, formatHeroDate, getSportHeroIcon, splitDistance, splitDuration, splitPace, type DetailHeroStat } from '../../components/DetailHeroCard';
+import EmptyState from '../../components/EmptyState';
+import { GEONEXIA_BLUE, GEONEXIA_GREEN, LoadingDots } from '../../components/StartupLoader';
+import { useTranslation } from '../../hooks/useTranslation';
+import { GeonexiaTranslationKeys } from '../../locales/keys';
 
 const AUTO_ROTATE_SPEED_DEG_PER_S = 5; // slow rotation for activity view
 
@@ -57,6 +62,22 @@ const SPEED_WARMUP_MS = 10_000;
 const SPEED_WINDOW_SIZE = 5;
 /** Speed variation of ±this many km/h around the median counts as "normal"/green, both in the boxplot and on the map. */
 const SPEED_BAND_KMH = 1;
+
+/** Translation key of the sport label shown in the hero eyebrow. */
+const SPORT_LABEL_KEYS: Record<string, GeonexiaTranslationKeys> = {
+	run: GeonexiaTranslationKeys.detail_sport_run,
+	walk: GeonexiaTranslationKeys.detail_sport_walk,
+	bicycle: GeonexiaTranslationKeys.detail_sport_bicycle,
+	motorcycle: GeonexiaTranslationKeys.detail_sport_motorcycle,
+	swim: GeonexiaTranslationKeys.detail_sport_swim,
+};
+
+function getRowGroupPosition(isFirst: boolean, isLast: boolean): 'single' | 'top' | 'bottom' | 'middle' {
+	if (isFirst && isLast) return 'single';
+	if (isFirst) return 'top';
+	if (isLast) return 'bottom';
+	return 'middle';
+}
 
 function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
 	const R = 6371;
@@ -220,11 +241,6 @@ function formatTime(timestamp: number): string {
 	});
 }
 
-function formatDistance(km: number): string {
-	if (km < 1) return `${Math.round(km * 1000)} m`;
-	return `${km.toFixed(2)} km`;
-}
-
 function formatPace(minPerKm: number): string {
 	if (minPerKm <= 0 || !Number.isFinite(minPerKm)) return '--:-- min/km';
 	const m = Math.floor(minPerKm);
@@ -245,20 +261,21 @@ function ShareContent({ activity, theme }: Readonly<{ activity: SavedActivity; t
 	const pretty = JSON.stringify(activity, null, 2);
 	const showQr = compact.length <= QR_MAX_BYTES;
 	const { showAlert } = useGeonexiaAlert();
+	const { translate } = useTranslation();
 
 	const handleSaveFile = useCallback(async () => {
 		try {
 			const result = await saveJsonToFile(pretty, buildJsonExportFilename('geonexia-activity'));
-			if (result === 'saved') showAlert('Exported', 'Activity data saved as JSON file.');
+			if (result === 'saved') showAlert(translate(GeonexiaTranslationKeys.detail_exported_title), translate(GeonexiaTranslationKeys.detail_exported_message));
 		} catch {
-			showAlert('Export Failed', 'The export file could not be saved.');
+			showAlert(translate(GeonexiaTranslationKeys.detail_export_failed_title), translate(GeonexiaTranslationKeys.detail_export_failed_message));
 		}
-	}, [pretty]);
+	}, [pretty, translate]);
 
 	const handleCopy = useCallback(async () => {
 		await Clipboard.setStringAsync(compact);
-		showAlert('Copied', 'Activity data copied to clipboard.');
-	}, [compact]);
+		showAlert(translate(GeonexiaTranslationKeys.copied), translate(GeonexiaTranslationKeys.detail_copied_message));
+	}, [compact, translate]);
 
 	return (
 		<View>
@@ -274,11 +291,11 @@ function ShareContent({ activity, theme }: Readonly<{ activity: SavedActivity; t
 			</ScrollView>
 			<TouchableOpacity style={[styles.shareButton, { backgroundColor: PRIMARY_COLOR }]} onPress={handleSaveFile} activeOpacity={0.8}>
 				<MaterialIcons name="save-alt" size={18} color="#ffffff" />
-				<Text style={styles.shareButtonText}>Save as File</Text>
+				<Text style={styles.shareButtonText}>{translate(GeonexiaTranslationKeys.detail_save_file)}</Text>
 			</TouchableOpacity>
 			<TouchableOpacity style={[styles.shareButton, { backgroundColor: PRIMARY_COLOR }]} onPress={handleCopy} activeOpacity={0.8}>
 				<MaterialIcons name="content-copy" size={18} color="#ffffff" />
-				<Text style={styles.shareButtonText}>Copy JSON</Text>
+				<Text style={styles.shareButtonText}>{translate(GeonexiaTranslationKeys.detail_copy_json)}</Text>
 			</TouchableOpacity>
 			{showQr && (
 				<View style={styles.shareQrContainer}>
@@ -287,7 +304,7 @@ function ShareContent({ activity, theme }: Readonly<{ activity: SavedActivity; t
 			)}
 			{!showQr && (
 				<Text style={[styles.shareQrHint, { color: theme.screen.text + '88' }]}>
-					QR code not available – activity data exceeds size limit. Use "Copy JSON" instead.
+					{translate(GeonexiaTranslationKeys.detail_qr_too_large)}
 				</Text>
 			)}
 		</View>
@@ -305,10 +322,11 @@ function DeleteConfirmContent({
 	onCancel: () => void;
 	theme: ReturnType<typeof useTheme>['theme'];
 }>) {
+	const { translate } = useTranslation();
 	return (
 		<View style={styles.deleteConfirmContainer}>
 			<Text style={[styles.deleteConfirmText, { color: theme.screen.text }]}>
-				Are you sure you want to delete this activity? This action cannot be undone.
+				{translate(GeonexiaTranslationKeys.detail_delete_confirm)}
 			</Text>
 			<TouchableOpacity
 				style={[styles.shareButton, { backgroundColor: '#ef4444' }]}
@@ -316,10 +334,10 @@ function DeleteConfirmContent({
 				activeOpacity={0.8}
 			>
 				<MaterialIcons name="delete" size={18} color="#ffffff" />
-				<Text style={styles.shareButtonText}>Delete</Text>
+				<Text style={styles.shareButtonText}>{translate(GeonexiaTranslationKeys.delete)}</Text>
 			</TouchableOpacity>
 			<TouchableOpacity style={styles.cancelButton} onPress={onCancel} activeOpacity={0.8}>
-				<Text style={[styles.cancelButtonText, { color: theme.screen.text }]}>Cancel</Text>
+				<Text style={[styles.cancelButtonText, { color: theme.screen.text }]}>{translate(GeonexiaTranslationKeys.cancel)}</Text>
 			</TouchableOpacity>
 		</View>
 	);
@@ -982,6 +1000,7 @@ async function resolveRouteAssignmentCandidates(
 export default function ActivityDetailScreen() {
 	const { id } = useLocalSearchParams<{ id: string }>();
 	const { theme } = useTheme();
+	const { translate } = useTranslation();
 	const router = useRouter();
 	const navigation = useNavigation();
 	const { show: showShareModal, close: closeModal } = useMyScrollViewModal();
@@ -1604,15 +1623,15 @@ export default function ActivityDetailScreen() {
 	const handleShare = useCallback(() => {
 		if (!activity) return;
 		showShareModal({
-			title: '📤 Share Activity',
+			title: translate(GeonexiaTranslationKeys.detail_share_title),
 			children: <ShareContent activity={activity} theme={theme} />,
 		});
-	}, [activity, showShareModal, theme]);
+	}, [activity, showShareModal, theme, translate]);
 
 	const handleDelete = useCallback(() => {
 		if (!activity) return;
 		showShareModal({
-			title: '🗑️ Delete Activity',
+			title: translate(GeonexiaTranslationKeys.detail_delete_activity),
 			children: (
 				<DeleteConfirmContent
 					onConfirm={() => {
@@ -1625,7 +1644,7 @@ export default function ActivityDetailScreen() {
 				/>
 			),
 		});
-	}, [activity, showShareModal, closeModal, router, theme]);
+	}, [activity, showShareModal, closeModal, router, theme, translate]);
 
 	// ── Weather & Rating handlers ─────────────────────────────────────────────
 	const handleWeatherTemperatureChange = useCallback((value: string) => {
@@ -1656,10 +1675,12 @@ export default function ActivityDetailScreen() {
 	if (notFound) {
 		return (
 			<View style={[styles.centeredContainer, { backgroundColor: theme.screen.background }]}>
-				<MaterialIcons name="error-outline" size={48} color={theme.screen.icon} />
-				<Text style={[styles.notFoundText, { color: theme.screen.text }]}>Activity not found.</Text>
+				<EmptyState
+					renderIcon={(color) => <MaterialIcons name="search-off" size={34} color={color} />}
+					title={translate(GeonexiaTranslationKeys.detail_activity_not_found)}
+				/>
 				<TouchableOpacity style={styles.backButton} onPress={() => router.navigate('/activities')}>
-					<Text style={styles.backButtonText}>Go back</Text>
+					<Text style={styles.backButtonText}>{translate(GeonexiaTranslationKeys.back)}</Text>
 				</TouchableOpacity>
 			</View>
 		);
@@ -1668,14 +1689,14 @@ export default function ActivityDetailScreen() {
 	if (!activity) {
 		return (
 			<View style={[styles.centeredContainer, { backgroundColor: theme.screen.background }]}>
-				<Text style={[styles.loadingText, { color: theme.screen.icon }]}>Loading…</Text>
+				<LoadingDots color={GEONEXIA_BLUE} />
 			</View>
 		);
 	}
 
 	const { stats } = activity;
 
-	const noRouteDisplayValue = activity.routeId === null ? 'Keine' : '—';
+	const noRouteDisplayValue = activity.routeId === null ? translate(GeonexiaTranslationKeys.detail_none) : '—';
 	const routeDisplayValue = assignedRoute ? assignedRoute.name : noRouteDisplayValue;
 
 	const currentWeatherDef = activity.weatherType ? WEATHER_TYPES.find(w => w.type === activity.weatherType) : null;
@@ -1692,28 +1713,50 @@ export default function ActivityDetailScreen() {
 		return undefined;
 	})();
 
-	const statsRows: { icon: React.ComponentProps<typeof MaterialIcons>['name']; label: string; value: string }[] = [
-		{ icon: 'event', label: 'Date', value: formatDate(activity.startedAt) },
-		{ icon: 'access-time', label: 'Start Time', value: formatTime(activity.startedAt) },
-		{ icon: 'access-time', label: 'End Time', value: formatTime(activity.endedAt) },
-		{ icon: 'straighten', label: 'Distance', value: formatDistance(stats.distanceKm) },
-		{ icon: 'timer', label: 'Duration', value: DateHelper.formatDurationFromSeconds(stats.durationSeconds) },
-		{ icon: 'speed', label: 'Pace', value: formatPace(stats.paceMinPerKm) },
-		{ icon: 'speed', label: 'Avg. Speed', value: formatSpeedValue(stats.avgSpeedKmh) },
-		{ icon: 'speed', label: 'Median Speed', value: formatSpeedValue(stats.medianSpeedKmh ?? 0) },
-		{ icon: 'arrow-upward', label: 'Max. Speed', value: formatSpeedValue(stats.maxSpeedKmh) },
-		{ icon: 'arrow-downward', label: 'Min. Speed', value: formatSpeedValue(stats.minSpeedKmh) },
-		{ icon: 'local-fire-department', label: 'Calories', value: `${stats.kcal} kcal` },
-		{ icon: 'directions-walk', label: 'Steps (est.)', value: stats.steps.toLocaleString() },
-		{ icon: 'trending-up', label: 'Elevation Gain', value: `${Math.round(stats.elevationGainM)} m` },
-		{ icon: 'trending-down', label: 'Elevation Loss', value: `${Math.round(stats.elevationLossM)} m` },
-		{ icon: 'water-drop', label: 'Fluid Needs', value: `${stats.fluidNeedsMl} ml` },
-		{ icon: 'place', label: 'GPS Points', value: String(activity.routePoints.length) },
+	// ── Hero: title, sport and date line, big stat tiles ──────────────────────
+	const sportKey = SPORT_LABEL_KEYS[activity.sportType ?? ''];
+	const sportLabel = sportKey ? translate(sportKey) : translate(GeonexiaTranslationKeys.detail_activity);
+	const timeRange = translate(GeonexiaTranslationKeys.detail_time_range, {
+		start: formatTime(activity.startedAt),
+		end: formatTime(activity.endedAt),
+	});
+	const heroTitle = assignedRoute ? assignedRoute.name : formatDate(activity.startedAt);
+	const heroSubtitle = assignedRoute ? `${formatHeroDate(activity.startedAt)} · ${timeRange}` : timeRange;
+	const conqueredTiles = activity.visitedTileCount ?? activity.computed?.hexTilesVisited.length ?? activity.hexTilesOrdered?.length ?? 0;
+	const heroStats: DetailHeroStat[] = [
+		{ key: 'distance', icon: 'map-marker-distance', color: GEONEXIA_BLUE, label: translate(GeonexiaTranslationKeys.detail_distance), ...splitDistance(stats.distanceKm) },
+		{ key: 'duration', icon: 'timer-outline', color: REPLAY_COLOR, label: translate(GeonexiaTranslationKeys.detail_duration), ...splitDuration(stats.durationSeconds) },
+		{ key: 'pace', icon: 'speedometer', color: '#f59e0b', label: translate(GeonexiaTranslationKeys.detail_pace), ...splitPace(stats.paceMinPerKm) },
+		{ key: 'tiles', icon: 'hexagon-multiple', color: GEONEXIA_GREEN, label: translate(GeonexiaTranslationKeys.tiles), value: String(conqueredTiles) },
+		{ key: 'kcal', icon: 'fire', color: '#ef4444', label: translate(GeonexiaTranslationKeys.detail_calories), value: String(stats.kcal), unit: 'kcal' },
+		{ key: 'elevation', icon: 'trending-up', color: '#0d9488', label: translate(GeonexiaTranslationKeys.detail_elevation_gain), value: String(Math.round(stats.elevationGainM)), unit: 'm' },
+	];
+
+	type StatRow = { icon: React.ComponentProps<typeof MaterialIcons>['name']; label: string; value: string };
+	const iconName = (name: React.ComponentProps<typeof MaterialIcons>['name']) => name;
+
+	const speedRows: StatRow[] = [
+		{ icon: 'speed', label: translate(GeonexiaTranslationKeys.detail_avg_speed), value: formatSpeedValue(stats.avgSpeedKmh) },
+		{ icon: 'speed', label: translate(GeonexiaTranslationKeys.detail_median_speed), value: formatSpeedValue(stats.medianSpeedKmh ?? 0) },
+		{ icon: 'arrow-upward', label: translate(GeonexiaTranslationKeys.detail_max_speed), value: formatSpeedValue(stats.maxSpeedKmh) },
+		{ icon: 'arrow-downward', label: translate(GeonexiaTranslationKeys.detail_min_speed), value: formatSpeedValue(stats.minSpeedKmh) },
+	];
+
+	const detailRows: StatRow[] = [
+		{ icon: 'event', label: translate(GeonexiaTranslationKeys.date), value: formatDate(activity.startedAt) },
+		{ icon: 'access-time', label: translate(GeonexiaTranslationKeys.startTime), value: formatTime(activity.startedAt) },
+		{ icon: 'access-time', label: translate(GeonexiaTranslationKeys.endTime), value: formatTime(activity.endedAt) },
+		{ icon: 'directions-walk', label: translate(GeonexiaTranslationKeys.detail_steps), value: stats.steps.toLocaleString() },
+		{ icon: 'trending-down', label: translate(GeonexiaTranslationKeys.detail_elevation_loss), value: `${Math.round(stats.elevationLossM)} m` },
+		{ icon: 'water-drop', label: translate(GeonexiaTranslationKeys.detail_fluid_needs), value: `${stats.fluidNeedsMl} ml` },
+	];
+
+	const tileRows: StatRow[] = [
 		...(activity.visitedTileCount != null
-			? [{ icon: 'grid-on' as React.ComponentProps<typeof MaterialIcons>['name'], label: 'Tiles Walked', value: String(activity.visitedTileCount) }]
+			? [{ icon: iconName('grid-on'), label: translate(GeonexiaTranslationKeys.detail_tiles_walked), value: String(activity.visitedTileCount) }]
 			: []),
 		...(activity.enclosedTileCount != null
-			? [{ icon: 'format-shapes' as React.ComponentProps<typeof MaterialIcons>['name'], label: 'Tiles Enclosed', value: String(activity.enclosedTileCount) }]
+			? [{ icon: iconName('format-shapes'), label: translate(GeonexiaTranslationKeys.enclosed_tiles), value: String(activity.enclosedTileCount) }]
 			: []),
 		...((() => {
 			const hexCount = activity.computed?.hexTilesVisited.length ?? activity.hexTilesOrdered?.length ?? 0;
@@ -1721,21 +1764,39 @@ export default function ActivityDetailScreen() {
 			const secPerTile = stats.durationSeconds / hexCount;
 			const m = Math.floor(secPerTile / 60);
 			const s = Math.round(secPerTile % 60);
-			return [{ icon: 'schedule' as React.ComponentProps<typeof MaterialIcons>['name'], label: 'Time per Hex Tile', value: `${m}:${String(s).padStart(2, '0')} mm:ss` }];
+			return [{ icon: iconName('schedule'), label: translate(GeonexiaTranslationKeys.detail_time_per_tile), value: `${m}:${String(s).padStart(2, '0')} min` }];
 		})()),
 		...((() => {
 			const h3Res = activity.h3Resolution ?? H3_RESOLUTION_FALLBACK;
 			const edgeLengthM = getHexagonEdgeLengthAvg(h3Res, UNITS?.m ?? 'm');
 			if (edgeLengthM <= 0) return [];
 			const diameterM = Math.round(2 * edgeLengthM);
-			return [{ icon: 'crop-square' as React.ComponentProps<typeof MaterialIcons>['name'], label: 'Hex Diameter', value: `${diameterM} m` }];
+			return [{ icon: iconName('crop-square'), label: translate(GeonexiaTranslationKeys.detail_hex_diameter), value: `${diameterM} m` }];
 		})()),
+		{ icon: 'place', label: translate(GeonexiaTranslationKeys.detail_gps_points), value: String(activity.routePoints.length) },
 	];
 
-	// Render: statsRows[0] (Date) at 'top', then the speed boxplot, then
-	// statsRows.slice(1) at 'middle'/'bottom'. idx within the slice runs
-	// 0…statsRows.length-2; the last item (idx === statsRows.length-2) gets
-	// groupPosition='bottom' and showSeparator=false.
+	const renderRows = (rows: StatRow[], color: string, hasTop: boolean) =>
+		rows.map((row, idx) => {
+			const isLast = idx === rows.length - 1;
+			const isFirst = idx === 0 && !hasTop;
+			const position = getRowGroupPosition(isFirst, isLast);
+			return (
+				<SettingsList
+					key={row.label}
+					leftIcon={<MaterialIcons name={row.icon} size={20} color="#ffffff" />}
+					iconBackgroundColor={color}
+					title={row.label}
+					value={row.value}
+					showSeparator={!isLast}
+					groupPosition={position}
+				/>
+			);
+		});
+
+	const enabledText = translate(GeonexiaTranslationKeys.detail_enabled);
+	const disabledText = translate(GeonexiaTranslationKeys.detail_disabled);
+
 	return (
 		<ScrollView
 			style={[styles.container, { backgroundColor: theme.screen.background }]}
@@ -1747,65 +1808,44 @@ export default function ActivityDetailScreen() {
 				<MyMap key={mapKey} ref={mapRef} onMessage={handleMapMessage} injectScript={HEX_TILE_SCRIPT} centerAtUserLocationIfNoInitialPosition={false} initialCenter={routeInitialCenter} initialPitch={45} />
 			</View>
 
-			{/* Stats list */}
+			{/* Hero card softly overlapping the bottom edge of the map */}
+			<DetailHeroCard
+				overlap
+				icon={getSportHeroIcon(activity.sportType)}
+				eyebrow={sportLabel}
+				title={heroTitle}
+				subtitle={heroSubtitle}
+				stats={heroStats}
+				columns={3}
+				footer={
+					<DetailHeroActionRow>
+						<DetailHeroAction
+							testID="activity-detail-share"
+							icon="share-variant"
+							label={translate(GeonexiaTranslationKeys.detail_share)}
+							onPress={handleShare}
+						/>
+						<DetailHeroAction
+							testID="activity-detail-route"
+							variant="tinted"
+							icon="map-marker-path"
+							label={translate(assignedRoute ? GeonexiaTranslationKeys.detail_open_route : GeonexiaTranslationKeys.detail_assign_route)}
+							onPress={assignedRoute ? () => router.navigate(`/routes/${assignedRoute.id}`) : handleOpenRouteAssignment}
+						/>
+					</DetailHeroActionRow>
+				}
+			/>
+
+			{/* Detail groups */}
 			<View style={styles.statsContent}>
-				<SettingsListGroupTitle title="Replay Einstellungen" />
-				<SettingsListBoolean
-					iconBgColor={REPLAY_COLOR}
-					leftIcon={<MaterialIcons name="replay" size={22} color="#ffffff" />}
-					label="Replay anzeigen"
-					isEnabled={!replayIsDisabled}
-					onToggle={handleReplayToggle}
-					valueActive="Eingeschaltet"
-					valueInactive="Ausgeschaltet"
-					groupPosition="top"
-				/>
-				<SettingsList
-					iconBgColor={REPLAY_COLOR}
-					leftIcon={<MaterialIcons name="speed" size={22} color="#ffffff" />}
-					label="Rückblende Geschwindigkeit"
-					value={`${replaySpeed.toFixed(1)}×`}
-					rightElement={
-						<View style={styles.stepper}>
-							<TouchableOpacity style={styles.stepBtn} onPress={handleReplaySpeedDown} activeOpacity={0.7}>
-								<Ionicons name="remove" size={18} color={REPLAY_COLOR} />
-							</TouchableOpacity>
-							<TouchableOpacity style={styles.stepBtn} onPress={handleReplaySpeedUp} activeOpacity={0.7}>
-								<Ionicons name="add" size={18} color={REPLAY_COLOR} />
-							</TouchableOpacity>
-						</View>
-					}
-					groupPosition="bottom"
-				/>
-
-				<SettingsListGroupTitle title="Darstellung" />
-				<SettingsListBoolean
-					iconBgColor={PRIMARY_COLOR}
-					leftIcon={<MaterialIcons name="timeline" size={22} color="#ffffff" />}
-					label="Nur GPS-Punkte (gerade Linien)"
-					isEnabled={showRawGpsRoute}
-					onToggle={() => dispatch(updateDisplaySettings({ showRawGpsRoute: !showRawGpsRoute }))}
-					valueActive="Eingeschaltet"
-					valueInactive="Ausgeschaltet"
-					groupPosition="single"
-				/>
-
-				<SettingsListGroupTitle title="Aktivität Informationen" />
-				{/* Date row */}
-				<SettingsList
-					key={statsRows[0].label}
-					leftIcon={<MaterialIcons name={statsRows[0].icon} size={20} color="#ffffff" />}
-					iconBackgroundColor={PRIMARY_COLOR}
-					title={statsRows[0].label}
-					value={statsRows[0].value}
-					showSeparator
-					groupPosition="top"
-				/>
-				{/* Speed boxplot – collapsed explanation, expands on tap */}
+				<SettingsListGroupTitle title={translate(GeonexiaTranslationKeys.detail_group_speed)} />
+				{/* Speed boxplot – collapsed explanation, expands on tap. Wrapped so the
+				    first row of the group gets rounded top corners. */}
+				<View style={styles.groupTopClip}>
 				<SettingsListBoxplot
-					iconBackgroundColor={PRIMARY_COLOR}
+					iconBackgroundColor="#f59e0b"
 					leftIcon={<MaterialIcons name="ssid-chart" size={20} color="#ffffff" />}
-					title="Geschwindigkeitsverteilung"
+					title={translate(GeonexiaTranslationKeys.detail_speed_distribution)}
 					stats={{
 						min: stats.minSpeedKmh,
 						q1: stats.q1SpeedKmh ?? stats.minSpeedKmh,
@@ -1815,65 +1855,23 @@ export default function ActivityDetailScreen() {
 					}}
 					medianBandValue={SPEED_BAND_KMH}
 					formatValue={(value) => `${value.toFixed(1)} km/h`}
-					description={`Grün = Geschwindigkeit innerhalb von ±${SPEED_BAND_KMH.toFixed(1)} km/h um den Median (die normale Schwankung). Langsamer als das ist rot, schneller ist blau – dieselben Farben werden für die Streckenlinie auf der Karte verwendet.`}
-					groupPosition="middle"
-				/>
-				{/* Remaining rows */}
-				{statsRows.slice(1).map((row, idx) => (
-					<SettingsList
-						key={row.label}
-						leftIcon={<MaterialIcons name={row.icon} size={20} color="#ffffff" />}
-						iconBackgroundColor={PRIMARY_COLOR}
-						title={row.label}
-						value={row.value}
-						showSeparator={idx < statsRows.length - 2}
-						groupPosition={idx === statsRows.length - 2 ? 'bottom' : 'middle'}
-					/>
-				))}
-				<View style={styles.filterRow}>
-					<SettingsList
-						leftIcon={<MaterialIcons name="filter-list" size={20} color="#ffffff" />}
-						iconBackgroundColor="#f59e0b"
-						title="Filter unrealistic Points"
-						groupPosition="top"
-						showSeparator
-						onPress={handleFilterUnrealisticPoints}
-					/>
-					<SettingsList
-						leftIcon={<MaterialIcons name="calculate" size={20} color="#ffffff" />}
-						iconBackgroundColor="#7c3aed"
-						title="Berechnete Werte neu berechnen"
-						groupPosition="bottom"
-						onPress={handleRecalculateComputedValues}
-					/>
-				</View>
-				<SettingsListGroupTitle title="Testfall-Export (Debug)" />
-				<SettingsListBoolean
-					leftIcon={<MaterialIcons name="touch-app" size={20} color="#ffffff" />}
-					iconBgColor="#9333ea"
-					label="Hex-Tiles auswählen"
-					valueActive="Eingeschaltet"
-					valueInactive="Ausgeschaltet"
-					isEnabled={testExportMode}
-					onToggle={() => {
-						setTestExportMode((v) => !v);
-						setSelectedHexIds([]);
-					}}
+					description={translate(GeonexiaTranslationKeys.detail_speed_distribution_description, { band: SPEED_BAND_KMH.toFixed(1) })}
 					groupPosition="top"
 				/>
-				<SettingsList
-					leftIcon={<MaterialIcons name="ios-share" size={20} color="#ffffff" />}
-					iconBackgroundColor="#9333ea"
-					title="Auswahl exportieren"
-					value={`${selectedHexIds.length} Tile${selectedHexIds.length === 1 ? '' : 's'}`}
-					groupPosition="bottom"
-					onPress={handleExportTestCase}
-				/>
-				<SettingsListGroupTitle title="Routen Information" />
+				</View>
+				{renderRows(speedRows, '#f59e0b', true)}
+
+				<SettingsListGroupTitle title={translate(GeonexiaTranslationKeys.detail_group_details)} />
+				{renderRows(detailRows, GEONEXIA_BLUE, false)}
+
+				<SettingsListGroupTitle title={translate(GeonexiaTranslationKeys.detail_group_tiles)} />
+				{renderRows(tileRows, GEONEXIA_GREEN, false)}
+
+				<SettingsListGroupTitle title={translate(GeonexiaTranslationKeys.detail_group_route)} />
 				<SettingsList
 					leftIcon={<MaterialIcons name="route" size={20} color="#ffffff" />}
-					iconBackgroundColor={PRIMARY_COLOR}
-					title="Route auswählen"
+					iconBackgroundColor={GEONEXIA_BLUE}
+					title={translate(GeonexiaTranslationKeys.detail_select_route)}
 					value={routeDisplayValue}
 					groupPosition={assignedRoute ? 'top' : 'single'}
 					showSeparator={!!assignedRoute}
@@ -1882,32 +1880,32 @@ export default function ActivityDetailScreen() {
 				{assignedRoute && (
 					<SettingsList
 						leftIcon={<MaterialIcons name="open-in-new" size={20} color="#ffffff" />}
-						iconBackgroundColor={PRIMARY_COLOR}
-						title="Route öffnen"
+						iconBackgroundColor={GEONEXIA_BLUE}
+						title={translate(GeonexiaTranslationKeys.detail_open_route)}
 						groupPosition="bottom"
-					onPress={() => router.navigate(`/routes/${assignedRoute.id}`)}
+						onPress={() => router.navigate(`/routes/${assignedRoute.id}`)}
 					/>
 				)}
 				{/* ── Route statistics (only when a route is assigned) ──── */}
 				{routeSiblingActivities.length > 0 && (
 					<>
-						<SettingsListGroupTitle title="Routen Statistiken" />
+						<SettingsListGroupTitle title={translate(GeonexiaTranslationKeys.detail_group_route_stats)} />
 						<ActivityAggregateStatsSection activities={routeSiblingActivities} />
 					</>
 				)}
 
 				{/* ── Weather & Rating ──────────────────────────────────── */}
-				<SettingsListGroupTitle title="Wetter & Bewertung" />
+				<SettingsListGroupTitle title={translate(GeonexiaTranslationKeys.detail_group_weather)} />
 				<SettingsList
 					leftIcon={<MaterialIcons name="thermostat" size={20} color="#ffffff" />}
 					iconBackgroundColor="#f59e0b"
-					title="Temperatur"
+					title={translate(GeonexiaTranslationKeys.detail_temperature)}
 					value={activity.weatherTemperature != null ? `${activity.weatherTemperature} °C` : '—'}
 					groupPosition="top"
 					showSeparator
 					onPress={() => {
 						showShareModal({
-							title: '🌡️ Temperatur',
+							title: translate(GeonexiaTranslationKeys.detail_temperature),
 							keyboardShouldPersistTaps: 'handled',
 							children: (
 								<TemperatureInputContent
@@ -1923,13 +1921,13 @@ export default function ActivityDetailScreen() {
 				<SettingsList
 					leftIcon={<MaterialIcons name={(currentWeatherDef?.icon ?? 'cloud') as React.ComponentProps<typeof MaterialIcons>['name']} size={20} color="#ffffff" />}
 					iconBackgroundColor="#3b82f6"
-					title="Wetter"
+					title={translate(GeonexiaTranslationKeys.detail_weather)}
 					value={currentWeatherDef?.label ?? '—'}
 					groupPosition="middle"
 					showSeparator
 					onPress={() => {
 						showShareModal({
-							title: '🌤️ Wetter',
+							title: translate(GeonexiaTranslationKeys.detail_weather),
 							children: (
 								<WeatherTypePickerContent
 									currentValue={activity.weatherType ?? null}
@@ -1941,40 +1939,133 @@ export default function ActivityDetailScreen() {
 						});
 					}}
 				/>
-				<View style={ratingStyles.ratingRow}>
-					<View style={[ratingStyles.ratingRowInner, { backgroundColor: theme.screen.iconBg }]}>
-						<View style={ratingStyles.ratingLabelRow}>
-							<View style={[ratingStyles.ratingIconBg, { backgroundColor: '#eab308' }]}>
-								<MaterialIcons name="star" size={20} color="#ffffff" />
-							</View>
-							<Text style={[ratingStyles.ratingLabel, { color: theme.screen.text }]}>Bewertung</Text>
+				<View style={[ratingStyles.ratingRowInner, { backgroundColor: theme.screen.iconBg }]}>
+					<View style={ratingStyles.ratingLabelRow}>
+						<View style={[ratingStyles.ratingIconBg, { backgroundColor: '#eab308' }]}>
+							<MaterialIcons name="star" size={20} color="#ffffff" />
 						</View>
-						<View style={ratingStyles.starsRow}>
-							{([1, 2, 3, 4, 5] as ActivityRating[]).map((star) => (
-								<TouchableOpacity key={star} onPress={() => handleRatingChange(star)} activeOpacity={0.7}>
-									<MaterialIcons
-										name={activity.rating != null && star <= activity.rating ? 'star' : 'star-border'}
-										size={32}
-										color="#eab308"
-									/>
-								</TouchableOpacity>
-							))}
-						</View>
+						<Text style={[ratingStyles.ratingLabel, { color: theme.screen.text }]}>{translate(GeonexiaTranslationKeys.detail_rating)}</Text>
+					</View>
+					<View style={ratingStyles.starsRow}>
+						{([1, 2, 3, 4, 5] as ActivityRating[]).map((star) => (
+							<TouchableOpacity
+								key={star}
+								onPress={() => handleRatingChange(star)}
+								activeOpacity={0.7}
+								accessibilityRole="button"
+								accessibilityLabel={translate(GeonexiaTranslationKeys.detail_rating_stars, { count: star })}
+							>
+								<MaterialIcons
+									name={activity.rating != null && star <= activity.rating ? 'star' : 'star-border'}
+									size={30}
+									color="#eab308"
+								/>
+							</TouchableOpacity>
+						))}
 					</View>
 				</View>
 
-				<TouchableOpacity style={[styles.shareButton, { backgroundColor: PRIMARY_COLOR }]} onPress={handleShare} activeOpacity={0.8}>
-					<MaterialIcons name="share" size={18} color="#ffffff" />
-					<Text style={styles.shareButtonText}>Share Activity</Text>
-				</TouchableOpacity>
-				<TouchableOpacity style={[styles.deleteButton]} onPress={handleDelete} activeOpacity={0.8}>
+				{/* ── Map and replay ────────────────────────────────────── */}
+				<SettingsListGroupTitle title={translate(GeonexiaTranslationKeys.detail_group_map)} />
+				<SettingsListBoolean
+					iconBgColor={REPLAY_COLOR}
+					leftIcon={<MaterialIcons name="replay" size={22} color="#ffffff" />}
+					label={translate(GeonexiaTranslationKeys.detail_replay_show)}
+					isEnabled={!replayIsDisabled}
+					onToggle={handleReplayToggle}
+					valueActive={enabledText}
+					valueInactive={disabledText}
+					groupPosition="top"
+				/>
+				<SettingsList
+					iconBgColor={REPLAY_COLOR}
+					leftIcon={<MaterialIcons name="speed" size={22} color="#ffffff" />}
+					label={translate(GeonexiaTranslationKeys.detail_replay_speed)}
+					value={`${replaySpeed.toFixed(1)}×`}
+					rightElement={
+						<View style={styles.stepper}>
+							<TouchableOpacity
+								style={[styles.stepBtn, { backgroundColor: theme.screen.background }]}
+								onPress={handleReplaySpeedDown}
+								activeOpacity={0.7}
+								accessibilityRole="button"
+								accessibilityLabel={translate(GeonexiaTranslationKeys.detail_replay_slower)}
+							>
+								<Ionicons name="remove" size={18} color={REPLAY_COLOR} />
+							</TouchableOpacity>
+							<TouchableOpacity
+								style={[styles.stepBtn, { backgroundColor: theme.screen.background }]}
+								onPress={handleReplaySpeedUp}
+								activeOpacity={0.7}
+								accessibilityRole="button"
+								accessibilityLabel={translate(GeonexiaTranslationKeys.detail_replay_faster)}
+							>
+								<Ionicons name="add" size={18} color={REPLAY_COLOR} />
+							</TouchableOpacity>
+						</View>
+					}
+					showSeparator
+					groupPosition="middle"
+				/>
+				<SettingsListBoolean
+					iconBgColor={GEONEXIA_BLUE}
+					leftIcon={<MaterialIcons name="timeline" size={22} color="#ffffff" />}
+					label={translate(GeonexiaTranslationKeys.detail_raw_gps)}
+					isEnabled={showRawGpsRoute}
+					onToggle={() => dispatch(updateDisplaySettings({ showRawGpsRoute: !showRawGpsRoute }))}
+					valueActive={enabledText}
+					valueInactive={disabledText}
+					groupPosition="bottom"
+				/>
+
+				{/* ── Tools ─────────────────────────────────────────────── */}
+				<SettingsListGroupTitle title={translate(GeonexiaTranslationKeys.detail_group_tools)} />
+				<SettingsList
+					leftIcon={<MaterialIcons name="filter-list" size={20} color="#ffffff" />}
+					iconBackgroundColor="#f59e0b"
+					title={translate(GeonexiaTranslationKeys.detail_filter_points)}
+					groupPosition="top"
+					showSeparator
+					onPress={handleFilterUnrealisticPoints}
+				/>
+				<SettingsList
+					leftIcon={<MaterialIcons name="calculate" size={20} color="#ffffff" />}
+					iconBackgroundColor={REPLAY_COLOR}
+					title={translate(GeonexiaTranslationKeys.detail_recalculate)}
+					groupPosition="bottom"
+					onPress={handleRecalculateComputedValues}
+				/>
+
+				<TouchableOpacity style={styles.deleteButton} onPress={handleDelete} activeOpacity={0.8} accessibilityRole="button">
 					<MaterialIcons name="delete-outline" size={18} color="#ef4444" />
-					<Text style={styles.deleteButtonText}>Delete Activity</Text>
+					<Text style={styles.deleteButtonText}>{translate(GeonexiaTranslationKeys.detail_delete_activity)}</Text>
 				</TouchableOpacity>
 
-				{/* ── Debug: Storage JSON (debug mode only) ───────────────── */}
+				{/* ── Debug: test case export and storage JSON (debug mode only) ── */}
 				{isDebugMode && (
 					<>
+						<SettingsListGroupTitle title="Testfall-Export (Debug)" />
+						<SettingsListBoolean
+							leftIcon={<MaterialIcons name="touch-app" size={20} color="#ffffff" />}
+							iconBgColor="#9333ea"
+							label="Hex-Tiles auswählen"
+							valueActive={enabledText}
+							valueInactive={disabledText}
+							isEnabled={testExportMode}
+							onToggle={() => {
+								setTestExportMode((v) => !v);
+								setSelectedHexIds([]);
+							}}
+							groupPosition="top"
+						/>
+						<SettingsList
+							leftIcon={<MaterialIcons name="ios-share" size={20} color="#ffffff" />}
+							iconBackgroundColor="#9333ea"
+							title="Auswahl exportieren"
+							value={`${selectedHexIds.length} Tile${selectedHexIds.length === 1 ? '' : 's'}`}
+							groupPosition="bottom"
+							onPress={handleExportTestCase}
+						/>
 						<SettingsListGroupTitle title="🐛 Debug: Storage Info" />
 						<SettingsList
 							leftIcon={<MaterialIcons name="bug-report" size={20} color="#ffffff" />}
@@ -2077,11 +2168,12 @@ export default function ActivityDetailScreen() {
 }
 
 const ratingStyles = StyleSheet.create({
-	ratingRow: {
-		marginTop: 0,
-	},
 	ratingRowInner: {
-		borderRadius: 12,
+		borderTopLeftRadius: 0,
+		borderTopRightRadius: 0,
+		borderBottomLeftRadius: 12,
+		borderBottomRightRadius: 12,
+		marginTop: StyleSheet.hairlineWidth,
 		paddingHorizontal: 16,
 		paddingVertical: 12,
 		flexDirection: 'row',
@@ -2094,8 +2186,8 @@ const ratingStyles = StyleSheet.create({
 		gap: 10,
 	},
 	ratingIconBg: {
-		width: 30,
-		height: 30,
+		width: 34,
+		height: 34,
 		borderRadius: 8,
 		alignItems: 'center',
 		justifyContent: 'center',
@@ -2123,8 +2215,8 @@ const styles = StyleSheet.create({
 	},
 	statsContent: {
 		paddingHorizontal: 16,
-		paddingTop: 12,
-		paddingBottom: 32,
+		paddingTop: 4,
+		paddingBottom: 40,
 	},
 	centeredContainer: {
 		flex: 1,
@@ -2176,12 +2268,11 @@ const styles = StyleSheet.create({
 		flexDirection: 'row',
 		alignItems: 'center',
 		justifyContent: 'center',
-		marginTop: 4,
+		marginTop: 24,
 		marginBottom: 8,
-		paddingVertical: 12,
-		borderRadius: 10,
-		borderWidth: 1,
-		borderColor: '#ef4444',
+		paddingVertical: 13,
+		borderRadius: 12,
+		backgroundColor: 'rgba(239,68,68,0.10)',
 		gap: 8,
 	},
 	deleteButtonText: {
@@ -2231,8 +2322,10 @@ const styles = StyleSheet.create({
 		marginTop: 8,
 		marginBottom: 8,
 	},
-	filterRow: {
-		marginTop: 16,
+	groupTopClip: {
+		borderTopLeftRadius: 12,
+		borderTopRightRadius: 12,
+		overflow: 'hidden',
 	},
 	stepper: {
 		flexDirection: 'row',
@@ -2242,8 +2335,6 @@ const styles = StyleSheet.create({
 		width: 32,
 		height: 32,
 		borderRadius: 8,
-		borderWidth: 1,
-		borderColor: '#e5e7eb',
 		alignItems: 'center',
 		justifyContent: 'center',
 	},
