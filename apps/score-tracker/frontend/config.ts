@@ -140,7 +140,8 @@ export function getVersionPatch() {
 	// 111: common: AiConnectHelper login path and CollectionNames.DIRECTUS_SETTINGS
 	// 117: automatic iCloud backup with restore question on a fresh install (build 27)
 	// 118: common: AiConnectHelper app handoff paths and texts
-	return 118;
+	// 119: common: AiConnectHelper one time code paths and texts
+	return 120;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates

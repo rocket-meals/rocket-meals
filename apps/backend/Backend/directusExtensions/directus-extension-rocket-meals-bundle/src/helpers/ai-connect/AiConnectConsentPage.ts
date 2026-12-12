@@ -12,8 +12,11 @@ import { AiConnectRequestInfo } from './AiConnectOAuthService';
  *   die Seite auf dem Host von `PUBLIC_URL` liegt.
  * - Zustimmen: oben Assistent und Projekt mit Icon, darunter was der Assistent darf, die geprüfte
  *   Rücksprungadresse und wer angemeldet ist. Zustimmen und Ablehnen sind Formulare mit Einmal-Token.
- * - MCP-Adresse (`kind: 'mcp'`): Ziel von "MCP anbinden" in der App. Zeigt die Adresse zum Kopieren. Nur
- *   diese Seite hat ein kleines Skript für den Kopieren-Knopf, erlaubt per Nonce in der CSP.
+ * - MCP-Adresse (`kind: 'mcp'`): Ziel von "Im Browser anmelden" in der App. Zeigt die Adresse zum Kopieren,
+ *   mit einem kleinen Skript für den Kopieren-Knopf (Nonce in der CSP).
+ * - Wer angemeldet ist, kann sich auf der Zustimmung und der MCP-Seite abmelden (Formular an `/logout`).
+ * - Unter der Anmeldung: Einmal-Code aus der App einfügen. Nur dafür gibt es ein kleines Skript (Einfügen-Knopf),
+ *   erlaubt per Nonce in der CSP. Ohne Skript tippt man den Code einfach ab.
  */
 
 export type AiConnectLoginLink = { label: string; url: string; icon: string | null };
@@ -23,10 +26,13 @@ export type AiConnectBranding = { appName: string; logoUrl: string | null; color
 
 export type AiConnectLoginError = 'invalid' | 'otp' | null;
 
-/** Anmelden mit Code: den Code tippt der Nutzer in der App ein, die Seite fragt `statusUrl` und lädt sich dann neu. */
-export type AiConnectPairing = { code: string; statusUrl: string; scriptNonce: string };
+/** Falscher Einmal-Code: wie viele Versuche diese Anfrage noch hat. */
+export type AiConnectAppCodeError = { attemptsLeft: number } | null;
 
-export type AiConnectConsentPageState = { kind: 'login'; branding: AiConnectBranding; request: AiConnectRequestInfo; requestId: string; loginUrl: string | null; loginLinks: AiConnectLoginLink[]; error: AiConnectLoginError; email: string; pairing: AiConnectPairing | null } | { kind: 'consent'; branding: AiConnectBranding; request: AiConnectRequestInfo; accountLabel: string | null; requestId: string; consentToken: string; consentUrl: string; denyUrl: string } | { kind: 'mcp'; branding: AiConnectBranding; mcpUrl: string; signedIn: boolean; accountLabel: string | null; scriptNonce: string } | { kind: 'expired'; branding: AiConnectBranding } | { kind: 'handoff-expired'; branding: AiConnectBranding } | { kind: 'error'; branding: AiConnectBranding };
+/** Einmal-Code aus der App: Formular unter der Anmeldung. */
+export type AiConnectAppCodeForm = { loginUrl: string; error: AiConnectAppCodeError; scriptNonce: string };
+
+export type AiConnectConsentPageState = { kind: 'login'; branding: AiConnectBranding; request: AiConnectRequestInfo; requestId: string; loginUrl: string | null; loginLinks: AiConnectLoginLink[]; error: AiConnectLoginError; email: string; appCode: AiConnectAppCodeForm | null } | { kind: 'consent'; branding: AiConnectBranding; request: AiConnectRequestInfo; accountLabel: string | null; requestId: string; consentToken: string; consentUrl: string; denyUrl: string; logoutUrl: string } | { kind: 'mcp'; branding: AiConnectBranding; mcpUrl: string; signedIn: boolean; accountLabel: string | null; scriptNonce: string; logoutUrl: string; tenant: string | null } | { kind: 'expired'; branding: AiConnectBranding } | { kind: 'handoff-expired'; branding: AiConnectBranding } | { kind: 'error'; branding: AiConnectBranding };
 
 export type AiConnectConsentPageResult = { status: number; html: string; contentSecurityPolicy: string };
 
@@ -88,10 +94,10 @@ export class AiConnectConsentPage {
     const text: Text = (key, params) => HtmlEscapeHelper.escapeHtml(translate(key, params));
     const raw: RawText = key => translate(key);
     const formActions = state.kind === 'consent' ? " 'self' " + state.request.redirectOrigin : " 'self'";
-    const scriptNonce = state.kind === 'mcp' ? state.scriptNonce : state.kind === 'login' ? state.pairing?.scriptNonce : undefined;
-    const scriptSource = scriptNonce ? "; script-src 'nonce-" + scriptNonce + "'; connect-src 'self'" : '';
+    const scriptNonce = state.kind === 'mcp' ? state.scriptNonce : state.kind === 'login' ? state.appCode?.scriptNonce : undefined;
+    const scriptSource = scriptNonce ? "; script-src 'nonce-" + scriptNonce + "'" : '';
     const contentSecurityPolicy = "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:" + scriptSource + '; form-action' + formActions + "; frame-ancestors 'none'; base-uri 'none'";
-    const status = state.kind === 'expired' || state.kind === 'handoff-expired' ? 410 : state.kind === 'error' ? 500 : state.kind === 'login' && state.error ? 401 : 200;
+    const status = state.kind === 'expired' || state.kind === 'handoff-expired' ? 410 : state.kind === 'error' ? 500 : state.kind === 'login' && (state.error || state.appCode?.error) ? 401 : 200;
     const direction = RTL_LANGUAGES.includes(language) ? 'rtl' : 'ltr';
     const accent = AiConnectConsentPage.safeColor(state.branding.color);
     const html = '<!DOCTYPE html><html lang="' + language + '" dir="' + direction + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>' + text(BackendTranslationKeys.ai_connect_title) + ' · ' + HtmlEscapeHelper.escapeHtml(state.branding.appName) + '</title><style>' + STYLES + (accent ? ':root{--project:' + accent + '}' : '') + '</style></head><body><main class="card">' + AiConnectConsentPage.renderBody(state, text, raw) + '</main></body></html>';
@@ -128,7 +134,33 @@ export class AiConnectConsentPage {
     if (state.kind === 'mcp') {
       return AiConnectConsentPage.renderMcp(state, text);
     }
-    return AiConnectConsentPage.renderLogos(state) + (state.kind === 'login' ? AiConnectConsentPage.renderLogin(state, text, raw) : AiConnectConsentPage.renderConsent(state, raw));
+    return AiConnectConsentPage.renderLogos(state) + (state.kind === 'login' ? AiConnectConsentPage.renderLogin(state, text, raw) : AiConnectConsentPage.renderConsent(state, text, raw));
+  }
+
+  /** "Angemeldet als …" mit einem Abmelden-Knopf darunter. Abmelden ist ein Formular, kein Link, damit es niemand von außen auslöst. */
+  private static renderSignedIn(signedInHtml: string | null, logoutUrl: string, hiddenFields: Record<string, string | null>, text: Text): string {
+    if (!signedInHtml) {
+      return '';
+    }
+    const esc = HtmlEscapeHelper.escapeHtml;
+    const fields = Object.entries(hiddenFields)
+      .filter(([, value]) => !!value)
+      .map(([name, value]) => '<input type="hidden" name="' + esc(name) + '" value="' + esc(value ?? '') + '">')
+      .join('');
+    return '<div class="signed-in"><p class="hint center">' + signedInHtml + '</p><form method="post" action="' + esc(logoutUrl) + '">' + fields + '<button type="submit" class="link">' + text(BackendTranslationKeys.logout) + '</button></form></div>';
+  }
+
+  /** Die MCP-Adresse zum Kopieren, mit Projekt-Logo, Anleitung in einem Satz und wer angemeldet ist. */
+  private static renderMcp(state: Extract<AiConnectConsentPageState, { kind: 'mcp' }>, text: Text): string {
+    const esc = HtmlEscapeHelper.escapeHtml;
+    const logo = state.branding.logoUrl ? '<img src="' + esc(state.branding.logoUrl) + '" alt="">' : '<span class="letter">' + esc(state.branding.appName.slice(0, 1).toUpperCase()) + '</span>';
+    const header = '<div class="logos"><div class="logo project' + (state.branding.logoUrl ? ' image' : '') + '" title="' + esc(state.branding.appName) + '">' + logo + '</div></div>';
+    const title = '<h1>' + text(BackendTranslationKeys.ai_connect_mcp_button) + '</h1><p class="muted center">' + esc(state.branding.appName) + '</p>';
+    const address = '<div class="copy"><code id="mcp-url" class="address">' + esc(state.mcpUrl) + '</code><button type="button" id="copy" class="button primary" data-copied="' + text(BackendTranslationKeys.copied) + '">' + COPY_ICON + '<span>' + text(BackendTranslationKeys.copy) + '</span></button></div>';
+    const hint = '<p class="muted">' + text(state.signedIn ? BackendTranslationKeys.ai_connect_mcp_page_signed_in_hint : BackendTranslationKeys.ai_connect_mcp_page_login_hint) + '</p>';
+    const signedInHtml = state.accountLabel ? text(BackendTranslationKeys.ai_connect_signed_in_as, { account: state.accountLabel }) : null;
+    const signedIn = AiConnectConsentPage.renderSignedIn(signedInHtml, state.logoutUrl, { [AiConnectHelper.TENANT_PARAM]: state.tenant }, text);
+    return header + title + '<p>' + text(BackendTranslationKeys.ai_connect_mcp_page_intro) + '</p>' + address + hint + signedIn + '<script nonce="' + esc(state.scriptNonce) + '">' + COPY_SCRIPT + '</script>';
   }
 
   private static renderLogin(state: Extract<AiConnectConsentPageState, { kind: 'login' }>, text: Text, raw: RawText): string {
@@ -137,23 +169,28 @@ export class AiConnectConsentPage {
     const subtitle = '<p class="muted center">' + AiConnectConsentPage.parts(AiConnectConsentContent.toParts(raw(BackendTranslationKeys.ai_connect_login_subtitle), { assistant })) + '</p>';
     const error = state.error ? '<p class="error">' + text(state.error === 'otp' ? BackendTranslationKeys.ai_connect_otp_required : BackendTranslationKeys.ai_connect_login_failed) + '</p>' : '';
     const links = state.loginLinks.map(link => '<a class="button sso" href="' + HtmlEscapeHelper.escapeHtml(link.url) + '"><span class="sso-icon">' + (PROVIDER_ICONS[link.icon ?? ''] ?? PROVIDER_ICONS['login']) + '</span><span>' + text(BackendTranslationKeys.ai_connect_login_with, { provider: link.label }) + '</span></a>').join('');
-    return title + subtitle + error + '<div class="actions">' + links + AiConnectConsentPage.renderPairing(state, text) + AiConnectConsentPage.renderPasswordLogin(state, text) + '</div>';
+    return title + subtitle + error + '<div class="actions">' + links + AiConnectConsentPage.renderPasswordLogin(state, text) + '</div>' + AiConnectConsentPage.renderAppCode(state, text);
   }
 
   /**
-   * Anmelden mit Code: klappt wie "Für Mitarbeitende" auf und zeigt den Code, den der Nutzer in der App eintippt.
-   * Erst dann fragt das kleine Skript alle paar Sekunden nach und lädt die Seite neu, sobald die App bestätigt hat.
-   * Geht in jedem Browser, auch wenn das Anmeldefenster des Assistenten keine Anmeldung von woanders kennt.
+   * Einmal-Code aus der App, unten unter der Anmeldung: Feld mit Einfügen-Knopf. Nach einem falschen Code
+   * steht dort, wie viele Versuche bleiben. Ohne Versuche gibt es kein Feld mehr, der Assistent muss neu starten.
    */
-  private static renderPairing(state: Extract<AiConnectConsentPageState, { kind: 'login' }>, text: Text): string {
-    const pairing = state.pairing;
-    if (!pairing) {
+  private static renderAppCode(state: Extract<AiConnectConsentPageState, { kind: 'login' }>, text: Text): string {
+    const appCode = state.appCode;
+    if (!appCode) {
       return '';
     }
     const esc = HtmlEscapeHelper.escapeHtml;
-    const code = pairing.code.slice(0, 4) + ' ' + pairing.code.slice(4);
-    const script = '<script nonce="' + esc(pairing.scriptNonce) + '">' + PAIRING_SCRIPT + '</script>';
-    return '<details class="staff pairing" data-status-url="' + esc(pairing.statusUrl) + '"><summary class="button">' + text(BackendTranslationKeys.ai_connect_app_code_login) + '</summary><div class="pairing-body"><p class="pairing-code" id="pairing-code" data-code="' + esc(pairing.code) + '">' + esc(code) + '</p><button type="button" id="copy-code" class="button primary" data-copied="' + text(BackendTranslationKeys.copied) + '">' + COPY_ICON + '<span>' + text(BackendTranslationKeys.copy) + '</span></button><p class="hint">' + text(BackendTranslationKeys.ai_connect_app_code_page_hint) + '</p></div></details>' + script;
+    const codeError = appCode.error;
+    const error = codeError ? '<p class="error">' + (codeError.attemptsLeft > 0 ? text(BackendTranslationKeys.ai_connect_app_code_invalid, { count: String(codeError.attemptsLeft) }) : text(BackendTranslationKeys.ai_connect_app_code_no_attempts)) + '</p>' : '';
+    const blocked = !!codeError && codeError.attemptsLeft <= 0;
+    const field = blocked
+      ? ''
+      : '<label><span>' + text(BackendTranslationKeys.ai_connect_app_code_label) + '</span><span class="code-row"><input id="app-code" name="' + AiConnectHelper.APP_CODE_PARAM + '" inputmode="numeric" autocomplete="one-time-code" maxlength="12" required' + (codeError ? ' autofocus' : '') + '><button type="button" id="paste-code" class="button paste" hidden>' + PASTE_ICON + '<span>' + text(BackendTranslationKeys.paste) + '</span></button></span></label><button type="submit" class="button primary">' + text(BackendTranslationKeys.ai_connect_login_button) + '</button>';
+    const form = '<form method="post" action="' + esc(appCode.loginUrl) + '" class="login"><input type="hidden" name="' + AiConnectHelper.CONSENT_REQUEST_PARAM + '" value="' + esc(state.requestId) + '"><p class="hint">' + text(BackendTranslationKeys.ai_connect_app_code_page_hint) + '</p>' + error + field + '</form>';
+    const script = blocked ? '' : '<script nonce="' + esc(appCode.scriptNonce) + '">' + PASTE_SCRIPT + '</script>';
+    return '<section class="app-code"><h2>' + text(BackendTranslationKeys.ai_connect_app_code_login) + '</h2>' + form + '</section>' + script;
   }
 
   /**
@@ -173,24 +210,12 @@ export class AiConnectConsentPage {
     return '<details class="staff"' + open + '><summary class="button">' + text(BackendTranslationKeys.ai_connect_staff_login) + '</summary>' + form + '</details>';
   }
 
-  /** Die MCP-Adresse zum Kopieren, mit Projekt-Logo, Anleitung in einem Satz und wer angemeldet ist. */
-  private static renderMcp(state: Extract<AiConnectConsentPageState, { kind: 'mcp' }>, text: Text): string {
-    const esc = HtmlEscapeHelper.escapeHtml;
-    const logo = state.branding.logoUrl ? '<img src="' + esc(state.branding.logoUrl) + '" alt="">' : '<span class="letter">' + esc(state.branding.appName.slice(0, 1).toUpperCase()) + '</span>';
-    const header = '<div class="logos"><div class="logo project' + (state.branding.logoUrl ? ' image' : '') + '" title="' + esc(state.branding.appName) + '">' + logo + '</div></div>';
-    const title = '<h1>' + text(BackendTranslationKeys.ai_connect_mcp_button) + '</h1><p class="muted center">' + esc(state.branding.appName) + '</p>';
-    const address = '<div class="copy"><code id="mcp-url" class="address">' + esc(state.mcpUrl) + '</code><button type="button" id="copy" class="button primary" data-copied="' + text(BackendTranslationKeys.copied) + '">' + COPY_ICON + '<span>' + text(BackendTranslationKeys.copy) + '</span></button></div>';
-    const hint = '<p class="muted">' + text(state.signedIn ? BackendTranslationKeys.ai_connect_mcp_page_signed_in_hint : BackendTranslationKeys.ai_connect_mcp_page_login_hint) + '</p>';
-    const signedIn = state.accountLabel ? '<p class="hint center">' + text(BackendTranslationKeys.ai_connect_signed_in_as, { account: state.accountLabel }) + '</p>' : '';
-    return header + title + '<p>' + text(BackendTranslationKeys.ai_connect_mcp_page_intro) + '</p>' + address + hint + signedIn + '<script nonce="' + esc(state.scriptNonce) + '">' + COPY_SCRIPT + '</script>';
-  }
-
-  private static renderConsent(state: Extract<AiConnectConsentPageState, { kind: 'consent' }>, raw: RawText): string {
+  private static renderConsent(state: Extract<AiConnectConsentPageState, { kind: 'consent' }>, text: Text, raw: RawText): string {
     const content = AiConnectConsentContent.build({ request: state.request, appName: state.branding.appName, accountLabel: state.accountLabel }, raw);
     const esc = HtmlEscapeHelper.escapeHtml;
     const scopes = content.scopes.map(scope => '<li>' + CHECK_ICON + '<span>' + esc(scope) + '</span></li>').join('');
     const hiddenFields = '<input type="hidden" name="' + AiConnectHelper.CONSENT_REQUEST_PARAM + '" value="' + esc(state.requestId) + '"><input type="hidden" name="' + AiConnectHelper.CONSENT_TOKEN_PARAM + '" value="' + esc(state.consentToken) + '">';
-    return '<h1>' + AiConnectConsentPage.parts(content.title) + '</h1>' + (content.clientHint ? '<p class="muted">' + esc(content.clientHint) + '</p>' : '') + '<p>' + AiConnectConsentPage.parts(content.scopeIntro) + '</p>' + '<ul class="scopes">' + scopes + '</ul>' + '<p class="warning">' + WARNING_ICON + '<span>' + esc(content.warning) + '</span></p>' + '<div class="redirect"><span class="muted">' + esc(content.redirectLabel) + '</span><code>' + esc(content.redirectUri) + '</code></div>' + '<div class="actions row"><form method="post" action="' + esc(state.denyUrl) + '">' + hiddenFields + '<button type="submit" class="button">' + esc(content.deny) + '</button></form><form method="post" action="' + esc(state.consentUrl) + '">' + hiddenFields + '<button type="submit" class="button primary">' + esc(content.allow) + '</button></form></div>' + (content.signedInAs ? '<p class="hint center">' + esc(content.signedInAs) + '</p>' : '') + '<p class="hint">' + esc(content.privacyHint) + '</p>';
+    return '<h1>' + AiConnectConsentPage.parts(content.title) + '</h1>' + (content.clientHint ? '<p class="muted">' + esc(content.clientHint) + '</p>' : '') + '<p>' + AiConnectConsentPage.parts(content.scopeIntro) + '</p>' + '<ul class="scopes">' + scopes + '</ul>' + '<p class="warning">' + WARNING_ICON + '<span>' + esc(content.warning) + '</span></p>' + '<div class="redirect"><span class="muted">' + esc(content.redirectLabel) + '</span><code>' + esc(content.redirectUri) + '</code></div>' + '<div class="actions row"><form method="post" action="' + esc(state.denyUrl) + '">' + hiddenFields + '<button type="submit" class="button">' + esc(content.deny) + '</button></form><form method="post" action="' + esc(state.consentUrl) + '">' + hiddenFields + '<button type="submit" class="button primary">' + esc(content.allow) + '</button></form></div>' + AiConnectConsentPage.renderSignedIn(content.signedInAs ? esc(content.signedInAs) : null, state.logoutUrl, { [AiConnectHelper.CONSENT_REQUEST_PARAM]: state.requestId }, text) + '<p class="hint">' + esc(content.privacyHint) + '</p>';
   }
 }
 
@@ -210,15 +235,18 @@ const PROVIDER_ICONS: Record<string, string> = {
   login: svg('0 0 24 24', '<path d="M11 7 9.6 8.4l2.6 2.6H2v2h10.2l-2.6 2.6L11 17l5-5-5-5Zm9 12h-8v2h8a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2h-8v2h8v14Z"/>', ' fill="currentColor"'),
 };
 
+
 const COPY_ICON = svg('0 0 24 24', '<path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1Zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Zm0 16H8V7h11v14Z"/>', ' class="copy-icon" fill="currentColor"');
 
 /** Kopieren-Knopf der MCP-Seite. Ohne Zwischenablage-API markiert er die Adresse und kopiert per `execCommand`. */
 const COPY_SCRIPT = "(function(){var address=document.getElementById('mcp-url');var button=document.getElementById('copy');function done(){button.lastChild.textContent=button.getAttribute('data-copied')}function fallback(){var range=document.createRange();range.selectNodeContents(address);var selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);try{document.execCommand('copy');done()}catch(e){}}button.addEventListener('click',function(){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(address.textContent).then(done,fallback)}else{fallback()}})})();";
 
-/** Fragt nach, ob die App den Code bestätigt hat, aber erst wenn der Nutzer den Code aufgeklappt hat. */
-const PAIRING_SCRIPT = "(function(){var box=document.querySelector('details.pairing');if(!box)return;var codeEl=document.getElementById('pairing-code');var copyButton=document.getElementById('copy-code');function copied(){copyButton.lastChild.textContent=copyButton.getAttribute('data-copied')}function fallback(){var range=document.createRange();range.selectNodeContents(codeEl);var selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);try{document.execCommand('copy');copied()}catch(e){}}copyButton.addEventListener('click',function(){var value=codeEl.getAttribute('data-code');if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(value).then(copied,fallback)}else{fallback()}});var url=box.getAttribute('data-status-url');var timer=null;function check(){fetch(url,{credentials:'same-origin',cache:'no-store'}).then(function(r){return r.json()}).then(function(d){if(d&&d.paired){clearInterval(timer);window.location.reload()}}).catch(function(){})}box.addEventListener('toggle',function(){if(box.open&&!timer){timer=setInterval(check,3000)}})})();";
+const PASTE_ICON = svg('0 0 24 24', '<path d="M19 2h-4.18C14.4.84 13.3 0 12 0S9.6.84 9.18 2H5a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2Zm-7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2Zm7 18H5V4h2v3h10V4h2v16Z"/>', ' class="copy-icon" fill="currentColor"');
+
+/** Einfügen-Knopf für den Einmal-Code. Er erscheint nur, wenn der Browser die Zwischenablage lesen kann. Ein ganzer Code wird gleich abgeschickt. */
+const PASTE_SCRIPT = "(function(){var input=document.getElementById('app-code');var button=document.getElementById('paste-code');if(!input||!button||!navigator.clipboard||!navigator.clipboard.readText)return;button.hidden=false;button.addEventListener('click',function(){navigator.clipboard.readText().then(function(text){var digits=String(text||'').replace(/\\D/g,'').slice(0,8);if(!digits)return;input.value=digits;if(digits.length===8&&input.form){input.form.submit()}}).catch(function(){input.focus()})})})();";
 
 const CHECK_ICON = svg('0 0 24 24', '<path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2Z"/>', ' class="check" fill="currentColor"');
 const WARNING_ICON = svg('0 0 24 24', '<path d="M1 21h22L12 2 1 21Zm12-3h-2v-2h2v2Zm0-4h-2v-4h2v4Z"/>', ' class="warning-icon" fill="currentColor"');
 
-const STYLES = [':root{color-scheme:light dark;--bg:#f4f4f5;--card:#fff;--text:#18181b;--muted:#52525b;--accent:#d14610;--accent-text:#fff;--border:#d4d4d8;--field:#fff;--subtle:#f4f4f5;--check:#15803d;--warning-bg:#fef3c7;--warning-text:#78350f;--error:#b91c1c;--project:#d14610}', '@media (prefers-color-scheme:dark){:root{--bg:#18181b;--card:#27272a;--text:#fafafa;--muted:#a1a1aa;--border:#3f3f46;--field:#18181b;--subtle:#1f1f23;--check:#4ade80;--warning-bg:#422006;--warning-text:#fde68a;--error:#f87171}}', '*{box-sizing:border-box}', 'body{margin:0;min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:12px;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}', '.card{width:100%;max-width:420px;background:var(--card);border-radius:16px;padding:20px 18px;box-shadow:0 4px 24px rgba(0,0,0,.08)}', '.logos{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 14px}', '.logo{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid var(--border);background:var(--subtle)}', '.logo svg{width:28px;height:28px}', '.logo img{width:100%;height:100%;object-fit:contain}', '.logo.project{background:var(--project);border-color:var(--project)}', '.logo.project.image{background:transparent;border:0;border-radius:25%}', '.letter{font-size:22px;font-weight:700}', '.logo.project .letter{color:#fff}', '.dots{display:flex;gap:4px}', '.dots span{width:5px;height:5px;border-radius:50%;background:var(--muted);opacity:.5}', 'h1{font-size:18px;line-height:1.3;margin:0 0 6px;text-align:center;font-weight:600}', 'h1 strong{font-weight:800}', 'p{margin:0 0 10px}', '.center{text-align:center}', '.muted{color:var(--muted)}', '.hint{color:var(--muted);font-size:12px}', '.scopes{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:4px}', '.scopes li{display:flex;gap:8px;align-items:flex-start}', '.check{width:18px;height:18px;flex:none;color:var(--check);margin-top:1px}', '.warning{display:flex;gap:8px;align-items:flex-start;padding:8px 12px;border-radius:10px;background:var(--warning-bg);color:var(--warning-text);font-weight:600;font-size:13px}', '.warning-icon{width:18px;height:18px;flex:none;margin-top:0}', '.redirect{border:1px solid var(--border);border-radius:10px;padding:8px 12px;margin:0 0 12px;display:flex;flex-direction:column;gap:0;font-size:12px}', '.redirect code{font:inherit;font-weight:600;overflow-wrap:anywhere}', '.error{padding:8px 12px;border-radius:10px;border:1px solid var(--error);color:var(--error);font-size:13px}', '.login{display:flex;flex-direction:column;gap:10px;margin:10px 0 0}', 'label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}', 'input{font:inherit;font-size:16px;font-weight:400;padding:9px 12px;border-radius:10px;border:1px solid var(--border);background:var(--field);color:var(--text)}', 'input:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}', '.actions{display:flex;flex-direction:column;gap:8px;margin:12px 0 10px}', '.actions.row{flex-direction:row}', '.actions.row form{flex:1}', '.button{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;text-align:center;padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--text);font:inherit;font-weight:600;text-decoration:none;cursor:pointer}', '.button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-text)}', '.button.sso{justify-content:flex-start;background:var(--subtle)}', '.sso-icon{display:flex;width:20px;height:20px}', '.sso-icon svg{width:20px;height:20px}', 'summary{list-style:none}', 'summary::-webkit-details-marker{display:none}', '.staff[open] summary{color:var(--muted)}', '.pairing-body{padding:12px 0 0;text-align:center}', '.pairing-code{font:700 30px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:4px;margin:0 0 10px}', '.pairing-body .button{margin:0 0 10px}', '.copy{display:flex;flex-direction:column;gap:8px;margin:0 0 12px}', '.address{display:block;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--field);font:14px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}', '.copy-icon{width:18px;height:18px}'].join('');
+const STYLES = [':root{color-scheme:light dark;--bg:#f4f4f5;--card:#fff;--text:#18181b;--muted:#52525b;--accent:#d14610;--accent-text:#fff;--border:#d4d4d8;--field:#fff;--subtle:#f4f4f5;--check:#15803d;--warning-bg:#fef3c7;--warning-text:#78350f;--error:#b91c1c;--project:#d14610}', '@media (prefers-color-scheme:dark){:root{--bg:#18181b;--card:#27272a;--text:#fafafa;--muted:#a1a1aa;--border:#3f3f46;--field:#18181b;--subtle:#1f1f23;--check:#4ade80;--warning-bg:#422006;--warning-text:#fde68a;--error:#f87171}}', '*{box-sizing:border-box}', 'body{margin:0;min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:12px;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}', '.card{width:100%;max-width:420px;background:var(--card);border-radius:16px;padding:20px 18px;box-shadow:0 4px 24px rgba(0,0,0,.08)}', '.logos{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 14px}', '.logo{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid var(--border);background:var(--subtle)}', '.logo svg{width:28px;height:28px}', '.logo img{width:100%;height:100%;object-fit:contain}', '.logo.project{background:var(--project);border-color:var(--project)}', '.logo.project.image{background:transparent;border:0;border-radius:25%}', '.letter{font-size:22px;font-weight:700}', '.logo.project .letter{color:#fff}', '.dots{display:flex;gap:4px}', '.dots span{width:5px;height:5px;border-radius:50%;background:var(--muted);opacity:.5}', 'h1{font-size:18px;line-height:1.3;margin:0 0 6px;text-align:center;font-weight:600}', 'h1 strong{font-weight:800}', 'p{margin:0 0 10px}', '.center{text-align:center}', '.muted{color:var(--muted)}', '.hint{color:var(--muted);font-size:12px}', '.scopes{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:4px}', '.scopes li{display:flex;gap:8px;align-items:flex-start}', '.check{width:18px;height:18px;flex:none;color:var(--check);margin-top:1px}', '.warning{display:flex;gap:8px;align-items:flex-start;padding:8px 12px;border-radius:10px;background:var(--warning-bg);color:var(--warning-text);font-weight:600;font-size:13px}', '.warning-icon{width:18px;height:18px;flex:none;margin-top:0}', '.redirect{border:1px solid var(--border);border-radius:10px;padding:8px 12px;margin:0 0 12px;display:flex;flex-direction:column;gap:0;font-size:12px}', '.redirect code{font:inherit;font-weight:600;overflow-wrap:anywhere}', '.error{padding:8px 12px;border-radius:10px;border:1px solid var(--error);color:var(--error);font-size:13px}', '.login{display:flex;flex-direction:column;gap:10px;margin:10px 0 0}', 'label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}', 'input{font:inherit;font-size:16px;font-weight:400;padding:9px 12px;border-radius:10px;border:1px solid var(--border);background:var(--field);color:var(--text)}', 'input:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}', '.actions{display:flex;flex-direction:column;gap:8px;margin:12px 0 10px}', '.actions.row{flex-direction:row}', '.actions.row form{flex:1}', '.button{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;text-align:center;padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--text);font:inherit;font-weight:600;text-decoration:none;cursor:pointer}', '.button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-text)}', '.button.sso{justify-content:flex-start;background:var(--subtle)}', '.sso-icon{display:flex;width:20px;height:20px}', '.sso-icon svg{width:20px;height:20px}', 'summary{list-style:none}', 'summary::-webkit-details-marker{display:none}', '.staff[open] summary{color:var(--muted)}', '.copy-icon{width:18px;height:18px}', '.app-code{border-top:1px solid var(--border);margin:6px 0 0;padding:14px 0 0}', '.app-code h2{font-size:15px;margin:0 0 6px;text-align:center}', '.code-row{display:flex;gap:8px}', '.code-row input{flex:1;min-width:0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:2px}', '.button.paste{width:auto;flex:none;padding:9px 12px}', '.button[hidden]{display:none}', '.copy{display:flex;flex-direction:column;gap:8px;margin:0 0 12px}', '.address{display:block;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--field);font:14px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}', '.signed-in{display:flex;flex-direction:column;align-items:center;margin:0 0 10px}', '.signed-in p{margin:0}', '.link{background:none;border:0;padding:6px 10px;color:var(--accent);font:inherit;font-size:13px;font-weight:600;text-decoration:underline;cursor:pointer}'].join('');
