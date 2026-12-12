@@ -1,72 +1,72 @@
 {
   "report_version": "^0.1.103",
-  "report_timestamp": "2026-12-12T22:48:43.274Z",
+  "report_timestamp": "2026-12-12T23:38:13.072Z",
   "target_language": "typescript",
   "report_summary": {
     "additional": {
       "invertedIndexSoftwareProjectStatistics": {
         "invertedFieldToClasses": {
-          "median": 1,
+          "median": 1.5,
           "maximum": 147,
-          "average": 1.5144671841919548,
-          "amountSavedValuesForKeys": 6438,
-          "amountKeys": 32
+          "average": 1.515843429636533,
+          "amountSavedValuesForKeys": 6506,
+          "amountKeys": 33
         },
         "invertedParameterToMethods": {
           "median": 1.5,
           "maximum": 89,
-          "average": 2.2642956764295676,
-          "amountSavedValuesForKeys": 3247,
-          "amountKeys": 28
+          "average": 2.278314917127072,
+          "amountSavedValuesForKeys": 3299,
+          "amountKeys": 30
         },
         "invertedParameterToClasses": {
-          "median": 1,
+          "median": 1.5,
           "maximum": 147,
-          "average": 1.5281272252551625,
-          "amountSavedValuesForKeys": 6438,
+          "average": 1.5301034807149576,
+          "amountSavedValuesForKeys": 6506,
           "amountKeys": 33
         }
       },
       "timer_information": {
-        "ast_generation_time_ms": 4548,
-        "detection_time_ms": 132,
+        "ast_generation_time_ms": 4493,
+        "detection_time_ms": 125,
         "machine_information": {
           "os": "Linux",
           "os_release": "7.0.0-1020-azure",
           "os_platform": "linux",
           "os_arch": "x64",
-          "os_uptime": 122.11,
-          "os_memory_free": 14676426752,
-          "os_memory_total": 16759435264,
+          "os_uptime": 302.62,
+          "os_memory_free": 14639341568,
+          "os_memory_total": 16759422976,
           "os_cpu_cores": 4,
           "os_cpu_model": "AMD EPYC 9V74 80-Core Processor",
           "os_cpu_speed": 0
         }
       }
     },
-    "amount_classes_or_interfaces_with_data_clumps": 22,
-    "amount_files_with_data_clumps": 19,
+    "amount_classes_or_interfaces_with_data_clumps": 24,
+    "amount_files_with_data_clumps": 21,
     "amount_methods_with_data_clumps": 10,
-    "fields_to_fields_data_clump": 22,
+    "fields_to_fields_data_clump": 24,
     "parameters_to_fields_data_clump": 0,
     "parameters_to_parameters_data_clump": 18,
-    "amount_data_clumps": 40
+    "amount_data_clumps": 42
   },
   "project_info": {
     "project_url": "https://github.com/rocket-meals/rocket-meals",
     "project_name": "rocket-meals",
-    "project_version": "252af7cc8cadc863208f23e1972361ebf2460711",
-    "project_commit_hash": "252af7cc8cadc863208f23e1972361ebf2460711",
+    "project_version": "c6382b1c8ba33bfd32810293af625e775b25f974",
+    "project_commit_hash": "c6382b1c8ba33bfd32810293af625e775b25f974",
     "project_tag": null,
-    "project_commit_date": "1797115603",
+    "project_commit_date": "1797118576",
     "additional": {
       "relative_path_to_source_folder_in_project": ""
     },
-    "number_of_files": 891,
-    "number_of_classes_or_interfaces": 2099,
-    "number_of_methods": 2698,
-    "number_of_data_fields": 6438,
-    "number_of_method_parameters": 3247
+    "number_of_files": 895,
+    "number_of_classes_or_interfaces": 2117,
+    "number_of_methods": 2740,
+    "number_of_data_fields": 6506,
+    "number_of_method_parameters": 3299
   },
   "detector": {
     "name": "data-clumps-doctor",
@@ -2225,6 +2225,153 @@
         "cluster_type": 2
       }
     },
+    "fields_to_fields_data_clump-apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/rocket-meals-module/CollectibleEventsStatsHelper.ts-apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/rocket-meals-module/CollectibleEventsStatsHelper.ts/interface/CollectibleBoxPlot-packages/common/src/BoxplotHelper.ts/interface/BoxplotStats-minq1medianq3max": {
+      "type": "data_clump",
+      "key": "fields_to_fields_data_clump-apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/rocket-meals-module/CollectibleEventsStatsHelper.ts-apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/rocket-meals-module/CollectibleEventsStatsHelper.ts/interface/CollectibleBoxPlot-packages/common/src/BoxplotHelper.ts/interface/BoxplotStats-minq1medianq3max",
+      "probability": 1,
+      "from_file_path": "apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/rocket-meals-module/CollectibleEventsStatsHelper.ts",
+      "from_class_or_interface_key": "apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/rocket-meals-module/CollectibleEventsStatsHelper.ts/interface/CollectibleBoxPlot",
+      "from_class_or_interface_name": "CollectibleBoxPlot",
+      "from_method_name": null,
+      "from_method_key": null,
+      "to_file_path": "packages/common/src/BoxplotHelper.ts",
+      "to_class_or_interface_key": "packages/common/src/BoxplotHelper.ts/interface/BoxplotStats",
+      "to_class_or_interface_name": "BoxplotStats",
+      "to_method_key": null,
+      "to_method_name": null,
+      "data_clump_type": "fields_to_fields_data_clump",
+      "data_clump_data": {
+        "apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/rocket-meals-module/CollectibleEventsStatsHelper.ts/interface/CollectibleBoxPlot/memberField/min": {
+          "key": "apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/rocket-meals-module/CollectibleEventsStatsHelper.ts/interface/CollectibleBoxPlot/memberField/min",
+          "name": "min",
+          "type": "number",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "packages/common/src/BoxplotHelper.ts/interface/BoxplotStats/memberField/min",
+            "name": "min",
+            "type": "number",
+            "modifiers": [],
+            "position": {
+              "startLine": 3,
+              "startColumn": 3,
+              "endLine": 3,
+              "endColumn": 15
+            }
+          },
+          "position": {
+            "startLine": 67,
+            "startColumn": 3,
+            "endLine": 67,
+            "endColumn": 15
+          }
+        },
+        "apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/rocket-meals-module/CollectibleEventsStatsHelper.ts/interface/CollectibleBoxPlot/memberField/q1": {
+          "key": "apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/rocket-meals-module/CollectibleEventsStatsHelper.ts/interface/CollectibleBoxPlot/memberField/q1",
+          "name": "q1",
+          "type": "number",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "packages/common/src/BoxplotHelper.ts/interface/BoxplotStats/memberField/q1",
+            "name": "q1",
+            "type": "number",
+            "modifiers": [],
+            "position": {
+              "startLine": 4,
+              "startColumn": 3,
+              "endLine": 4,
+              "endColumn": 14
+            }
+          },
+          "position": {
+            "startLine": 68,
+            "startColumn": 3,
+            "endLine": 68,
+            "endColumn": 14
+          }
+        },
+        "apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/rocket-meals-module/CollectibleEventsStatsHelper.ts/interface/CollectibleBoxPlot/memberField/median": {
+          "key": "apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/rocket-meals-module/CollectibleEventsStatsHelper.ts/interface/CollectibleBoxPlot/memberField/median",
+          "name": "median",
+          "type": "number",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "packages/common/src/BoxplotHelper.ts/interface/BoxplotStats/memberField/median",
+            "name": "median",
+            "type": "number",
+            "modifiers": [],
+            "position": {
+              "startLine": 5,
+              "startColumn": 3,
+              "endLine": 5,
+              "endColumn": 18
+            }
+          },
+          "position": {
+            "startLine": 69,
+            "startColumn": 3,
+            "endLine": 69,
+            "endColumn": 18
+          }
+        },
+        "apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/rocket-meals-module/CollectibleEventsStatsHelper.ts/interface/CollectibleBoxPlot/memberField/q3": {
+          "key": "apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/rocket-meals-module/CollectibleEventsStatsHelper.ts/interface/CollectibleBoxPlot/memberField/q3",
+          "name": "q3",
+          "type": "number",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "packages/common/src/BoxplotHelper.ts/interface/BoxplotStats/memberField/q3",
+            "name": "q3",
+            "type": "number",
+            "modifiers": [],
+            "position": {
+              "startLine": 6,
+              "startColumn": 3,
+              "endLine": 6,
+              "endColumn": 14
+            }
+          },
+          "position": {
+            "startLine": 70,
+            "startColumn": 3,
+            "endLine": 70,
+            "endColumn": 14
+          }
+        },
+        "apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/rocket-meals-module/CollectibleEventsStatsHelper.ts/interface/CollectibleBoxPlot/memberField/max": {
+          "key": "apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/rocket-meals-module/CollectibleEventsStatsHelper.ts/interface/CollectibleBoxPlot/memberField/max",
+          "name": "max",
+          "type": "number",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "packages/common/src/BoxplotHelper.ts/interface/BoxplotStats/memberField/max",
+            "name": "max",
+            "type": "number",
+            "modifiers": [],
+            "position": {
+              "startLine": 7,
+              "startColumn": 3,
+              "endLine": 7,
+              "endColumn": 15
+            }
+          },
+          "position": {
+            "startLine": 71,
+            "startColumn": 3,
+            "endLine": 71,
+            "endColumn": 15
+          }
+        }
+      },
+      "data_clump_type_additional": {
+        "cluster_id": 6,
+        "cluster_type": 2
+      }
+    },
     "fields_to_fields_data_clump-apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/rocket-meals-module/NewsModuleHelper.ts-apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/rocket-meals-module/NewsModuleHelper.ts/interface/NewsDraft-apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/ai/NewsParser.ts/interface/NewsItem-titledateurl": {
       "type": "data_clump",
       "key": "fields_to_fields_data_clump-apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/rocket-meals-module/NewsModuleHelper.ts-apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/rocket-meals-module/NewsModuleHelper.ts/interface/NewsDraft-apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/ai/NewsParser.ts/interface/NewsItem-titledateurl",
@@ -2415,7 +2562,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 6,
+        "cluster_id": 7,
         "cluster_type": 3
       }
     },
@@ -2537,7 +2684,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 6,
+        "cluster_id": 7,
         "cluster_type": 3
       }
     },
@@ -2659,7 +2806,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 7,
+        "cluster_id": 8,
         "cluster_type": 3
       }
     },
@@ -2756,7 +2903,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 7,
+        "cluster_id": 8,
         "cluster_type": 3
       }
     },
@@ -2878,7 +3025,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 7,
+        "cluster_id": 8,
         "cluster_type": 3
       }
     },
@@ -2975,7 +3122,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 6,
+        "cluster_id": 7,
         "cluster_type": 3
       }
     },
@@ -3072,7 +3219,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 6,
+        "cluster_id": 7,
         "cluster_type": 3
       }
     },
@@ -3169,7 +3316,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 8,
+        "cluster_id": 9,
         "cluster_type": 2
       }
     },
@@ -3266,7 +3413,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 6,
+        "cluster_id": 7,
         "cluster_type": 3
       }
     },
@@ -3388,7 +3535,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 6,
+        "cluster_id": 7,
         "cluster_type": 3
       }
     },
@@ -3485,7 +3632,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 8,
+        "cluster_id": 9,
         "cluster_type": 2
       }
     },
@@ -3582,7 +3729,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 9,
+        "cluster_id": 10,
         "cluster_type": 2
       }
     },
@@ -3679,7 +3826,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 9,
+        "cluster_id": 10,
         "cluster_type": 2
       }
     },
@@ -3776,7 +3923,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 7,
+        "cluster_id": 8,
         "cluster_type": 3
       }
     },
@@ -3877,6 +4024,153 @@
         "cluster_type": 3
       }
     },
+    "fields_to_fields_data_clump-packages/common/src/BoxplotHelper.ts-packages/common/src/BoxplotHelper.ts/interface/BoxplotStats-apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/rocket-meals-module/CollectibleEventsStatsHelper.ts/interface/CollectibleBoxPlot-minq1medianq3max": {
+      "type": "data_clump",
+      "key": "fields_to_fields_data_clump-packages/common/src/BoxplotHelper.ts-packages/common/src/BoxplotHelper.ts/interface/BoxplotStats-apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/rocket-meals-module/CollectibleEventsStatsHelper.ts/interface/CollectibleBoxPlot-minq1medianq3max",
+      "probability": 1,
+      "from_file_path": "packages/common/src/BoxplotHelper.ts",
+      "from_class_or_interface_key": "packages/common/src/BoxplotHelper.ts/interface/BoxplotStats",
+      "from_class_or_interface_name": "BoxplotStats",
+      "from_method_name": null,
+      "from_method_key": null,
+      "to_file_path": "apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/rocket-meals-module/CollectibleEventsStatsHelper.ts",
+      "to_class_or_interface_key": "apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/rocket-meals-module/CollectibleEventsStatsHelper.ts/interface/CollectibleBoxPlot",
+      "to_class_or_interface_name": "CollectibleBoxPlot",
+      "to_method_key": null,
+      "to_method_name": null,
+      "data_clump_type": "fields_to_fields_data_clump",
+      "data_clump_data": {
+        "packages/common/src/BoxplotHelper.ts/interface/BoxplotStats/memberField/min": {
+          "key": "packages/common/src/BoxplotHelper.ts/interface/BoxplotStats/memberField/min",
+          "name": "min",
+          "type": "number",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/rocket-meals-module/CollectibleEventsStatsHelper.ts/interface/CollectibleBoxPlot/memberField/min",
+            "name": "min",
+            "type": "number",
+            "modifiers": [],
+            "position": {
+              "startLine": 67,
+              "startColumn": 3,
+              "endLine": 67,
+              "endColumn": 15
+            }
+          },
+          "position": {
+            "startLine": 3,
+            "startColumn": 3,
+            "endLine": 3,
+            "endColumn": 15
+          }
+        },
+        "packages/common/src/BoxplotHelper.ts/interface/BoxplotStats/memberField/q1": {
+          "key": "packages/common/src/BoxplotHelper.ts/interface/BoxplotStats/memberField/q1",
+          "name": "q1",
+          "type": "number",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/rocket-meals-module/CollectibleEventsStatsHelper.ts/interface/CollectibleBoxPlot/memberField/q1",
+            "name": "q1",
+            "type": "number",
+            "modifiers": [],
+            "position": {
+              "startLine": 68,
+              "startColumn": 3,
+              "endLine": 68,
+              "endColumn": 14
+            }
+          },
+          "position": {
+            "startLine": 4,
+            "startColumn": 3,
+            "endLine": 4,
+            "endColumn": 14
+          }
+        },
+        "packages/common/src/BoxplotHelper.ts/interface/BoxplotStats/memberField/median": {
+          "key": "packages/common/src/BoxplotHelper.ts/interface/BoxplotStats/memberField/median",
+          "name": "median",
+          "type": "number",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/rocket-meals-module/CollectibleEventsStatsHelper.ts/interface/CollectibleBoxPlot/memberField/median",
+            "name": "median",
+            "type": "number",
+            "modifiers": [],
+            "position": {
+              "startLine": 69,
+              "startColumn": 3,
+              "endLine": 69,
+              "endColumn": 18
+            }
+          },
+          "position": {
+            "startLine": 5,
+            "startColumn": 3,
+            "endLine": 5,
+            "endColumn": 18
+          }
+        },
+        "packages/common/src/BoxplotHelper.ts/interface/BoxplotStats/memberField/q3": {
+          "key": "packages/common/src/BoxplotHelper.ts/interface/BoxplotStats/memberField/q3",
+          "name": "q3",
+          "type": "number",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/rocket-meals-module/CollectibleEventsStatsHelper.ts/interface/CollectibleBoxPlot/memberField/q3",
+            "name": "q3",
+            "type": "number",
+            "modifiers": [],
+            "position": {
+              "startLine": 70,
+              "startColumn": 3,
+              "endLine": 70,
+              "endColumn": 14
+            }
+          },
+          "position": {
+            "startLine": 6,
+            "startColumn": 3,
+            "endLine": 6,
+            "endColumn": 14
+          }
+        },
+        "packages/common/src/BoxplotHelper.ts/interface/BoxplotStats/memberField/max": {
+          "key": "packages/common/src/BoxplotHelper.ts/interface/BoxplotStats/memberField/max",
+          "name": "max",
+          "type": "number",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/rocket-meals-module/CollectibleEventsStatsHelper.ts/interface/CollectibleBoxPlot/memberField/max",
+            "name": "max",
+            "type": "number",
+            "modifiers": [],
+            "position": {
+              "startLine": 71,
+              "startColumn": 3,
+              "endLine": 71,
+              "endColumn": 15
+            }
+          },
+          "position": {
+            "startLine": 7,
+            "startColumn": 3,
+            "endLine": 7,
+            "endColumn": 15
+          }
+        }
+      },
+      "data_clump_type_additional": {
+        "cluster_id": 6,
+        "cluster_type": 2
+      }
+    },
     "fields_to_fields_data_clump-packages/common/src/LegalEntities.ts-packages/common/src/LegalEntities.ts/interface/CustomerLegalEntity-packages/common/src/LegalEntities.ts/interface/OperatorLegalEntity-namephoneemail": {
       "type": "data_clump",
       "key": "fields_to_fields_data_clump-packages/common/src/LegalEntities.ts-packages/common/src/LegalEntities.ts/interface/CustomerLegalEntity-packages/common/src/LegalEntities.ts/interface/OperatorLegalEntity-namephoneemail",
@@ -3970,7 +4264,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 10,
+        "cluster_id": 11,
         "cluster_type": 2
       }
     },
@@ -4067,7 +4361,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 10,
+        "cluster_id": 11,
         "cluster_type": 2
       }
     }

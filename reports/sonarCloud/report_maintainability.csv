@@ -1,4 +1,9 @@
 Key,Message,Component,Line
+"AaJsoiWP4g4v9mwIztA7","'eventId' will use Object's default stringification format ('[object Object]') when stringified.","rocket-meals_rocket-meals:apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/rocket-meals-module/CollectibleEventsStatsHelper.ts",174
+"AaJsoiWP4g4v9mwIztA8","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/rocket-meals-module/CollectibleEventsStatsHelper.ts",248
+"AaJsoiWP4g4v9mwIztA9","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/rocket-meals-module/CollectibleEventsStatsHelper.ts",256
+"AaJsoiXg4g4v9mwIztA-","Use <progress> instead of the progressbar role to ensure accessibility across all devices.","rocket-meals_rocket-meals:apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/rocket-meals-module/collectible-events/collectible-events-page.vue",479
+"AaJsoiTS4g4v9mwIztA6","'points ?? ''' will use Object's default stringification format ('[object Object]') when stringified.","rocket-meals_rocket-meals:packages/common/src/CollectibleEvents.ts",64
 "AaJsdTSxWdvghL1M3zyx","Prefer `.at(…)` over `[….length - index]`.","rocket-meals_rocket-meals:apps/geonexia/frontend/helpers/DemoDataHelper.ts",219
 "AaJsJ1IK4g4v9mwIu6qA","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/geonexia/frontend/components/RouteMapSnapshotRenderer/index.tsx",108
 "AaJsJ1IK4g4v9mwIu6qB","Prefer `String#codePointAt()` over `String#charCodeAt()`.","rocket-meals_rocket-meals:apps/geonexia/frontend/components/RouteMapSnapshotRenderer/index.tsx",108
