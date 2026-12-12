@@ -161,6 +161,10 @@ function ThemedDrawerNavigator() {
 				headerStyle: { backgroundColor: theme.header.background },
 				headerTintColor: theme.header.text,
 				headerTitleStyle: { fontWeight: '700' },
+				// Overlay the drawer over the content (like Rocket Meals and
+				// Punktlandung) instead of pushing the whole screen aside, which
+				// is the iOS default ('slide').
+				drawerType: 'front',
 				// Keeps the scene behind each screen in the theme colour, so
 				// switching screens in dark mode never flashes white.
 				sceneStyle: { backgroundColor: theme.screen.background },

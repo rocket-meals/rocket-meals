@@ -152,7 +152,8 @@ export function getVersionPatch() {
 	// 129: polished look: branded startup loader with hex ripples, honeycomb map loader,
 	//      friendly error screen, animated empty states, translated menu and screen titles
 	// 130: settings lists get the 16 px side margin of Rocket Meals
-	return 130;
+	// 131: side menu lies over the screen (drawerType front) like Rocket Meals
+	return 131;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates
