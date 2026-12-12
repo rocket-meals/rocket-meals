@@ -1908,16 +1908,16 @@
     "en": "Smooth lines"
   },
   "settings_map_lines_smooth_on": {
-    "de": "Standard, weiche Kurven",
-    "en": "Default, smooth curves"
+    "de": "Standard, weicher Weg",
+    "en": "Default, smooth path"
   },
   "settings_map_lines_smooth_off": {
-    "de": "Klassisch, Hex Kanten",
-    "en": "Classic, hex edges"
+    "de": "Klassisch, Linie von Feld zu Feld",
+    "en": "Classic, tile to tile line"
   },
   "settings_map_lines_hint": {
-    "de": "Zeichnet Grenzen und deinen gelaufenen Weg als weiche Kurven. Ausgeschaltet siehst du die genauen Kanten der Hex Felder.",
-    "en": "Draws borders and your walked path as smooth curves. When off you see the exact edges of the hex tiles."
+    "de": "Zeichnet deinen gelaufenen Weg als weiche Kurve. Ausgeschaltet verbindet die Linie die Mitten der Hex Felder. Die Grenze deines Gebiets folgt immer den Kanten der Hex Felder.",
+    "en": "Draws your walked path as a smooth curve. When off the line connects the centres of the hex tiles. The border of your area always follows the edges of the hex tiles."
   },
   "cards_map_credit": {
     "de": "© OpenFreeMap © OpenMapTiles © OpenStreetMap",
