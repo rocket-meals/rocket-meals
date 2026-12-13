@@ -102,7 +102,7 @@ ${actionLines}
 
 Ein Mensch entscheidet am Ende, du gibst nur eine Empfehlung.
 ${chatRule}${reactionRule}Schreibe die Begründung ("reason") kurz in der Sprache mit dem Code "${language}".
-Einen Antwortvorschlag ("draft_reply") gibt es nur bei "${ActionRecommendationAction.REPLY}". ${REPLY_LENGTH_RULE}
+Einen Antwortvorschlag ("draft_reply") gibt es nur bei ${definition.actions.filter(action => ActionRecommendationDefinitions.hasDraftReply(action)).map(action => `"${action}"`).join(' und ')}. ${REPLY_LENGTH_RULE}
 Schreibe ihn in der Sprache mit dem Code aus "reply_language" des Eintrags (ohne Angabe: "${ActionRecommendationDefinitions.FALLBACK_REPLY_LANGUAGE}"), auch wenn der Eintrag selbst in einer anderen Sprache geschrieben ist. Sonst ist er null.
 ${WRITING_RULE}
 
@@ -140,7 +140,7 @@ Antworte ausschließlich mit einem JSON-Objekt in genau dieser Form, ohne weiter
         ignored.push(`no reason for item "${item}"`);
         continue;
       }
-      const draftReply = raw.action === ActionRecommendationAction.REPLY ? trimText(raw.draft_reply, DRAFT_REPLY_MAX_LENGTH) : '';
+      const draftReply = ActionRecommendationDefinitions.hasDraftReply(raw.action) ? trimText(raw.draft_reply, DRAFT_REPLY_MAX_LENGTH) : '';
       const reaction = ActionRecommendationPrompt.parseReaction(raw.reaction, definition);
       if (reaction === undefined) {
         ignored.push(`reaction "${String(raw.reaction)}" is not offered for item "${item}"`);

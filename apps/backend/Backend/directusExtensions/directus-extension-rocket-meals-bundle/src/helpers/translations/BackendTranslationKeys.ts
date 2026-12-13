@@ -59,8 +59,6 @@ export const BackendTranslationKeys = {
   chat_answer_mail_subject: 'chat_answer_mail_subject',
   chat_answer_mail_intro: 'chat_answer_mail_intro',
   notification_support_answer_title: 'notification_support_answer_title',
-  // Automatic question of support to an app feedback that does not say what the problem is
-  app_feedback_auto_clarification_message: 'app_feedback_auto_clarification_message',
   notification_food_feedback_reaction_title: 'notification_food_feedback_reaction_title',
   notification_food_feedback_reaction_thumbs_up: 'notification_food_feedback_reaction_thumbs_up',
   notification_food_feedback_reaction_heart: 'notification_food_feedback_reaction_heart',
@@ -524,6 +522,7 @@ export const BackendTranslationKeys = {
   rocket_meals_module_workflows_ai_not_configured: 'rocket_meals_module_workflows_ai_not_configured',
   rocket_meals_module_workflows_configure_ai: 'rocket_meals_module_workflows_configure_ai',
   rocket_meals_module_action_recommendation_action_reply: 'rocket_meals_module_action_recommendation_action_reply',
+  rocket_meals_module_action_recommendation_action_ask_back: 'rocket_meals_module_action_recommendation_action_ask_back',
   rocket_meals_module_action_recommendation_title: 'rocket_meals_module_action_recommendation_title',
   rocket_meals_module_action_recommendation_recommended_by: 'rocket_meals_module_action_recommendation_recommended_by',
   rocket_meals_module_action_recommendation_recommended: 'rocket_meals_module_action_recommendation_recommended',

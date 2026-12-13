@@ -19,6 +19,12 @@ import { BackendTranslationKeys } from '../translations/BackendTranslationKeys';
 export enum ActionRecommendationAction {
   REPLY = 'reply',
   MARK_RESOLVED = 'mark_resolved',
+  /**
+   * Ask back: the item does not say what the problem is. Its draft reply is a question back, which the
+   * `app-feedbacks-hook` sends right away to a new app feedback (see `getAutoAskBackMessage`). In the
+   * module it is a kind of reply.
+   */
+  ASK_BACK = 'ask_back',
 }
 
 /**
@@ -53,6 +59,11 @@ export const ACTION_RECOMMENDATION_ACTIONS: Record<ActionRecommendationAction, A
     promptDescription: 'Antworten: der Eintrag enthält eine Frage, ein konkretes Problem oder Kritik, auf die eine Antwort hilft. Schreibe dann einen kurzen, freundlichen Antwortvorschlag, den der Support so als erste Chat-Nachricht an die Person schicken würde.',
     labelKey: BackendTranslationKeys.rocket_meals_module_action_recommendation_action_reply,
     icon: 'reply',
+  },
+  [ActionRecommendationAction.ASK_BACK]: {
+    promptDescription: 'Rückfragen: aus dem Eintrag geht nicht hervor, was das Problem ist oder was die Person möchte. Zum Beispiel nur der automatisch erstellte Text des Debug-Buttons ("Debug-Anfrage", "Automatisch erstellte Debug-Anfrage …") ohne eigene Beschreibung, nur ein einzelnes Wort, oder nur ein negativer Kommentar ohne Details (z. B. "App ist schlecht", "geht nicht"). Schreibe dann eine kurze, freundliche Rückfrage, was genau passiert ist oder nicht funktioniert. Sie wird ohne Prüfung automatisch als erste Nachricht des Supports in den Chat geschickt.',
+    labelKey: BackendTranslationKeys.rocket_meals_module_action_recommendation_action_ask_back,
+    icon: 'help',
   },
   [ActionRecommendationAction.MARK_RESOLVED]: {
     promptDescription: 'Als erledigt markieren, ohne zu antworten: kein konkreter Inhalt, reines Lob, Unsinn, Spam oder Beleidigung, eine Antwort bringt niemandem etwas. Passt eine Reaktion (z. B. bei Lob), empfiehl sie zusätzlich: sie ist dann die Rückmeldung an die Person.',
@@ -132,7 +143,7 @@ export class ActionRecommendationDefinitions {
       promptContext: 'Rückmeldungen zur Mensa- und Campus-App, aus dem Feedback-Formular der App oder als Bewertung im App Store bzw. Google Play. "positive" sagt, ob die Rückmeldung positiv gemeint ist.',
       fields: ['title', 'content', 'positive'],
       textFields: ['title', 'content'],
-      actions: [ActionRecommendationAction.REPLY, ActionRecommendationAction.MARK_RESOLVED],
+      actions: [ActionRecommendationAction.REPLY, ActionRecommendationAction.ASK_BACK, ActionRecommendationAction.MARK_RESOLVED],
       authorProfileField: 'profile',
     },
   ];
@@ -157,6 +168,28 @@ export class ActionRecommendationDefinitions {
 
   static isAction(value: unknown): value is ActionRecommendationAction {
     return Object.values(ActionRecommendationAction).includes(value as ActionRecommendationAction);
+  }
+
+  /** Actions whose recommendation comes with a draft reply: a reply and a question back. */
+  static hasDraftReply(action: unknown): boolean {
+    return action === ActionRecommendationAction.REPLY || action === ActionRecommendationAction.ASK_BACK;
+  }
+
+  /** The button an action belongs to in the module: a question back is answered with the reply button. */
+  static getButtonAction(action: ActionRecommendationAction): ActionRecommendationAction {
+    return action === ActionRecommendationAction.ASK_BACK ? ActionRecommendationAction.REPLY : action;
+  }
+
+  /**
+   * The question back to send right away: only for an answered recommendation (`draft`) to ask back
+   * with a draft reply, otherwise null (also for every other action, those wait for support).
+   */
+  static getAutoAskBackMessage(recommendation: { action?: unknown; status?: unknown; draft_reply?: unknown } | null | undefined): string | null {
+    if (recommendation?.action !== ActionRecommendationAction.ASK_BACK || recommendation.status !== ActionRecommendationStatus.DRAFT) {
+      return null;
+    }
+    const draft = typeof recommendation.draft_reply === 'string' ? recommendation.draft_reply.trim() : '';
+    return draft || null;
   }
 
   static getActionInfo(action: unknown): ActionRecommendationActionInfo | null {

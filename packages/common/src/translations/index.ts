@@ -7,7 +7,5 @@ export * from './McpInstructionTranslationKeys';
 export * from './mcpInstructionTranslations';
 export * from './AiConnectTranslationKeys';
 export * from './aiConnectTranslations';
-export * from './AppFeedbackTranslationKeys';
-export * from './appFeedbackTranslations';
 export * from './TranslationHelper';
 export * from './TranslationValidationHelper';

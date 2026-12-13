@@ -762,6 +762,8 @@ export const TranslationKeys = {
 	feedback_include_app_state_title: 'feedback_include_app_state_title',
 	feedback_include_app_state_description: 'feedback_include_app_state_description',
 	debug_request_send: 'debug_request_send',
+	debug_request_default_title: 'debug_request_default_title',
+	debug_request_default_content: 'debug_request_default_content',
 	feedback_open_chat: 'feedback_open_chat',
 	feedback_missing_fields_hint: 'feedback_missing_fields_hint',
 	feedback_field_missing_hint: 'feedback_field_missing_hint',

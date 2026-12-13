@@ -184,16 +184,17 @@ export class ActionRecommendationModuleHelper {
     return lines[lines.length - 1] ?? null;
   }
 
+  /** Whether it recommends the button of `action`; a question back counts as a reply. */
   static isAction(recommendation: ModuleActionRecommendation | null | undefined, action: ActionRecommendationAction): boolean {
-    return recommendation?.action === action;
+    return ActionRecommendationDefinitions.isAction(recommendation?.action) && ActionRecommendationDefinitions.getButtonAction(recommendation.action) === action;
   }
 
-  /** The action an answered recommendation recommends; null while processing, after a failure or for an unknown action. */
+  /** The button an answered recommendation recommends (a question back is a reply); null while processing, after a failure or for an unknown action. */
   static getRecommendedAction(recommendation: ModuleActionRecommendation | null | undefined): ActionRecommendationAction | null {
     if (recommendation?.status !== ActionRecommendationStatus.DRAFT || !ActionRecommendationDefinitions.isAction(recommendation.action)) {
       return null;
     }
-    return recommendation.action;
+    return ActionRecommendationDefinitions.getButtonAction(recommendation.action);
   }
 
   /**
@@ -204,7 +205,7 @@ export class ActionRecommendationModuleHelper {
     return (ActionRecommendationModuleHelper.getRecommendedAction(recommendation) ?? defaultAction) === action;
   }
 
-  /** The draft reply of a recommendation to reply, otherwise null. */
+  /** The draft reply of a recommendation to reply or ask back, otherwise null. */
   static getDraftReply(recommendation: ModuleActionRecommendation | null | undefined): string | null {
     if (!ActionRecommendationModuleHelper.isAction(recommendation, ActionRecommendationAction.REPLY)) {
       return null;

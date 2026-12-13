@@ -27,7 +27,6 @@
  */
 
 import { AiConnectTranslationKeys } from './AiConnectTranslationKeys';
-import { AppFeedbackTranslationKeys } from './AppFeedbackTranslationKeys';
 import { McpInstructionTranslationKeys } from './McpInstructionTranslationKeys';
 
 export const CommonTranslationKeys = {
@@ -35,8 +34,6 @@ export const CommonTranslationKeys = {
 	...McpInstructionTranslationKeys,
 	// Connect an AI assistant to the own account (consent page of the backend and app screen)
 	...AiConnectTranslationKeys,
-	// Texts of an app feedback the backend recognises (debug request button of the feedback form)
-	...AppFeedbackTranslationKeys,
 
 	// Generic actions
 	save: 'save',

@@ -167,8 +167,7 @@ export function getVersionPatch() {
 	// 141: route planner (start point, checkpoints along paths, edit existing routes)
 	// 142: dev test data: Burgwald Dinklage routes made from simulated runs
 	// 143: enclosed tiles of an activity or route are filled in light green
-	// 144: common: debug request texts of app feedbacks
-	return 144;
+	return 143;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates

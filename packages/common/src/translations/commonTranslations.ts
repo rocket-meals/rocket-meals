@@ -11,7 +11,6 @@
 
 import type { TranslationResources } from './TranslationTypes';
 import { aiConnectTranslations } from './aiConnectTranslations';
-import { appFeedbackTranslations } from './appFeedbackTranslations';
 import { mcpInstructionTranslations } from './mcpInstructionTranslations';
 
 export const commonTranslations: TranslationResources = {
@@ -19,8 +18,6 @@ export const commonTranslations: TranslationResources = {
 	...mcpInstructionTranslations,
 	// Connect an AI assistant to the own account
 	...aiConnectTranslations,
-	// Texts of an app feedback the backend recognises (debug request)
-	...appFeedbackTranslations,
 
 	// Generic actions
 	save: {

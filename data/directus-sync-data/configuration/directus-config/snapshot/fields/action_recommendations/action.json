@@ -26,6 +26,10 @@
         {
           "text": "Als Erledigt markieren",
           "value": "mark_resolved"
+        },
+        {
+          "text": "Rückfragen",
+          "value": "ask_back"
         }
       ]
     },

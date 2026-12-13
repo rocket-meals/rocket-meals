@@ -35,10 +35,18 @@ describe('ActionRecommendationDefinitions', () => {
     }
   });
 
-  it('offers only reply and mark as done', () => {
-    for (const definition of ActionRecommendationDefinitions.DEFINITIONS) {
-      expect([...definition.actions].sort()).toEqual([ActionRecommendationAction.MARK_RESOLVED, ActionRecommendationAction.REPLY]);
-    }
+  it('offers reply and mark as done, app feedbacks also ask back', () => {
+    expect([...foodFeedbacks.actions].sort()).toEqual([ActionRecommendationAction.MARK_RESOLVED, ActionRecommendationAction.REPLY]);
+    const appFeedbacks = ActionRecommendationDefinitions.getDefinition(CollectionNames.APP_FEEDBACKS)!;
+    expect([...appFeedbacks.actions].sort()).toEqual([ActionRecommendationAction.ASK_BACK, ActionRecommendationAction.MARK_RESOLVED, ActionRecommendationAction.REPLY]);
+  });
+
+  it('sends a question back only for an answered recommendation to ask back with a draft', () => {
+    expect(ActionRecommendationDefinitions.getAutoAskBackMessage({ action: 'ask_back', status: 'draft', draft_reply: '  Was genau funktioniert nicht?  ' })).toBe('Was genau funktioniert nicht?');
+    expect(ActionRecommendationDefinitions.getAutoAskBackMessage({ action: 'ask_back', status: 'draft', draft_reply: '   ' })).toBeNull();
+    expect(ActionRecommendationDefinitions.getAutoAskBackMessage({ action: 'ask_back', status: 'failed', draft_reply: 'Was ist passiert?' })).toBeNull();
+    expect(ActionRecommendationDefinitions.getAutoAskBackMessage({ action: 'reply', status: 'draft', draft_reply: 'Danke, wir kümmern uns.' })).toBeNull();
+    expect(ActionRecommendationDefinitions.getAutoAskBackMessage(null)).toBeNull();
   });
 
   it('parses item ids: strings and numbers, unique, without empty ones, limited', () => {
@@ -216,6 +224,26 @@ describe('ActionRecommendationModuleHelper', () => {
     expect(patch).toHaveBeenCalledWith('/items/action_recommendations', { keys: ['r4'], data: { status: 'archived' } });
     await ActionRecommendationModuleHelper.close(api, [null], null);
     expect(patch).toHaveBeenCalledTimes(3);
+  });
+
+  it('treats a question back as a reply in the module', () => {
+    const askBack = { id: 'r5', status: 'draft', action: 'ask_back', draft_reply: 'Was ist passiert?' };
+    expect(ActionRecommendationModuleHelper.isAction(askBack, ActionRecommendationAction.REPLY)).toBe(true);
+    expect(ActionRecommendationModuleHelper.isHighlighted(askBack, ActionRecommendationAction.REPLY, null)).toBe(true);
+    expect(ActionRecommendationModuleHelper.getDraftReply(askBack)).toBe('Was ist passiert?');
+    expect(ActionRecommendationModuleHelper.getClosingStatus(askBack, ActionRecommendationAction.REPLY)).toBe('accepted');
+    expect(ActionRecommendationModuleHelper.getActionLabelKey(askBack)).toBe('rocket_meals_module_action_recommendation_action_ask_back');
+  });
+
+  it('keeps the draft of a question back and names it in the prompt of app feedbacks', () => {
+    const appFeedbacks = ActionRecommendationDefinitions.getDefinition(CollectionNames.APP_FEEDBACKS)!;
+    const answer = { recommendations: [{ id: 'a1', action: 'ask_back', reason: 'Nur Debug-Anfrage', draft_reply: 'Was genau funktioniert nicht?' }] };
+    const result = ActionRecommendationPrompt.parseRecommendations(answer, appFeedbacks, new Set(['a1']));
+    expect(result.recommendations).toEqual([{ item: 'a1', action: ActionRecommendationAction.ASK_BACK, reason: 'Nur Debug-Anfrage', draft_reply: 'Was genau funktioniert nicht?', reaction: null }]);
+    expect(ActionRecommendationPrompt.parseRecommendations(answer, foodFeedbacks, new Set(['a1'])).recommendations).toEqual([]);
+    const prompt = ActionRecommendationPrompt.buildRecommendationPrompt(appFeedbacks, [{ id: 'a1', title: 'Debug-Anfrage', content: 'Automatisch erstellte Debug-Anfrage', positive: false }], 'de');
+    expect(prompt.system).toContain('"ask_back"');
+    expect(prompt.system).toContain('nur bei "reply" und "ask_back"');
   });
 
   it('highlights only the recommended button, otherwise the default one', () => {
