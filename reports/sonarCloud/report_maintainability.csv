@@ -12,7 +12,6 @@ Key,Message,Component,Line
 "AaJsoiWP4g4v9mwIztA9","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/rocket-meals-module/CollectibleEventsStatsHelper.ts",256
 "AaJsoiXg4g4v9mwIztA-","Use <progress> instead of the progressbar role to ensure accessibility across all devices.","rocket-meals_rocket-meals:apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/rocket-meals-module/collectible-events/collectible-events-page.vue",479
 "AaJsoiTS4g4v9mwIztA6","'points ?? ''' will use Object's default stringification format ('[object Object]') when stringified.","rocket-meals_rocket-meals:packages/common/src/CollectibleEvents.ts",64
-"AaJsdTSxWdvghL1M3zyx","Prefer `.at(…)` over `[….length - index]`.","rocket-meals_rocket-meals:apps/geonexia/frontend/helpers/DemoDataHelper.ts",219
 "AaJsJ1IK4g4v9mwIu6qA","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/geonexia/frontend/components/RouteMapSnapshotRenderer/index.tsx",108
 "AaJsJ1IK4g4v9mwIu6qB","Prefer `String#codePointAt()` over `String#charCodeAt()`.","rocket-meals_rocket-meals:apps/geonexia/frontend/components/RouteMapSnapshotRenderer/index.tsx",108
 "AaJsJ1Gr4g4v9mwIu6p_","Refactor this function to reduce its Cognitive Complexity from 49 to the 15 allowed.","rocket-meals_rocket-meals:apps/geonexia/frontend/components/RoutePreview/index.tsx",291
@@ -33,9 +32,8 @@ Key,Message,Component,Line
 "AaJrf1kfgqHku9kUOrOK","Prefer `.at(…)` over `[….length - index]`.","rocket-meals_rocket-meals:apps/geonexia/frontend/components/RoutePreview/index.tsx",171
 "AaJrf1kfgqHku9kUOrOL","Prefer `.at(…)` over `[….length - index]`.","rocket-meals_rocket-meals:apps/geonexia/frontend/components/RoutePreview/index.tsx",230
 "AaJrf1kfgqHku9kUOrON","Prefer `String#replaceAll()` over `String#split().join()`.","rocket-meals_rocket-meals:apps/geonexia/frontend/components/RoutePreview/index.tsx",298
-"AaJrf1jHgqHku9kUOrOG","Prefer `.at(…)` over `[….length - index]`.","rocket-meals_rocket-meals:apps/geonexia/frontend/helpers/DemoDataHelper.ts",95
-"AaJrf1jHgqHku9kUOrOH","Prefer `.at(…)` over `[….length - index]`.","rocket-meals_rocket-meals:apps/geonexia/frontend/helpers/DemoDataHelper.ts",104
-"AaJrf1jHgqHku9kUOrOI","Prefer `.at(…)` over `[….length - index]`.","rocket-meals_rocket-meals:apps/geonexia/frontend/helpers/DemoDataHelper.ts",162
+"AaJrf1jHgqHku9kUOrOG","Prefer `.at(…)` over `[….length - index]`.","rocket-meals_rocket-meals:apps/geonexia/frontend/helpers/DemoDataHelper.ts",154
+"AaJrf1jHgqHku9kUOrOH","Prefer `.at(…)` over `[….length - index]`.","rocket-meals_rocket-meals:apps/geonexia/frontend/helpers/DemoDataHelper.ts",164
 "AaJpyOha4g4v9mwIPrJc","Refactor this function to reduce its Cognitive Complexity from 18 to the 15 allowed.","rocket-meals_rocket-meals:scripts/eas-setup-ios-build-credentials.js",106
 "AaJpyOha4g4v9mwIPrJd","Refactor this code to not use nested template literals.","rocket-meals_rocket-meals:scripts/eas-setup-ios-build-credentials.js",125
 "AaJpQR_V2JiwiDhIT7Z8","Async arrow function has too many parameters (8). Maximum allowed is 7.","rocket-meals_rocket-meals:apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/ai-connect-endpoint/index.ts",289
