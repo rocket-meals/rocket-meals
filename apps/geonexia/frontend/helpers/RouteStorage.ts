@@ -34,6 +34,18 @@ export type SavedRoute = RedLineRouteFields & {
 	 * Optional for backward-compat with older saves that lack this field.
 	 */
 	enclosedTiles?: string[];
+	/**
+	 * Set for routes drawn in the route planner: the start point followed by
+	 * the checkpoints, as [lng, lat]. Lets the planner open the route again
+	 * with the same points. Recorded routes do not have it.
+	 */
+	plannedCheckpoints?: [number, number][];
+	/**
+	 * The planned line along roads and footpaths, as [lng, lat]. The detail
+	 * screen draws it instead of the hex-to-hex walk path and takes the length
+	 * from it. Cleared whenever the hex tiles are changed by other means.
+	 */
+	plannedPath?: [number, number][];
 };
 
 // ─── Storage keys ─────────────────────────────────────────────────────────────

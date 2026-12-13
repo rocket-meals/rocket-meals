@@ -236,6 +236,13 @@ function ThemedDrawerNavigator() {
 				}}
 			/>
 			<Drawer.Screen
+				name="routes/plan"
+				options={{
+					title: translate(GeonexiaTranslationKeys.route_plan_title),
+					drawerItemStyle: { display: 'none' },
+				}}
+			/>
+			<Drawer.Screen
 				name="billboard-config/index"
 				options={{
 					title: 'Billboard Config',

@@ -35,6 +35,7 @@ import { queryTileFeaturesForHexCell } from '../../helpers/TileFeatureHelper';
 import { ROUTE_NAME_LANDMARK_NAME_NULL_ALLOW } from '../../helpers/OpenMapTilesSchema';
 import { computeActivityData, findEnclosedCellsFromHexTiles, RED_LINE_GRID_RESOLUTION, MIN_TILES_FOR_ENCLOSED_POLYGON, synthesizeManualActivityRoutePoints } from '../../helpers/ActivityMapRebuildHelper';
 import { fetchRoadWaysForBounds, matchRouteToRoads } from '../../helpers/RoadMatchHelper';
+import { pathLengthMeters } from '../../helpers/WalkRouter';
 import type { AppDispatch, RootState } from '../../store/store';
 import { startRun, markVisited, markEnclosed, addWalkedEdges } from '../../store/hexTileSlice';
 import { useDebugMode } from '../../hooks/useDebugMode';
@@ -408,8 +409,10 @@ function computeRouteDetailDerivedState(
 	addModeHasAnchor: boolean;
 } {
 	const activeTiles = isEditing ? editedHexTiles : route.hexTiles;
-	const distanceKm = computeRouteLengthKm(activeTiles);
-	const tileCount = activeTiles.length;
+	// A planned route knows its real length along the paths.
+	const distanceKm = !isEditing && route.plannedPath ? pathLengthMeters(route.plannedPath) / 1000 : computeRouteLengthKm(activeTiles);
+	// A loop visits its start tile twice, count every tile once.
+	const tileCount = new Set(activeTiles).size;
 
 	// Compute initial map center from route bounds
 	const bounds = computeHexBounds(route.hexTiles);
@@ -522,7 +525,13 @@ export default function RouteDetailScreen() {
 			setMapMounted(false);
 			setMapKey((k) => k + 1);
 			resetTileQueryState();
-		}, [resetTileQueryState])
+			// The route may have been changed in the route planner meanwhile.
+			if (id) {
+				void loadRoute(id).then((r) => {
+					if (r) setRoute(r);
+				});
+			}
+		}, [resetTileQueryState, id])
 	);
 
 	// Show back arrow and route name in header
@@ -593,11 +602,13 @@ export default function RouteDetailScreen() {
 		}
 	}, [route, routeActivities]);
 
+	const hasPlannedPath = !!route?.plannedPath;
 	// Smooth or classic border and walk path lines (display setting). Sent before the line data.
 	useEffect(() => {
 		if (!mapMounted || !mapRef.current) return;
-		mapRef.current.sendToMap({ hexSmoothLines: smoothMapLines });
-	}, [mapMounted, smoothMapLines]);
+		// A planned line follows the streets exactly, smoothing would only cut its corners.
+		mapRef.current.sendToMap({ hexSmoothLines: smoothMapLines && !hasPlannedPath });
+	}, [mapMounted, smoothMapLines, hasPlannedPath]);
 
 	// Once both route and map are ready, send hex tiles and fit bounds
 	useEffect(() => {
@@ -611,10 +622,14 @@ export default function RouteDetailScreen() {
 			mapRef.current.sendToMap({ hexTileGeoJson });
 			// In Straßen/Wege mode the direct cell-to-cell walk path stays hidden;
 			// the road-match effect below sends the road-matched route line instead.
+			// A planned route draws its own line along the paths.
+			const plannedLine = route.plannedPath && route.plannedPath.length >= 2
+				? { type: 'FeatureCollection', features: [{ type: 'Feature', geometry: { type: 'LineString', coordinates: route.plannedPath }, properties: {} }] }
+				: null;
 			mapRef.current.sendToMap({
 				hexWalkPathGeoJson: showRoadMatch
 					? { type: 'FeatureCollection', features: [] }
-					: hexWalkPathGeoJson,
+					: plannedLine ?? hexWalkPathGeoJson,
 			});
 		} catch (err) {
 			console.warn('[RouteDetailScreen] Failed to build route display GeoJSON:', err);
@@ -970,6 +985,9 @@ export default function RouteDetailScreen() {
 			// Clear the red-line path so it is recomputed from activities after saving.
 			walkedEdgesRedLine: undefined,
 			walkedEdgesRedLineResolution: undefined,
+			// The planned line and its checkpoints no longer match the tiles.
+			plannedPath: undefined,
+			plannedCheckpoints: undefined,
 		};
 		try {
 			void saveRoute(updatedRoute);
@@ -1348,7 +1366,7 @@ export default function RouteDetailScreen() {
 							variant="tinted"
 							icon={isEditing ? 'close' : 'pencil-outline'}
 							label={translate(isEditing ? GeonexiaTranslationKeys.cancel : GeonexiaTranslationKeys.detail_edit_route)}
-							onPress={isEditing ? handleCancelEditing : handleStartEditing}
+							onPress={isEditing ? handleCancelEditing : () => router.navigate(`/routes/plan?id=${route.id}`)}
 						/>
 					</DetailHeroActionRow>
 				}
