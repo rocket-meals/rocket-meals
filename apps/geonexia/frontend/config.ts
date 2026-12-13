@@ -165,7 +165,8 @@ export function getVersionPatch() {
 	// 139: common: CountUpBuffer and CollectibleEventStatsHelper
 	// 140: dev mode keeps its own test routes and test activities
 	// 141: route planner (start point, checkpoints along paths, edit existing routes)
-	return 141;
+	// 142: dev test data: Burgwald Dinklage routes made from simulated runs
+	return 142;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates
