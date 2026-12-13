@@ -1,4 +1,12 @@
 Key,Message,Component,Line
+"AaJs0dSR4g4v9mwI1uAx","Use `.includes()` instead of `.some()` when checking value existence.","rocket-meals_rocket-meals:apps/geonexia/frontend/app/routes/plan.tsx",122
+"AaJs0dSR4g4v9mwI1uAy","Move this component definition out of the parent component and pass data as props.","rocket-meals_rocket-meals:apps/geonexia/frontend/app/routes/plan.tsx",330
+"AaJs0dSR4g4v9mwI1uAz","Use a stable ID as key, because the index changes when the list changes.","rocket-meals_rocket-meals:apps/geonexia/frontend/app/routes/plan.tsx",490
+"AaJs0dSR4g4v9mwI1uA0","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/geonexia/frontend/app/routes/plan.tsx",493
+"AaJs0dQV4g4v9mwI1uAt","Prefer using an optional chain expression instead, as it's more concise and easier to read.","rocket-meals_rocket-meals:apps/geonexia/frontend/helpers/WalkRouter.ts",151
+"AaJs0dQV4g4v9mwI1uAu","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/geonexia/frontend/helpers/WalkRouter.ts",181
+"AaJs0dQV4g4v9mwI1uAv","Refactor this function to reduce its Cognitive Complexity from 43 to the 15 allowed.","rocket-meals_rocket-meals:apps/geonexia/frontend/helpers/WalkRouter.ts",323
+"AaJs0dQV4g4v9mwI1uAw","Refactor this function to reduce its Cognitive Complexity from 22 to the 15 allowed.","rocket-meals_rocket-meals:apps/geonexia/frontend/helpers/WalkRouter.ts",547
 "AaJsoiWP4g4v9mwIztA7","'eventId' will use Object's default stringification format ('[object Object]') when stringified.","rocket-meals_rocket-meals:apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/rocket-meals-module/CollectibleEventsStatsHelper.ts",174
 "AaJsoiWP4g4v9mwIztA8","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/rocket-meals-module/CollectibleEventsStatsHelper.ts",248
 "AaJsoiWP4g4v9mwIztA9","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/helpers/rocket-meals-module/CollectibleEventsStatsHelper.ts",256
@@ -14,7 +22,7 @@ Key,Message,Component,Line
 "AaJrf1lkgqHku9kUOrOU","Refactor this function to reduce its Cognitive Complexity from 16 to the 15 allowed.","rocket-meals_rocket-meals:apps/geonexia/frontend/app/activities/[id].tsx",1000
 "AaJrf1lugqHku9kUOrOV","Prefer `.at(…)` over `[….length - index]`.","rocket-meals_rocket-meals:apps/geonexia/frontend/app/activities/index.tsx",902
 "AaJrf1l8gqHku9kUOrOW","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/geonexia/frontend/app/challenges/index.tsx",417
-"AaJrf1lQgqHku9kUOrOT","Refactor this function to reduce its Cognitive Complexity from 22 to the 15 allowed.","rocket-meals_rocket-meals:apps/geonexia/frontend/app/routes/[id].tsx",434
+"AaJrf1lQgqHku9kUOrOT","Refactor this function to reduce its Cognitive Complexity from 22 to the 15 allowed.","rocket-meals_rocket-meals:apps/geonexia/frontend/app/routes/[id].tsx",437
 "AaJrf1kvgqHku9kUOrOP","Refactor this code to not use nested template literals.","rocket-meals_rocket-meals:apps/geonexia/frontend/components/ActivityAggregateStatsSection/index.tsx",113
 "AaJsB8dkujXzkw1xEiES","The value assigned to ""isDark"" is never read. Use it or remove this assignment.","rocket-meals_rocket-meals:apps/geonexia/frontend/components/DetailHeroCard/index.tsx",113
 "AaJrf1klgqHku9kUOrOO","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/geonexia/frontend/components/DetailHeroCard/index.tsx",328

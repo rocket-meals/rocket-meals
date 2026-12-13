@@ -1,72 +1,72 @@
 {
   "report_version": "^0.1.103",
-  "report_timestamp": "2026-12-12T23:56:01.385Z",
+  "report_timestamp": "2026-12-13T00:31:08.546Z",
   "target_language": "typescript",
   "report_summary": {
     "additional": {
       "invertedIndexSoftwareProjectStatistics": {
         "invertedFieldToClasses": {
-          "median": 1.5,
+          "median": 1,
           "maximum": 147,
-          "average": 1.5156031672100605,
-          "amountSavedValuesForKeys": 6508,
+          "average": 1.5154113557358053,
+          "amountSavedValuesForKeys": 6539,
           "amountKeys": 33
         },
         "invertedParameterToMethods": {
-          "median": 1,
+          "median": 1.5,
           "maximum": 89,
-          "average": 2.2781228433402347,
-          "amountSavedValuesForKeys": 3301,
+          "average": 2.275482093663912,
+          "amountSavedValuesForKeys": 3304,
           "amountKeys": 29
         },
         "invertedParameterToClasses": {
-          "median": 1.5,
+          "median": 1,
           "maximum": 147,
-          "average": 1.529854254818994,
-          "amountSavedValuesForKeys": 6508,
+          "average": 1.5295906432748538,
+          "amountSavedValuesForKeys": 6539,
           "amountKeys": 33
         }
       },
       "timer_information": {
-        "ast_generation_time_ms": 5686,
-        "detection_time_ms": 145,
+        "ast_generation_time_ms": 3753,
+        "detection_time_ms": 110,
         "machine_information": {
           "os": "Linux",
           "os_release": "7.0.0-1020-azure",
           "os_platform": "linux",
           "os_arch": "x64",
-          "os_uptime": 132.21,
-          "os_memory_free": 14618710016,
+          "os_uptime": 131.56,
+          "os_memory_free": 14693826560,
           "os_memory_total": 16759431168,
           "os_cpu_cores": 4,
-          "os_cpu_model": "AMD EPYC 7763 64-Core Processor",
+          "os_cpu_model": "AMD EPYC 9V45 96-Core Processor",
           "os_cpu_speed": 0
         }
       }
     },
-    "amount_classes_or_interfaces_with_data_clumps": 24,
-    "amount_files_with_data_clumps": 21,
+    "amount_classes_or_interfaces_with_data_clumps": 26,
+    "amount_files_with_data_clumps": 23,
     "amount_methods_with_data_clumps": 10,
-    "fields_to_fields_data_clump": 24,
+    "fields_to_fields_data_clump": 26,
     "parameters_to_fields_data_clump": 0,
     "parameters_to_parameters_data_clump": 18,
-    "amount_data_clumps": 42
+    "amount_data_clumps": 44
   },
   "project_info": {
     "project_url": "https://github.com/rocket-meals/rocket-meals",
     "project_name": "rocket-meals",
-    "project_version": "6d91a6daa2699fef47b120f288721e24546f4978",
-    "project_commit_hash": "6d91a6daa2699fef47b120f288721e24546f4978",
+    "project_version": "668b9c36d33153f430f803212a3d48bb8fa6441e",
+    "project_commit_hash": "668b9c36d33153f430f803212a3d48bb8fa6441e",
     "project_tag": null,
-    "project_commit_date": "1797119634",
+    "project_commit_date": "1797121758",
     "additional": {
       "relative_path_to_source_folder_in_project": ""
     },
-    "number_of_files": 896,
-    "number_of_classes_or_interfaces": 2118,
-    "number_of_methods": 2743,
-    "number_of_data_fields": 6508,
-    "number_of_method_parameters": 3301
+    "number_of_files": 898,
+    "number_of_classes_or_interfaces": 2131,
+    "number_of_methods": 2746,
+    "number_of_data_fields": 6539,
+    "number_of_method_parameters": 3304
   },
   "detector": {
     "name": "data-clumps-doctor",
@@ -3029,6 +3029,250 @@
         "cluster_type": 3
       }
     },
+    "fields_to_fields_data_clump-apps/geonexia/frontend/helpers/TileFeatureHelper.ts-apps/geonexia/frontend/helpers/TileFeatureHelper.ts/interface/LatLngBounds-apps/geonexia/frontend/helpers/WalkRouter.ts/interface/Box-minLatminLngmaxLatmaxLng": {
+      "type": "data_clump",
+      "key": "fields_to_fields_data_clump-apps/geonexia/frontend/helpers/TileFeatureHelper.ts-apps/geonexia/frontend/helpers/TileFeatureHelper.ts/interface/LatLngBounds-apps/geonexia/frontend/helpers/WalkRouter.ts/interface/Box-minLatminLngmaxLatmaxLng",
+      "probability": 1,
+      "from_file_path": "apps/geonexia/frontend/helpers/TileFeatureHelper.ts",
+      "from_class_or_interface_key": "apps/geonexia/frontend/helpers/TileFeatureHelper.ts/interface/LatLngBounds",
+      "from_class_or_interface_name": "LatLngBounds",
+      "from_method_name": null,
+      "from_method_key": null,
+      "to_file_path": "apps/geonexia/frontend/helpers/WalkRouter.ts",
+      "to_class_or_interface_key": "apps/geonexia/frontend/helpers/WalkRouter.ts/interface/Box",
+      "to_class_or_interface_name": "Box",
+      "to_method_key": null,
+      "to_method_name": null,
+      "data_clump_type": "fields_to_fields_data_clump",
+      "data_clump_data": {
+        "apps/geonexia/frontend/helpers/TileFeatureHelper.ts/interface/LatLngBounds/memberField/minLat": {
+          "key": "apps/geonexia/frontend/helpers/TileFeatureHelper.ts/interface/LatLngBounds/memberField/minLat",
+          "name": "minLat",
+          "type": "number",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "apps/geonexia/frontend/helpers/WalkRouter.ts/interface/Box/memberField/minLat",
+            "name": "minLat",
+            "type": "number",
+            "modifiers": [],
+            "position": {
+              "startLine": 125,
+              "startColumn": 30,
+              "endLine": 125,
+              "endColumn": 45
+            }
+          },
+          "position": {
+            "startLine": 223,
+            "startColumn": 2,
+            "endLine": 223,
+            "endColumn": 17
+          }
+        },
+        "apps/geonexia/frontend/helpers/TileFeatureHelper.ts/interface/LatLngBounds/memberField/minLng": {
+          "key": "apps/geonexia/frontend/helpers/TileFeatureHelper.ts/interface/LatLngBounds/memberField/minLng",
+          "name": "minLng",
+          "type": "number",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "apps/geonexia/frontend/helpers/WalkRouter.ts/interface/Box/memberField/minLng",
+            "name": "minLng",
+            "type": "number",
+            "modifiers": [],
+            "position": {
+              "startLine": 125,
+              "startColumn": 14,
+              "endLine": 125,
+              "endColumn": 29
+            }
+          },
+          "position": {
+            "startLine": 225,
+            "startColumn": 2,
+            "endLine": 225,
+            "endColumn": 17
+          }
+        },
+        "apps/geonexia/frontend/helpers/TileFeatureHelper.ts/interface/LatLngBounds/memberField/maxLat": {
+          "key": "apps/geonexia/frontend/helpers/TileFeatureHelper.ts/interface/LatLngBounds/memberField/maxLat",
+          "name": "maxLat",
+          "type": "number",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "apps/geonexia/frontend/helpers/WalkRouter.ts/interface/Box/memberField/maxLat",
+            "name": "maxLat",
+            "type": "number",
+            "modifiers": [],
+            "position": {
+              "startLine": 125,
+              "startColumn": 62,
+              "endLine": 125,
+              "endColumn": 76
+            }
+          },
+          "position": {
+            "startLine": 227,
+            "startColumn": 2,
+            "endLine": 227,
+            "endColumn": 17
+          }
+        },
+        "apps/geonexia/frontend/helpers/TileFeatureHelper.ts/interface/LatLngBounds/memberField/maxLng": {
+          "key": "apps/geonexia/frontend/helpers/TileFeatureHelper.ts/interface/LatLngBounds/memberField/maxLng",
+          "name": "maxLng",
+          "type": "number",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "apps/geonexia/frontend/helpers/WalkRouter.ts/interface/Box/memberField/maxLng",
+            "name": "maxLng",
+            "type": "number",
+            "modifiers": [],
+            "position": {
+              "startLine": 125,
+              "startColumn": 46,
+              "endLine": 125,
+              "endColumn": 61
+            }
+          },
+          "position": {
+            "startLine": 229,
+            "startColumn": 2,
+            "endLine": 229,
+            "endColumn": 17
+          }
+        }
+      },
+      "data_clump_type_additional": {
+        "cluster_id": 9,
+        "cluster_type": 2
+      }
+    },
+    "fields_to_fields_data_clump-apps/geonexia/frontend/helpers/WalkRouter.ts-apps/geonexia/frontend/helpers/WalkRouter.ts/interface/Box-apps/geonexia/frontend/helpers/TileFeatureHelper.ts/interface/LatLngBounds-minLngminLatmaxLngmaxLat": {
+      "type": "data_clump",
+      "key": "fields_to_fields_data_clump-apps/geonexia/frontend/helpers/WalkRouter.ts-apps/geonexia/frontend/helpers/WalkRouter.ts/interface/Box-apps/geonexia/frontend/helpers/TileFeatureHelper.ts/interface/LatLngBounds-minLngminLatmaxLngmaxLat",
+      "probability": 1,
+      "from_file_path": "apps/geonexia/frontend/helpers/WalkRouter.ts",
+      "from_class_or_interface_key": "apps/geonexia/frontend/helpers/WalkRouter.ts/interface/Box",
+      "from_class_or_interface_name": "Box",
+      "from_method_name": null,
+      "from_method_key": null,
+      "to_file_path": "apps/geonexia/frontend/helpers/TileFeatureHelper.ts",
+      "to_class_or_interface_key": "apps/geonexia/frontend/helpers/TileFeatureHelper.ts/interface/LatLngBounds",
+      "to_class_or_interface_name": "LatLngBounds",
+      "to_method_key": null,
+      "to_method_name": null,
+      "data_clump_type": "fields_to_fields_data_clump",
+      "data_clump_data": {
+        "apps/geonexia/frontend/helpers/WalkRouter.ts/interface/Box/memberField/minLng": {
+          "key": "apps/geonexia/frontend/helpers/WalkRouter.ts/interface/Box/memberField/minLng",
+          "name": "minLng",
+          "type": "number",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "apps/geonexia/frontend/helpers/TileFeatureHelper.ts/interface/LatLngBounds/memberField/minLng",
+            "name": "minLng",
+            "type": "number",
+            "modifiers": [],
+            "position": {
+              "startLine": 225,
+              "startColumn": 2,
+              "endLine": 225,
+              "endColumn": 17
+            }
+          },
+          "position": {
+            "startLine": 125,
+            "startColumn": 14,
+            "endLine": 125,
+            "endColumn": 29
+          }
+        },
+        "apps/geonexia/frontend/helpers/WalkRouter.ts/interface/Box/memberField/minLat": {
+          "key": "apps/geonexia/frontend/helpers/WalkRouter.ts/interface/Box/memberField/minLat",
+          "name": "minLat",
+          "type": "number",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "apps/geonexia/frontend/helpers/TileFeatureHelper.ts/interface/LatLngBounds/memberField/minLat",
+            "name": "minLat",
+            "type": "number",
+            "modifiers": [],
+            "position": {
+              "startLine": 223,
+              "startColumn": 2,
+              "endLine": 223,
+              "endColumn": 17
+            }
+          },
+          "position": {
+            "startLine": 125,
+            "startColumn": 30,
+            "endLine": 125,
+            "endColumn": 45
+          }
+        },
+        "apps/geonexia/frontend/helpers/WalkRouter.ts/interface/Box/memberField/maxLng": {
+          "key": "apps/geonexia/frontend/helpers/WalkRouter.ts/interface/Box/memberField/maxLng",
+          "name": "maxLng",
+          "type": "number",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "apps/geonexia/frontend/helpers/TileFeatureHelper.ts/interface/LatLngBounds/memberField/maxLng",
+            "name": "maxLng",
+            "type": "number",
+            "modifiers": [],
+            "position": {
+              "startLine": 229,
+              "startColumn": 2,
+              "endLine": 229,
+              "endColumn": 17
+            }
+          },
+          "position": {
+            "startLine": 125,
+            "startColumn": 46,
+            "endLine": 125,
+            "endColumn": 61
+          }
+        },
+        "apps/geonexia/frontend/helpers/WalkRouter.ts/interface/Box/memberField/maxLat": {
+          "key": "apps/geonexia/frontend/helpers/WalkRouter.ts/interface/Box/memberField/maxLat",
+          "name": "maxLat",
+          "type": "number",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "apps/geonexia/frontend/helpers/TileFeatureHelper.ts/interface/LatLngBounds/memberField/maxLat",
+            "name": "maxLat",
+            "type": "number",
+            "modifiers": [],
+            "position": {
+              "startLine": 227,
+              "startColumn": 2,
+              "endLine": 227,
+              "endColumn": 17
+            }
+          },
+          "position": {
+            "startLine": 125,
+            "startColumn": 62,
+            "endLine": 125,
+            "endColumn": 76
+          }
+        }
+      },
+      "data_clump_type_additional": {
+        "cluster_id": 9,
+        "cluster_type": 2
+      }
+    },
     "fields_to_fields_data_clump-apps/screenshotGenerator/src/store/index.ts-apps/screenshotGenerator/src/store/index.ts/interface/StoreScreenshotManifest-apps/scripts/store-screenshots-load.ts/interface/Manifest-tenantappVersionscreens": {
       "type": "data_clump",
       "key": "fields_to_fields_data_clump-apps/screenshotGenerator/src/store/index.ts-apps/screenshotGenerator/src/store/index.ts/interface/StoreScreenshotManifest-apps/scripts/store-screenshots-load.ts/interface/Manifest-tenantappVersionscreens",
@@ -3316,7 +3560,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 9,
+        "cluster_id": 10,
         "cluster_type": 2
       }
     },
@@ -3632,7 +3876,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 9,
+        "cluster_id": 10,
         "cluster_type": 2
       }
     },
@@ -3729,7 +3973,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 10,
+        "cluster_id": 11,
         "cluster_type": 2
       }
     },
@@ -3826,7 +4070,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 10,
+        "cluster_id": 11,
         "cluster_type": 2
       }
     },
@@ -4264,7 +4508,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 11,
+        "cluster_id": 12,
         "cluster_type": 2
       }
     },
@@ -4361,7 +4605,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 11,
+        "cluster_id": 12,
         "cluster_type": 2
       }
     }
