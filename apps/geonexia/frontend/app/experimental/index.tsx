@@ -10,7 +10,7 @@ const EXPERIMENTAL_COLOR = '#7c3aed';
 export default function ExperimentalScreen() {
 	const { theme } = useTheme();
 	const router = useRouter();
-	const [demoStatus, setDemoStatus] = useState('3 Routen, 6 Aktivitäten');
+	const [demoStatus, setDemoStatus] = useState('Burgwald Dinklage: 2 Routen, 4 Aktivitäten');
 
 	const loadDemoData = useCallback(() => {
 		setDemoStatus('…');
@@ -22,11 +22,11 @@ export default function ExperimentalScreen() {
 			});
 	}, []);
 
-	const [routeDebugStatus, setRouteDebugStatus] = useState('1 Route, 6 leicht abweichende Aktivitäten');
+	const [routeDebugStatus, setRouteDebugStatus] = useState('Burgwald Runde mit 6 leicht abweichenden Läufen');
 	const loadRouteDebugData = useCallback(() => {
 		setRouteDebugStatus('…');
 		addRouteVariationDemoData()
-			.then((count) => setRouteDebugStatus(`${count} Aktivitäten auf der Debug Strecke`))
+			.then((count) => setRouteDebugStatus(`${count} Läufe auf der Burgwald Runde`))
 			.catch((err) => {
 				console.warn('[Experimental] Route debug data failed:', err);
 				setRouteDebugStatus('Fehler');
