@@ -423,7 +423,8 @@ export function getVersionPatch() {
         // 273: common-ui: MyMap can remember its last view
         // 274: common-ui: MyMap can remember its last camera
         // 275: collectible event live numbers count up (CountUpBadge), event monitor
-        return 275;
+        // 276: common: debug request texts shared with the backend (automatic question back)
+        return 276;
 }
 
 export function getVersionInternalForAppsettingsScreen() {

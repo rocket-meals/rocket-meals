@@ -16,6 +16,9 @@ import { AppFeedbackAnswerChannel, AppFeedbackChatHelper } from '../helpers/rock
 import { BackendTranslator } from '../helpers/translations/BackendTranslator';
 import { AppFeedbackStateSyncHelper } from '../helpers/AppFeedbackStateSyncHelper';
 import { RocketMealsModulePages } from '../helpers/rocket-meals-module/RocketMealsModulePages';
+import { AppFeedbackClarificationHelper } from '../helpers/AppFeedbackClarificationHelper';
+import { BackendLanguageResolver } from '../helpers/translations/BackendLanguageResolver';
+import { BackendTranslationKeys } from '../helpers/translations/BackendTranslationKeys';
 
 const SCHEDULE_NAME = 'activity_auto_cleanup';
 
@@ -81,6 +84,34 @@ async function createChatForAppFeedback(
   await appFeedbacksHelper.updateOne(app_feedback.id, { chat: String(chatId) });
 
   return String(chatId);
+}
+
+/**
+ * When a feedback does not say what the problem is (e.g. a bare debug request, see
+ * {@link AppFeedbackClarificationHelper}), support asks back in its chat right away, in the
+ * language of the author – so nobody has to write "How can we help you?" by hand.
+ *
+ * The message has no profile and is written by the server itself, so it counts as an answer of
+ * support: the `chat-conversation-state-hook` sets the chat to "waiting for user" and sends the
+ * push about the answer.
+ */
+async function askBackIfFeedbackIsUnclear(
+  myDatabaseHelper: MyDatabaseHelper,
+  app_feedback: DatabaseTypes.AppFeedbacks,
+  chatId: string
+): Promise<void> {
+  if (!AppFeedbackClarificationHelper.needsClarification(app_feedback)) {
+    return;
+  }
+  const profileId = ItemsServiceHelper.getPrimaryKeyFromItemOrString(app_feedback.profile);
+  const profile = profileId ? await myDatabaseHelper.getProfilesHelper().readOne(profileId).catch(() => undefined) : undefined;
+  const language = await new BackendLanguageResolver(myDatabaseHelper).resolveForProfile(profile);
+  const chatMessagesHelper = myDatabaseHelper.getItemsServiceHelper<DatabaseTypes.ChatMessages>(CollectionNames.CHAT_MESSAGES);
+  await chatMessagesHelper.createOne({
+    chat: chatId,
+    message: language.translate(BackendTranslationKeys.app_feedback_auto_clarification_message),
+  });
+  console.log(`app-feedbacks-hook: Asked back in the chat of app feedback ${app_feedback.id}, it does not say what the problem is`);
 }
 
 /**
@@ -156,10 +187,13 @@ export default MyDefineHook.defineHookWithAllTablesExisting(SCHEDULE_NAME, ({ sc
     }
 
     try {
-      await createChatForAppFeedback(myDatabaseHelper, app_feedback);
+      const chatId = await createChatForAppFeedback(myDatabaseHelper, app_feedback);
+      if (chatId) {
+        await askBackIfFeedbackIsUnclear(myDatabaseHelper, app_feedback, chatId);
+      }
     } catch (error) {
       // A failing chat creation must not swallow the notification mail to support.
-      console.error(`app-feedbacks-hook: Failed to create chat for app feedback ${app_feedback_id}`, error);
+      console.error(`app-feedbacks-hook: Failed to create chat or ask back for app feedback ${app_feedback_id}`, error);
     }
 
     const server_info = await myDatabaseHelper.getServerInfo();

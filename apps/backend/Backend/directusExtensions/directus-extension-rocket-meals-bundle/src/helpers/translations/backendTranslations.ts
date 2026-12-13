@@ -348,6 +348,16 @@ export const backendTranslations: TranslationResources = {
     tr: 'Destekten yeni yanıt',
     zh: '客服有新回复',
   },
+  app_feedback_auto_clarification_message: {
+    de: 'Hallo, danke für deine Nachricht! Leider können wir daraus noch nicht erkennen, worum es geht. Beschreibe uns bitte kurz, was passiert ist oder was nicht funktioniert. Antworte dafür einfach hier im Chat.',
+    en: 'Hello, thank you for your message! Unfortunately we cannot tell yet what it is about. Please briefly describe what happened or what is not working. Just reply here in the chat.',
+    ar: 'مرحبًا، شكرًا على رسالتك! للأسف لا يمكننا بعد معرفة موضوعها. يرجى وصف ما حدث أو ما لا يعمل باختصار. ما عليك سوى الرد هنا في الدردشة.',
+    es: 'Hola, ¡gracias por tu mensaje! Por desgracia todavía no podemos saber de qué se trata. Descríbenos brevemente qué ha pasado o qué no funciona. Simplemente responde aquí en el chat.',
+    fr: 'Bonjour, merci pour ton message ! Malheureusement, nous ne savons pas encore de quoi il s\'agit. Décris-nous brièvement ce qui s\'est passé ou ce qui ne fonctionne pas. Réponds simplement ici dans le chat.',
+    ru: 'Здравствуйте, спасибо за сообщение! К сожалению, мы пока не можем понять, о чём идёт речь. Пожалуйста, кратко опишите, что произошло или что не работает. Просто ответьте здесь в чате.',
+    tr: 'Merhaba, mesajın için teşekkürler! Maalesef henüz neyle ilgili olduğunu anlayamıyoruz. Lütfen ne olduğunu veya neyin çalışmadığını kısaca anlat. Bunun için buradan sohbete yanıt vermen yeterli.',
+    zh: '你好，感谢你的留言！很遗憾，我们还无法看出具体是什么问题。请简要描述发生了什么或哪里无法正常使用。直接在此聊天中回复即可。',
+  },
 
   /** Push to the author when the canteen reacted to their food feedback: the food is the title, the body is the reaction emoji and one of the texts below. */
   /** Fallback title of the push about a reaction of the canteen, when the food has no name. */

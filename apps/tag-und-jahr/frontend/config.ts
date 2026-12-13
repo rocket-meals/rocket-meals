@@ -128,7 +128,8 @@ export function getVersionPatch() {
 	// 106: common: AiConnectHelper app handoff paths and texts
 	// 107: common: AiConnectHelper one time code paths and texts
 	// 109: common: CountUpBuffer and CollectibleEventStatsHelper
-	return 109;
+	// 110: common: debug request texts of app feedbacks
+	return 110;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates

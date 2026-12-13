@@ -59,6 +59,8 @@ export const BackendTranslationKeys = {
   chat_answer_mail_subject: 'chat_answer_mail_subject',
   chat_answer_mail_intro: 'chat_answer_mail_intro',
   notification_support_answer_title: 'notification_support_answer_title',
+  // Automatic question of support to an app feedback that does not say what the problem is
+  app_feedback_auto_clarification_message: 'app_feedback_auto_clarification_message',
   notification_food_feedback_reaction_title: 'notification_food_feedback_reaction_title',
   notification_food_feedback_reaction_thumbs_up: 'notification_food_feedback_reaction_thumbs_up',
   notification_food_feedback_reaction_heart: 'notification_food_feedback_reaction_heart',
