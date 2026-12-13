@@ -66,6 +66,12 @@ export default function RoutesScreen() {
 		]);
 	}, [refreshRoutes, showAlert, translate]);
 
+	const handlePlanRoute = useCallback(() => {
+		router.navigate('/routes/plan');
+	}, [router]);
+
+	const planButton = <PlanRouteButton label={translate(GeonexiaTranslationKeys.route_plan_new)} onPress={handlePlanRoute} />;
+
 	const handleSelectRoute = useCallback(
 		(route: SavedRoute) => {
 			router.navigate(`/routes/${route.id}`);
@@ -87,6 +93,7 @@ export default function RoutesScreen() {
 					title={translate(GeonexiaTranslationKeys.empty_routes_title)}
 					description={translate(GeonexiaTranslationKeys.empty_routes_description)}
 				/>
+				<View style={styles.emptyPlanButton}>{planButton}</View>
 			</View>
 		);
 	}
@@ -95,6 +102,7 @@ export default function RoutesScreen() {
 		<View style={styles.screen}>
 			<RouteMapSnapshotRenderer />
 			<ScrollView style={[styles.container, { backgroundColor: theme.screen.background }]} contentContainerStyle={styles.listContent}>
+				{planButton}
 				<SettingsListGroupTitle title={translate(GeonexiaTranslationKeys.cards_saved_routes)} />
 				<View style={styles.cards}>
 					{sortedRoutes.map((route, idx) => (
@@ -121,7 +129,42 @@ export default function RoutesScreen() {
 	);
 }
 
+function PlanRouteButton({ label, onPress }: Readonly<{ label: string; onPress: () => void }>) {
+	return (
+		<Pressable
+			testID="routes-plan-new"
+			onPress={onPress}
+			accessibilityRole="button"
+			accessibilityLabel={label}
+			style={({ pressed }) => [styles.planButton, { opacity: pressed ? 0.8 : 1 }]}
+		>
+			<MaterialIcons name="add-road" size={20} color="#ffffff" />
+			<Text style={styles.planButtonText}>{label}</Text>
+		</Pressable>
+	);
+}
+
 const styles = StyleSheet.create({
+	planButton: {
+		flexDirection: 'row',
+		alignItems: 'center',
+		justifyContent: 'center',
+		gap: 8,
+		marginTop: 8,
+		paddingVertical: 12,
+		paddingHorizontal: 20,
+		borderRadius: 14,
+		backgroundColor: '#4caf50',
+	},
+	planButtonText: {
+		color: '#ffffff',
+		fontSize: 15,
+		fontWeight: '700',
+	},
+	emptyPlanButton: {
+		marginTop: 20,
+		alignSelf: 'center',
+	},
 	screen: {
 		flex: 1,
 	},

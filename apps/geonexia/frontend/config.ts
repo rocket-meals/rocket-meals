@@ -164,7 +164,8 @@ export function getVersionPatch() {
 	// 138: (master)
 	// 139: common: CountUpBuffer and CollectibleEventStatsHelper
 	// 140: dev mode keeps its own test routes and test activities
-	return 140;
+	// 141: route planner (start point, checkpoints along paths, edit existing routes)
+	return 141;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates

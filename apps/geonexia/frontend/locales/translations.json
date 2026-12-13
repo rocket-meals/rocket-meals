@@ -620,8 +620,8 @@
     "en": "No routes yet"
   },
   "empty_routes_description": {
-    "de": "Schließe eine Aktivität ab und speichere sie als Route, um sie immer wieder zu laufen.",
-    "en": "Finish an activity and save it as a route to run it again and again."
+    "de": "Plane eine neue Route oder speichere eine Aktivität als Route, um sie immer wieder zu laufen.",
+    "en": "Plan a new route or save an activity as a route to run it again and again."
   },
   "empty_statistics_title": {
     "de": "Noch keine Statistiken",
@@ -1926,5 +1926,125 @@
   "settings_card_backdrop_map": {
     "de": "Karte",
     "en": "Map"
+  },
+  "route_plan_new": {
+    "de": "Neue Route planen",
+    "en": "Plan a new route"
+  },
+  "route_plan_title": {
+    "de": "Route planen",
+    "en": "Plan route"
+  },
+  "route_plan_hint_start": {
+    "de": "Tippe auf die Karte, um den Startpunkt zu setzen.",
+    "en": "Tap the map to set the start point."
+  },
+  "route_plan_hint_confirm": {
+    "de": "Passt der Start? Tippe woanders hin, um ihn zu verschieben.",
+    "en": "Happy with the start? Tap elsewhere to move it."
+  },
+  "route_plan_confirm_start": {
+    "de": "Startpunkt bestätigen",
+    "en": "Confirm start point"
+  },
+  "route_plan_hint_checkpoint": {
+    "de": "Tippe auf die Karte, um den nächsten Checkpoint zu setzen.",
+    "en": "Tap the map to set the next checkpoint."
+  },
+  "route_plan_hint_move": {
+    "de": "Tippe auf die Karte, um Punkt {{label}} dorthin zu verschieben.",
+    "en": "Tap the map to move point {{label}} there."
+  },
+  "route_plan_hint_insert": {
+    "de": "Tippe auf die Karte, um nach Punkt {{label}} einen Punkt einzufügen.",
+    "en": "Tap the map to add a point after point {{label}}."
+  },
+  "route_plan_start": {
+    "de": "Start",
+    "en": "Start"
+  },
+  "route_plan_checkpoint": {
+    "de": "Checkpoint {{number}}",
+    "en": "Checkpoint {{number}}"
+  },
+  "route_plan_length": {
+    "de": "Länge",
+    "en": "Length"
+  },
+  "route_plan_duration": {
+    "de": "Geschätzte Zeit",
+    "en": "Estimated time"
+  },
+  "route_plan_speed_basis": {
+    "de": "{{sport}} mit etwa {{speed}} km/h",
+    "en": "{{sport}} at about {{speed}} km/h"
+  },
+  "route_plan_undo": {
+    "de": "Rückgängig",
+    "en": "Undo"
+  },
+  "route_plan_back_to_start": {
+    "de": "Zurück zum Start",
+    "en": "Back to start"
+  },
+  "route_plan_follow_paths": {
+    "de": "Wegen folgen",
+    "en": "Follow paths"
+  },
+  "route_plan_follow_paths_description": {
+    "de": "Die Linie läuft über Straßen und Fußwege. Ausgeschaltet verbindet sie die Punkte gerade.",
+    "en": "The line follows roads and footpaths. Turned off, it connects the points in a straight line."
+  },
+  "route_plan_calculating": {
+    "de": "Weg wird berechnet",
+    "en": "Finding the way"
+  },
+  "route_plan_straight_note": {
+    "de": "Für {{count}} Abschnitte wurde kein Weg gefunden. Dort ist die Linie gerade.",
+    "en": "No path was found for {{count}} sections. The line is straight there."
+  },
+  "route_plan_points": {
+    "de": "Punkte",
+    "en": "Points"
+  },
+  "route_plan_move": {
+    "de": "Verschieben",
+    "en": "Move"
+  },
+  "route_plan_insert_after": {
+    "de": "Danach einfügen",
+    "en": "Add after"
+  },
+  "route_plan_remove_point": {
+    "de": "Punkt entfernen",
+    "en": "Remove point"
+  },
+  "route_plan_need_checkpoint": {
+    "de": "Setze mindestens einen Checkpoint, dann kannst du speichern.",
+    "en": "Set at least one checkpoint, then you can save."
+  },
+  "route_plan_default_name": {
+    "de": "Geplante Route {{date}}",
+    "en": "Planned route {{date}}"
+  },
+  "route_plan_discard_title": {
+    "de": "Planung verwerfen?",
+    "en": "Discard plan?"
+  },
+  "route_plan_discard_message": {
+    "de": "Deine Punkte gehen dabei verloren.",
+    "en": "Your points will be lost."
+  },
+  "route_plan_data_note": {
+    "de": "Wege aus OpenStreetMap. Der Weg wird auf deinem Gerät berechnet.",
+    "en": "Paths from OpenStreetMap. The way is calculated on your device."
+  },
+  "route_plan_save_error": {
+    "de": "Die Route konnte nicht gespeichert werden.",
+    "en": "The route could not be saved."
+  },
+  "route_plan_edit_with_planner": {
+    "de": "Mit Checkpoints bearbeiten",
+    "en": "Edit with checkpoints"
   }
 }

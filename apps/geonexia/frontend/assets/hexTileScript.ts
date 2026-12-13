@@ -131,6 +131,12 @@ export const HEX_TILE_SCRIPT = `
   // ── Empty FeatureCollection used as initial / cleared state ───────────────
   var EMPTY_FC = { type: 'FeatureCollection', features: [] };
 
+  // Route planner (app/routes/plan.tsx): start point and checkpoints.
+  var ROUTE_PLAN_POINTS_SOURCE = 'route-plan-points-source';
+  var ROUTE_PLAN_POINTS_LAYER = 'route-plan-points';
+  var ROUTE_PLAN_LABELS_LAYER = 'route-plan-labels';
+  var routePlanModeActive = false;
+
   // ── Build GeoJSON FeatureCollection of unique hex polygon vertices ───────
   // Extracts every corner point from the polygon rings and deduplicates them.
   // Used to render green dots at all hex tile corner positions.
@@ -546,6 +552,44 @@ export const HEX_TILE_SCRIPT = `
         'text-halo-width': 2,
       },
     });
+  }
+
+  // Circles with a number for the planner's points. Feature properties:
+  // index (position in the list), label, color, radius.
+  function ensureRoutePlanLayers() {
+    if (!map || map.getSource(ROUTE_PLAN_POINTS_SOURCE)) return;
+    map.addSource(ROUTE_PLAN_POINTS_SOURCE, { type: 'geojson', data: EMPTY_FC });
+    map.addLayer({
+      id: ROUTE_PLAN_POINTS_LAYER,
+      type: 'circle',
+      source: ROUTE_PLAN_POINTS_SOURCE,
+      paint: {
+        'circle-radius': ['coalesce', ['get', 'radius'], 11],
+        'circle-color': ['coalesce', ['get', 'color'], '#2563eb'],
+        'circle-stroke-width': 2.5,
+        'circle-stroke-color': '#ffffff',
+        'circle-pitch-alignment': 'map',
+      },
+    });
+    // Labels need the style's glyphs. Without them the circles still work.
+    try {
+      map.addLayer({
+        id: ROUTE_PLAN_LABELS_LAYER,
+        type: 'symbol',
+        source: ROUTE_PLAN_POINTS_SOURCE,
+        layout: {
+          'text-field': ['get', 'label'],
+          'text-size': 12,
+          'text-anchor': 'center',
+          'text-allow-overlap': true,
+          'text-ignore-placement': true,
+          'text-font': ['Open Sans Bold', 'Arial Unicode MS Bold'],
+        },
+        paint: { 'text-color': '#ffffff' },
+      });
+    } catch (labelError) {
+      // Style without glyphs: keep the circles only.
+    }
   }
 
   function removeRouteEditLayers() {
@@ -1087,6 +1131,18 @@ export const HEX_TILE_SCRIPT = `
       if (editNeighborSrc) editNeighborSrc.setData(data.routeEditNeighbors || EMPTY_FC);
       return;
     }
+    if (data.routePlanMode !== undefined) {
+      routePlanModeActive = !!data.routePlanMode;
+      if (!routePlanModeActive && map && map.getSource(ROUTE_PLAN_POINTS_SOURCE)) {
+        map.getSource(ROUTE_PLAN_POINTS_SOURCE).setData(EMPTY_FC);
+      }
+    }
+    if (data.routePlanPoints !== undefined) {
+      if (!map) return;
+      ensureRoutePlanLayers();
+      var planSrc = map.getSource(ROUTE_PLAN_POINTS_SOURCE);
+      if (planSrc) planSrc.setData(data.routePlanPoints || EMPTY_FC);
+    }
     if (data.measureMode !== undefined) {
       measureModeActive = data.measureMode;
       if (!measureModeActive) {
@@ -1306,6 +1362,22 @@ export const HEX_TILE_SCRIPT = `
   };
 
   window._mapExtensions.onMapClick = function (e, m) {
+    // Route planner: a tap on a point selects it, any other tap is a new position.
+    if (routePlanModeActive) {
+      if (m.getLayer(ROUTE_PLAN_POINTS_LAYER)) {
+        var tapPad = 14;
+        var hits = m.queryRenderedFeatures(
+          [[e.point.x - tapPad, e.point.y - tapPad], [e.point.x + tapPad, e.point.y + tapPad]],
+          { layers: [ROUTE_PLAN_POINTS_LAYER] }
+        );
+        if (hits && hits.length > 0) {
+          sendToRN({ tag: 'RoutePlanPointClicked', index: (hits[0].properties || {}).index });
+          return true;
+        }
+      }
+      sendToRN({ tag: 'RoutePlanMapTap', lat: e.lngLat.lat, lng: e.lngLat.lng });
+      return true;
+    }
     // Measure mode: capture tap coordinates and send back to React Native
     if (measureModeActive) {
       sendToRN({ tag: 'MapMeasurePoint', lat: e.lngLat.lat, lng: e.lngLat.lng });
