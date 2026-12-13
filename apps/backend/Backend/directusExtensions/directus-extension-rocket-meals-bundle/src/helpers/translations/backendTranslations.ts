@@ -5032,6 +5032,17 @@ export const backendTranslations: TranslationResources = {
     tr: 'Yanıtla',
     zh: '回复',
   },
+  /** Rocket-Meals-Modul, KI-Handlungsempfehlungen: Handlung "Rückfragen" */
+  rocket_meals_module_action_recommendation_action_ask_back: {
+    de: 'Rückfragen',
+    en: 'Ask back',
+    ar: 'طلب توضيح',
+    es: 'Pedir más detalles',
+    fr: 'Demander des précisions',
+    ru: 'Уточнить',
+    tr: 'Ayrıntı sor',
+    zh: '追问',
+  },
   /** Rocket-Meals-Modul, KI-Handlungsempfehlungen: KI-Empfehlung */
   rocket_meals_module_action_recommendation_title: {
     de: 'KI-Empfehlung',

@@ -75,6 +75,12 @@ export default MyDefineHook.defineHookWithAllTablesExisting(HOOK_NAME, ({ action
     let messageFromAdmin = AccountabilityHelper.isAppAccessAccountability(eventContext?.accountability || null);
     console.log(`${HOOK_NAME}: Message from admin or backend user (accountability check):`, messageFromAdmin);
 
+    // The server itself (no accountability, e.g. the automatic question back of the
+    // `app-feedbacks-hook`) writes without profile in the name of support.
+    if (!messageFromAdmin && !eventContext?.accountability && ChatHelper.isSupportMessage(message)) {
+      messageFromAdmin = true;
+    }
+
     if (!messageFromAdmin) {
       const creatorId = message?.user_created as string | undefined;
       if (creatorId) {
