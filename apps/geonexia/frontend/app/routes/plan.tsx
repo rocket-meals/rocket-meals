@@ -14,7 +14,7 @@ import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-nati
 import { MaterialIcons } from '@expo/vector-icons';
 import { useFocusEffect, useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
 import { useSelector } from 'react-redux';
-import { MyMap, MyMapHandle, SettingsList, SettingsListBoolean, SettingsListGroupTitle, useTheme } from 'repo-depkit-common-ui';
+import { MapStyleKey, MyMap, MyMapHandle, SettingsList, SettingsListBoolean, SettingsListGroupTitle, useTheme } from 'repo-depkit-common-ui';
 
 import { HEX_TILE_SCRIPT } from '../../assets/hexTileScript';
 import DetailHeroCard, { DetailHeroAction, DetailHeroActionRow, getSportHeroIcon, splitDistance, splitDuration, type DetailHeroStat } from '../../components/DetailHeroCard';
@@ -29,6 +29,7 @@ import { useTranslation } from '../../hooks/useTranslation';
 import { GeonexiaTranslationKeys } from '../../locales/keys';
 import type { SportType } from '../../store/sportTypeSlice';
 import type { RootState } from '../../store/store';
+import { MapLoadingOverlay } from '../../components/MapLoadingOverlay';
 
 const START_COLOR = GEONEXIA_GREEN;
 const CHECKPOINT_COLOR = GEONEXIA_BLUE;
@@ -149,6 +150,7 @@ function RoutePlanContent({ id }: Readonly<{ id?: string }>) {
 	const mapRef = useRef<MyMapHandle>(null);
 	const selectedSportType = useSelector((state: RootState) => state.sportType.selectedType);
 	const hexTileRecords = useSelector((state: RootState) => state.hexTiles.records);
+	const mapTheme = useSelector((state: RootState) => state.displaySettings.mapTheme);
 
 	const [existingRoute, setExistingRoute] = useState<SavedRoute | null>(null);
 	const [loading, setLoading] = useState(!!id);
@@ -421,6 +423,8 @@ function RoutePlanContent({ id }: Readonly<{ id?: string }>) {
 					initialCenter={initialCenter}
 					initialZoom={16}
 					initialPitch={0}
+					loadingOverlay={<MapLoadingOverlay />}
+					mapStyleKey={mapTheme as MapStyleKey}
 				/>
 				<View style={styles.hintBanner} pointerEvents="box-none">
 					<Text style={styles.hintText}>{hint}</Text>

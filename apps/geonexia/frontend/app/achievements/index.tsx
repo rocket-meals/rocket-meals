@@ -25,6 +25,7 @@ import EmptyState from '../../components/EmptyState';
 import { GEONEXIA_BLUE, GEONEXIA_GREEN } from '../../components/StartupLoader';
 import { useTranslation } from '../../hooks/useTranslation';
 import { GeonexiaTranslationKeys } from '../../locales/keys';
+import { NumberFormatHelper } from '../../helpers/NumberFormatHelper';
 
 const PRIMARY_COLOR = GEONEXIA_BLUE;
 const ICON_FOREGROUND_COLOR = '#ffffff';
@@ -222,7 +223,7 @@ const ACHIEVEMENTS: AchievementDefinition[] = [
 			current: activities.reduce((sum, a) => sum + a.stats.distanceKm, 0),
 			goal: 5,
 		}),
-		formatProgress: (cur, goal) => `${cur.toFixed(1)} / ${goal} km`,
+		formatProgress: (cur, goal) => formatKmProgress(cur, goal, 1),
 	},
 	{
 		id: 'dist_halfmarathon',
@@ -235,7 +236,7 @@ const ACHIEVEMENTS: AchievementDefinition[] = [
 			current: activities.reduce((sum, a) => sum + a.stats.distanceKm, 0),
 			goal: 21.1,
 		}),
-		formatProgress: (cur, goal) => `${cur.toFixed(1)} / ${goal} km`,
+		formatProgress: (cur, goal) => formatKmProgress(cur, goal, 1),
 	},
 	{
 		id: 'dist_marathon',
@@ -248,7 +249,7 @@ const ACHIEVEMENTS: AchievementDefinition[] = [
 			current: activities.reduce((sum, a) => sum + a.stats.distanceKm, 0),
 			goal: 42.195,
 		}),
-		formatProgress: (cur, goal) => `${cur.toFixed(1)} / ${goal.toFixed(1)} km`,
+		formatProgress: (cur, goal) => formatKmProgress(cur, goal, 1),
 	},
 	{
 		id: 'dist_100km',
@@ -261,7 +262,7 @@ const ACHIEVEMENTS: AchievementDefinition[] = [
 			current: activities.reduce((sum, a) => sum + a.stats.distanceKm, 0),
 			goal: 100,
 		}),
-		formatProgress: (cur, goal) => `${cur.toFixed(1)} / ${goal} km`,
+		formatProgress: (cur, goal) => formatKmProgress(cur, goal, 1),
 	},
 	{
 		id: 'dist_500km',
@@ -274,7 +275,7 @@ const ACHIEVEMENTS: AchievementDefinition[] = [
 			current: activities.reduce((sum, a) => sum + a.stats.distanceKm, 0),
 			goal: 500,
 		}),
-		formatProgress: (cur, goal) => `${cur.toFixed(0)} / ${goal} km`,
+		formatProgress: (cur, goal) => formatKmProgress(cur, goal, 0),
 	},
 
 	// ── Geschwindigkeit ───────────────────────────────────────────────────────
@@ -321,7 +322,7 @@ const ACHIEVEMENTS: AchievementDefinition[] = [
 			current: activities.reduce((sum, a) => sum + a.stats.elevationGainM, 0),
 			goal: 500,
 		}),
-		formatProgress: (cur, goal) => `${Math.round(cur)} / ${goal} m`,
+		formatProgress: (cur, goal) => `${NumberFormatHelper.formatInteger(cur)} / ${NumberFormatHelper.formatInteger(goal)} m`,
 	},
 	{
 		id: 'elevation_5000',
@@ -334,7 +335,7 @@ const ACHIEVEMENTS: AchievementDefinition[] = [
 			current: activities.reduce((sum, a) => sum + a.stats.elevationGainM, 0),
 			goal: 5000,
 		}),
-		formatProgress: (cur, goal) => `${Math.round(cur)} / ${goal} m`,
+		formatProgress: (cur, goal) => `${NumberFormatHelper.formatInteger(cur)} / ${NumberFormatHelper.formatInteger(goal)} m`,
 	},
 	{
 		id: 'elevation_20000',
@@ -347,7 +348,7 @@ const ACHIEVEMENTS: AchievementDefinition[] = [
 			current: activities.reduce((sum, a) => sum + a.stats.elevationGainM, 0),
 			goal: 20000,
 		}),
-		formatProgress: (cur, goal) => `${Math.round(cur)} / ${goal} m`,
+		formatProgress: (cur, goal) => `${NumberFormatHelper.formatInteger(cur)} / ${NumberFormatHelper.formatInteger(goal)} m`,
 	},
 ];
 
@@ -376,10 +377,16 @@ function evaluate(def: AchievementDefinition, data: AchievementData): EvaluatedA
 	return { definition: def, current, goal, ratio, unlocked: current >= goal };
 }
 
+/** "15,6 / 21,1 km": the goal keeps its decimal only when it has one. */
+function formatKmProgress(current: number, goal: number, fractionDigits: number): string {
+	const goalDigits = Number.isInteger(goal) ? 0 : 1;
+	return `${NumberFormatHelper.formatDecimal(current, fractionDigits)} / ${NumberFormatHelper.formatDecimal(goal, goalDigits)} km`;
+}
+
 function formatProgressText(item: EvaluatedAchievement, translate: Translator<GeonexiaTranslationKeys>): string {
 	const { definition, current, goal } = item;
 	if (definition.formatProgress) return definition.formatProgress(current, goal, translate);
-	return `${Math.min(current, goal).toLocaleString()} / ${goal.toLocaleString()}`;
+	return `${NumberFormatHelper.formatInteger(Math.min(current, goal))} / ${NumberFormatHelper.formatInteger(goal)}`;
 }
 
 /** Fade and slide in, staggered by `index`. */

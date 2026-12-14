@@ -8,6 +8,7 @@ import { loadActivities, SavedActivity } from '../../helpers/ActivityStorage';
 import { GEONEXIA_BLUE, GEONEXIA_GREEN } from '../../components/StartupLoader';
 import { useTranslation } from '../../hooks/useTranslation';
 import { GeonexiaTranslationKeys } from '../../locales/keys';
+import { NumberFormatHelper } from '../../helpers/NumberFormatHelper';
 
 // ─── Colors ────────────────────────────────────────────────────────────────────
 
@@ -248,7 +249,7 @@ function previousIsoWeek(year: number, week: number): { year: number; week: numb
 }
 
 function formatKm(km: number): string {
-  return Number.isInteger(km) ? String(km) : km.toFixed(1);
+  return NumberFormatHelper.formatDecimal(km, Number.isInteger(km) ? 0 : 1);
 }
 
 // ─── Challenge config per type ─────────────────────────────────────────────────

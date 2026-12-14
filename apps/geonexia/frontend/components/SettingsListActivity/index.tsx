@@ -5,6 +5,7 @@ import { DateHelper } from 'repo-depkit-common';
 
 import { SavedActivity } from '../../helpers/ActivityStorage';
 import { SettingsListPressableItemProps } from '../SettingsListSharedProps';
+import { NumberFormatHelper } from '../../helpers/NumberFormatHelper';
 
 const PRIMARY_COLOR = '#2563eb';
 
@@ -18,7 +19,7 @@ function formatActivityDate(timestamp: number): string {
 }
 
 function formatDistance(km: number): string {
-	return km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(2)} km`;
+	return km < 1 ? `${Math.round(km * 1000)} m` : `${NumberFormatHelper.formatDecimal(km, 2)} km`;
 }
 
 type Props = SettingsListPressableItemProps & {

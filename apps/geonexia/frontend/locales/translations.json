@@ -56,7 +56,7 @@
     "en": "Loading features of enclosed area…"
   },
   "hex_tiles": {
-    "de": "Hex Tiles",
+    "de": "Hex Felder",
     "en": "Hex Tiles"
   },
   "no_features": {
@@ -100,11 +100,11 @@
     "en": "Discard"
   },
   "edit_hint_select_anchor": {
-    "de": "Kachel antippen als Einfügepunkt wählen",
+    "de": "Feld antippen als Einfügepunkt wählen",
     "en": "Tap tile to select insertion point"
   },
   "edit_hint_tap_neighbor": {
-    "de": "Nachbar-Kachel antippen zum Einfügen",
+    "de": "Nachbarfeld antippen zum Einfügen",
     "en": "Tap neighbor tile to insert"
   },
   "created_at": {
@@ -112,11 +112,11 @@
     "en": "Created on"
   },
   "tiles": {
-    "de": "Kacheln",
+    "de": "Felder",
     "en": "Tiles"
   },
   "enclosed_tiles": {
-    "de": "Eingeschlossene Kacheln",
+    "de": "Eingeschlossene Felder",
     "en": "Enclosed Tiles"
   },
   "sport_type": {
@@ -480,7 +480,7 @@
     "en": "Apron"
   },
   "class_gate": {
-    "de": "Gate",
+    "de": "Tor",
     "en": "Gate"
   },
   "class_helipad": {
@@ -488,7 +488,7 @@
     "en": "Helipad"
   },
   "class_heliport": {
-    "de": "Heliport",
+    "de": "Hubschrauberlandeplatz",
     "en": "Heliport"
   },
   "class_runway": {
@@ -652,7 +652,7 @@
     "en": "Achievements"
   },
   "nav_challenges": {
-    "de": "Challenges",
+    "de": "Herausforderungen",
     "en": "Challenges"
   },
   "nav_feature_wishes": {
@@ -932,7 +932,7 @@
     "en": "Elevation"
   },
   "stats_ach_first_tile_title": {
-    "de": "Pathfinder",
+    "de": "Pfadfinder",
     "en": "Pathfinder"
   },
   "stats_ach_first_tile_desc": {
@@ -1052,7 +1052,7 @@
     "en": "Cover 42.195 km in total."
   },
   "stats_ach_dist_100km_title": {
-    "de": "Century",
+    "de": "100-km-Club",
     "en": "Century"
   },
   "stats_ach_dist_100km_desc": {
@@ -1068,7 +1068,7 @@
     "en": "Cover 500 km in total."
   },
   "stats_ach_pace_5_title": {
-    "de": "Speed-Demon",
+    "de": "Tempoteufel",
     "en": "Speed demon"
   },
   "stats_ach_pace_5_desc": {
@@ -1128,7 +1128,7 @@
     "en": "Stabilisation week"
   },
   "stats_challenge_type_deload": {
-    "de": "Deload-Woche",
+    "de": "Erholungswoche",
     "en": "Deload week"
   },
   "stats_challenge_desc_volume": {
@@ -1539,14 +1539,6 @@
     "de": "Karten vorab laden, damit du auch ohne Netz alles siehst.",
     "en": "Download maps ahead of time so you can see everything without a connection."
   },
-  "settings_wish_planning_title": {
-    "de": "Routen planen",
-    "en": "Plan routes"
-  },
-  "settings_wish_planning_text": {
-    "de": "Neue Runden durch unentdeckte Hex Felder planen, bevor du losgehst.",
-    "en": "Plan new loops through undiscovered hex tiles before you head out."
-  },
   "settings_wish_import_title": {
     "de": "GPX Import",
     "en": "GPX import"
@@ -1672,7 +1664,7 @@
     "en": "GPS points"
   },
   "detail_tiles_walked": {
-    "de": "Besuchte Kacheln",
+    "de": "Besuchte Felder",
     "en": "Tiles visited"
   },
   "detail_enclosed_short": {
@@ -1680,11 +1672,11 @@
     "en": "Enclosed"
   },
   "detail_time_per_tile": {
-    "de": "Zeit pro Kachel",
+    "de": "Zeit pro Feld",
     "en": "Time per tile"
   },
   "detail_hex_diameter": {
-    "de": "Kacheldurchmesser",
+    "de": "Felddurchmesser",
     "en": "Tile diameter"
   },
   "detail_speed_distribution": {
@@ -1704,7 +1696,7 @@
     "en": "Details"
   },
   "detail_group_tiles": {
-    "de": "Kacheln",
+    "de": "Felder",
     "en": "Tiles"
   },
   "detail_group_route": {
@@ -1760,11 +1752,11 @@
     "en": "{{count}} of 5 stars"
   },
   "detail_replay_show": {
-    "de": "Replay anzeigen",
+    "de": "Wiedergabe anzeigen",
     "en": "Show replay"
   },
   "detail_replay_speed": {
-    "de": "Replay Geschwindigkeit",
+    "de": "Wiedergabe Tempo",
     "en": "Replay speed"
   },
   "detail_replay_slower": {
@@ -1780,11 +1772,11 @@
     "en": "GPS points only (straight lines)"
   },
   "detail_enabled": {
-    "de": "Eingeschaltet",
+    "de": "An",
     "en": "On"
   },
   "detail_disabled": {
-    "de": "Ausgeschaltet",
+    "de": "Aus",
     "en": "Off"
   },
   "detail_filter_points": {
@@ -1948,7 +1940,7 @@
     "en": "Confirm start point"
   },
   "route_plan_hint_checkpoint": {
-    "de": "Tippe auf die Karte, um den nächsten Checkpoint zu setzen.",
+    "de": "Tippe auf die Karte, um den nächsten Wegpunkt zu setzen.",
     "en": "Tap the map to set the next checkpoint."
   },
   "route_plan_hint_move": {
@@ -1964,7 +1956,7 @@
     "en": "Start"
   },
   "route_plan_checkpoint": {
-    "de": "Checkpoint {{number}}",
+    "de": "Wegpunkt {{number}}",
     "en": "Checkpoint {{number}}"
   },
   "route_plan_length": {
@@ -2020,7 +2012,7 @@
     "en": "Remove point"
   },
   "route_plan_need_checkpoint": {
-    "de": "Setze mindestens einen Checkpoint, dann kannst du speichern.",
+    "de": "Setze mindestens einen Wegpunkt, dann kannst du speichern.",
     "en": "Set at least one checkpoint, then you can save."
   },
   "route_plan_default_name": {
@@ -2044,7 +2036,7 @@
     "en": "The route could not be saved."
   },
   "route_plan_edit_with_planner": {
-    "de": "Mit Checkpoints bearbeiten",
+    "de": "Mit Wegpunkten bearbeiten",
     "en": "Edit with checkpoints"
   },
   "home_set_question_title": {
@@ -2074,5 +2066,385 @@
   "home_move_hint": {
     "de": "Danach auf das neue Feld tippen",
     "en": "Then tap the new tile"
+  },
+  "close": {
+    "de": "Schließen",
+    "en": "Close"
+  },
+  "activities_menu_title": {
+    "de": "Aktivitäten verwalten",
+    "en": "Manage activities"
+  },
+  "activities_more_options": {
+    "de": "Weitere Optionen",
+    "en": "More options"
+  },
+  "activities_import": {
+    "de": "Aktivitäten importieren",
+    "en": "Import activities"
+  },
+  "activities_import_hint": {
+    "de": "Aus Datei oder geteiltem Code",
+    "en": "From a file or a shared code"
+  },
+  "activities_export": {
+    "de": "Alle Aktivitäten exportieren",
+    "en": "Export all activities"
+  },
+  "activities_export_hint": {
+    "de": "Als JSON Datei speichern",
+    "en": "Save as a JSON file"
+  },
+  "activities_rebuild_hint": {
+    "de": "Karte aus allen Aktivitäten neu berechnen",
+    "en": "Recalculate the map from all activities"
+  },
+  "import_title": {
+    "de": "Aktivität importieren",
+    "en": "Import activity"
+  },
+  "import_file_description": {
+    "de": "Wähle die JSON Datei, die du auf einem anderen Gerät über „Exportieren“ gespeichert hast.",
+    "en": "Select the JSON file you saved with “Export” on another device."
+  },
+  "import_from_file": {
+    "de": "Aus Datei importieren",
+    "en": "Import from file"
+  },
+  "import_code_description": {
+    "de": "Oder füge den Code ein, den du bei einer anderen Aktivität über „Teilen“ bekommen hast.",
+    "en": "Or paste the code you got from “Share” on another activity."
+  },
+  "import_code_placeholder": {
+    "de": "Code hier einfügen…",
+    "en": "Paste code here…"
+  },
+  "import_confirm": {
+    "de": "Importieren",
+    "en": "Import"
+  },
+  "import_failed_title": {
+    "de": "Import fehlgeschlagen",
+    "en": "Import failed"
+  },
+  "import_invalid_code": {
+    "de": "Der Code ist ungültig. Bitte kopiere ihn noch einmal vollständig.",
+    "en": "The code is not valid. Please copy it again completely."
+  },
+  "import_invalid_entries": {
+    "de": "Mindestens ein Eintrag ist keine gültige Aktivität.",
+    "en": "At least one entry is not a valid activity."
+  },
+  "import_file_unreadable": {
+    "de": "Die gewählte Datei konnte nicht gelesen werden.",
+    "en": "The selected file could not be read."
+  },
+  "import_done_title": {
+    "de": "Importiert",
+    "en": "Imported"
+  },
+  "import_done_message": {
+    "de": "Importierte Aktivitäten: {{count}}",
+    "en": "Imported activities: {{count}}"
+  },
+  "export_nothing_title": {
+    "de": "Nichts zu exportieren",
+    "en": "Nothing to export"
+  },
+  "export_nothing_message": {
+    "de": "Es gibt noch keine Aktivitäten zum Exportieren.",
+    "en": "There are no activities to export yet."
+  },
+  "export_done_message": {
+    "de": "Als JSON Datei gespeicherte Aktivitäten: {{count}}",
+    "en": "Activities saved as JSON file: {{count}}"
+  },
+  "rebuild_no_activities_message": {
+    "de": "Es gibt keine Aktivitäten, aus denen die Karte aufgebaut werden kann.",
+    "en": "There are no activities to rebuild the map from."
+  },
+  "manual_activity_title": {
+    "de": "Manuelle Aktivität",
+    "en": "Manual activity"
+  },
+  "manual_select_date": {
+    "de": "Datum auswählen",
+    "en": "Select date"
+  },
+  "manual_enter_duration_title": {
+    "de": "Dauer eingeben",
+    "en": "Enter duration"
+  },
+  "manual_duration_label": {
+    "de": "Dauer der Aktivität",
+    "en": "Duration of the activity"
+  },
+  "manual_hours_short": {
+    "de": "Std",
+    "en": "h"
+  },
+  "manual_minutes_short": {
+    "de": "Min",
+    "en": "min"
+  },
+  "manual_seconds_short": {
+    "de": "Sek",
+    "en": "sec"
+  },
+  "manual_save_activity": {
+    "de": "Aktivität speichern",
+    "en": "Save activity"
+  },
+  "manual_select_route": {
+    "de": "Auf welcher Route warst du unterwegs?",
+    "en": "Which route did you take?"
+  },
+  "manual_no_routes_title": {
+    "de": "Keine Routen",
+    "en": "No routes"
+  },
+  "manual_no_routes_message": {
+    "de": "Erstelle zuerst eine Route, bevor du eine manuelle Aktivität hinzufügen kannst.",
+    "en": "Create a route first before adding a manual activity."
+  },
+  "weather_sunny": {
+    "de": "Sonnig",
+    "en": "Sunny"
+  },
+  "weather_partly_cloudy": {
+    "de": "Teilweise bewölkt",
+    "en": "Partly cloudy"
+  },
+  "weather_cloudy": {
+    "de": "Bewölkt",
+    "en": "Cloudy"
+  },
+  "weather_rainy": {
+    "de": "Regnerisch",
+    "en": "Rainy"
+  },
+  "weather_snowy": {
+    "de": "Schnee",
+    "en": "Snow"
+  },
+  "weather_stormy": {
+    "de": "Stürmisch",
+    "en": "Stormy"
+  },
+  "weather_foggy": {
+    "de": "Nebelig",
+    "en": "Foggy"
+  },
+  "weather_windy": {
+    "de": "Windig",
+    "en": "Windy"
+  },
+  "remove": {
+    "de": "Entfernen",
+    "en": "Remove"
+  },
+  "detail_temperature_input_hint": {
+    "de": "Temperatur in °C eingeben. Leer lassen zum Entfernen.",
+    "en": "Enter the temperature in °C. Leave empty to remove it."
+  },
+  "detail_temperature_placeholder": {
+    "de": "z. B. 18",
+    "en": "e.g. 18"
+  },
+  "route_assign_title": {
+    "de": "Route zuordnen",
+    "en": "Assign route"
+  },
+  "route_assign_suggestion": {
+    "de": "Vorschlag",
+    "en": "Suggestion"
+  },
+  "route_assign_match": {
+    "de": "{{percent}} % Übereinstimmung",
+    "en": "{{percent}} % match"
+  },
+  "route_assign_confirm": {
+    "de": "Ja, Route zuordnen",
+    "en": "Yes, assign route"
+  },
+  "route_assign_other": {
+    "de": "Andere Route wählen",
+    "en": "Choose another route"
+  },
+  "route_assign_new": {
+    "de": "Neue Route erstellen",
+    "en": "Create new route"
+  },
+  "route_assign_save_and_assign": {
+    "de": "Speichern und zuordnen",
+    "en": "Save and assign"
+  },
+  "route_assign_options": {
+    "de": "Optionen",
+    "en": "Options"
+  },
+  "route_assign_none": {
+    "de": "Dieser Aktivität keine Route zuordnen",
+    "en": "Do not assign a route to this activity"
+  },
+  "activity_save_error": {
+    "de": "Die Aktivität konnte nicht gespeichert werden.",
+    "en": "The activity could not be saved."
+  },
+  "filter_points_title": {
+    "de": "Unrealistische Punkte filtern",
+    "en": "Filter unrealistic points"
+  },
+  "filter_points_message": {
+    "de": "GPS Punkte entfernen, die eine Geschwindigkeit über {{speed}} km/h bedeuten ({{sport}})? Die gespeicherte Aktivität wird dauerhaft geändert.",
+    "en": "Remove GPS points that imply a speed above {{speed}} km/h ({{sport}})? The saved activity is changed permanently."
+  },
+  "filter_points_confirm": {
+    "de": "Filtern",
+    "en": "Filter"
+  },
+  "filter_points_done_title": {
+    "de": "Fertig",
+    "en": "Done"
+  },
+  "filter_points_removed": {
+    "de": "Entfernte unrealistische Punkte: {{count}}",
+    "en": "Removed unrealistic points: {{count}}"
+  },
+  "filter_points_none": {
+    "de": "Keine unrealistischen Punkte gefunden.",
+    "en": "No unrealistic points found."
+  },
+  "recalculate_activity_title": {
+    "de": "Berechnete Werte neu berechnen",
+    "en": "Recalculate computed values"
+  },
+  "recalculate_activity_message": {
+    "de": "Die berechneten Werte dieser Aktivität werden neu berechnet. Fortfahren?",
+    "en": "The computed values of this activity will be recalculated. Continue?"
+  },
+  "recalculate_confirm": {
+    "de": "Neu berechnen",
+    "en": "Recalculate"
+  },
+  "recalculate_activity_done": {
+    "de": "Die berechneten Werte wurden neu berechnet.",
+    "en": "The computed values were recalculated."
+  },
+  "route_save_error": {
+    "de": "Die Route konnte nicht gespeichert werden.",
+    "en": "The route could not be saved."
+  },
+  "route_discard_title": {
+    "de": "Änderungen verwerfen?",
+    "en": "Discard changes?"
+  },
+  "route_discard_message": {
+    "de": "Ungespeicherte Änderungen gehen verloren.",
+    "en": "Unsaved changes will be lost."
+  },
+  "route_keep_editing": {
+    "de": "Weiter bearbeiten",
+    "en": "Keep editing"
+  },
+  "route_discard_confirm": {
+    "de": "Verwerfen",
+    "en": "Discard"
+  },
+  "route_changes_save_error": {
+    "de": "Die Änderungen konnten nicht gespeichert werden.",
+    "en": "The changes could not be saved."
+  },
+  "route_no_other_title": {
+    "de": "Keine andere Route vorhanden",
+    "en": "No other route"
+  },
+  "route_no_other_message": {
+    "de": "Es gibt keine weitere Route, der die Aktivitäten zugeordnet werden könnten.",
+    "en": "There is no other route the activities could be assigned to."
+  },
+  "route_reassign_title": {
+    "de": "Route für Aktivitäten wählen",
+    "en": "Choose a route for the activities"
+  },
+  "route_delete_title": {
+    "de": "Route löschen",
+    "en": "Delete route"
+  },
+  "route_delete_message": {
+    "de": "Möchtest du diese Route wirklich löschen? Das kann nicht rückgängig gemacht werden.",
+    "en": "Do you really want to delete this route? This cannot be undone."
+  },
+  "route_delete_with_activities_message": {
+    "de": "Zu dieser Route gehören noch Aktivitäten: {{count}}. Was soll damit passieren?",
+    "en": "This route still has activities: {{count}}. What should happen to them?"
+  },
+  "route_delete_reassign": {
+    "de": "Anderer Route zuordnen",
+    "en": "Assign to another route"
+  },
+  "route_delete_with_activities": {
+    "de": "Aktivitäten auch löschen",
+    "en": "Delete activities too"
+  },
+  "smoothing_off": {
+    "de": "Aus",
+    "en": "Off"
+  },
+  "smoothing_light": {
+    "de": "Leicht",
+    "en": "Light"
+  },
+  "smoothing_strong": {
+    "de": "Stark",
+    "en": "Strong"
+  },
+  "junction_direct": {
+    "de": "Direkt",
+    "en": "Direct"
+  },
+  "junction_network": {
+    "de": "Netzwerksuche",
+    "en": "Network search"
+  },
+  "advanced_gps_group": {
+    "de": "GPS",
+    "en": "GPS"
+  },
+  "advanced_show_gps_points": {
+    "de": "GPS Punkte anzeigen",
+    "en": "Show GPS points"
+  },
+  "advanced_projection_group": {
+    "de": "GPS Projektion auf Mittellinie",
+    "en": "GPS projection onto center line"
+  },
+  "advanced_road_match_group": {
+    "de": "Abgleich mit Straßen und Wegen",
+    "en": "Match with roads and paths"
+  },
+  "advanced_road_match": {
+    "de": "Auf Straße oder Weg ausrichten",
+    "en": "Snap to road or path"
+  },
+  "advanced_road_match_hint": {
+    "de": "Gleicht die aufgezeichnete Route mit dem echten Straßen und Wegenetz ab und zeichnet das Ergebnis gelb ein, wie bei einer Navigationsroute. Die GPS Punkte dienen nur zur Erkennung, welche Straße oder welcher Weg gegangen wurde.",
+    "en": "Matches the recorded route with the real road and path network and draws the result in yellow, like a navigation route. The GPS points only help to detect which road or path was taken."
+  },
+  "advanced_junction_group": {
+    "de": "Kreuzungsberechnung",
+    "en": "Junction calculation"
+  },
+  "advanced_junction_hint": {
+    "de": "Bestimmt, wie die gelbe Linie verbunden wird, wenn die Route auf eine andere Straße wechselt. „Direkt“ verbindet die beiden Punkte gerade. „Netzwerksuche“ sucht den kürzesten Weg über das echte Wegenetz, auch über mehrere Straßen hinweg.",
+    "en": "Decides how the yellow line is connected when the route switches to another road. “Direct” connects the two points in a straight line. “Network search” finds the shortest way over the real path network, even across several roads."
+  },
+  "advanced_actions_group": {
+    "de": "Aktionen",
+    "en": "Actions"
+  },
+  "advanced_reset": {
+    "de": "Auf Standard zurücksetzen",
+    "en": "Reset to defaults"
   }
 }

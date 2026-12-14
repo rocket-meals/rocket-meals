@@ -16,6 +16,7 @@ import {
 	useMyScrollViewModal,
 	useTheme,
 	FontHelper,
+	MapStyleKey,
 } from 'repo-depkit-common-ui';
 import { useDispatch, useSelector } from 'react-redux';
 
@@ -46,6 +47,7 @@ import { GeonexiaTranslationKeys } from '../../locales/keys';
 import DetailHeroCard, { DetailHeroAction, DetailHeroActionRow, formatHeroDate, getSportHeroIcon, splitDistance, splitDuration, type DetailHeroStat } from '../../components/DetailHeroCard';
 import EmptyState from '../../components/EmptyState';
 import { GEONEXIA_BLUE, GEONEXIA_GREEN, LoadingDots } from '../../components/StartupLoader';
+import { MapLoadingOverlay } from '../../components/MapLoadingOverlay';
 
 const DEFAULT_RUNNER_WEIGHT_KG = 75;
 const KCAL_PER_KG_PER_KM = 0.9;
@@ -188,6 +190,7 @@ function ManualActivityContent({
 	onClose: () => void;
 	theme: ReturnType<typeof useTheme>['theme'];
 }>) {
+	const { translate } = useTranslation();
 	const [hours, setHours] = useState('');
 	const [minutes, setMinutes] = useState('');
 	const [seconds, setSeconds] = useState('');
@@ -196,7 +199,7 @@ function ManualActivityContent({
 
 	const openCalendar = () => {
 		showCalendarModal({
-			title: 'Datum auswählen',
+			title: translate(GeonexiaTranslationKeys.manual_select_date),
 			children: (
 				<CalendarDatePickerContent
 					selectedDate={selectedDate}
@@ -285,19 +288,19 @@ function ManualActivityContent({
 			<SettingsList
 				leftIcon={<MaterialIcons name="calendar-today" size={20} color="#ffffff" />}
 				iconBackgroundColor={PRIMARY_COLOR}
-				title="Datum"
+				title={translate(GeonexiaTranslationKeys.date)}
 				value={formatDateDisplay(selectedDate)}
 				groupPosition="single"
 				onPress={openCalendar}
 				rightIcon={<MaterialIcons name="chevron-right" size={20} color={theme.screen.icon} />}
 			/>
 			<Text style={{ fontSize: 14, lineHeight: 20, color: theme.screen.text }}>
-				Dauer der Aktivität eingeben:
+				{translate(GeonexiaTranslationKeys.manual_duration_label)}
 			</Text>
 			<View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
 				<ModalTextInput
 					style={{ flex: 1, borderWidth: 1, borderRadius: 8, padding: 10, fontSize: 16, color: theme.screen.text, borderColor: theme.screen.text + '33', backgroundColor: theme.screen.background, textAlign: 'center' }}
-					placeholder="Std"
+					placeholder={translate(GeonexiaTranslationKeys.manual_hours_short)}
 					placeholderTextColor={theme.screen.icon}
 					value={hours}
 					onChangeText={setHours}
@@ -307,7 +310,7 @@ function ManualActivityContent({
 				<Text style={{ fontSize: 20, color: theme.screen.text, fontWeight: '700' }}>:</Text>
 				<ModalTextInput
 					style={{ flex: 1, borderWidth: 1, borderRadius: 8, padding: 10, fontSize: 16, color: theme.screen.text, borderColor: theme.screen.text + '33', backgroundColor: theme.screen.background, textAlign: 'center' }}
-					placeholder="Min"
+					placeholder={translate(GeonexiaTranslationKeys.manual_minutes_short)}
 					placeholderTextColor={theme.screen.icon}
 					value={minutes}
 					onChangeText={setMinutes}
@@ -318,7 +321,7 @@ function ManualActivityContent({
 				<Text style={{ fontSize: 20, color: theme.screen.text, fontWeight: '700' }}>:</Text>
 				<ModalTextInput
 					style={{ flex: 1, borderWidth: 1, borderRadius: 8, padding: 10, fontSize: 16, color: theme.screen.text, borderColor: theme.screen.text + '33', backgroundColor: theme.screen.background, textAlign: 'center' }}
-					placeholder="Sek"
+					placeholder={translate(GeonexiaTranslationKeys.manual_seconds_short)}
 					placeholderTextColor={theme.screen.icon}
 					value={seconds}
 					onChangeText={setSeconds}
@@ -333,10 +336,10 @@ function ManualActivityContent({
 				activeOpacity={0.8}
 			>
 				<MaterialIcons name="check" size={18} color="#ffffff" />
-				<Text style={{ color: '#ffffff', fontSize: 15, fontWeight: '600' }}>Aktivität speichern</Text>
+				<Text style={{ color: '#ffffff', fontSize: 15, fontWeight: '600' }}>{translate(GeonexiaTranslationKeys.manual_save_activity)}</Text>
 			</TouchableOpacity>
 			<TouchableOpacity style={{ alignItems: 'center', paddingVertical: 10 }} onPress={onClose} activeOpacity={0.8}>
-				<Text style={{ fontSize: 15, fontWeight: '500', color: theme.screen.text }}>Abbrechen</Text>
+				<Text style={{ fontSize: 15, fontWeight: '500', color: theme.screen.text }}>{translate(GeonexiaTranslationKeys.cancel)}</Text>
 			</TouchableOpacity>
 		</View>
 	);
@@ -355,6 +358,7 @@ function ReassignRouteContent({
 	onCancel: () => void;
 	theme: ReturnType<typeof useTheme>['theme'];
 }>) {
+	const { translate } = useTranslation();
 	return (
 		<View style={{ paddingBottom: 24 }}>
 			<SettingsListSelectOption
@@ -368,7 +372,7 @@ function ReassignRouteContent({
 				onPress={onCancel}
 				activeOpacity={0.8}
 			>
-				<Text style={{ fontSize: 15, fontWeight: '500', color: theme.screen.text }}>Abbrechen</Text>
+				<Text style={{ fontSize: 15, fontWeight: '500', color: theme.screen.text }}>{translate(GeonexiaTranslationKeys.cancel)}</Text>
 			</TouchableOpacity>
 		</View>
 	);
@@ -456,6 +460,7 @@ export default function RouteDetailScreen() {
 	const hexTileRecords = useSelector((state: RootState) => state.hexTiles.records);
 	const showRoadMatch = useSelector((state: RootState) => state.displaySettings.showRoadMatch);
 	const smoothMapLines = useSelector((state: RootState) => state.displaySettings.smoothMapLines);
+	const mapTheme = useSelector((state: RootState) => state.displaySettings.mapTheme);
 	const roadMatchJunctionMode = useSelector((state: RootState) => state.displaySettings.roadMatchJunctionMode);
 	const dispatch = useDispatch<AppDispatch>();
 	const isDebugMode = useDebugMode();
@@ -962,10 +967,10 @@ export default function RouteDetailScreen() {
 			}
 		};
 		if (hasUnsavedChanges) {
-			showAlert('Änderungen verwerfen?', 'Ungespeicherte Änderungen gehen verloren.', [
-				{ text: 'Weiter bearbeiten', style: 'cancel' },
+			showAlert(translate(GeonexiaTranslationKeys.route_discard_title), translate(GeonexiaTranslationKeys.route_discard_message), [
+				{ text: translate(GeonexiaTranslationKeys.route_keep_editing), style: 'cancel' },
 				{
-					text: 'Verwerfen',
+					text: translate(GeonexiaTranslationKeys.route_discard_confirm),
 					style: 'destructive',
 					onPress: doCancel,
 				},
@@ -1004,7 +1009,7 @@ export default function RouteDetailScreen() {
 				mapRef.current.sendToMap({ routeEditNeighbors: null });
 			}
 		} catch {
-			showAlert('Fehler', 'Die Änderungen konnten nicht gespeichert werden.');
+			showAlert(translate(GeonexiaTranslationKeys.error), translate(GeonexiaTranslationKeys.route_changes_save_error));
 		}
 	}, [route, editedHexTiles, resetTileQueryState]);
 
@@ -1071,7 +1076,7 @@ export default function RouteDetailScreen() {
 	const handleAddManualActivity = useCallback(() => {
 		if (!route) return;
 		showManualActivityModal({
-			title: '⏱️ Manuelle Aktivität',
+			title: translate(GeonexiaTranslationKeys.manual_activity_title),
 			keyboardShouldPersistTaps: 'handled',
 			children: (
 				<ManualActivityContent
@@ -1157,11 +1162,11 @@ export default function RouteDetailScreen() {
 		}
 		const otherRoutes = allRoutes.filter((r) => r.id !== route.id);
 		if (otherRoutes.length === 0) {
-			showAlert('Keine andere Route vorhanden', 'Es gibt keine weitere Route, der die Aktivitäten zugeordnet werden könnten.');
+			showAlert(translate(GeonexiaTranslationKeys.route_no_other_title), translate(GeonexiaTranslationKeys.route_no_other_message));
 			return;
 		}
 		showReassignModal({
-			title: 'Route für Aktivitäten wählen',
+			title: translate(GeonexiaTranslationKeys.route_reassign_title),
 			children: (
 				<ReassignRouteContent
 					routes={otherRoutes}
@@ -1180,10 +1185,10 @@ export default function RouteDetailScreen() {
 		if (!route) return;
 
 		if (routeActivities.length === 0) {
-			showAlert('Route löschen', 'Möchtest du diese Route wirklich löschen? Dieser Vorgang kann nicht rückgängig gemacht werden.', [
-				{ text: 'Abbrechen', style: 'cancel' },
+			showAlert(translate(GeonexiaTranslationKeys.route_delete_title), translate(GeonexiaTranslationKeys.route_delete_message), [
+				{ text: translate(GeonexiaTranslationKeys.cancel), style: 'cancel' },
 				{
-					text: 'Löschen',
+					text: translate(GeonexiaTranslationKeys.delete),
 					style: 'destructive',
 					onPress: () => {
 						void deleteRoute(route.id);
@@ -1195,14 +1200,13 @@ export default function RouteDetailScreen() {
 		}
 
 		const count = routeActivities.length;
-		const activitiesText = count === 1 ? 'existiert noch eine Aktivität' : `existieren noch ${count} Aktivitäten`;
 		showAlert(
-			'Route löschen',
-			`Für diese Route ${activitiesText}. Was soll damit passieren?`,
+			translate(GeonexiaTranslationKeys.route_delete_title),
+			translate(GeonexiaTranslationKeys.route_delete_with_activities_message, { count }),
 			[
-				{ text: 'Abbrechen', style: 'cancel' },
-				{ text: 'Anderer Route zuordnen', onPress: handleOpenReassignPicker },
-				{ text: 'Aktivitäten auch löschen', style: 'destructive', onPress: handleDeleteWithActivities },
+				{ text: translate(GeonexiaTranslationKeys.cancel), style: 'cancel' },
+				{ text: translate(GeonexiaTranslationKeys.route_delete_reassign), onPress: handleOpenReassignPicker },
+				{ text: translate(GeonexiaTranslationKeys.route_delete_with_activities), style: 'destructive', onPress: handleDeleteWithActivities },
 			],
 		);
 	}, [route, routeActivities, router, showAlert, handleOpenReassignPicker, handleDeleteWithActivities]);
@@ -1273,6 +1277,8 @@ export default function RouteDetailScreen() {
 					centerAtUserLocationIfNoInitialPosition={false}
 					initialCenter={routeInitialCenter}
 					initialPitch={45}
+					loadingOverlay={<MapLoadingOverlay />}
+					mapStyleKey={mapTheme as MapStyleKey}
 				/>
 
 				{/* Edit-mode toggle – top-right corner, always visible */}

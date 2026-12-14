@@ -1,12 +1,13 @@
 import { DateHelper } from 'repo-depkit-common';
 
 import { SavedActivity } from './ActivityStorage';
+import { NumberFormatHelper } from './NumberFormatHelper';
 
 // ─── Format helpers ───────────────────────────────────────────────────────────
 
 export function formatDistance(km: number): string {
 	if (km < 1) return `${Math.round(km * 1000)} m`;
-	return `${km.toFixed(2)} km`;
+	return `${NumberFormatHelper.formatDecimal(km, 2)} km`;
 }
 
 export function formatDuration(totalSeconds: number): string {
@@ -14,7 +15,7 @@ export function formatDuration(totalSeconds: number): string {
 }
 
 export function formatSpeed(kmh: number): string {
-	return `${kmh.toFixed(1)} km/h`;
+	return `${NumberFormatHelper.formatDecimal(kmh, 1)} km/h`;
 }
 
 export function formatPace(minPerKm: number): string {
