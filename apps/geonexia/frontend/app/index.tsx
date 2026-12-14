@@ -21,6 +21,8 @@ import * as FileSystem from 'expo-file-system/legacy';
 import { Ionicons, MaterialIcons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useFocusEffect, useNavigation, useRouter } from 'expo-router';
 import { useDispatch, useSelector } from 'react-redux';
+import { GEONEXIA_GREEN } from '../components/StartupLoader';
+import MapControlButton, { MAP_CONTROL_BACKGROUND, MAP_CONTROL_ICON_COLOR, MAP_CONTROL_ICON_SIZE, mapControlStyles } from '../components/MapControlButton';
 import { MapLocationButton, MyMap, MyMapHandle, QrCode, useTheme, useMyScrollViewModal, SettingsListSelectOptionSingle, SettingsListGroupTitle, SettingsList, SettingsListTextInput, SettingsListBoolean, SettingsListNumberInput, MapStyleKey, FontHelper, MyMapLastViewStore } from 'repo-depkit-common-ui';
 import { MathHelper, fetchWeatherAtCoordinates } from 'repo-depkit-common';
 import type { MapOverlayIdentity } from 'repo-depkit-common';
@@ -1901,7 +1903,7 @@ function MeasureResultContent({
 			)}
 			{routeCells.length >= 2 && (
 				<TouchableOpacity
-					style={[styles.shareButton, { backgroundColor: '#43a047', marginTop: 12 }]}
+					style={[styles.shareButton, { backgroundColor: GEONEXIA_GREEN, marginTop: 12 }]}
 					onPress={() => { onSaveAsActivity(routeCells, enclosedCells); onClose(); }}
 					activeOpacity={0.8}
 				>
@@ -1927,7 +1929,7 @@ function MeasureResultContent({
 					{pendingRouteName && (
 						<SettingsList
 							leftIcon={<MaterialIcons name="save" size={20} color="#ffffff" />}
-							iconBackgroundColor="#43a047"
+							iconBackgroundColor={GEONEXIA_GREEN}
 							title="Route speichern"
 							groupPosition="bottom"
 							onPress={() => { onSaveAsRoute(routeCells, pendingRouteName); onClose(); }}
@@ -3999,11 +4001,14 @@ function persistRecordingSnapshotIfDue(options: {
 
 // ─── RecordScreen: render helpers ──────────────────────────────────────────────
 
+/** Alpha suffix for the neutral fill of the round side buttons in the control panel. */
+const SIDE_CONTROL_TINT = '1A';
+
 /** Home button icon color: white while placing home, green when a home tile is set. */
 function resolveHomeButtonIconColor(isSettingHome: boolean, homeHexTile: string | null): string {
 	if (isSettingHome) return '#ffffff';
 	if (homeHexTile !== null) return STATUS_SUCCESS_COLOR;
-	return '#555555';
+	return MAP_CONTROL_ICON_COLOR;
 }
 
 /** Central record button action: start when idle, resume when paused, otherwise pause. */
@@ -4073,28 +4078,20 @@ function MapOverlayButtons({
 	undoMeasurePoint,
 }: MapOverlayButtonsProps) {
 	return (
-		<View style={styles.mapOverlayButtons} pointerEvents="box-none">
+		<View style={[styles.mapOverlayButtons, mapControlStyles.column]} pointerEvents="box-none">
 			{/* Compass / heading-mode toggle button */}
-			<TouchableOpacity
-				style={[
-					styles.compassButton,
-					isHeadingMode && { backgroundColor: PRIMARY_COLOR },
-				]}
+			<MapControlButton
+				iconName={isHeadingMode ? 'navigation' : 'explore'}
+				active={isHeadingMode}
 				onPress={handleCompassPress}
-				activeOpacity={0.8}
-			>
-				<MaterialIcons
-					name={isHeadingMode ? 'navigation' : 'explore'}
-					size={26}
-					color={isHeadingMode ? '#ffffff' : '#555555'}
-				/>
-			</TouchableOpacity>
-			<View style={styles.buttonSpacer} />
+			/>
 			<MapLocationButton
 				mapRef={mapRef}
-				backgroundColor="#ffffff"
-				iconColor="#555555"
+				backgroundColor={MAP_CONTROL_BACKGROUND}
+				iconColor={MAP_CONTROL_ICON_COLOR}
 				activeColor={PRIMARY_COLOR}
+				buttonStyle={mapControlStyles.button}
+				iconSize={MAP_CONTROL_ICON_SIZE}
 				isFollowing={isFollowing}
 				zoom={17}
 				onLocationFound={() => {
@@ -4102,107 +4099,60 @@ function MapOverlayButtons({
 					setFollowMode(true);
 				}}
 			/>
-			<View style={styles.buttonSpacer} />
-			{/* Set Home button – always visible when not recording */}
+			{/* Set Home button, always visible when not recording */}
 			{!isRecording && (
-				<>
-					<TouchableOpacity
-						style={[
-							styles.debugButton,
-							isSettingHome && { backgroundColor: STATUS_WARNING_COLOR },
-							!isSettingHome && homeHexTile !== null && { backgroundColor: STATUS_SUCCESS_COLOR + '22' },
-						]}
-						onPress={() => {
-							if (!isSettingHome && homeHexTile !== null) {
-								const [lat, lng] = cellToLatLng(homeHexTile);
-								mapRef.current?.sendToMap({
-									mapCenterPosition: { lat, lng },
-									zoom: 17,
-								});
-							} else {
-								isSettingHomeRef.current = !isSettingHome;
-								setIsSettingHome(!isSettingHome);
-							}
-						}}
-						activeOpacity={0.8}
-					>
-						<MaterialIcons
-							name="home"
-							size={20}
-							color={homeButtonIconColor}
-						/>
-					</TouchableOpacity>
-					<View style={styles.buttonSpacer} />
-				</>
-			)}
-			{/* Search highlight button – always visible in RecordScreen */}
-			<TouchableOpacity
-				style={[
-					styles.debugButton,
-					searchState !== null && searchState.enabledKeys.length > 0 && { backgroundColor: '#ef4444' },
-				]}
-				onPress={() => { void openSearchModal(); }}
-				activeOpacity={0.8}
-			>
-				<MaterialIcons
-					name="search"
-					size={20}
-					color={searchState !== null && searchState.enabledKeys.length > 0 ? '#ffffff' : '#555555'}
+				<MapControlButton
+					iconName="home"
+					active={isSettingHome}
+					activeColor={STATUS_WARNING_COLOR}
+					iconColor={homeButtonIconColor}
+					onPress={() => {
+						if (!isSettingHome && homeHexTile !== null) {
+							const [lat, lng] = cellToLatLng(homeHexTile);
+							mapRef.current?.sendToMap({
+								mapCenterPosition: { lat, lng },
+								zoom: 17,
+							});
+						} else {
+							isSettingHomeRef.current = !isSettingHome;
+							setIsSettingHome(!isSettingHome);
+						}
+					}}
 				/>
-			</TouchableOpacity>
-			<View style={styles.buttonSpacer} />
+			)}
+			{/* Search highlight button, always visible in RecordScreen */}
+			<MapControlButton
+				iconName="search"
+				active={searchState !== null && searchState.enabledKeys.length > 0}
+				onPress={() => { void openSearchModal(); }}
+			/>
 			{isDebugMode && !isRecording && (
 				<>
-					<TouchableOpacity
-						style={[
-							styles.debugButton,
-							coloringTileImage !== null && { backgroundColor: PRIMARY_COLOR },
-						]}
+					<MapControlButton
+						iconName="format-paint"
+						active={coloringTileImage !== null}
 						onPress={openColoringModal}
-						activeOpacity={0.8}
-					>
-						<MaterialIcons name="format-paint" size={20} color={coloringTileImage !== null ? '#ffffff' : '#555555'} />
-					</TouchableOpacity>
-					<View style={styles.buttonSpacer} />
-					<TouchableOpacity
-						style={[
-							styles.debugButton,
-							isMeasureMode && { backgroundColor: '#f97316' },
-						]}
+					/>
+					<MapControlButton
+						iconName="straighten"
+						active={isMeasureMode}
+						activeColor={STATUS_WARNING_COLOR}
 						onPress={isMeasureMode ? cancelMeasureMode : startMeasureMode}
-						activeOpacity={0.8}
-					>
-						<MaterialIcons name="straighten" size={20} color={isMeasureMode ? '#ffffff' : '#555555'} />
-					</TouchableOpacity>
-					<View style={styles.buttonSpacer} />
+					/>
 				</>
 			)}
 			{isDebugMode && !isRecording && !isMeasureMode && (
-					<TouchableOpacity
-						style={styles.debugButton}
-						onPress={showDebugModal}
-						activeOpacity={0.8}
-					>
-						<MaterialIcons name="bug-report" size={20} color="#555555" />
-					</TouchableOpacity>
+				<MapControlButton iconName="bug-report" onPress={showDebugModal} />
 			)}
 			{isDebugMode && isMeasureMode && (
 				<>
-					<TouchableOpacity
-						style={[styles.debugButton, { backgroundColor: '#43a047' }]}
-						onPress={finishMeasurement}
-						activeOpacity={0.8}
-					>
-						<MaterialIcons name="check" size={20} color="#ffffff" />
-					</TouchableOpacity>
-					<View style={styles.buttonSpacer} />
-					<TouchableOpacity
-						style={styles.debugButton}
-						onPress={undoMeasurePoint}
-						activeOpacity={0.8}
-					>
-						<MaterialIcons name="undo" size={20} color="#555555" />
-					</TouchableOpacity>
+					<MapControlButton
+						iconName="check"
+						active
+						activeColor={STATUS_SUCCESS_COLOR}
+						onPress={() => { void finishMeasurement(); }}
+					/>
+					<MapControlButton iconName="undo" onPress={undoMeasurePoint} />
 				</>
 			)}
 		</View>
@@ -4296,7 +4246,7 @@ function LiveControlPanel({
 						</View>
 						<View style={[styles.liveVerticalDivider, { backgroundColor: theme.screen.text + '33' }]} />
 						<View style={styles.liveStatCard}>
-							<MaterialIcons name="directions-run" size={20} color={theme.screen.icon} />
+							<MaterialIcons name="directions-run" size={20} color={PRIMARY_COLOR} />
 							<Text style={[styles.liveStatBigValue, { color: theme.screen.text }]}>
 								{isRecording ? liveAvgSpeedKmh.toFixed(1) : '--'}
 							</Text>
@@ -4346,20 +4296,20 @@ function LiveControlPanel({
 							)}
 							{!isRecording && (
 								<TouchableOpacity
-									style={[styles.activityTypeButton, { backgroundColor: activeSport.color + '22' }]}
+									style={[styles.sideControlButton, { backgroundColor: theme.screen.text + SIDE_CONTROL_TINT }]}
 									onPress={showActivityTypeModal}
 									activeOpacity={0.8}
 								>
 									{activeSport.iconLibrary === 'MaterialCommunityIcons' ? (
 										<MaterialCommunityIcons
 											name={activeSport.iconName as React.ComponentProps<typeof MaterialCommunityIcons>['name']}
-											size={28}
+											size={26}
 											color={activeSport.color}
 										/>
 									) : (
 										<MaterialIcons
 											name={activeSport.iconName as React.ComponentProps<typeof MaterialIcons>['name']}
-											size={28}
+											size={26}
 											color={activeSport.color}
 										/>
 									)}
@@ -4387,20 +4337,20 @@ function LiveControlPanel({
 						<View style={styles.liveBarSideSlot}>
 							{!isRecording && (
 								<TouchableOpacity
-									style={[styles.routeButton, selectedRoute ? { backgroundColor: PRIMARY_COLOR + '22' } : {}]}
+									style={[styles.sideControlButton, { backgroundColor: selectedRoute ? PRIMARY_COLOR + '2E' : theme.screen.text + SIDE_CONTROL_TINT }]}
 									onPress={showRouteSelectionModal}
 									activeOpacity={0.8}
 								>
-									<MaterialIcons name="route" size={24} color={selectedRoute ? PRIMARY_COLOR : theme.screen.icon} />
+									<MaterialIcons name="route" size={26} color={selectedRoute ? PRIMARY_COLOR : theme.screen.text} />
 								</TouchableOpacity>
 							)}
 							{isRecording && (
 								<TouchableOpacity
-									style={styles.chevronButton}
+									style={[styles.sideControlButton, { backgroundColor: theme.screen.text + SIDE_CONTROL_TINT }]}
 									onPress={() => setIsPanelCollapsed(true)}
 									activeOpacity={0.7}
 								>
-									<MaterialIcons name="expand-more" size={24} color={theme.screen.icon} />
+									<MaterialIcons name="expand-more" size={26} color={theme.screen.text} />
 								</TouchableOpacity>
 							)}
 						</View>
@@ -6243,7 +6193,7 @@ export default function RecordScreen() {
 	const liveDistanceValue = liveDistanceKm < 1 ? (liveDistanceKm * 1000).toFixed(0) : liveDistanceKm.toFixed(2);
 
 	// Central record button: green when idle or paused (start/resume), amber while recording (pause).
-	const recordButtonColor = !isRecording || isPaused ? '#43a047' : '#f59e0b';
+	const recordButtonColor = !isRecording || isPaused ? GEONEXIA_GREEN : '#f59e0b';
 	const recordButtonIcon = !isRecording || isPaused ? 'play-arrow' : 'pause';
 	const recordButtonAction = resolveRecordButtonAction(isRecording, isPaused, pauseRecording, handleRecordButtonPress, resumeRecording);
 
@@ -6357,35 +6307,6 @@ const styles = StyleSheet.create({
 		zIndex: 20,
 		elevation: 20,
 		alignItems: 'center',
-	},
-	buttonSpacer: {
-		height: 8,
-	},
-	compassButton: {
-		width: 44,
-		height: 44,
-		borderRadius: 8,
-		backgroundColor: '#ffffff',
-		alignItems: 'center',
-		justifyContent: 'center',
-		shadowColor: '#000',
-		shadowOffset: { width: 0, height: 1 },
-		shadowOpacity: 0.2,
-		shadowRadius: 3,
-		elevation: 3,
-	},
-	debugButton: {
-		width: 36,
-		height: 36,
-		borderRadius: 8,
-		backgroundColor: '#ffffff',
-		alignItems: 'center',
-		justifyContent: 'center',
-		shadowColor: '#000',
-		shadowOffset: { width: 0, height: 1 },
-		shadowOpacity: 0.2,
-		shadowRadius: 2,
-		elevation: 4,
 	},
 	// Stats + recording controls bar
 	liveBar: {
@@ -6706,15 +6627,8 @@ const styles = StyleSheet.create({
 		borderRadius: JOYSTICK_KNOB_RADIUS,
 		backgroundColor: 'rgba(255, 255, 255, 0.85)',
 	},
-	// Activity type picker button
-	activityTypeButton: {
-		width: 52,
-		height: 52,
-		borderRadius: 26,
-		alignItems: 'center',
-		justifyContent: 'center',
-	},
-	routeButton: {
+	// Round buttons left and right of the record button (activity type, route, collapse)
+	sideControlButton: {
 		width: 52,
 		height: 52,
 		borderRadius: 26,

@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { Alert, StyleSheet, TouchableOpacity } from 'react-native';
+import { Alert, StyleSheet, TouchableOpacity, type StyleProp, type ViewStyle } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import * as Location from 'expo-location';
 import type { MyMapHandle } from '../MyMap/MyMapHelper';
@@ -9,18 +9,22 @@ export interface MapOverlayButtonBaseProps {
 	mapRef: React.RefObject<MyMapHandle | null>;
 	backgroundColor?: string;
 	iconColor?: string;
+	/** Extra button style, e.g. to match the size and corner radius of an app's own map buttons. */
+	buttonStyle?: StyleProp<ViewStyle>;
+	/** Icon size, defaults to 26. */
+	iconSize?: number;
 }
 
 export type MapNorthButtonProps = MapOverlayButtonBaseProps;
 
-export function MapNorthButton({ mapRef, backgroundColor = '#ffffff', iconColor = '#555555' }: Readonly<MapNorthButtonProps>) {
+export function MapNorthButton({ mapRef, backgroundColor = '#ffffff', iconColor = '#555555', buttonStyle, iconSize = 26 }: Readonly<MapNorthButtonProps>) {
 	const handlePress = useCallback(() => {
 		mapRef.current?.sendToMap({ resetBearing: true });
 	}, [mapRef]);
 
 	return (
-		<TouchableOpacity style={[styles.button, { backgroundColor }]} onPress={handlePress}>
-			<MaterialIcons name="explore" size={26} color={iconColor} />
+		<TouchableOpacity style={[styles.button, { backgroundColor }, buttonStyle]} onPress={handlePress}>
+			<MaterialIcons name="explore" size={iconSize} color={iconColor} />
 		</TouchableOpacity>
 	);
 }
@@ -49,6 +53,8 @@ export function MapLocationButton({
 	onLocationFound,
 	isFollowing,
 	zoom,
+	buttonStyle,
+	iconSize = 26,
 }: Readonly<MapLocationButtonProps>) {
 	const [internalActive, setInternalActive] = useState(false);
 	const showActive = isFollowing ?? internalActive;
@@ -79,8 +85,8 @@ export function MapLocationButton({
 	}, [mapRef, onLocationFound, isFollowing, zoom]);
 
 	return (
-		<TouchableOpacity style={[styles.button, { backgroundColor }]} onPress={handlePress}>
-			<MaterialIcons name="my-location" size={26} color={showActive ? activeColor : iconColor} />
+		<TouchableOpacity style={[styles.button, { backgroundColor }, buttonStyle]} onPress={handlePress}>
+			<MaterialIcons name="my-location" size={iconSize} color={showActive ? activeColor : iconColor} />
 		</TouchableOpacity>
 	);
 }
