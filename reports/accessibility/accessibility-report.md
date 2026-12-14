@@ -1,17 +1,16 @@
 # Accessibility Report
 
-> Generated: 2026-12-07T03:15:35.589Z | axe-core 4.12.1 | Rules: wcag2a, wcag2aa, wcag21a, wcag21aa, best-practice | Viewport: 1280x900
+> Generated: 2026-12-14T03:16:13.240Z | axe-core 4.12.1 | Rules: wcag2a, wcag2aa, wcag21a, wcag21aa, best-practice | Viewport: 1280x900
 > Base URL: http://localhost:8081/rocket-meals
 
 ## Summary
 
-Total violations (affected elements): **4** — 🟥 Critical: 0, 🟧 Serious: 4, 🟨 Moderate: 0, 🟦 Minor: 0
+Total violations (affected elements): **3** — 🟥 Critical: 0, 🟧 Serious: 3, 🟨 Moderate: 0, 🟦 Minor: 0
 
 | Screen | 🟥 Critical | 🟧 Serious | 🟨 Moderate | 🟦 Minor | Total | Passes |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | foodoffers/details | 0 | 1 | 0 | 0 | 1 | 33 |
 | campus/details | 0 | 1 | 0 | 0 | 1 | 30 |
-| collectible-event-monitor | 0 | 1 | 0 | 0 | 1 | 19 |
 | experimentell/avatar-scroll-list | 0 | 1 | 0 | 0 | 1 | 23 |
 | login | 0 | 0 | 0 | 0 | 0 | 32 |
 | foodoffers | 0 | 0 | 0 | 0 | 0 | 31 |
@@ -62,9 +61,10 @@ Total violations (affected elements): **4** — 🟥 Critical: 0, 🟧 Serious: 
 | chats/details | 0 | 0 | 0 | 0 | 0 | 32 |
 | collectible-events | 0 | 0 | 0 | 0 | 0 | 23 |
 | collectible-event | 0 | 0 | 0 | 0 | 0 | 28 |
+| collectible-event-monitor | 0 | 0 | 0 | 0 | 0 | 24 |
 | form-queue | 0 | 0 | 0 | 0 | 0 | 23 |
 | image-full-screen | 0 | 0 | 0 | 0 | 0 | 22 |
-| list-week-screen/details | 0 | 0 | 0 | 0 | 0 | 26 |
+| list-week-screen/details | 0 | 0 | 0 | 0 | 0 | 19 |
 | public/app-download | 0 | 0 | 0 | 0 | 0 | 22 |
 | public/app-download-management | 0 | 0 | 0 | 0 | 0 | 22 |
 | public/give-feedback | 0 | 0 | 0 | 0 | 0 | 19 |
@@ -95,7 +95,7 @@ Total violations (affected elements): **4** — 🟥 Critical: 0, 🟧 Serious: 
 | Rule | Impact | Elements | Screens | Help |
 | --- | --- | ---: | ---: | --- |
 | `aria-prohibited-attr` | 🟧 serious | 2 | 2 | [Elements must only use permitted ARIA attributes](https://dequeuniversity.com/rules/axe/4.12/aria-prohibited-attr?application=axe-puppeteer) |
-| `scrollable-region-focusable` | 🟧 serious | 2 | 2 | [Scrollable region must have keyboard access](https://dequeuniversity.com/rules/axe/4.12/scrollable-region-focusable?application=axe-puppeteer) |
+| `scrollable-region-focusable` | 🟧 serious | 1 | 1 | [Scrollable region must have keyboard access](https://dequeuniversity.com/rules/axe/4.12/scrollable-region-focusable?application=axe-puppeteer) |
 
 ## Details per screen
 
@@ -114,14 +114,6 @@ URL: `http://localhost:8081/rocket-meals/campus/details?id=12cdc940-a55a-44d7-ae
 - 🟧 **aria-prohibited-attr** (serious) — 1 element(s)
   - Elements must only use permitted ARIA attributes ([docs](https://dequeuniversity.com/rules/axe/4.12/aria-prohibited-attr?application=axe-puppeteer))
   - `.r-1d2f490.r-zchlnj[aria-label="Bild vergrößern"]`
-
-### collectible-event-monitor
-
-URL: `http://localhost:8081/rocket-meals/collectible-event-monitor?kioskMode=true`
-
-- 🟧 **scrollable-region-focusable** (serious) — 1 element(s)
-  - Scrollable region must have keyboard access ([docs](https://dequeuniversity.com/rules/axe/4.12/scrollable-region-focusable?application=axe-puppeteer))
-  - `.r-150rngu`
 
 ### experimentell/avatar-scroll-list
 
@@ -422,6 +414,12 @@ No violations found. 🎉
 ### collectible-event
 
 URL: `http://localhost:8081/rocket-meals/collectible-event?kioskMode=true`
+
+No violations found. 🎉
+
+### collectible-event-monitor
+
+URL: `http://localhost:8081/rocket-meals/collectible-event-monitor?kioskMode=true`
 
 No violations found. 🎉
 

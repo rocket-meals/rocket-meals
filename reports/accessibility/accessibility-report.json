@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T03:15:35.589Z",
+  "generatedAt": "2026-12-14T03:16:13.240Z",
   "baseUrl": "http://localhost:8081/rocket-meals",
   "axeCoreVersion": "4.12.1",
   "tags": [
@@ -15,10 +15,10 @@
   },
   "totals": {
     "critical": 0,
-    "serious": 4,
+    "serious": 3,
     "moderate": 0,
     "minor": 0,
-    "violations": 4,
+    "violations": 3,
     "screensWithErrors": 0
   },
   "screens": [
@@ -422,29 +422,8 @@
     {
       "screen": "collectible-event-monitor",
       "url": "http://localhost:8081/rocket-meals/collectible-event-monitor?kioskMode=true",
-      "violations": [
-        {
-          "id": "scrollable-region-focusable",
-          "impact": "serious",
-          "description": "Ensure elements that have scrollable content are accessible by keyboard in Safari",
-          "help": "Scrollable region must have keyboard access",
-          "helpUrl": "https://dequeuniversity.com/rules/axe/4.12/scrollable-region-focusable?application=axe-puppeteer",
-          "wcagTags": [
-            "wcag2a",
-            "wcag211",
-            "wcag213"
-          ],
-          "nodeCount": 1,
-          "nodes": [
-            {
-              "target": ".r-150rngu",
-              "html": "<div class=\"css-g5y9jx r-150rngu r-eqz5dr r-16y2uox r-1wbh5a2 r-11yh6sk r-1rnoaur r-agouwx r-13awgt0\">",
-              "failureSummary": "Fix any of the following:\n  Element should have focusable content\n  Element should be focusable"
-            }
-          ]
-        }
-      ],
-      "passCount": 19,
+      "violations": [],
+      "passCount": 24,
       "incompleteCount": 1
     },
     {
@@ -465,7 +444,7 @@
       "screen": "list-week-screen/details",
       "url": "http://localhost:8081/rocket-meals/list-week-screen/details?canteens_id=44d6dcb9-dad4-414d-988d-1a3c5943b4d3&kioskMode=true",
       "violations": [],
-      "passCount": 26,
+      "passCount": 19,
       "incompleteCount": 1
     },
     {
