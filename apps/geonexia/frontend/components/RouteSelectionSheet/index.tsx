@@ -5,6 +5,7 @@ import { useTheme } from 'repo-depkit-common-ui';
 
 import ModalTextInput from '../ModalTextInput';
 import RouteCard from '../RouteCard';
+import RouteMapSnapshotRenderer from '../RouteMapSnapshotRenderer';
 import { GEONEXIA_GREEN } from '../StartupLoader';
 import type { SavedRoute } from '../../helpers/RouteStorage';
 import type { SavedActivity } from '../../helpers/ActivityStorage';
@@ -78,6 +79,10 @@ export default function RouteSelectionSheet({ routes, activities, selectedRouteI
 				<Text style={[styles.noResults, { color: theme.screen.icon }]}>{translate(GeonexiaTranslationKeys.route_selection_no_results)}</Text>
 			) : (
 				<View style={styles.cards}>
+					{/* Renders the map pictures of the cards. The sheet is narrower than the routes
+					    screen, so its pictures differ in size and need their own render. It sits
+					    behind the first card's opaque picture and is never visible. */}
+					<RouteMapSnapshotRenderer />
 					{visibleRoutes.map((route, idx) => (
 						<RouteCard key={route.id} route={route} index={idx} activityCount={usage.counts[route.id]} lastActivityAt={usage.lastStarted[route.id]} selectedColor={route.id === selectedRouteId ? GEONEXIA_GREEN : undefined} onPress={() => onSelect(route)} />
 					))}
