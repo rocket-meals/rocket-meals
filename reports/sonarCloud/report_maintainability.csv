@@ -21,7 +21,7 @@ Key,Message,Component,Line
 "AaJrf1lkgqHku9kUOrOU","Refactor this function to reduce its Cognitive Complexity from 16 to the 15 allowed.","rocket-meals_rocket-meals:apps/geonexia/frontend/app/activities/[id].tsx",1000
 "AaJrf1lugqHku9kUOrOV","Prefer `.at(…)` over `[….length - index]`.","rocket-meals_rocket-meals:apps/geonexia/frontend/app/activities/index.tsx",902
 "AaJrf1l8gqHku9kUOrOW","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/geonexia/frontend/app/challenges/index.tsx",417
-"AaJrf1lQgqHku9kUOrOT","Refactor this function to reduce its Cognitive Complexity from 22 to the 15 allowed.","rocket-meals_rocket-meals:apps/geonexia/frontend/app/routes/[id].tsx",437
+"AaJrf1lQgqHku9kUOrOT","Refactor this function to reduce its Cognitive Complexity from 16 to the 15 allowed.","rocket-meals_rocket-meals:apps/geonexia/frontend/app/routes/[id].tsx",438
 "AaJrf1kvgqHku9kUOrOP","Refactor this code to not use nested template literals.","rocket-meals_rocket-meals:apps/geonexia/frontend/components/ActivityAggregateStatsSection/index.tsx",113
 "AaJsB8dkujXzkw1xEiES","The value assigned to ""isDark"" is never read. Use it or remove this assignment.","rocket-meals_rocket-meals:apps/geonexia/frontend/components/DetailHeroCard/index.tsx",113
 "AaJrf1klgqHku9kUOrOO","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/geonexia/frontend/components/DetailHeroCard/index.tsx",328
