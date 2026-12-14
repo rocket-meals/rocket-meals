@@ -533,6 +533,10 @@ export const GeonexiaTranslationKeys = {
 
 	// Route planner
 	route_plan_new: 'route_plan_new',
+	route_selection_automatic: 'route_selection_automatic',
+	route_selection_automatic_description: 'route_selection_automatic_description',
+	route_selection_search_placeholder: 'route_selection_search_placeholder',
+	route_selection_no_results: 'route_selection_no_results',
 	route_plan_title: 'route_plan_title',
 	route_plan_hint_start: 'route_plan_hint_start',
 	route_plan_hint_confirm: 'route_plan_hint_confirm',
