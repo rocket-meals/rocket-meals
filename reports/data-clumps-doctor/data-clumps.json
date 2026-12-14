@@ -1,6 +1,6 @@
 {
   "report_version": "^0.1.103",
-  "report_timestamp": "2026-12-14T10:25:36.015Z",
+  "report_timestamp": "2026-12-14T10:34:42.982Z",
   "target_language": "typescript",
   "report_summary": {
     "additional": {
@@ -13,10 +13,10 @@
           "amountKeys": 32
         },
         "invertedParameterToMethods": {
-          "median": 1,
+          "median": 1.5,
           "maximum": 89,
-          "average": 2.2745367192862047,
-          "amountSavedValuesForKeys": 3314,
+          "average": 2.276406035665295,
+          "amountSavedValuesForKeys": 3319,
           "amountKeys": 29
         },
         "invertedParameterToClasses": {
@@ -28,19 +28,19 @@
         }
       },
       "timer_information": {
-        "ast_generation_time_ms": 6151,
-        "detection_time_ms": 172,
+        "ast_generation_time_ms": 5589,
+        "detection_time_ms": 169,
         "machine_information": {
           "os": "Linux",
           "os_release": "7.0.0-1020-azure",
           "os_platform": "linux",
           "os_arch": "x64",
-          "os_uptime": 136.85,
-          "os_memory_free": 14687657984,
-          "os_memory_total": 16759431168,
+          "os_uptime": 177.93,
+          "os_memory_free": 14652801024,
+          "os_memory_total": 16758394880,
           "os_cpu_cores": 4,
-          "os_cpu_model": "AMD EPYC 7763 64-Core Processor",
-          "os_cpu_speed": 0
+          "os_cpu_model": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+          "os_cpu_speed": 3461
         }
       }
     },
@@ -55,18 +55,18 @@
   "project_info": {
     "project_url": "https://github.com/rocket-meals/rocket-meals",
     "project_name": "rocket-meals",
-    "project_version": "2ef6021c03acc8c4c0d32f8ea48eb914969ec35b",
-    "project_commit_hash": "2ef6021c03acc8c4c0d32f8ea48eb914969ec35b",
+    "project_version": "ed57e1ce123be02109a1a4bd333bd4e0ffabf6c7",
+    "project_commit_hash": "ed57e1ce123be02109a1a4bd333bd4e0ffabf6c7",
     "project_tag": null,
-    "project_commit_date": "1797243594",
+    "project_commit_date": "1797244319",
     "additional": {
       "relative_path_to_source_folder_in_project": ""
     },
-    "number_of_files": 903,
-    "number_of_classes_or_interfaces": 2148,
-    "number_of_methods": 2755,
+    "number_of_files": 904,
+    "number_of_classes_or_interfaces": 2149,
+    "number_of_methods": 2757,
     "number_of_data_fields": 6571,
-    "number_of_method_parameters": 3314
+    "number_of_method_parameters": 3319
   },
   "detector": {
     "name": "data-clumps-doctor",
@@ -2723,9 +2723,9 @@
             }
           },
           "position": {
-            "startLine": 85,
+            "startLine": 86,
             "startColumn": 2,
-            "endLine": 85,
+            "endLine": 86,
             "endColumn": 16
           }
         },
@@ -2748,9 +2748,9 @@
             }
           },
           "position": {
-            "startLine": 86,
+            "startLine": 87,
             "startColumn": 2,
-            "endLine": 86,
+            "endLine": 87,
             "endColumn": 16
           }
         },
@@ -2773,9 +2773,9 @@
             }
           },
           "position": {
-            "startLine": 87,
+            "startLine": 88,
             "startColumn": 2,
-            "endLine": 87,
+            "endLine": 88,
             "endColumn": 16
           }
         },
@@ -2798,9 +2798,9 @@
             }
           },
           "position": {
-            "startLine": 88,
+            "startLine": 89,
             "startColumn": 2,
-            "endLine": 88,
+            "endLine": 89,
             "endColumn": 16
           }
         }
@@ -2935,9 +2935,9 @@
             "type": "string",
             "modifiers": [],
             "position": {
-              "startLine": 88,
+              "startLine": 89,
               "startColumn": 2,
-              "endLine": 88,
+              "endLine": 89,
               "endColumn": 16
             }
           },
@@ -2960,9 +2960,9 @@
             "type": "string",
             "modifiers": [],
             "position": {
-              "startLine": 86,
+              "startLine": 87,
               "startColumn": 2,
-              "endLine": 86,
+              "endLine": 87,
               "endColumn": 16
             }
           },
@@ -2985,9 +2985,9 @@
             "type": "string",
             "modifiers": [],
             "position": {
-              "startLine": 87,
+              "startLine": 88,
               "startColumn": 2,
-              "endLine": 87,
+              "endLine": 88,
               "endColumn": 16
             }
           },
@@ -3010,9 +3010,9 @@
             "type": "string",
             "modifiers": [],
             "position": {
-              "startLine": 85,
+              "startLine": 86,
               "startColumn": 2,
-              "endLine": 85,
+              "endLine": 86,
               "endColumn": 16
             }
           },

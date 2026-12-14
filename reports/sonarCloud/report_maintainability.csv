@@ -1,13 +1,14 @@
 Key,Message,Component,Line
+"AaJ0GRE58YPbS7QfM1sA","Refactor this function to reduce its Cognitive Complexity from 33 to the 15 allowed.","rocket-meals_rocket-meals:apps/geonexia/frontend/scripts/voice-lines/generate.py",129
 "AaJ0CRHacipnH1J4VPVq","Make this public static property readonly.","rocket-meals_rocket-meals:apps/geonexia/frontend/helpers/AudioQueueHelper.ts",20
-"AaJ0CRHgcipnH1J4VPVr","Refactor this function to reduce its Cognitive Complexity from 18 to the 15 allowed.","rocket-meals_rocket-meals:apps/geonexia/frontend/helpers/VoiceClipPlayer.ts",37
+"AaJ0CRHgcipnH1J4VPVr","Refactor this function to reduce its Cognitive Complexity from 18 to the 15 allowed.","rocket-meals_rocket-meals:apps/geonexia/frontend/helpers/VoiceClipPlayer.ts",45
 "AaJ0CRGCcipnH1J4VPVn","Prefer using an optional chain expression instead, as it's more concise and easier to read.","rocket-meals_rocket-meals:apps/geonexia/frontend/helpers/VoiceLineCatalog.ts",110
 "AaJ0CRGCcipnH1J4VPVo","Make this public static property readonly.","rocket-meals_rocket-meals:apps/geonexia/frontend/helpers/VoiceLineCatalog.ts",164
 "AaJ0CRGCcipnH1J4VPVp","Make this public static property readonly.","rocket-meals_rocket-meals:apps/geonexia/frontend/helpers/VoiceLineCatalog.ts",165
-"AaJs0dSR4g4v9mwI1uAx","Use `.includes()` instead of `.some()` when checking value existence.","rocket-meals_rocket-meals:apps/geonexia/frontend/app/routes/plan.tsx",122
-"AaJs0dSR4g4v9mwI1uAy","Move this component definition out of the parent component and pass data as props.","rocket-meals_rocket-meals:apps/geonexia/frontend/app/routes/plan.tsx",330
-"AaJs0dSR4g4v9mwI1uAz","Use a stable ID as key, because the index changes when the list changes.","rocket-meals_rocket-meals:apps/geonexia/frontend/app/routes/plan.tsx",490
-"AaJs0dSR4g4v9mwI1uA0","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/geonexia/frontend/app/routes/plan.tsx",493
+"AaJs0dSR4g4v9mwI1uAx","Use `.includes()` instead of `.some()` when checking value existence.","rocket-meals_rocket-meals:apps/geonexia/frontend/app/routes/plan.tsx",123
+"AaJs0dSR4g4v9mwI1uAy","Move this component definition out of the parent component and pass data as props.","rocket-meals_rocket-meals:apps/geonexia/frontend/app/routes/plan.tsx",332
+"AaJs0dSR4g4v9mwI1uAz","Use a stable ID as key, because the index changes when the list changes.","rocket-meals_rocket-meals:apps/geonexia/frontend/app/routes/plan.tsx",494
+"AaJs0dSR4g4v9mwI1uA0","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/geonexia/frontend/app/routes/plan.tsx",497
 "AaJs0dQV4g4v9mwI1uAt","Prefer using an optional chain expression instead, as it's more concise and easier to read.","rocket-meals_rocket-meals:apps/geonexia/frontend/helpers/WalkRouter.ts",151
 "AaJs0dQV4g4v9mwI1uAu","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/geonexia/frontend/helpers/WalkRouter.ts",181
 "AaJs0dQV4g4v9mwI1uAv","Refactor this function to reduce its Cognitive Complexity from 43 to the 15 allowed.","rocket-meals_rocket-meals:apps/geonexia/frontend/helpers/WalkRouter.ts",323
@@ -23,16 +24,16 @@ Key,Message,Component,Line
 "AaJsB8cNujXzkw1xEiEP","`String.raw` should be used to avoid escaping `\`.","rocket-meals_rocket-meals:apps/geonexia/frontend/helpers/PlaceImageHelper.ts",78
 "AaJsB8cNujXzkw1xEiEQ","Refactor this code to not use nested template literals.","rocket-meals_rocket-meals:apps/geonexia/frontend/helpers/PlaceImageHelper.ts",117
 "AaJr8ceTKmjI6lzjY87u","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:packages/common-ui/src/components/MyMap/MyMapLastView.tsx",21
-"AaJrf1lkgqHku9kUOrOU","Refactor this function to reduce its Cognitive Complexity from 16 to the 15 allowed.","rocket-meals_rocket-meals:apps/geonexia/frontend/app/activities/[id].tsx",1000
-"AaJrf1lugqHku9kUOrOV","Prefer `.at(…)` over `[….length - index]`.","rocket-meals_rocket-meals:apps/geonexia/frontend/app/activities/index.tsx",902
-"AaJrf1l8gqHku9kUOrOW","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/geonexia/frontend/app/challenges/index.tsx",417
-"AaJrf1lQgqHku9kUOrOT","Refactor this function to reduce its Cognitive Complexity from 16 to the 15 allowed.","rocket-meals_rocket-meals:apps/geonexia/frontend/app/routes/[id].tsx",438
-"AaJrf1kvgqHku9kUOrOP","Refactor this code to not use nested template literals.","rocket-meals_rocket-meals:apps/geonexia/frontend/components/ActivityAggregateStatsSection/index.tsx",113
+"AaJrf1lkgqHku9kUOrOU","Refactor this function to reduce its Cognitive Complexity from 17 to the 15 allowed.","rocket-meals_rocket-meals:apps/geonexia/frontend/app/activities/[id].tsx",1017
+"AaJrf1lugqHku9kUOrOV","Prefer `.at(…)` over `[….length - index]`.","rocket-meals_rocket-meals:apps/geonexia/frontend/app/activities/index.tsx",969
+"AaJrf1l8gqHku9kUOrOW","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/geonexia/frontend/app/challenges/index.tsx",418
+"AaJrf1lQgqHku9kUOrOT","Refactor this function to reduce its Cognitive Complexity from 16 to the 15 allowed.","rocket-meals_rocket-meals:apps/geonexia/frontend/app/routes/[id].tsx",442
+"AaJrf1kvgqHku9kUOrOP","Refactor this code to not use nested template literals.","rocket-meals_rocket-meals:apps/geonexia/frontend/components/ActivityAggregateStatsSection/index.tsx",114
 "AaJsB8dkujXzkw1xEiES","The value assigned to ""isDark"" is never read. Use it or remove this assignment.","rocket-meals_rocket-meals:apps/geonexia/frontend/components/DetailHeroCard/index.tsx",113
 "AaJrf1klgqHku9kUOrOO","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/geonexia/frontend/components/DetailHeroCard/index.tsx",328
-"AaJrf1k1gqHku9kUOrOQ","Use the opposite operator (<=) instead.","rocket-meals_rocket-meals:apps/geonexia/frontend/components/PreviewCard/index.tsx",163
-"AaJrf1k1gqHku9kUOrOR","Use the opposite operator (<=) instead.","rocket-meals_rocket-meals:apps/geonexia/frontend/components/PreviewCard/index.tsx",179
-"AaJrf1k1gqHku9kUOrOS","Prefer `Math.max()` to simplify ternary expressions.","rocket-meals_rocket-meals:apps/geonexia/frontend/components/PreviewCard/index.tsx",185
+"AaJrf1k1gqHku9kUOrOQ","Use the opposite operator (<=) instead.","rocket-meals_rocket-meals:apps/geonexia/frontend/components/PreviewCard/index.tsx",167
+"AaJrf1k1gqHku9kUOrOR","Use the opposite operator (<=) instead.","rocket-meals_rocket-meals:apps/geonexia/frontend/components/PreviewCard/index.tsx",183
+"AaJrf1k1gqHku9kUOrOS","Prefer `Math.max()` to simplify ternary expressions.","rocket-meals_rocket-meals:apps/geonexia/frontend/components/PreviewCard/index.tsx",189
 "AaJrf1kfgqHku9kUOrOJ","Refactor this code to not use nested template literals.","rocket-meals_rocket-meals:apps/geonexia/frontend/components/RoutePreview/index.tsx",163
 "AaJrf1kfgqHku9kUOrOK","Prefer `.at(…)` over `[….length - index]`.","rocket-meals_rocket-meals:apps/geonexia/frontend/components/RoutePreview/index.tsx",171
 "AaJrf1kfgqHku9kUOrOL","Prefer `.at(…)` over `[….length - index]`.","rocket-meals_rocket-meals:apps/geonexia/frontend/components/RoutePreview/index.tsx",230
