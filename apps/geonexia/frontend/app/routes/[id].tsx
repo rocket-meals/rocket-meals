@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import MapControlButton, { mapControlStyles } from '../../components/MapControlButton';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 import { useFocusEffect, useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
@@ -1275,33 +1276,29 @@ export default function RouteDetailScreen() {
 				/>
 
 				{/* Edit-mode toggle – top-right corner, always visible */}
-				<TouchableOpacity
-					style={[styles.mapOverlayButton, styles.mapEditToggle, isEditing && styles.mapOverlayButtonActive]}
+				<MapControlButton
+					iconName="edit"
+					active={isEditing}
 					onPress={isEditing ? handleCancelEditing : handleStartEditing}
-					activeOpacity={0.8}
-				>
-					<MaterialIcons name="edit" size={20} color={isEditing ? '#ffffff' : PRIMARY_COLOR} />
-				</TouchableOpacity>
+					style={styles.mapEditToggle}
+				/>
 
 				{/* Sub-mode buttons (+/-) and anchor hint – only in edit mode */}
 				{isEditing && (
 					<>
 						{/* Sub-mode switcher – top-left */}
-						<View style={styles.mapSubModeRow}>
-							<TouchableOpacity
-								style={[styles.mapSubModeButton, mapEditSubMode === 'add' && styles.mapSubModeButtonActive]}
+						<View style={[styles.mapSubModeRow, mapControlStyles.column]}>
+							<MapControlButton
+								iconName="add"
+								active={mapEditSubMode === 'add'}
 								onPress={() => { setMapEditSubMode('add'); setAddAnchorTileIndex(null); }}
-								activeOpacity={0.8}
-							>
-								<MaterialIcons name="add" size={22} color={mapEditSubMode === 'add' ? '#ffffff' : PRIMARY_COLOR} />
-							</TouchableOpacity>
-							<TouchableOpacity
-								style={[styles.mapSubModeButton, mapEditSubMode === 'remove' && styles.mapSubModeButtonRemove]}
+							/>
+							<MapControlButton
+								iconName="remove"
+								active={mapEditSubMode === 'remove'}
+								activeColor="#ef4444"
 								onPress={() => { setMapEditSubMode('remove'); setAddAnchorTileIndex(null); }}
-								activeOpacity={0.8}
-							>
-								<MaterialIcons name="remove" size={22} color={mapEditSubMode === 'remove' ? '#ffffff' : '#ef4444'} />
-							</TouchableOpacity>
+							/>
 						</View>
 
 						{/* Anchor-selection hint banner */}
@@ -1660,56 +1657,15 @@ const styles = StyleSheet.create({
 		paddingVertical: 16,
 	},
 	// ─── Map overlay controls ─────────────────────────────────────────────
-	mapOverlayButton: {
-		position: 'absolute',
-		width: 40,
-		height: 40,
-		borderRadius: 20,
-		backgroundColor: 'rgba(255,255,255,0.92)',
-		alignItems: 'center',
-		justifyContent: 'center',
-		shadowColor: '#000',
-		shadowOffset: { width: 0, height: 1 },
-		shadowOpacity: 0.25,
-		shadowRadius: 3,
-		elevation: 4,
-	},
-	mapOverlayButtonActive: {
-		backgroundColor: PRIMARY_COLOR,
-	},
 	mapEditToggle: {
-		top: 10,
-		right: 10,
+		position: 'absolute',
+		top: 12,
+		right: 12,
 	},
 	mapSubModeRow: {
 		position: 'absolute',
-		top: 10,
-		left: 10,
-		flexDirection: 'column',
-		gap: 6,
-	},
-	mapSubModeButton: {
-		width: 40,
-		height: 40,
-		borderRadius: 20,
-		backgroundColor: 'rgba(255,255,255,0.92)',
-		alignItems: 'center',
-		justifyContent: 'center',
-		borderWidth: 2,
-		borderColor: PRIMARY_COLOR,
-		shadowColor: '#000',
-		shadowOffset: { width: 0, height: 1 },
-		shadowOpacity: 0.2,
-		shadowRadius: 2,
-		elevation: 3,
-	},
-	mapSubModeButtonActive: {
-		backgroundColor: PRIMARY_COLOR,
-		borderColor: PRIMARY_COLOR,
-	},
-	mapSubModeButtonRemove: {
-		backgroundColor: '#ef4444',
-		borderColor: '#ef4444',
+		top: 12,
+		left: 12,
 	},
 	mapHintBanner: {
 		position: 'absolute',

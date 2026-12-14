@@ -144,7 +144,8 @@ export function getVersionPatch() {
 	// 121: common-ui: MyMap can remember its last view
 	// 122: common-ui: MyMap last view stores only the camera
 	// 123: common: CountUpBuffer and CollectibleEventStatsHelper
-	return 123;
+	// 124: common-ui: map location and north buttons accept a style and icon size
+	return 124;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates
