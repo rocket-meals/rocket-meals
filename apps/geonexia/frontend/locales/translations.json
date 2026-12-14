@@ -2046,5 +2046,33 @@
   "route_plan_edit_with_planner": {
     "de": "Mit Checkpoints bearbeiten",
     "en": "Edit with checkpoints"
+  },
+  "home_set_question_title": {
+    "de": "Noch keine Burg gesetzt",
+    "en": "No castle placed yet"
+  },
+  "home_set_question_message": {
+    "de": "Möchtest du jetzt dein Zuhause festlegen? Tippe danach auf das Feld, auf dem deine Burg stehen soll.",
+    "en": "Do you want to set your home now? Then tap the tile where your castle should stand."
+  },
+  "home_set_now": {
+    "de": "Burg setzen",
+    "en": "Place castle"
+  },
+  "home_later": {
+    "de": "Später",
+    "en": "Later"
+  },
+  "home_section_title": {
+    "de": "Dein Zuhause",
+    "en": "Your home"
+  },
+  "home_move": {
+    "de": "Zuhause umsetzen",
+    "en": "Move home"
+  },
+  "home_move_hint": {
+    "de": "Danach auf das neue Feld tippen",
+    "en": "Then tap the new tile"
   }
 }
