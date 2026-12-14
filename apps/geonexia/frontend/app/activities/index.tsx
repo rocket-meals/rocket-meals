@@ -37,6 +37,8 @@ import { findMatchingRoutes } from '../../helpers/RouteMatchingHelper';
 import { buildJsonExportFilename, pickJsonFromFile, saveJsonToFile } from '../../helpers/JsonFileTransferHelper';
 
 const PRIMARY_COLOR = '#2563eb';
+const MENU_DATA_COLOR = '#0d9488';
+const MENU_REBUILD_COLOR = '#475569';
 
 // ─── Stats helpers for manual activities ─────────────────────────────────────
 
@@ -81,11 +83,12 @@ function ImportContent({
 	onCancel: () => void;
 	theme: ReturnType<typeof useTheme>['theme'];
 }>) {
+	const { translate } = useTranslation();
 	const [code, setCode] = useState('');
 	return (
 		<View style={styles.importContainer}>
 			<Text style={[styles.importDescription, { color: theme.screen.text }]}>
-				Select the exported .json file from the "Export" button of another device.
+				{translate(GeonexiaTranslationKeys.import_file_description)}
 			</Text>
 			<TouchableOpacity
 				style={[styles.importConfirmButton, { backgroundColor: PRIMARY_COLOR }]}
@@ -93,14 +96,14 @@ function ImportContent({
 				activeOpacity={0.8}
 			>
 				<MaterialIcons name="folder-open" size={18} color="#ffffff" />
-				<Text style={styles.importConfirmButtonText}>Import from File</Text>
+				<Text style={styles.importConfirmButtonText}>{translate(GeonexiaTranslationKeys.import_from_file)}</Text>
 			</TouchableOpacity>
 			<Text style={[styles.importDescription, { color: theme.screen.text }]}>
-				Alternatively, paste the export code from the "Share Activity" button of another run.
+				{translate(GeonexiaTranslationKeys.import_code_description)}
 			</Text>
 			<ModalTextInput
 				style={[styles.importInput, { color: theme.screen.text, borderColor: theme.screen.text + '33', backgroundColor: theme.screen.background }]}
-				placeholder="Paste export code here…"
+				placeholder={translate(GeonexiaTranslationKeys.import_code_placeholder)}
 				placeholderTextColor={theme.screen.icon}
 				value={code}
 				onChangeText={setCode}
@@ -116,10 +119,10 @@ function ImportContent({
 				activeOpacity={0.8}
 			>
 				<MaterialIcons name="file-download" size={18} color="#ffffff" />
-				<Text style={styles.importConfirmButtonText}>Import Run</Text>
+				<Text style={styles.importConfirmButtonText}>{translate(GeonexiaTranslationKeys.import_confirm)}</Text>
 			</TouchableOpacity>
 			<TouchableOpacity style={styles.importCancelButton} onPress={onCancel} activeOpacity={0.8}>
-				<Text style={[styles.importCancelButtonText, { color: theme.screen.text }]}>Cancel</Text>
+				<Text style={[styles.importCancelButtonText, { color: theme.screen.text }]}>{translate(GeonexiaTranslationKeys.cancel)}</Text>
 			</TouchableOpacity>
 		</View>
 	);
@@ -138,6 +141,7 @@ function ManualActivityDurationContent({
 	onClose: () => void;
 	theme: ReturnType<typeof useTheme>['theme'];
 }>) {
+	const { translate } = useTranslation();
 	const [hours, setHours] = useState('');
 	const [minutes, setMinutes] = useState('');
 	const [seconds, setSeconds] = useState('');
@@ -146,7 +150,7 @@ function ManualActivityDurationContent({
 
 	const openCalendar = () => {
 		showCalendarModal({
-			title: 'Datum auswählen',
+			title: translate(GeonexiaTranslationKeys.manual_select_date),
 			children: (
 				<CalendarDatePickerContent
 					selectedDate={selectedDate}
@@ -238,19 +242,19 @@ function ManualActivityDurationContent({
 			<SettingsList
 				leftIcon={<MaterialIcons name="calendar-today" size={20} color="#ffffff" />}
 				iconBackgroundColor={PRIMARY_COLOR}
-				title="Datum"
+				title={translate(GeonexiaTranslationKeys.date)}
 				value={formatDateDisplay(selectedDate)}
 				groupPosition="single"
 				onPress={openCalendar}
 				rightIcon={<MaterialIcons name="chevron-right" size={20} color={theme.screen.icon} />}
 			/>
 			<Text style={[styles.manualDescription, { color: theme.screen.text }]}>
-				Dauer der Aktivität eingeben:
+				{translate(GeonexiaTranslationKeys.manual_duration_label)}
 			</Text>
 			<View style={styles.manualTimeRow}>
 				<ModalTextInput
 					style={[styles.manualTimeInput, { color: theme.screen.text, borderColor: theme.screen.text + '33', backgroundColor: theme.screen.background }]}
-					placeholder="Std"
+					placeholder={translate(GeonexiaTranslationKeys.manual_hours_short)}
 					placeholderTextColor={theme.screen.icon}
 					value={hours}
 					onChangeText={setHours}
@@ -260,7 +264,7 @@ function ManualActivityDurationContent({
 				<Text style={[styles.manualTimeSeparator, { color: theme.screen.text }]}>:</Text>
 				<ModalTextInput
 					style={[styles.manualTimeInput, { color: theme.screen.text, borderColor: theme.screen.text + '33', backgroundColor: theme.screen.background }]}
-					placeholder="Min"
+					placeholder={translate(GeonexiaTranslationKeys.manual_minutes_short)}
 					placeholderTextColor={theme.screen.icon}
 					value={minutes}
 					onChangeText={setMinutes}
@@ -271,7 +275,7 @@ function ManualActivityDurationContent({
 				<Text style={[styles.manualTimeSeparator, { color: theme.screen.text }]}>:</Text>
 				<ModalTextInput
 					style={[styles.manualTimeInput, { color: theme.screen.text, borderColor: theme.screen.text + '33', backgroundColor: theme.screen.background }]}
-					placeholder="Sek"
+					placeholder={translate(GeonexiaTranslationKeys.manual_seconds_short)}
 					placeholderTextColor={theme.screen.icon}
 					value={seconds}
 					onChangeText={setSeconds}
@@ -286,10 +290,10 @@ function ManualActivityDurationContent({
 				activeOpacity={0.8}
 			>
 				<MaterialIcons name="check" size={18} color="#ffffff" />
-				<Text style={styles.manualSaveButtonText}>Aktivität speichern</Text>
+				<Text style={styles.manualSaveButtonText}>{translate(GeonexiaTranslationKeys.manual_save_activity)}</Text>
 			</TouchableOpacity>
 			<TouchableOpacity style={styles.manualCancelButton} onPress={onClose} activeOpacity={0.8}>
-				<Text style={[styles.manualCancelButtonText, { color: theme.screen.text }]}>Abbrechen</Text>
+				<Text style={[styles.manualCancelButtonText, { color: theme.screen.text }]}>{translate(GeonexiaTranslationKeys.cancel)}</Text>
 			</TouchableOpacity>
 		</View>
 	);
@@ -308,14 +312,15 @@ function RouteSelectionContent({
 	onClose: () => void;
 	theme: ReturnType<typeof useTheme>['theme'];
 }>) {
+	const { translate } = useTranslation();
 	if (routes.length === 0) {
 		return (
 			<View style={styles.manualContainer}>
 				<Text style={[styles.manualDescription, { color: theme.screen.icon, textAlign: 'center', marginTop: 16 }]}>
-					Keine Routen vorhanden. Erstelle zuerst eine Route.
+					{translate(GeonexiaTranslationKeys.manual_no_routes_message)}
 				</Text>
 				<TouchableOpacity style={styles.manualCancelButton} onPress={onClose} activeOpacity={0.8}>
-					<Text style={[styles.manualCancelButtonText, { color: theme.screen.text }]}>Schließen</Text>
+					<Text style={[styles.manualCancelButtonText, { color: theme.screen.text }]}>{translate(GeonexiaTranslationKeys.close)}</Text>
 				</TouchableOpacity>
 			</View>
 		);
@@ -324,7 +329,7 @@ function RouteSelectionContent({
 	return (
 		<View style={styles.manualContainer}>
 			<Text style={[styles.manualDescription, { color: theme.screen.text }]}>
-				Route auswählen:
+				{translate(GeonexiaTranslationKeys.manual_select_route)}
 			</Text>
 			<View>
 				{routes.map((route, idx) => {
@@ -349,7 +354,7 @@ function RouteSelectionContent({
 				})}
 			</View>
 			<TouchableOpacity style={styles.manualCancelButton} onPress={onClose} activeOpacity={0.8}>
-				<Text style={[styles.manualCancelButtonText, { color: theme.screen.text }]}>Abbrechen</Text>
+				<Text style={[styles.manualCancelButtonText, { color: theme.screen.text }]}>{translate(GeonexiaTranslationKeys.cancel)}</Text>
 			</TouchableOpacity>
 		</View>
 	);
@@ -388,24 +393,68 @@ async function applyForestBillboardsForUncachedTiles(records: Record<string, any
 	}
 }
 
-function ActivitiesHeaderRight({ onRebuild, onExport, onImport }: Readonly<{ onRebuild: () => void; onExport: () => void; onImport: () => void }>) {
+/** Lists the less frequent actions of the activities screen with readable labels. */
+function ActivitiesMenuContent({
+	onImport,
+	onExport,
+	onRebuild,
+}: Readonly<{ onImport: () => void; onExport: () => void; onRebuild: () => void }>) {
+	const { theme } = useTheme();
+	const { translate } = useTranslation();
+	const chevron = <MaterialIcons name="chevron-right" size={22} color={theme.screen.icon} />;
 	return (
-		<View style={styles.headerButtons}>
-			<TouchableOpacity onPress={onRebuild} style={styles.headerImportButton} activeOpacity={0.7}>
-				<MaterialIcons name="refresh" size={24} color={PRIMARY_COLOR} />
-			</TouchableOpacity>
-			<TouchableOpacity onPress={onExport} style={styles.headerImportButton} activeOpacity={0.7}>
-				<MaterialIcons name="file-upload" size={24} color={PRIMARY_COLOR} />
-			</TouchableOpacity>
-			<TouchableOpacity onPress={onImport} style={styles.headerImportButton} activeOpacity={0.7}>
-				<MaterialIcons name="file-download" size={24} color={PRIMARY_COLOR} />
-			</TouchableOpacity>
+		<View style={styles.menuContainer}>
+			<SettingsList
+				iconBgColor={MENU_DATA_COLOR}
+				leftIcon={<MaterialIcons name="file-download" size={22} color="#ffffff" />}
+				label={translate(GeonexiaTranslationKeys.activities_import)}
+				value={translate(GeonexiaTranslationKeys.activities_import_hint)}
+				stackedValue
+				rightIcon={chevron}
+				handleFunction={onImport}
+				groupPosition="top"
+			/>
+			<SettingsList
+				iconBgColor={MENU_DATA_COLOR}
+				leftIcon={<MaterialIcons name="file-upload" size={22} color="#ffffff" />}
+				label={translate(GeonexiaTranslationKeys.activities_export)}
+				value={translate(GeonexiaTranslationKeys.activities_export_hint)}
+				stackedValue
+				rightIcon={chevron}
+				handleFunction={onExport}
+				groupPosition="middle"
+			/>
+			<SettingsList
+				iconBgColor={MENU_REBUILD_COLOR}
+				leftIcon={<MaterialIcons name="refresh" size={22} color="#ffffff" />}
+				label={translate(GeonexiaTranslationKeys.settings_rebuild_world)}
+				value={translate(GeonexiaTranslationKeys.activities_rebuild_hint)}
+				stackedValue
+				rightIcon={chevron}
+				handleFunction={onRebuild}
+				groupPosition="bottom"
+			/>
 		</View>
 	);
 }
 
-function makeActivitiesHeaderRight(onRebuild: () => void, onExport: () => void, onImport: () => void) {
-	return () => <ActivitiesHeaderRight onRebuild={onRebuild} onExport={onExport} onImport={onImport} />;
+function ActivitiesHeaderRight({ onOpenMenu }: Readonly<{ onOpenMenu: () => void }>) {
+	const { translate } = useTranslation();
+	return (
+		<TouchableOpacity
+			onPress={onOpenMenu}
+			style={styles.headerMenuButton}
+			activeOpacity={0.7}
+			accessibilityRole="button"
+			accessibilityLabel={translate(GeonexiaTranslationKeys.activities_more_options)}
+		>
+			<MaterialIcons name="more-vert" size={26} color={PRIMARY_COLOR} />
+		</TouchableOpacity>
+	);
+}
+
+function makeActivitiesHeaderRight(onOpenMenu: () => void) {
+	return () => <ActivitiesHeaderRight onOpenMenu={onOpenMenu} />;
 }
 
 // ─── Import helpers ────────────────────────────────────────────────────────
@@ -523,6 +572,7 @@ export default function ActivitiesScreen() {
 	const dispatch = useDispatch<AppDispatch>();
 	const { show: showImportModal, close: closeImportModal } = useMyScrollViewModal();
 	const { show: showManualModal, close: closeManualModal } = useMyScrollViewModal();
+	const { show: showMenuModal, close: closeMenuModal } = useMyScrollViewModal();
 	const { showAlert } = useGeonexiaAlert();
 	const [activities, setActivities] = useState<SavedActivity[]>([]);
 	const [routes, setRoutes] = useState<SavedRoute[]>([]);
@@ -563,7 +613,7 @@ export default function ActivitiesScreen() {
 		try {
 			parsed = JSON.parse(code);
 		} catch {
-			showAlert('Import Failed', 'The code is not valid JSON.');
+			showAlert(translate(GeonexiaTranslationKeys.import_failed_title), translate(GeonexiaTranslationKeys.import_invalid_code));
 			return;
 		}
 
@@ -571,7 +621,7 @@ export default function ActivitiesScreen() {
 
 		const validActivities = validateImportedActivities(rawActivities);
 		if (!validActivities) {
-			showAlert('Import Failed', 'One or more entries do not look like valid activities.');
+			showAlert(translate(GeonexiaTranslationKeys.import_failed_title), translate(GeonexiaTranslationKeys.import_invalid_entries));
 			return;
 		}
 
@@ -597,13 +647,13 @@ export default function ActivitiesScreen() {
 		closeImportModal();
 		loadData();
 		const count = validActivities.length;
-		showAlert('Imported', count === 1 ? 'The run has been imported successfully.' : `${count} runs have been imported successfully.`);
+		showAlert(translate(GeonexiaTranslationKeys.import_done_title), translate(GeonexiaTranslationKeys.import_done_message, { count }));
 	}, [applyImportedHexTiles, closeImportModal, loadData]);
 
 	const handleExportAll = useCallback(async () => {
 		const allActivities = await loadActivities();
 		if (allActivities.length === 0) {
-			showAlert('Nothing to Export', 'There are no activities to export.');
+			showAlert(translate(GeonexiaTranslationKeys.export_nothing_title), translate(GeonexiaTranslationKeys.export_nothing_message));
 			return;
 		}
 		// Collect the routes referenced by the exported activities so the
@@ -625,29 +675,29 @@ export default function ActivitiesScreen() {
 			const result = await saveJsonToFile(json, buildJsonExportFilename('geonexia-activities'));
 			if (result === 'cancelled') return;
 			const count = allActivities.length;
-			showAlert('Exported', `${count} ${count === 1 ? 'activity' : 'activities'} saved as JSON file.`);
+			showAlert(translate(GeonexiaTranslationKeys.detail_exported_title), translate(GeonexiaTranslationKeys.export_done_message, { count }));
 		} catch {
-			showAlert('Export Failed', 'The export file could not be saved.');
+			showAlert(translate(GeonexiaTranslationKeys.detail_export_failed_title), translate(GeonexiaTranslationKeys.detail_export_failed_message));
 		}
 	}, []);
 
 	const handleRebuildMap = useCallback(() => {
 		showAlert(
-			'Rebuild Map from Activities',
-			'This will recalculate the explored map from all your saved activities. All tile customizations (including manually set tiles) will be reset. Continue?',
+			translate(GeonexiaTranslationKeys.settings_rebuild_world),
+			translate(GeonexiaTranslationKeys.settings_rebuild_message),
 			[
-				{ text: 'Cancel', style: 'cancel' },
+				{ text: translate(GeonexiaTranslationKeys.cancel), style: 'cancel' },
 				{
-					text: 'Rebuild',
+					text: translate(GeonexiaTranslationKeys.settings_rebuild_confirm),
 					style: 'destructive',
 					onPress: async () => {
 						if (!isH3Available()) {
-							showAlert('Not Available', 'H3 library is not available on this device.');
+							showAlert(translate(GeonexiaTranslationKeys.settings_not_available_title), translate(GeonexiaTranslationKeys.settings_h3_unavailable_message));
 							return;
 						}
 						const allActivities = await loadActivities();
 						if (allActivities.length === 0) {
-							showAlert('No Activities', 'There are no activities to rebuild the map from.');
+							showAlert(translate(GeonexiaTranslationKeys.no_activities), translate(GeonexiaTranslationKeys.rebuild_no_activities_message));
 							return;
 						}
 
@@ -713,7 +763,7 @@ export default function ActivitiesScreen() {
 						void applyForestBillboardsForUncachedTiles(records, hexTileFeatureCache, dispatch);
 
 						const count = allActivities.length;
-						showAlert('Map Rebuilt', `Map rebuilt from ${count} ${count === 1 ? 'activity' : 'activities'}.`);
+						showAlert(translate(GeonexiaTranslationKeys.settings_rebuild_done_title), translate(GeonexiaTranslationKeys.settings_rebuild_done_message, { count }));
 					},
 				},
 			],
@@ -725,7 +775,7 @@ export default function ActivitiesScreen() {
 		try {
 			content = await pickJsonFromFile();
 		} catch {
-			showAlert('Import Failed', 'The selected file could not be read.');
+			showAlert(translate(GeonexiaTranslationKeys.import_failed_title), translate(GeonexiaTranslationKeys.import_file_unreadable));
 			return;
 		}
 		if (content == null) return;
@@ -734,7 +784,7 @@ export default function ActivitiesScreen() {
 
 	const openImportModal = useCallback(() => {
 		showImportModal({
-			title: '📥 Import Run',
+			title: translate(GeonexiaTranslationKeys.import_title),
 			children: (
 				<ImportContent
 					onImport={handleImport}
@@ -785,11 +835,11 @@ export default function ActivitiesScreen() {
 
 	const openManualActivityModal = useCallback(() => {
 		if (routes.length === 0) {
-			showAlert('Keine Routen', 'Erstelle zuerst eine Route, bevor du eine manuelle Aktivität hinzufügen kannst.');
+			showAlert(translate(GeonexiaTranslationKeys.manual_no_routes_title), translate(GeonexiaTranslationKeys.manual_no_routes_message));
 			return;
 		}
 		showManualModal({
-			title: '➕ Manuelle Aktivität',
+			title: translate(GeonexiaTranslationKeys.manual_activity_title),
 			children: (
 				<RouteSelectionContent
 					routes={routes}
@@ -797,7 +847,7 @@ export default function ActivitiesScreen() {
 						closeManualModal();
 						// Show duration input in a fresh modal
 						showManualModal({
-							title: '⏱️ Dauer eingeben',
+							title: translate(GeonexiaTranslationKeys.manual_enter_duration_title),
 							keyboardShouldPersistTaps: 'handled',
 							children: (
 								<ManualActivityDurationContent
@@ -816,12 +866,29 @@ export default function ActivitiesScreen() {
 		});
 	}, [routes, showManualModal, closeManualModal, showAlert, theme, router, dispatch]);
 
-	// Show import, export, and rebuild buttons in the header
+	// One menu button in the header bundles import, export and rebuild with readable labels.
+	const openActivitiesMenu = useCallback(() => {
+		const runAfterClose = (action: () => void) => () => {
+			closeMenuModal();
+			action();
+		};
+		showMenuModal({
+			title: translate(GeonexiaTranslationKeys.activities_menu_title),
+			children: (
+				<ActivitiesMenuContent
+					onImport={runAfterClose(openImportModal)}
+					onExport={runAfterClose(() => void handleExportAll())}
+					onRebuild={runAfterClose(handleRebuildMap)}
+				/>
+			),
+		});
+	}, [showMenuModal, closeMenuModal, translate, openImportModal, handleExportAll, handleRebuildMap]);
+
 	useLayoutEffect(() => {
 		navigation.setOptions({
-			headerRight: makeActivitiesHeaderRight(handleRebuildMap, handleExportAll, openImportModal),
+			headerRight: makeActivitiesHeaderRight(openActivitiesMenu),
 		});
-	}, [navigation, openImportModal, handleExportAll, handleRebuildMap]);
+	}, [navigation, openActivitiesMenu]);
 
 	const handleActivityPress = useCallback((id: string) => {
 		router.push(`/activities/${id}`);
@@ -1022,15 +1089,13 @@ const styles = StyleSheet.create({
 	emptyState: {
 		paddingTop: 48,
 	},
-	headerImportButton: {
-		marginRight: 4,
-		padding: 4,
-	},
-	headerButtons: {
-		flexDirection: 'row',
-		alignItems: 'center',
+	headerMenuButton: {
 		marginRight: 8,
-		gap: 4,
+		padding: 6,
+	},
+	menuContainer: {
+		paddingHorizontal: 16,
+		paddingBottom: 24,
 	},
 	importContainer: {
 		paddingTop: 4,

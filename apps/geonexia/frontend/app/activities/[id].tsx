@@ -11,7 +11,7 @@ import {
 import * as Clipboard from 'expo-clipboard';
 import { useFocusEffect, useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
 import { MaterialIcons, Ionicons } from '@expo/vector-icons';
-import { MyMap, MyMapHandle, QrCode, SettingsList, SettingsListBoolean, SettingsListBoxplot, SettingsListGroupTitle, SettingsListSelectOption, SettingsListSelectOptionItem, SettingsListSelectOptionSingle, useMyScrollViewModal, useTheme, FontHelper } from 'repo-depkit-common-ui';
+import { MyMap, MyMapHandle, QrCode, SettingsList, SettingsListBoolean, SettingsListBoxplot, SettingsListGroupTitle, SettingsListSelectOption, SettingsListSelectOptionItem, SettingsListSelectOptionSingle, useMyScrollViewModal, useTheme, FontHelper, MapStyleKey } from 'repo-depkit-common-ui';
 import { computeBoxplotStats } from 'repo-depkit-common';
 import { useDispatch, useSelector } from 'react-redux';
 
@@ -40,6 +40,8 @@ import EmptyState from '../../components/EmptyState';
 import { GEONEXIA_BLUE, GEONEXIA_GREEN, LoadingDots } from '../../components/StartupLoader';
 import { getAppLanguage, useTranslation } from '../../hooks/useTranslation';
 import { GeonexiaTranslationKeys } from '../../locales/keys';
+import { NumberFormatHelper } from '../../helpers/NumberFormatHelper';
+import { MapLoadingOverlay } from '../../components/MapLoadingOverlay';
 
 const AUTO_ROTATE_SPEED_DEG_PER_S = 5; // slow rotation for activity view
 
@@ -249,7 +251,7 @@ function formatPace(minPerKm: number): string {
 }
 
 function formatSpeedValue(kmh: number): string {
-	return `${formatPace(60 / kmh)}\n${kmh.toFixed(1)} km/h`;
+	return `${formatPace(60 / kmh)}\n${NumberFormatHelper.formatDecimal(kmh, 1)} km/h`;
 }
 
 // ─── Share Content (shown inside bottom sheet modal) ──────────────────────────
@@ -343,6 +345,18 @@ function DeleteConfirmContent({
 	);
 }
 
+/** Translation key for every weather type the activity can be tagged with. */
+const WEATHER_LABEL_KEYS: Record<WeatherType, GeonexiaTranslationKeys> = {
+	sunny: GeonexiaTranslationKeys.weather_sunny,
+	partly_cloudy: GeonexiaTranslationKeys.weather_partly_cloudy,
+	cloudy: GeonexiaTranslationKeys.weather_cloudy,
+	rainy: GeonexiaTranslationKeys.weather_rainy,
+	snowy: GeonexiaTranslationKeys.weather_snowy,
+	stormy: GeonexiaTranslationKeys.weather_stormy,
+	foggy: GeonexiaTranslationKeys.weather_foggy,
+	windy: GeonexiaTranslationKeys.weather_windy,
+};
+
 // ─── Temperature Input Content (shown inside bottom sheet modal) ──────────────
 
 function TemperatureInputContent({
@@ -356,15 +370,16 @@ function TemperatureInputContent({
 	onClose: () => void;
 	theme: ReturnType<typeof useTheme>['theme'];
 }>) {
+	const { translate } = useTranslation();
 	const [text, setText] = useState(currentValue != null ? String(currentValue) : '');
 	return (
 		<View style={{ paddingTop: 4, gap: 12 }}>
 			<Text style={{ fontSize: 14, lineHeight: 20, color: theme.screen.text }}>
-				Temperatur in °C eingeben (leer lassen zum Entfernen):
+				{translate(GeonexiaTranslationKeys.detail_temperature_input_hint)}
 			</Text>
 			<ModalTextInput
 				style={{ borderWidth: 1, borderRadius: 8, padding: 10, fontSize: 16, color: theme.screen.text, borderColor: theme.screen.text + '33', backgroundColor: theme.screen.background }}
-				placeholder="z.B. 18"
+				placeholder={translate(GeonexiaTranslationKeys.detail_temperature_placeholder)}
 				placeholderTextColor={theme.screen.icon}
 				value={text}
 				onChangeText={setText}
@@ -377,10 +392,10 @@ function TemperatureInputContent({
 				activeOpacity={0.8}
 			>
 				<MaterialIcons name="check" size={18} color="#ffffff" />
-				<Text style={{ color: '#ffffff', fontSize: 15, fontWeight: '600' }}>Speichern</Text>
+				<Text style={{ color: '#ffffff', fontSize: 15, fontWeight: '600' }}>{translate(GeonexiaTranslationKeys.save)}</Text>
 			</TouchableOpacity>
 			<TouchableOpacity style={{ alignItems: 'center', paddingVertical: 10 }} onPress={onClose} activeOpacity={0.8}>
-				<Text style={{ fontSize: 15, fontWeight: '500', color: theme.screen.text }}>Abbrechen</Text>
+				<Text style={{ fontSize: 15, fontWeight: '500', color: theme.screen.text }}>{translate(GeonexiaTranslationKeys.cancel)}</Text>
 			</TouchableOpacity>
 		</View>
 	);
@@ -399,6 +414,7 @@ function WeatherTypePickerContent({
 	onClose: () => void;
 	theme: ReturnType<typeof useTheme>['theme'];
 }>) {
+	const { translate } = useTranslation();
 	return (
 		<View style={{ paddingTop: 4, gap: 8 }}>
 			{WEATHER_TYPES.map((w) => (
@@ -409,7 +425,7 @@ function WeatherTypePickerContent({
 					activeOpacity={0.7}
 				>
 					<MaterialIcons name={w.icon as React.ComponentProps<typeof MaterialIcons>['name']} size={24} color={currentValue === w.type ? '#2563eb' : theme.screen.icon} />
-					<Text style={{ marginLeft: 12, fontSize: 16, color: currentValue === w.type ? '#2563eb' : theme.screen.text, fontWeight: currentValue === w.type ? '600' : '400' }}>{w.label}</Text>
+					<Text style={{ marginLeft: 12, fontSize: 16, color: currentValue === w.type ? '#2563eb' : theme.screen.text, fontWeight: currentValue === w.type ? '600' : '400' }}>{translate(WEATHER_LABEL_KEYS[w.type])}</Text>
 					{currentValue === w.type && <MaterialIcons name="check" size={20} color="#2563eb" style={{ marginLeft: 'auto' }} />}
 				</TouchableOpacity>
 			))}
@@ -420,7 +436,7 @@ function WeatherTypePickerContent({
 					activeOpacity={0.7}
 				>
 					<MaterialIcons name="close" size={24} color="#ef4444" />
-					<Text style={{ marginLeft: 12, fontSize: 16, color: '#ef4444' }}>Entfernen</Text>
+					<Text style={{ marginLeft: 12, fontSize: 16, color: '#ef4444' }}>{translate(GeonexiaTranslationKeys.remove)}</Text>
 				</TouchableOpacity>
 			)}
 		</View>
@@ -438,6 +454,7 @@ type RouteAssignmentProps = {
 };
 
 function RouteAssignmentModalContent({ activity, savedRoutes, bestMatch, onDone, theme }: Readonly<RouteAssignmentProps>) {
+	const { translate } = useTranslation();
 	const [selectedRouteId, setSelectedRouteId] = useState<string | null>(null);
 	const [routeName, setRouteName] = useState('');
 	const { showAlert } = useGeonexiaAlert();
@@ -471,7 +488,7 @@ function RouteAssignmentModalContent({ activity, savedRoutes, bestMatch, onDone,
 		try {
 			await saveActivity(updated);
 		} catch {
-			showAlert('Fehler', 'Die Aktivität konnte nicht gespeichert werden.');
+			showAlert(translate(GeonexiaTranslationKeys.error), translate(GeonexiaTranslationKeys.activity_save_error));
 			return;
 		}
 		onDone(updated);
@@ -495,7 +512,7 @@ function RouteAssignmentModalContent({ activity, savedRoutes, bestMatch, onDone,
 		try {
 			await saveRoute(newRoute);
 		} catch {
-			showAlert('Fehler', 'Die Route konnte nicht gespeichert werden.');
+			showAlert(translate(GeonexiaTranslationKeys.error), translate(GeonexiaTranslationKeys.route_save_error));
 			return;
 		}
 		await assignRoute(newRoute.id);
@@ -505,7 +522,7 @@ function RouteAssignmentModalContent({ activity, savedRoutes, bestMatch, onDone,
 		<View style={routeAssignStyles.container}>
 			{bestMatch && (
 				<>
-					<SettingsListGroupTitle title="Vorschlag" />
+					<SettingsListGroupTitle title={translate(GeonexiaTranslationKeys.route_assign_suggestion)} />
 					<View style={[routeAssignStyles.suggestionCard, { backgroundColor: theme.screen.card ?? theme.screen.background, borderColor: PRIMARY_COLOR + '44' }]}>
 						<MaterialIcons name="route" size={20} color={PRIMARY_COLOR} />
 						<View style={routeAssignStyles.suggestionText}>
@@ -513,7 +530,7 @@ function RouteAssignmentModalContent({ activity, savedRoutes, bestMatch, onDone,
 								{bestMatch.route.name}
 							</Text>
 							<Text style={[routeAssignStyles.suggestionMeta, { color: theme.screen.icon }]}>
-								{Math.round(bestMatch.overlap * 100)} % Übereinstimmung
+								{translate(GeonexiaTranslationKeys.route_assign_match, { percent: Math.round(bestMatch.overlap * 100) })}
 							</Text>
 						</View>
 					</View>
@@ -523,14 +540,14 @@ function RouteAssignmentModalContent({ activity, savedRoutes, bestMatch, onDone,
 						activeOpacity={0.8}
 					>
 						<MaterialIcons name="check" size={18} color="#ffffff" />
-						<Text style={routeAssignStyles.assignButtonText}>Ja, Route zuordnen</Text>
+						<Text style={routeAssignStyles.assignButtonText}>{translate(GeonexiaTranslationKeys.route_assign_confirm)}</Text>
 					</TouchableOpacity>
 				</>
 			)}
 
 			{savedRoutes.length > 0 && (
 				<>
-					<SettingsListGroupTitle title="Andere Route wählen" />
+					<SettingsListGroupTitle title={translate(GeonexiaTranslationKeys.route_assign_other)} />
 					<SettingsListSelectOption
 						options={savedRoutes.map((r) => ({ id: r.id, label: r.name }))}
 						selectedOption={selectedRouteId}
@@ -543,11 +560,11 @@ function RouteAssignmentModalContent({ activity, savedRoutes, bestMatch, onDone,
 				</>
 			)}
 
-			<SettingsListGroupTitle title="Neue Route erstellen" />
+			<SettingsListGroupTitle title={translate(GeonexiaTranslationKeys.route_assign_new)} />
 			<View style={routeAssignStyles.newRouteInputContainer}>
 				<ModalTextInput
 					style={[routeAssignStyles.newRouteInput, { color: theme.sheet.text, backgroundColor: theme.sheet.inputBg, borderColor: theme.sheet.inputBorder }]}
-					placeholder="Route Name"
+					placeholder={translate(GeonexiaTranslationKeys.route_name)}
 					placeholderTextColor={theme.sheet.placeholder}
 					value={routeName}
 					onChangeText={setRouteName}
@@ -567,13 +584,13 @@ function RouteAssignmentModalContent({ activity, savedRoutes, bestMatch, onDone,
 					activeOpacity={0.8}
 				>
 					<MaterialIcons name="check" size={18} color="#ffffff" />
-					<Text style={routeAssignStyles.assignButtonText}>Speichern und zuordnen</Text>
+					<Text style={routeAssignStyles.assignButtonText}>{translate(GeonexiaTranslationKeys.route_assign_save_and_assign)}</Text>
 				</TouchableOpacity>
 			</View>
 
-			<SettingsListGroupTitle title="Optionen" />
+			<SettingsListGroupTitle title={translate(GeonexiaTranslationKeys.route_assign_options)} />
 			<SettingsListSelectOptionSingle
-				label="Diesem Run keine Route zuordnen"
+				label={translate(GeonexiaTranslationKeys.route_assign_none)}
 				isSelected={false}
 				selectionColor="#ef4444"
 				groupPosition="single"
@@ -1021,6 +1038,7 @@ export default function ActivityDetailScreen() {
 	const routeSmoothingLevel = useSelector((state: RootState) => state.displaySettings.routeSmoothingLevel);
 	const showGpsPoints = useSelector((state: RootState) => state.displaySettings.showGpsPoints);
 	const smoothMapLines = useSelector((state: RootState) => state.displaySettings.smoothMapLines);
+	const mapTheme = useSelector((state: RootState) => state.displaySettings.mapTheme);
 	const showRawGpsRoute = useSelector((state: RootState) => state.displaySettings.showRawGpsRoute);
 	const showRoadMatch = useSelector((state: RootState) => state.displaySettings.showRoadMatch);
 	const roadMatchJunctionMode = useSelector((state: RootState) => state.displaySettings.roadMatchJunctionMode);
@@ -1143,7 +1161,7 @@ export default function ActivityDetailScreen() {
 					routeModalShownRef.current = true;
 					const { routes, bestMatch } = await resolveRouteAssignmentCandidates(a);
 					showRouteModal({
-						title: '🗺️ Route zuordnen',
+						title: translate(GeonexiaTranslationKeys.route_assign_title),
 						children: (
 							<RouteAssignmentModalContent
 								activity={a}
@@ -1538,7 +1556,7 @@ export default function ActivityDetailScreen() {
 				bestMatch = matches.length > 0 ? matches[0] : null;
 			}
 			showRouteModal({
-				title: '🗺️ Route zuordnen',
+				title: translate(GeonexiaTranslationKeys.route_assign_title),
 				onClose: closeRouteModal,
 				children: (
 					<RouteAssignmentModalContent
@@ -1557,14 +1575,14 @@ export default function ActivityDetailScreen() {
 		if (!activity) return;
 		const sportDef = SPORT_TYPES.find((s) => s.type === activity.sportType);
 		const maxSpeed = sportDef?.maxSpeedKmh ?? 90;
-		const sportLabel = sportDef?.label ?? 'Default';
+		const sportLabel = sportDef?.label ?? translate(GeonexiaTranslationKeys.stats_sport_run);
 		showAlert(
-			'Filter unrealistic Points',
-			`Remove GPS points that imply a speed above ${maxSpeed} km/h (${sportLabel} limit)?\n\nThis will permanently update the saved activity.`,
+			translate(GeonexiaTranslationKeys.filter_points_title),
+			translate(GeonexiaTranslationKeys.filter_points_message, { speed: maxSpeed, sport: sportLabel }),
 			[
-				{ text: 'Cancel', style: 'cancel' },
+				{ text: translate(GeonexiaTranslationKeys.cancel), style: 'cancel' },
 				{
-					text: 'Filter',
+					text: translate(GeonexiaTranslationKeys.filter_points_confirm),
 					onPress: () => {
 						const filtered = filterUnrealisticPoints(activity.routePoints, maxSpeed);
 						const removedCount = activity.routePoints.length - filtered.length;
@@ -1572,12 +1590,11 @@ export default function ActivityDetailScreen() {
 						const updated: SavedActivity = { ...activity, routePoints: filtered, stats: newStats };
 						void saveActivity(updated);
 						setActivity(updated);
-						const pointsSuffix = removedCount !== 1 ? 's' : '';
 						showAlert(
-							'Done',
+							translate(GeonexiaTranslationKeys.filter_points_done_title),
 							removedCount > 0
-								? `Removed ${removedCount} unrealistic point${pointsSuffix}.`
-								: 'No unrealistic points found.',
+								? translate(GeonexiaTranslationKeys.filter_points_removed, { count: removedCount })
+								: translate(GeonexiaTranslationKeys.filter_points_none),
 						);
 					},
 				},
@@ -1588,15 +1605,15 @@ export default function ActivityDetailScreen() {
 	const handleRecalculateComputedValues = useCallback(() => {
 		if (!activity) return;
 		showAlert(
-			'Berechnete Werte neu berechnen',
-			'Die berechneten Werte dieser Aktivität werden neu berechnet. Fortfahren?',
+			translate(GeonexiaTranslationKeys.recalculate_activity_title),
+			translate(GeonexiaTranslationKeys.recalculate_activity_message),
 			[
-				{ text: 'Abbrechen', style: 'cancel' },
+				{ text: translate(GeonexiaTranslationKeys.cancel), style: 'cancel' },
 				{
-					text: 'Neu berechnen',
+					text: translate(GeonexiaTranslationKeys.recalculate_confirm),
 					onPress: () => {
 						if (!isH3Available()) {
-							showAlert('Nicht verfügbar', 'H3 Bibliothek ist auf diesem Gerät nicht verfügbar.');
+							showAlert(translate(GeonexiaTranslationKeys.settings_not_available_title), translate(GeonexiaTranslationKeys.settings_h3_unavailable_message));
 							return;
 						}
 						// Always recompute enclosed tiles from the route so that stale
@@ -1620,7 +1637,7 @@ export default function ActivityDetailScreen() {
 						const updated: SavedActivity = { ...activity, computed: newComputed };
 						void saveActivity(updated);
 						setActivity(updated);
-						showAlert('Fertig', 'Berechnete Werte wurden neu berechnet.');
+						showAlert(translate(GeonexiaTranslationKeys.filter_points_done_title), translate(GeonexiaTranslationKeys.recalculate_activity_done));
 					},
 				},
 			],
@@ -1753,7 +1770,7 @@ export default function ActivityDetailScreen() {
 		{ icon: 'event', label: translate(GeonexiaTranslationKeys.date), value: formatDate(activity.startedAt) },
 		{ icon: 'access-time', label: translate(GeonexiaTranslationKeys.startTime), value: formatTime(activity.startedAt) },
 		{ icon: 'access-time', label: translate(GeonexiaTranslationKeys.endTime), value: formatTime(activity.endedAt) },
-		{ icon: 'directions-walk', label: translate(GeonexiaTranslationKeys.detail_steps), value: stats.steps.toLocaleString() },
+		{ icon: 'directions-walk', label: translate(GeonexiaTranslationKeys.detail_steps), value: NumberFormatHelper.formatInteger(stats.steps) },
 		{ icon: 'trending-down', label: translate(GeonexiaTranslationKeys.detail_elevation_loss), value: `${Math.round(stats.elevationLossM)} m` },
 		{ icon: 'water-drop', label: translate(GeonexiaTranslationKeys.detail_fluid_needs), value: `${stats.fluidNeedsMl} ml` },
 	];
@@ -1812,7 +1829,7 @@ export default function ActivityDetailScreen() {
 		>
 			{/* Map – 1:1 square at the top */}
 			<View style={styles.mapContainer}>
-				<MyMap key={mapKey} ref={mapRef} onMessage={handleMapMessage} injectScript={HEX_TILE_SCRIPT} centerAtUserLocationIfNoInitialPosition={false} initialCenter={routeInitialCenter} initialPitch={45} />
+				<MyMap key={mapKey} ref={mapRef} onMessage={handleMapMessage} injectScript={HEX_TILE_SCRIPT} centerAtUserLocationIfNoInitialPosition={false} initialCenter={routeInitialCenter} initialPitch={45} loadingOverlay={<MapLoadingOverlay />} mapStyleKey={mapTheme as MapStyleKey} />
 			</View>
 
 			{/* Hero card below the map, never covering the map attribution */}
@@ -1860,8 +1877,8 @@ export default function ActivityDetailScreen() {
 						max: stats.maxSpeedKmh,
 					}}
 					medianBandValue={SPEED_BAND_KMH}
-					formatValue={(value) => `${value.toFixed(1)} km/h`}
-					description={translate(GeonexiaTranslationKeys.detail_speed_distribution_description, { band: SPEED_BAND_KMH.toFixed(1) })}
+					formatValue={(value) => `${NumberFormatHelper.formatDecimal(value, 1)} km/h`}
+					description={translate(GeonexiaTranslationKeys.detail_speed_distribution_description, { band: NumberFormatHelper.formatDecimal(SPEED_BAND_KMH, 1) })}
 					groupPosition="top"
 				/>
 				</View>
@@ -1928,7 +1945,7 @@ export default function ActivityDetailScreen() {
 					leftIcon={<MaterialIcons name={(currentWeatherDef?.icon ?? 'cloud') as React.ComponentProps<typeof MaterialIcons>['name']} size={20} color="#ffffff" />}
 					iconBackgroundColor="#3b82f6"
 					title={translate(GeonexiaTranslationKeys.detail_weather)}
-					value={currentWeatherDef?.label ?? '—'}
+					value={currentWeatherDef ? translate(WEATHER_LABEL_KEYS[currentWeatherDef.type]) : '—'}
 					groupPosition="middle"
 					showSeparator
 					onPress={() => {
@@ -1987,7 +2004,7 @@ export default function ActivityDetailScreen() {
 					iconBgColor={REPLAY_COLOR}
 					leftIcon={<MaterialIcons name="speed" size={22} color="#ffffff" />}
 					label={translate(GeonexiaTranslationKeys.detail_replay_speed)}
-					value={`${replaySpeed.toFixed(1)}×`}
+					value={`${NumberFormatHelper.formatDecimal(replaySpeed, 1)}×`}
 					rightElement={
 						<View style={styles.stepper}>
 							<TouchableOpacity

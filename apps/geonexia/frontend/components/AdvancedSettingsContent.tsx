@@ -8,7 +8,7 @@ import { updateDisplaySettings, DISPLAY_SETTINGS_DEFAULTS } from '../store/displ
 import type { RouteSmoothingLevel } from '../helpers/RouteSmootherHelper';
 import type { RoadMatchJunctionMode } from '../helpers/RoadMatchHelper';
 import type { AppDispatch, RootState } from '../store/store';
-import { useTranslation } from '../hooks/useTranslation';
+import { translateText, useTranslation } from '../hooks/useTranslation';
 import { GeonexiaTranslationKeys } from '../locales/keys';
 
 const MAP_COLOR = '#0891b2';
@@ -16,14 +16,14 @@ const RESET_COLOR = '#6b7280';
 const ROAD_MATCH_COLOR = '#eab308';
 
 const ROUTE_SMOOTHING_OPTIONS: SettingsListSelectOptionItem<RouteSmoothingLevel>[] = [
-	{ id: 'off', label: 'Aus', icon: <MaterialIcons name="block" size={22} color="#ffffff" /> },
-	{ id: 'light', label: 'Leicht', icon: <MaterialIcons name="blur-on" size={22} color="#ffffff" /> },
-	{ id: 'strong', label: 'Stark', icon: <MaterialIcons name="blur-circular" size={22} color="#ffffff" /> },
+	{ id: 'off', label: translateText(GeonexiaTranslationKeys.smoothing_off), icon: <MaterialIcons name="block" size={22} color="#ffffff" /> },
+	{ id: 'light', label: translateText(GeonexiaTranslationKeys.smoothing_light), icon: <MaterialIcons name="blur-on" size={22} color="#ffffff" /> },
+	{ id: 'strong', label: translateText(GeonexiaTranslationKeys.smoothing_strong), icon: <MaterialIcons name="blur-circular" size={22} color="#ffffff" /> },
 ];
 
 const ROAD_MATCH_JUNCTION_OPTIONS: SettingsListSelectOptionItem<RoadMatchJunctionMode>[] = [
-	{ id: 'direct', label: 'Direkt', icon: <MaterialIcons name="trending-flat" size={22} color="#ffffff" /> },
-	{ id: 'network', label: 'Netzwerksuche', icon: <MaterialIcons name="hub" size={22} color="#ffffff" /> },
+	{ id: 'direct', label: translateText(GeonexiaTranslationKeys.junction_direct), icon: <MaterialIcons name="trending-flat" size={22} color="#ffffff" /> },
+	{ id: 'network', label: translateText(GeonexiaTranslationKeys.junction_network), icon: <MaterialIcons name="hub" size={22} color="#ffffff" /> },
 ];
 
 export default function AdvancedSettingsContent() {
@@ -61,19 +61,19 @@ export default function AdvancedSettingsContent() {
 			/>
 			<Text style={[styles.hint, { color: theme.screen.icon }]}>{translate(GeonexiaTranslationKeys.settings_map_lines_hint)}</Text>
 
-			<SettingsListGroupTitle title="GPS" />
+			<SettingsListGroupTitle title={translate(GeonexiaTranslationKeys.advanced_gps_group)} />
 			<SettingsListBoolean
 				leftIcon={<MaterialIcons name="location-on" size={22} color="#ffffff" />}
 				iconBgColor={MAP_COLOR}
-				label="GPS-Punkte anzeigen"
-				valueActive="Eingeschaltet"
-				valueInactive="Ausgeschaltet"
+				label={translate(GeonexiaTranslationKeys.advanced_show_gps_points)}
+				valueActive={translate(GeonexiaTranslationKeys.settings_on)}
+				valueInactive={translate(GeonexiaTranslationKeys.settings_off)}
 				isEnabled={showGpsPoints}
 				onToggle={() => dispatch(updateDisplaySettings({ showGpsPoints: !showGpsPoints }))}
 				groupPosition="single"
 			/>
 
-			<SettingsListGroupTitle title="GPS-Projektion auf Mittellinie" />
+			<SettingsListGroupTitle title={translate(GeonexiaTranslationKeys.advanced_projection_group)} />
 			<SettingsListSelectOption
 				options={ROUTE_SMOOTHING_OPTIONS}
 				selectedOption={routeSmoothingLevel}
@@ -81,22 +81,22 @@ export default function AdvancedSettingsContent() {
 				iconBgColor={MAP_COLOR}
 			/>
 
-			<SettingsListGroupTitle title="Straßen/Wege-Abgleich" />
+			<SettingsListGroupTitle title={translate(GeonexiaTranslationKeys.advanced_road_match_group)} />
 			<SettingsListBoolean
 				leftIcon={<MaterialIcons name="alt-route" size={22} color="#ffffff" />}
 				iconBgColor={ROAD_MATCH_COLOR}
-				label="Auf Straße/Weg ausrichten"
-				valueActive="Eingeschaltet"
-				valueInactive="Ausgeschaltet"
+				label={translate(GeonexiaTranslationKeys.advanced_road_match)}
+				valueActive={translate(GeonexiaTranslationKeys.settings_on)}
+				valueInactive={translate(GeonexiaTranslationKeys.settings_off)}
 				isEnabled={showRoadMatch}
 				onToggle={() => dispatch(updateDisplaySettings({ showRoadMatch: !showRoadMatch }))}
 				groupPosition="single"
 			/>
 			<Text style={[styles.hint, { color: theme.screen.icon }]}>
-				Gleicht die aufgezeichnete Route mit dem echten Straßen- und Wegenetz ab und zeichnet das Ergebnis gelb ein – wie bei einer Navigationsroute. Die GPS-Punkte dienen dabei nur zur Erkennung, welche Straße bzw. welcher Weg gegangen wurde.
+				{translate(GeonexiaTranslationKeys.advanced_road_match_hint)}
 			</Text>
 
-			<SettingsListGroupTitle title="Kreuzungsberechnung" />
+			<SettingsListGroupTitle title={translate(GeonexiaTranslationKeys.advanced_junction_group)} />
 			<SettingsListSelectOption
 				options={ROAD_MATCH_JUNCTION_OPTIONS}
 				selectedOption={roadMatchJunctionMode}
@@ -104,14 +104,14 @@ export default function AdvancedSettingsContent() {
 				iconBgColor={ROAD_MATCH_COLOR}
 			/>
 			<Text style={[styles.hint, { color: theme.screen.icon }]}>
-				Bestimmt, wie die gelbe Linie verbunden wird, wenn die Route von einer Straße/einem Weg auf eine andere wechselt. „Direkt" verbindet die beiden Punkte gerade. „Netzwerksuche" sucht den kürzesten Weg über das echte Straßen-/Wegenetz, auch über mehrere Straßen hinweg.
+				{translate(GeonexiaTranslationKeys.advanced_junction_hint)}
 			</Text>
 
-			<SettingsListGroupTitle title="Aktionen" />
+			<SettingsListGroupTitle title={translate(GeonexiaTranslationKeys.advanced_actions_group)} />
 			<SettingsList
 				leftIcon={<MaterialIcons name="restore" size={22} color="#ffffff" />}
 				iconBgColor={RESET_COLOR}
-				label="Auf Standard zurücksetzen"
+				label={translate(GeonexiaTranslationKeys.advanced_reset)}
 				handleFunction={handleReset}
 				groupPosition="single"
 			/>

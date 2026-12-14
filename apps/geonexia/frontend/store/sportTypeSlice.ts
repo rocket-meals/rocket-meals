@@ -1,4 +1,6 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { translateText } from '../hooks/useTranslation';
+import { GeonexiaTranslationKeys } from '../locales/keys';
 
 // ─── Sport type definitions ────────────────────────────────────────────────────
 
@@ -6,6 +8,7 @@ export type SportType = 'run' | 'walk' | 'bicycle' | 'motorcycle' | 'swim';
 
 export type SportTypeDefinition = {
 	type: SportType;
+	/** Display name in the app language. */
 	label: string;
 	/** Which @expo/vector-icons library provides the icon */
 	iconLibrary: 'MaterialIcons' | 'MaterialCommunityIcons';
@@ -22,11 +25,11 @@ export type SportTypeDefinition = {
 };
 
 export const SPORT_TYPES: SportTypeDefinition[] = [
-	{ type: 'run',        label: 'Run',        iconLibrary: 'MaterialIcons',            iconName: 'directions-run',  color: '#2563eb', maxSpeedKmh: 40  },
-	{ type: 'walk',       label: 'Walk',       iconLibrary: 'MaterialIcons',            iconName: 'directions-walk', color: '#2563eb', maxSpeedKmh: 15  },
-	{ type: 'bicycle',    label: 'Bicycle',    iconLibrary: 'MaterialIcons',            iconName: 'directions-bike', color: '#2563eb', maxSpeedKmh: 90  },
-	{ type: 'motorcycle', label: 'Motorcycle', iconLibrary: 'MaterialCommunityIcons',   iconName: 'motorbike',       color: '#2563eb', maxSpeedKmh: 250 },
-	{ type: 'swim',       label: 'Swim',       iconLibrary: 'MaterialIcons',            iconName: 'pool',            color: '#2563eb', maxSpeedKmh: 10  },
+	{ type: 'run', label: translateText(GeonexiaTranslationKeys.stats_sport_run), iconLibrary: 'MaterialIcons', iconName: 'directions-run', color: '#2563eb', maxSpeedKmh: 40 },
+	{ type: 'walk', label: translateText(GeonexiaTranslationKeys.stats_sport_walk), iconLibrary: 'MaterialIcons', iconName: 'directions-walk', color: '#2563eb', maxSpeedKmh: 15 },
+	{ type: 'bicycle', label: translateText(GeonexiaTranslationKeys.stats_sport_bicycle), iconLibrary: 'MaterialIcons', iconName: 'directions-bike', color: '#2563eb', maxSpeedKmh: 90 },
+	{ type: 'motorcycle', label: translateText(GeonexiaTranslationKeys.stats_sport_motorcycle), iconLibrary: 'MaterialCommunityIcons', iconName: 'motorbike', color: '#2563eb', maxSpeedKmh: 250 },
+	{ type: 'swim', label: translateText(GeonexiaTranslationKeys.stats_sport_swim), iconLibrary: 'MaterialIcons', iconName: 'pool', color: '#2563eb', maxSpeedKmh: 10 },
 ];
 
 // ─── State type ───────────────────────────────────────────────────────────────

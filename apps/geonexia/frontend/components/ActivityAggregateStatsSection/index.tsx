@@ -19,6 +19,7 @@ import EmptyState from '../EmptyState';
 import { GEONEXIA_BLUE } from '../StartupLoader';
 import { useTranslation } from '../../hooks/useTranslation';
 import { GeonexiaTranslationKeys } from '../../locales/keys';
+import { NumberFormatHelper } from '../../helpers/NumberFormatHelper';
 
 const PRIMARY_COLOR = GEONEXIA_BLUE;
 /** Darker shade of the brand green so white text on the tile stays readable. */
@@ -46,7 +47,7 @@ function formatPaceShort(minPerKm: number): string {
 /** Splits a distance into a big number and a small unit for the KPI tile. */
 function splitDistance(km: number): { value: string; unit: string } {
 	if (km < 1) return { value: String(Math.round(km * 1000)), unit: 'm' };
-	if (km < 100) return { value: km.toFixed(1), unit: 'km' };
+	if (km < 100) return { value: NumberFormatHelper.formatDecimal(km, 1), unit: 'km' };
 	return { value: String(Math.round(km)), unit: 'km' };
 }
 
@@ -172,7 +173,7 @@ const ActivityAggregateStatsSection: React.FC<Props> = ({ activities, emptyLabel
 			title: translate(GeonexiaTranslationKeys.stats_history_max_speed_title),
 			barColor: PRIMARY_COLOR,
 			unitLabel: 'km/h',
-			formatValue: (v) => v.toFixed(1),
+			formatValue: (v) => NumberFormatHelper.formatDecimal(v, 1),
 			getValue: (act) => act.stats.maxSpeedKmh,
 		});
 	}, [openHistoryModal, translate]);
@@ -182,7 +183,7 @@ const ActivityAggregateStatsSection: React.FC<Props> = ({ activities, emptyLabel
 			title: translate(GeonexiaTranslationKeys.stats_history_avg_speed_title),
 			barColor: PRIMARY_COLOR,
 			unitLabel: translate(GeonexiaTranslationKeys.stats_history_avg_speed_unit),
-			formatValue: (v) => v.toFixed(1),
+			formatValue: (v) => NumberFormatHelper.formatDecimal(v, 1),
 			getValue: (act) => act.stats.avgSpeedKmh,
 		});
 	}, [openHistoryModal, translate]);
@@ -303,14 +304,14 @@ const ActivityAggregateStatsSection: React.FC<Props> = ({ activities, emptyLabel
 				iconBgColor={KPI_NAVY}
 				leftIcon={<Ionicons name="trending-up-outline" size={22} color={ICON_COLOR} />}
 				label={translate(GeonexiaTranslationKeys.stats_elevation_gain)}
-				value={`${Math.round(stats.totalElevationGainM)} m`}
+				value={`${NumberFormatHelper.formatInteger(stats.totalElevationGainM)} m`}
 				groupPosition="top"
 			/>
 			<SettingsList
 				iconBgColor={KPI_NAVY}
 				leftIcon={<Ionicons name="trending-down-outline" size={22} color={ICON_COLOR} />}
 				label={translate(GeonexiaTranslationKeys.stats_elevation_loss)}
-				value={`${Math.round(stats.totalElevationLossM)} m`}
+				value={`${NumberFormatHelper.formatInteger(stats.totalElevationLossM)} m`}
 				groupPosition="bottom"
 			/>
 
@@ -320,21 +321,21 @@ const ActivityAggregateStatsSection: React.FC<Props> = ({ activities, emptyLabel
 				iconBgColor="#ea580c"
 				leftIcon={<MaterialCommunityIcons name="fire" size={22} color={ICON_COLOR} />}
 				label={translate(GeonexiaTranslationKeys.stats_calories)}
-				value={`${Math.round(stats.totalKcal)} kcal`}
+				value={`${NumberFormatHelper.formatInteger(stats.totalKcal)} kcal`}
 				groupPosition="top"
 			/>
 			<SettingsList
 				iconBgColor="#ea580c"
 				leftIcon={<FontAwesome5 name="shoe-prints" size={18} color={ICON_COLOR} />}
 				label={translate(GeonexiaTranslationKeys.stats_steps)}
-				value={stats.totalSteps.toLocaleString()}
+				value={NumberFormatHelper.formatInteger(stats.totalSteps)}
 				groupPosition="middle"
 			/>
 			<SettingsList
 				iconBgColor="#0891b2"
 				leftIcon={<Ionicons name="water-outline" size={22} color={ICON_COLOR} />}
 				label={translate(GeonexiaTranslationKeys.stats_fluid)}
-				value={`${Math.round(stats.totalFluidNeedsMl)} ml`}
+				value={`${NumberFormatHelper.formatInteger(stats.totalFluidNeedsMl)} ml`}
 				groupPosition="bottom"
 			/>
 		</>

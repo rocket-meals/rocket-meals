@@ -23,7 +23,6 @@ type FeatureWish = {
 /** Ideas Geonexia might grow into. Users mark the ones they want and send them by email. */
 const FEATURE_WISHES: FeatureWish[] = [
 	{ id: 'friends', icon: 'account-group', color: GEONEXIA_BLUE, title: GeonexiaTranslationKeys.settings_wish_friends_title, text: GeonexiaTranslationKeys.settings_wish_friends_text },
-	{ id: 'planning', icon: 'map-marker-path', color: '#7c3aed', title: GeonexiaTranslationKeys.settings_wish_planning_title, text: GeonexiaTranslationKeys.settings_wish_planning_text },
 	{ id: 'offline', icon: 'cloud-off-outline', color: '#0891b2', title: GeonexiaTranslationKeys.settings_wish_offline_title, text: GeonexiaTranslationKeys.settings_wish_offline_text },
 	{ id: 'watch', icon: 'watch-variant', color: '#e11d48', title: GeonexiaTranslationKeys.settings_wish_watch_title, text: GeonexiaTranslationKeys.settings_wish_watch_text },
 	{ id: 'import', icon: 'file-import-outline', color: '#ea580c', title: GeonexiaTranslationKeys.settings_wish_import_title, text: GeonexiaTranslationKeys.settings_wish_import_text },

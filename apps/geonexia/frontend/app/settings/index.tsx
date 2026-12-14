@@ -75,6 +75,7 @@ import { useTranslation } from '../../hooks/useTranslation';
 import { GeonexiaTranslationKeys } from '../../locales/keys';
 import { useRouter } from 'expo-router';
 import { GEONEXIA_CLOUD_BACKUP_APP, geonexiaCloudBackupStorage, hasGeonexiaLocalData } from '../../helpers/CloudBackupStorage';
+import { NumberFormatHelper } from '../../helpers/NumberFormatHelper';
 
 type Translate = ReturnType<typeof useTranslation>['translate'];
 type AppTheme = ReturnType<typeof useTheme>['theme'];
@@ -930,7 +931,7 @@ export default function SettingsScreen() {
 					titleNumberOfLines={1}
 					rightElement={
 						<ValueStepper
-							value={`${hexLineWidth.toFixed(2)}×`}
+							value={`${NumberFormatHelper.formatDecimal(hexLineWidth, 2)}×`}
 							canDecrease={hexLineWidth > LINE_WIDTH_MIN}
 							canIncrease={hexLineWidth < LINE_WIDTH_MAX}
 							onDecrease={() => stepLineWidth(-1)}
@@ -998,12 +999,17 @@ export default function SettingsScreen() {
 					groupPosition="bottom"
 				/>
 
-				<SettingsListGroupTitle title={translate(GeonexiaTranslationKeys.settings_group_storage)} />
-				<SettingsListSqliteStorage
-					iconBgColor={STORAGE_COLOR}
-					iconColor={WHITE}
-					textColor={theme.screen.text}
-				/>
+				{/* Database internals only help when debugging, so they stay out of the way otherwise. */}
+				{isDebugMode && (
+					<>
+						<SettingsListGroupTitle title={translate(GeonexiaTranslationKeys.settings_group_storage)} />
+						<SettingsListSqliteStorage
+							iconBgColor={STORAGE_COLOR}
+							iconColor={WHITE}
+							textColor={theme.screen.text}
+						/>
+					</>
+				)}
 
 				<SettingsListGroupTitle title={translate(GeonexiaTranslationKeys.settings_group_about)} />
 				<SettingsList

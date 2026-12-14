@@ -14,6 +14,7 @@ import ActivityAggregateStatsSection from '../../components/ActivityAggregateSta
 import { GEONEXIA_BLUE } from '../../components/StartupLoader';
 import { useTranslation } from '../../hooks/useTranslation';
 import { GeonexiaTranslationKeys } from '../../locales/keys';
+import { NumberFormatHelper } from '../../helpers/NumberFormatHelper';
 
 const PRIMARY_COLOR = GEONEXIA_BLUE;
 const WEEKS_IN_CHART = 12;
@@ -82,7 +83,7 @@ function buildWeeklyBuckets(activities: SavedActivity[], weeks: number, now: Dat
 }
 
 function formatKm(km: number): string {
-	return km >= 100 ? `${Math.round(km)} km` : `${km.toFixed(1)} km`;
+	return km >= 100 ? `${Math.round(km)} km` : `${NumberFormatHelper.formatDecimal(km, 1)} km`;
 }
 
 // ─── Weekly distance chart ────────────────────────────────────────────────────
@@ -142,7 +143,7 @@ function WeeklyDistanceCard({ activities }: Readonly<{ activities: SavedActivity
 						<View key={bucket.start.getTime()} style={styles.barColumn}>
 							{showValue ? (
 								<Text style={[styles.barValue, { color: theme.screen.text }]} numberOfLines={1}>
-									{bucket.distanceKm.toFixed(1)}
+									{NumberFormatHelper.formatDecimal(bucket.distanceKm, 1)}
 								</Text>
 							) : null}
 							<Animated.View
