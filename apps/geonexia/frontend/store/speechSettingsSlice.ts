@@ -15,6 +15,12 @@ export type SpeechSettingsState = {
 	duckMusicDuringTTS: boolean;
 	/** Speech rate preset */
 	speechRate: SpeechRate;
+	/**
+	 * Voice for announcements: 'auto' (first recorded voice pack that speaks the
+	 * language, else text to speech), 'tts' (always text to speech) or the id of
+	 * a voice pack in assets/voices. See helpers/VoiceLineCatalog.ts.
+	 */
+	announcementVoice: string;
 
 	// ─── Pace target helper ────────────────────────────────────────────────────
 	/** Master toggle: help maintaining target pace */
@@ -49,6 +55,7 @@ export const SPEECH_SETTINGS_DEFAULTS: SpeechSettingsState = {
 	volume: 0.8,
 	duckMusicDuringTTS: true,
 	speechRate: 'normal',
+	announcementVoice: 'auto',
 	paceTargetEnabled: false,
 	paceTargetMinutes: 5,
 	paceTargetSeconds: 30,

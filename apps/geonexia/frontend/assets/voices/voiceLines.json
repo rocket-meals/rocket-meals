@@ -1,0 +1,1311 @@
+{
+	"de": [
+		{
+			"id": "app_in_background",
+			"text": "Die App läuft im Hintergrund",
+			"match": "Die App läuft im Hintergrund"
+		},
+		{
+			"id": "target_pace_reached",
+			"text": "Zielgeschwindigkeit erreicht",
+			"match": "Zielgeschwindigkeit erreicht"
+		},
+		{
+			"id": "too_fast",
+			"text": "Zu schnell",
+			"match": "Zu schnell"
+		},
+		{
+			"id": "too_slow",
+			"text": "Zu langsam",
+			"match": "Zu langsam"
+		},
+		{
+			"id": "current_pace",
+			"text": "Aktuelle Pace",
+			"match": "Aktuelle Pace"
+		},
+		{
+			"id": "target_pace",
+			"text": "Ziel Pace",
+			"match": "Ziel Pace"
+		},
+		{
+			"id": "average_pace",
+			"text": "Durchschnittliche Pace",
+			"match": "Durchschnittliche Pace"
+		},
+		{
+			"id": "average_speed",
+			"text": "Durchschnittliche Geschwindigkeit",
+			"match": "Durchschnittliche Geschwindigkeit"
+		},
+		{
+			"id": "pace",
+			"text": "Pace",
+			"match": "Pace"
+		},
+		{
+			"id": "tempo",
+			"text": "Tempo",
+			"match": "Tempo"
+		},
+		{
+			"id": "one_kilometer",
+			"text": "Ein Kilometer",
+			"match": "1 Kilometer"
+		},
+		{
+			"id": "kilometer",
+			"text": "Kilometer",
+			"match": "Kilometer"
+		},
+		{
+			"id": "meter",
+			"text": "Meter",
+			"match": "Meter"
+		},
+		{
+			"id": "one_hour",
+			"text": "Eine Stunde",
+			"match": "1 Stunde"
+		},
+		{
+			"id": "hours",
+			"text": "Stunden",
+			"match": "Stunden"
+		},
+		{
+			"id": "minutes",
+			"text": "Minuten",
+			"match": "Minuten"
+		},
+		{
+			"id": "seconds",
+			"text": "Sekunden",
+			"match": "Sekunden"
+		},
+		{
+			"id": "per_kilometer",
+			"text": "pro Kilometer",
+			"match": "pro Kilometer"
+		},
+		{
+			"id": "per_hour",
+			"text": "pro Stunde",
+			"match": "pro Stunde"
+		},
+		{
+			"id": "and",
+			"text": "und",
+			"match": "und"
+		},
+		{
+			"id": "decimal_point",
+			"text": "Komma",
+			"match": "Komma"
+		},
+		{
+			"id": "number_0",
+			"text": "Null",
+			"match": "0"
+		},
+		{
+			"id": "number_1",
+			"text": "Eins",
+			"match": "1"
+		},
+		{
+			"id": "number_2",
+			"text": "Zwei",
+			"match": "2"
+		},
+		{
+			"id": "number_3",
+			"text": "Drei",
+			"match": "3"
+		},
+		{
+			"id": "number_4",
+			"text": "Vier",
+			"match": "4"
+		},
+		{
+			"id": "number_5",
+			"text": "Fünf",
+			"match": "5"
+		},
+		{
+			"id": "number_6",
+			"text": "Sechs",
+			"match": "6"
+		},
+		{
+			"id": "number_7",
+			"text": "Sieben",
+			"match": "7"
+		},
+		{
+			"id": "number_8",
+			"text": "Acht",
+			"match": "8"
+		},
+		{
+			"id": "number_9",
+			"text": "Neun",
+			"match": "9"
+		},
+		{
+			"id": "number_10",
+			"text": "Zehn",
+			"match": "10"
+		},
+		{
+			"id": "number_11",
+			"text": "Elf",
+			"match": "11"
+		},
+		{
+			"id": "number_12",
+			"text": "Zwölf",
+			"match": "12"
+		},
+		{
+			"id": "number_13",
+			"text": "Dreizehn",
+			"match": "13"
+		},
+		{
+			"id": "number_14",
+			"text": "Vierzehn",
+			"match": "14"
+		},
+		{
+			"id": "number_15",
+			"text": "Fünfzehn",
+			"match": "15"
+		},
+		{
+			"id": "number_16",
+			"text": "Sechzehn",
+			"match": "16"
+		},
+		{
+			"id": "number_17",
+			"text": "Siebzehn",
+			"match": "17"
+		},
+		{
+			"id": "number_18",
+			"text": "Achtzehn",
+			"match": "18"
+		},
+		{
+			"id": "number_19",
+			"text": "Neunzehn",
+			"match": "19"
+		},
+		{
+			"id": "number_20",
+			"text": "Zwanzig",
+			"match": "20"
+		},
+		{
+			"id": "number_21",
+			"text": "Einundzwanzig",
+			"match": "21"
+		},
+		{
+			"id": "number_22",
+			"text": "Zweiundzwanzig",
+			"match": "22"
+		},
+		{
+			"id": "number_23",
+			"text": "Dreiundzwanzig",
+			"match": "23"
+		},
+		{
+			"id": "number_24",
+			"text": "Vierundzwanzig",
+			"match": "24"
+		},
+		{
+			"id": "number_25",
+			"text": "Fünfundzwanzig",
+			"match": "25"
+		},
+		{
+			"id": "number_26",
+			"text": "Sechsundzwanzig",
+			"match": "26"
+		},
+		{
+			"id": "number_27",
+			"text": "Siebenundzwanzig",
+			"match": "27"
+		},
+		{
+			"id": "number_28",
+			"text": "Achtundzwanzig",
+			"match": "28"
+		},
+		{
+			"id": "number_29",
+			"text": "Neunundzwanzig",
+			"match": "29"
+		},
+		{
+			"id": "number_30",
+			"text": "Dreißig",
+			"match": "30"
+		},
+		{
+			"id": "number_31",
+			"text": "Einunddreißig",
+			"match": "31"
+		},
+		{
+			"id": "number_32",
+			"text": "Zweiunddreißig",
+			"match": "32"
+		},
+		{
+			"id": "number_33",
+			"text": "Dreiunddreißig",
+			"match": "33"
+		},
+		{
+			"id": "number_34",
+			"text": "Vierunddreißig",
+			"match": "34"
+		},
+		{
+			"id": "number_35",
+			"text": "Fünfunddreißig",
+			"match": "35"
+		},
+		{
+			"id": "number_36",
+			"text": "Sechsunddreißig",
+			"match": "36"
+		},
+		{
+			"id": "number_37",
+			"text": "Siebenunddreißig",
+			"match": "37"
+		},
+		{
+			"id": "number_38",
+			"text": "Achtunddreißig",
+			"match": "38"
+		},
+		{
+			"id": "number_39",
+			"text": "Neununddreißig",
+			"match": "39"
+		},
+		{
+			"id": "number_40",
+			"text": "Vierzig",
+			"match": "40"
+		},
+		{
+			"id": "number_41",
+			"text": "Einundvierzig",
+			"match": "41"
+		},
+		{
+			"id": "number_42",
+			"text": "Zweiundvierzig",
+			"match": "42"
+		},
+		{
+			"id": "number_43",
+			"text": "Dreiundvierzig",
+			"match": "43"
+		},
+		{
+			"id": "number_44",
+			"text": "Vierundvierzig",
+			"match": "44"
+		},
+		{
+			"id": "number_45",
+			"text": "Fünfundvierzig",
+			"match": "45"
+		},
+		{
+			"id": "number_46",
+			"text": "Sechsundvierzig",
+			"match": "46"
+		},
+		{
+			"id": "number_47",
+			"text": "Siebenundvierzig",
+			"match": "47"
+		},
+		{
+			"id": "number_48",
+			"text": "Achtundvierzig",
+			"match": "48"
+		},
+		{
+			"id": "number_49",
+			"text": "Neunundvierzig",
+			"match": "49"
+		},
+		{
+			"id": "number_50",
+			"text": "Fünfzig",
+			"match": "50"
+		},
+		{
+			"id": "number_51",
+			"text": "Einundfünfzig",
+			"match": "51"
+		},
+		{
+			"id": "number_52",
+			"text": "Zweiundfünfzig",
+			"match": "52"
+		},
+		{
+			"id": "number_53",
+			"text": "Dreiundfünfzig",
+			"match": "53"
+		},
+		{
+			"id": "number_54",
+			"text": "Vierundfünfzig",
+			"match": "54"
+		},
+		{
+			"id": "number_55",
+			"text": "Fünfundfünfzig",
+			"match": "55"
+		},
+		{
+			"id": "number_56",
+			"text": "Sechsundfünfzig",
+			"match": "56"
+		},
+		{
+			"id": "number_57",
+			"text": "Siebenundfünfzig",
+			"match": "57"
+		},
+		{
+			"id": "number_58",
+			"text": "Achtundfünfzig",
+			"match": "58"
+		},
+		{
+			"id": "number_59",
+			"text": "Neunundfünfzig",
+			"match": "59"
+		},
+		{
+			"id": "number_60",
+			"text": "Sechzig",
+			"match": "60"
+		},
+		{
+			"id": "number_61",
+			"text": "Einundsechzig",
+			"match": "61"
+		},
+		{
+			"id": "number_62",
+			"text": "Zweiundsechzig",
+			"match": "62"
+		},
+		{
+			"id": "number_63",
+			"text": "Dreiundsechzig",
+			"match": "63"
+		},
+		{
+			"id": "number_64",
+			"text": "Vierundsechzig",
+			"match": "64"
+		},
+		{
+			"id": "number_65",
+			"text": "Fünfundsechzig",
+			"match": "65"
+		},
+		{
+			"id": "number_66",
+			"text": "Sechsundsechzig",
+			"match": "66"
+		},
+		{
+			"id": "number_67",
+			"text": "Siebenundsechzig",
+			"match": "67"
+		},
+		{
+			"id": "number_68",
+			"text": "Achtundsechzig",
+			"match": "68"
+		},
+		{
+			"id": "number_69",
+			"text": "Neunundsechzig",
+			"match": "69"
+		},
+		{
+			"id": "number_70",
+			"text": "Siebzig",
+			"match": "70"
+		},
+		{
+			"id": "number_71",
+			"text": "Einundsiebzig",
+			"match": "71"
+		},
+		{
+			"id": "number_72",
+			"text": "Zweiundsiebzig",
+			"match": "72"
+		},
+		{
+			"id": "number_73",
+			"text": "Dreiundsiebzig",
+			"match": "73"
+		},
+		{
+			"id": "number_74",
+			"text": "Vierundsiebzig",
+			"match": "74"
+		},
+		{
+			"id": "number_75",
+			"text": "Fünfundsiebzig",
+			"match": "75"
+		},
+		{
+			"id": "number_76",
+			"text": "Sechsundsiebzig",
+			"match": "76"
+		},
+		{
+			"id": "number_77",
+			"text": "Siebenundsiebzig",
+			"match": "77"
+		},
+		{
+			"id": "number_78",
+			"text": "Achtundsiebzig",
+			"match": "78"
+		},
+		{
+			"id": "number_79",
+			"text": "Neunundsiebzig",
+			"match": "79"
+		},
+		{
+			"id": "number_80",
+			"text": "Achtzig",
+			"match": "80"
+		},
+		{
+			"id": "number_81",
+			"text": "Einundachtzig",
+			"match": "81"
+		},
+		{
+			"id": "number_82",
+			"text": "Zweiundachtzig",
+			"match": "82"
+		},
+		{
+			"id": "number_83",
+			"text": "Dreiundachtzig",
+			"match": "83"
+		},
+		{
+			"id": "number_84",
+			"text": "Vierundachtzig",
+			"match": "84"
+		},
+		{
+			"id": "number_85",
+			"text": "Fünfundachtzig",
+			"match": "85"
+		},
+		{
+			"id": "number_86",
+			"text": "Sechsundachtzig",
+			"match": "86"
+		},
+		{
+			"id": "number_87",
+			"text": "Siebenundachtzig",
+			"match": "87"
+		},
+		{
+			"id": "number_88",
+			"text": "Achtundachtzig",
+			"match": "88"
+		},
+		{
+			"id": "number_89",
+			"text": "Neunundachtzig",
+			"match": "89"
+		},
+		{
+			"id": "number_90",
+			"text": "Neunzig",
+			"match": "90"
+		},
+		{
+			"id": "number_91",
+			"text": "Einundneunzig",
+			"match": "91"
+		},
+		{
+			"id": "number_92",
+			"text": "Zweiundneunzig",
+			"match": "92"
+		},
+		{
+			"id": "number_93",
+			"text": "Dreiundneunzig",
+			"match": "93"
+		},
+		{
+			"id": "number_94",
+			"text": "Vierundneunzig",
+			"match": "94"
+		},
+		{
+			"id": "number_95",
+			"text": "Fünfundneunzig",
+			"match": "95"
+		},
+		{
+			"id": "number_96",
+			"text": "Sechsundneunzig",
+			"match": "96"
+		},
+		{
+			"id": "number_97",
+			"text": "Siebenundneunzig",
+			"match": "97"
+		},
+		{
+			"id": "number_98",
+			"text": "Achtundneunzig",
+			"match": "98"
+		},
+		{
+			"id": "number_99",
+			"text": "Neunundneunzig",
+			"match": "99"
+		},
+		{
+			"id": "number_100",
+			"text": "Hundert",
+			"match": "100"
+		},
+		{
+			"id": "number_200",
+			"text": "Zweihundert",
+			"match": "200"
+		},
+		{
+			"id": "number_300",
+			"text": "Dreihundert",
+			"match": "300"
+		},
+		{
+			"id": "number_400",
+			"text": "Vierhundert",
+			"match": "400"
+		},
+		{
+			"id": "number_500",
+			"text": "Fünfhundert",
+			"match": "500"
+		},
+		{
+			"id": "number_600",
+			"text": "Sechshundert",
+			"match": "600"
+		},
+		{
+			"id": "number_700",
+			"text": "Siebenhundert",
+			"match": "700"
+		},
+		{
+			"id": "number_800",
+			"text": "Achthundert",
+			"match": "800"
+		},
+		{
+			"id": "number_900",
+			"text": "Neunhundert",
+			"match": "900"
+		},
+		{
+			"id": "number_1000",
+			"text": "Tausend",
+			"match": "1000"
+		}
+	],
+	"en": [
+		{
+			"id": "app_in_background",
+			"text": "The app is running in the background",
+			"match": "The app is running in the background"
+		},
+		{
+			"id": "target_pace_reached",
+			"text": "Target pace reached",
+			"match": "Target pace reached"
+		},
+		{
+			"id": "too_fast",
+			"text": "Too fast",
+			"match": "Too fast"
+		},
+		{
+			"id": "too_slow",
+			"text": "Too slow",
+			"match": "Too slow"
+		},
+		{
+			"id": "current_pace",
+			"text": "Current pace",
+			"match": "Current pace"
+		},
+		{
+			"id": "target_pace",
+			"text": "Target pace",
+			"match": "Target pace"
+		},
+		{
+			"id": "average_pace",
+			"text": "Average pace",
+			"match": "Average pace"
+		},
+		{
+			"id": "average_speed",
+			"text": "Average speed",
+			"match": "Average speed"
+		},
+		{
+			"id": "pace",
+			"text": "Pace",
+			"match": "Pace"
+		},
+		{
+			"id": "kilometer",
+			"text": "Kilometer",
+			"match": "Kilometer"
+		},
+		{
+			"id": "kilometers",
+			"text": "Kilometers",
+			"match": "Kilometers"
+		},
+		{
+			"id": "meters",
+			"text": "Meters",
+			"match": "Meters"
+		},
+		{
+			"id": "hour",
+			"text": "Hour",
+			"match": "Hour"
+		},
+		{
+			"id": "hours",
+			"text": "Hours",
+			"match": "Hours"
+		},
+		{
+			"id": "minutes",
+			"text": "Minutes",
+			"match": "Minutes"
+		},
+		{
+			"id": "seconds",
+			"text": "Seconds",
+			"match": "Seconds"
+		},
+		{
+			"id": "per_kilometer",
+			"text": "per kilometer",
+			"match": "per kilometer"
+		},
+		{
+			"id": "per_hour",
+			"text": "per hour",
+			"match": "per hour"
+		},
+		{
+			"id": "and",
+			"text": "and",
+			"match": "and"
+		},
+		{
+			"id": "decimal_point",
+			"text": "point",
+			"match": "point"
+		},
+		{
+			"id": "number_0",
+			"text": "Zero",
+			"match": "0"
+		},
+		{
+			"id": "number_1",
+			"text": "One",
+			"match": "1"
+		},
+		{
+			"id": "number_2",
+			"text": "Two",
+			"match": "2"
+		},
+		{
+			"id": "number_3",
+			"text": "Three",
+			"match": "3"
+		},
+		{
+			"id": "number_4",
+			"text": "Four",
+			"match": "4"
+		},
+		{
+			"id": "number_5",
+			"text": "Five",
+			"match": "5"
+		},
+		{
+			"id": "number_6",
+			"text": "Six",
+			"match": "6"
+		},
+		{
+			"id": "number_7",
+			"text": "Seven",
+			"match": "7"
+		},
+		{
+			"id": "number_8",
+			"text": "Eight",
+			"match": "8"
+		},
+		{
+			"id": "number_9",
+			"text": "Nine",
+			"match": "9"
+		},
+		{
+			"id": "number_10",
+			"text": "Ten",
+			"match": "10"
+		},
+		{
+			"id": "number_11",
+			"text": "Eleven",
+			"match": "11"
+		},
+		{
+			"id": "number_12",
+			"text": "Twelve",
+			"match": "12"
+		},
+		{
+			"id": "number_13",
+			"text": "Thirteen",
+			"match": "13"
+		},
+		{
+			"id": "number_14",
+			"text": "Fourteen",
+			"match": "14"
+		},
+		{
+			"id": "number_15",
+			"text": "Fifteen",
+			"match": "15"
+		},
+		{
+			"id": "number_16",
+			"text": "Sixteen",
+			"match": "16"
+		},
+		{
+			"id": "number_17",
+			"text": "Seventeen",
+			"match": "17"
+		},
+		{
+			"id": "number_18",
+			"text": "Eighteen",
+			"match": "18"
+		},
+		{
+			"id": "number_19",
+			"text": "Nineteen",
+			"match": "19"
+		},
+		{
+			"id": "number_20",
+			"text": "Twenty",
+			"match": "20"
+		},
+		{
+			"id": "number_21",
+			"text": "Twenty-one",
+			"match": "21"
+		},
+		{
+			"id": "number_22",
+			"text": "Twenty-two",
+			"match": "22"
+		},
+		{
+			"id": "number_23",
+			"text": "Twenty-three",
+			"match": "23"
+		},
+		{
+			"id": "number_24",
+			"text": "Twenty-four",
+			"match": "24"
+		},
+		{
+			"id": "number_25",
+			"text": "Twenty-five",
+			"match": "25"
+		},
+		{
+			"id": "number_26",
+			"text": "Twenty-six",
+			"match": "26"
+		},
+		{
+			"id": "number_27",
+			"text": "Twenty-seven",
+			"match": "27"
+		},
+		{
+			"id": "number_28",
+			"text": "Twenty-eight",
+			"match": "28"
+		},
+		{
+			"id": "number_29",
+			"text": "Twenty-nine",
+			"match": "29"
+		},
+		{
+			"id": "number_30",
+			"text": "Thirty",
+			"match": "30"
+		},
+		{
+			"id": "number_31",
+			"text": "Thirty-one",
+			"match": "31"
+		},
+		{
+			"id": "number_32",
+			"text": "Thirty-two",
+			"match": "32"
+		},
+		{
+			"id": "number_33",
+			"text": "Thirty-three",
+			"match": "33"
+		},
+		{
+			"id": "number_34",
+			"text": "Thirty-four",
+			"match": "34"
+		},
+		{
+			"id": "number_35",
+			"text": "Thirty-five",
+			"match": "35"
+		},
+		{
+			"id": "number_36",
+			"text": "Thirty-six",
+			"match": "36"
+		},
+		{
+			"id": "number_37",
+			"text": "Thirty-seven",
+			"match": "37"
+		},
+		{
+			"id": "number_38",
+			"text": "Thirty-eight",
+			"match": "38"
+		},
+		{
+			"id": "number_39",
+			"text": "Thirty-nine",
+			"match": "39"
+		},
+		{
+			"id": "number_40",
+			"text": "Forty",
+			"match": "40"
+		},
+		{
+			"id": "number_41",
+			"text": "Forty-one",
+			"match": "41"
+		},
+		{
+			"id": "number_42",
+			"text": "Forty-two",
+			"match": "42"
+		},
+		{
+			"id": "number_43",
+			"text": "Forty-three",
+			"match": "43"
+		},
+		{
+			"id": "number_44",
+			"text": "Forty-four",
+			"match": "44"
+		},
+		{
+			"id": "number_45",
+			"text": "Forty-five",
+			"match": "45"
+		},
+		{
+			"id": "number_46",
+			"text": "Forty-six",
+			"match": "46"
+		},
+		{
+			"id": "number_47",
+			"text": "Forty-seven",
+			"match": "47"
+		},
+		{
+			"id": "number_48",
+			"text": "Forty-eight",
+			"match": "48"
+		},
+		{
+			"id": "number_49",
+			"text": "Forty-nine",
+			"match": "49"
+		},
+		{
+			"id": "number_50",
+			"text": "Fifty",
+			"match": "50"
+		},
+		{
+			"id": "number_51",
+			"text": "Fifty-one",
+			"match": "51"
+		},
+		{
+			"id": "number_52",
+			"text": "Fifty-two",
+			"match": "52"
+		},
+		{
+			"id": "number_53",
+			"text": "Fifty-three",
+			"match": "53"
+		},
+		{
+			"id": "number_54",
+			"text": "Fifty-four",
+			"match": "54"
+		},
+		{
+			"id": "number_55",
+			"text": "Fifty-five",
+			"match": "55"
+		},
+		{
+			"id": "number_56",
+			"text": "Fifty-six",
+			"match": "56"
+		},
+		{
+			"id": "number_57",
+			"text": "Fifty-seven",
+			"match": "57"
+		},
+		{
+			"id": "number_58",
+			"text": "Fifty-eight",
+			"match": "58"
+		},
+		{
+			"id": "number_59",
+			"text": "Fifty-nine",
+			"match": "59"
+		},
+		{
+			"id": "number_60",
+			"text": "Sixty",
+			"match": "60"
+		},
+		{
+			"id": "number_61",
+			"text": "Sixty-one",
+			"match": "61"
+		},
+		{
+			"id": "number_62",
+			"text": "Sixty-two",
+			"match": "62"
+		},
+		{
+			"id": "number_63",
+			"text": "Sixty-three",
+			"match": "63"
+		},
+		{
+			"id": "number_64",
+			"text": "Sixty-four",
+			"match": "64"
+		},
+		{
+			"id": "number_65",
+			"text": "Sixty-five",
+			"match": "65"
+		},
+		{
+			"id": "number_66",
+			"text": "Sixty-six",
+			"match": "66"
+		},
+		{
+			"id": "number_67",
+			"text": "Sixty-seven",
+			"match": "67"
+		},
+		{
+			"id": "number_68",
+			"text": "Sixty-eight",
+			"match": "68"
+		},
+		{
+			"id": "number_69",
+			"text": "Sixty-nine",
+			"match": "69"
+		},
+		{
+			"id": "number_70",
+			"text": "Seventy",
+			"match": "70"
+		},
+		{
+			"id": "number_71",
+			"text": "Seventy-one",
+			"match": "71"
+		},
+		{
+			"id": "number_72",
+			"text": "Seventy-two",
+			"match": "72"
+		},
+		{
+			"id": "number_73",
+			"text": "Seventy-three",
+			"match": "73"
+		},
+		{
+			"id": "number_74",
+			"text": "Seventy-four",
+			"match": "74"
+		},
+		{
+			"id": "number_75",
+			"text": "Seventy-five",
+			"match": "75"
+		},
+		{
+			"id": "number_76",
+			"text": "Seventy-six",
+			"match": "76"
+		},
+		{
+			"id": "number_77",
+			"text": "Seventy-seven",
+			"match": "77"
+		},
+		{
+			"id": "number_78",
+			"text": "Seventy-eight",
+			"match": "78"
+		},
+		{
+			"id": "number_79",
+			"text": "Seventy-nine",
+			"match": "79"
+		},
+		{
+			"id": "number_80",
+			"text": "Eighty",
+			"match": "80"
+		},
+		{
+			"id": "number_81",
+			"text": "Eighty-one",
+			"match": "81"
+		},
+		{
+			"id": "number_82",
+			"text": "Eighty-two",
+			"match": "82"
+		},
+		{
+			"id": "number_83",
+			"text": "Eighty-three",
+			"match": "83"
+		},
+		{
+			"id": "number_84",
+			"text": "Eighty-four",
+			"match": "84"
+		},
+		{
+			"id": "number_85",
+			"text": "Eighty-five",
+			"match": "85"
+		},
+		{
+			"id": "number_86",
+			"text": "Eighty-six",
+			"match": "86"
+		},
+		{
+			"id": "number_87",
+			"text": "Eighty-seven",
+			"match": "87"
+		},
+		{
+			"id": "number_88",
+			"text": "Eighty-eight",
+			"match": "88"
+		},
+		{
+			"id": "number_89",
+			"text": "Eighty-nine",
+			"match": "89"
+		},
+		{
+			"id": "number_90",
+			"text": "Ninety",
+			"match": "90"
+		},
+		{
+			"id": "number_91",
+			"text": "Ninety-one",
+			"match": "91"
+		},
+		{
+			"id": "number_92",
+			"text": "Ninety-two",
+			"match": "92"
+		},
+		{
+			"id": "number_93",
+			"text": "Ninety-three",
+			"match": "93"
+		},
+		{
+			"id": "number_94",
+			"text": "Ninety-four",
+			"match": "94"
+		},
+		{
+			"id": "number_95",
+			"text": "Ninety-five",
+			"match": "95"
+		},
+		{
+			"id": "number_96",
+			"text": "Ninety-six",
+			"match": "96"
+		},
+		{
+			"id": "number_97",
+			"text": "Ninety-seven",
+			"match": "97"
+		},
+		{
+			"id": "number_98",
+			"text": "Ninety-eight",
+			"match": "98"
+		},
+		{
+			"id": "number_99",
+			"text": "Ninety-nine",
+			"match": "99"
+		},
+		{
+			"id": "number_100",
+			"text": "One hundred",
+			"match": "100"
+		},
+		{
+			"id": "number_200",
+			"text": "Two hundred",
+			"match": "200"
+		},
+		{
+			"id": "number_300",
+			"text": "Three hundred",
+			"match": "300"
+		},
+		{
+			"id": "number_400",
+			"text": "Four hundred",
+			"match": "400"
+		},
+		{
+			"id": "number_500",
+			"text": "Five hundred",
+			"match": "500"
+		},
+		{
+			"id": "number_600",
+			"text": "Six hundred",
+			"match": "600"
+		},
+		{
+			"id": "number_700",
+			"text": "Seven hundred",
+			"match": "700"
+		},
+		{
+			"id": "number_800",
+			"text": "Eight hundred",
+			"match": "800"
+		},
+		{
+			"id": "number_900",
+			"text": "Nine hundred",
+			"match": "900"
+		},
+		{
+			"id": "number_1000",
+			"text": "One thousand",
+			"match": "1000"
+		}
+	]
+}

@@ -14,6 +14,7 @@ import {
 	SettingsListBoolean,
 	SettingsListGroupTitle,
 	SettingsListSelectOption,
+	horizontalScreenPadding,
 	useMyScrollViewModal,
 	useTheme,
 } from 'repo-depkit-common-ui';
@@ -26,6 +27,9 @@ import { updateSpeechSettings, SpeechSettingsState } from '../store/speechSettin
 import type { SpeechRate } from '../store/speechSettingsSlice';
 import { speakAnnouncement, buildPeriodicAnnouncement, speechRateToNumber } from '../helpers/TTSHelper';
 import type { AppDispatch, RootState } from '../store/store';
+import { ANNOUNCEMENT_VOICE_AUTO, ANNOUNCEMENT_VOICE_TTS, AnnouncementVoice } from '../helpers/VoiceLineCatalog';
+import { useTranslation } from '../hooks/useTranslation';
+import { GeonexiaTranslationKeys } from '../locales/keys';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -254,6 +258,15 @@ function PaceMinSecInput({
 export default function SpeechSettingsContent() {
 	const dispatch = useDispatch<AppDispatch>();
 	const settings = useSelector((state: RootState) => state.speechSettings);
+	const { translate } = useTranslation();
+	const { theme } = useTheme();
+
+	// Automatic, the system voice and every recorded voice from assets/voices.
+	const voiceOptions = [
+		{ id: ANNOUNCEMENT_VOICE_AUTO, label: translate(GeonexiaTranslationKeys.settings_speech_voice_auto) },
+		{ id: ANNOUNCEMENT_VOICE_TTS, label: translate(GeonexiaTranslationKeys.settings_speech_voice_system) },
+		...AnnouncementVoice.packs.map((pack) => ({ id: pack.id, label: pack.name })),
+	];
 
 	const locale = getLocales()[0]?.languageTag ?? 'en-US';
 	const langCode = locale.split('-')[0].toLowerCase();
@@ -406,6 +419,19 @@ export default function SpeechSettingsContent() {
 				}
 				groupPosition="bottom"
 			/>
+
+			{/* ── Voice: recorded voice lines or text to speech ───────── */}
+			<SettingsListGroupTitle title={translate(GeonexiaTranslationKeys.settings_speech_voice_group)} />
+			<SettingsListSelectOption<string>
+				options={voiceOptions}
+				selectedOption={settings.announcementVoice}
+				onSelect={(opt) => update({ announcementVoice: opt.id })}
+				iconBgColor={TTS_COLOR}
+				selectionColor={TTS_COLOR}
+			/>
+			<Text style={[styles.voiceHint, { color: theme.screen.icon }]}>
+				{translate(GeonexiaTranslationKeys.settings_speech_voice_hint)}
+			</Text>
 
 			{/* ── Speech rate ─────────────────────────────────────────── */}
 			<SettingsListGroupTitle title="Sprachgeschwindigkeit" />
@@ -672,6 +698,13 @@ export default function SpeechSettingsContent() {
 const styles = StyleSheet.create({
 	content: {
 		paddingBottom: 40,
+	},
+	voiceHint: {
+		fontSize: 12,
+		lineHeight: 17,
+		paddingHorizontal: horizontalScreenPadding,
+		paddingTop: 6,
+		paddingBottom: 4,
 	},
 	stepper: {
 		flexDirection: 'row',

@@ -1,0 +1,130 @@
+app_in_background	The app is running in the background
+target_pace_reached	Target pace reached
+too_fast	Too fast
+too_slow	Too slow
+current_pace	Current pace
+target_pace	Target pace
+average_pace	Average pace
+average_speed	Average speed
+pace	Pace
+kilometer	Kilometer
+kilometers	Kilometers
+meters	Meters
+hour	Hour
+hours	Hours
+minutes	Minutes
+seconds	Seconds
+per_kilometer	per kilometer
+per_hour	per hour
+and	and
+decimal_point	point
+number_0	Zero
+number_1	One
+number_2	Two
+number_3	Three
+number_4	Four
+number_5	Five
+number_6	Six
+number_7	Seven
+number_8	Eight
+number_9	Nine
+number_10	Ten
+number_11	Eleven
+number_12	Twelve
+number_13	Thirteen
+number_14	Fourteen
+number_15	Fifteen
+number_16	Sixteen
+number_17	Seventeen
+number_18	Eighteen
+number_19	Nineteen
+number_20	Twenty
+number_21	Twenty-one
+number_22	Twenty-two
+number_23	Twenty-three
+number_24	Twenty-four
+number_25	Twenty-five
+number_26	Twenty-six
+number_27	Twenty-seven
+number_28	Twenty-eight
+number_29	Twenty-nine
+number_30	Thirty
+number_31	Thirty-one
+number_32	Thirty-two
+number_33	Thirty-three
+number_34	Thirty-four
+number_35	Thirty-five
+number_36	Thirty-six
+number_37	Thirty-seven
+number_38	Thirty-eight
+number_39	Thirty-nine
+number_40	Forty
+number_41	Forty-one
+number_42	Forty-two
+number_43	Forty-three
+number_44	Forty-four
+number_45	Forty-five
+number_46	Forty-six
+number_47	Forty-seven
+number_48	Forty-eight
+number_49	Forty-nine
+number_50	Fifty
+number_51	Fifty-one
+number_52	Fifty-two
+number_53	Fifty-three
+number_54	Fifty-four
+number_55	Fifty-five
+number_56	Fifty-six
+number_57	Fifty-seven
+number_58	Fifty-eight
+number_59	Fifty-nine
+number_60	Sixty
+number_61	Sixty-one
+number_62	Sixty-two
+number_63	Sixty-three
+number_64	Sixty-four
+number_65	Sixty-five
+number_66	Sixty-six
+number_67	Sixty-seven
+number_68	Sixty-eight
+number_69	Sixty-nine
+number_70	Seventy
+number_71	Seventy-one
+number_72	Seventy-two
+number_73	Seventy-three
+number_74	Seventy-four
+number_75	Seventy-five
+number_76	Seventy-six
+number_77	Seventy-seven
+number_78	Seventy-eight
+number_79	Seventy-nine
+number_80	Eighty
+number_81	Eighty-one
+number_82	Eighty-two
+number_83	Eighty-three
+number_84	Eighty-four
+number_85	Eighty-five
+number_86	Eighty-six
+number_87	Eighty-seven
+number_88	Eighty-eight
+number_89	Eighty-nine
+number_90	Ninety
+number_91	Ninety-one
+number_92	Ninety-two
+number_93	Ninety-three
+number_94	Ninety-four
+number_95	Ninety-five
+number_96	Ninety-six
+number_97	Ninety-seven
+number_98	Ninety-eight
+number_99	Ninety-nine
+number_100	One hundred
+number_200	Two hundred
+number_300	Three hundred
+number_400	Four hundred
+number_500	Five hundred
+number_600	Six hundred
+number_700	Seven hundred
+number_800	Eight hundred
+number_900	Nine hundred
+number_1000	One thousand
