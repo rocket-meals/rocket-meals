@@ -1331,6 +1331,22 @@
     "de": "Noch keine Ansagen im Verlauf.",
     "en": "No announcements in the history yet."
   },
+  "settings_speech_voice_group": {
+    "de": "Stimme",
+    "en": "Voice"
+  },
+  "settings_speech_voice_auto": {
+    "de": "Automatisch",
+    "en": "Automatic"
+  },
+  "settings_speech_voice_system": {
+    "de": "Systemstimme",
+    "en": "System voice"
+  },
+  "settings_speech_voice_hint": {
+    "de": "Eigene Stimmen spielen aufgenommene Audio Dateien ab. Fehlt für eine Ansage eine Datei, liest die Systemstimme sie vor.",
+    "en": "Custom voices play recorded audio files. If a file is missing for an announcement, the system voice reads it instead."
+  },
   "settings_push_notifications": {
     "de": "Push Mitteilungen",
     "en": "Push notifications"

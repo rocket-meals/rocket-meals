@@ -169,8 +169,10 @@ export function getVersionPatch() {
 	// 143: enclosed tiles of an activity or route are filled in light green
 	// 144: all map buttons share one size and style, side buttons of the record panel match
 	// 145: home button asks to place the castle, castle tile offers to move home
-	// 146: metrics only while running, route picker with search and cards
-	return 146;
+	// 146: announcements can play recorded voice lines (assets/voices),
+	//      text to speech stays the fallback
+	// 147: metrics only while running, route picker with search and cards
+	return 147;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates
