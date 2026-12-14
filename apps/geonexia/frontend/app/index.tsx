@@ -60,6 +60,7 @@ import SettingsListBillboard from '../components/SettingsListBillboard';
 import SettingsListHexTile from '../components/SettingsListHexTile';
 import { useDebugMode } from '../hooks/useDebugMode';
 import useGeonexiaAlert from '../hooks/useGeonexiaAlert';
+import RouteSelectionSheet from '../components/RouteSelectionSheet';
 import { useTranslation } from '../hooks/useTranslation';
 import { GeonexiaTranslationKeys } from '../locales/keys';
 
@@ -4280,7 +4281,8 @@ function LiveControlPanel({
 			)}
 			{!isPanelCollapsed && (
 				<>
-					{/* Stats row */}
+					{/* Stats row, only while a run is active */}
+					{isRecording && (
 					<View style={styles.liveBarStatsRow}>
 						<View style={styles.liveStatCard}>
 							<MaterialIcons name="straighten" size={20} color={PRIMARY_COLOR} />
@@ -4308,6 +4310,7 @@ function LiveControlPanel({
 							<Text style={[styles.liveStatUnit, { color: theme.screen.icon }]}>km/h</Text>
 						</View>
 					</View>
+					)}
 
 					{/* Selected route indicator (shown only before recording starts) */}
 					{!isRecording && selectedRoute && (
@@ -4426,6 +4429,7 @@ export default function RecordScreen() {
 	const { show: showSearchModal, close: closeSearchModal } = useMyScrollViewModal();
 	const { show: showDebugReplayModal, close: closeDebugReplayModal } = useMyScrollViewModal();
 	const { showAlert } = useGeonexiaAlert();
+	const { translate } = useTranslation();
 	const navigation = useNavigation();
 	const router = useRouter();
 	const [osmConsent, setOsmConsent] = useState(false);
@@ -5920,53 +5924,30 @@ export default function RecordScreen() {
 
 	// Show a modal to select a saved route before starting a recording.
 	const showRouteSelectionModal = useCallback(async () => {
-		let routes: SavedRoute[] = [];
-		try {
-			routes = await loadRoutes();
-		} catch {
-			// ignore
-		}
+		const [routes, activities] = await Promise.all([
+			loadRoutes().catch(() => [] as SavedRoute[]),
+			loadActivities().catch(() => [] as SavedActivity[]),
+		]);
 		if (routes.length === 0) {
-			showAlert('🗺️ No Routes', 'You don\'t have any saved routes yet. Complete a run to save one.');
+			showAlert(translate(GeonexiaTranslationKeys.empty_routes_title), translate(GeonexiaTranslationKeys.empty_routes_description));
 			return;
 		}
 		showRouteModal({
-			title: '🗺️ Select Route',
+			title: translate(GeonexiaTranslationKeys.detail_select_route),
 			onClose: closeRouteModal,
 			children: (
-				<View>
-					<SettingsListGroupTitle title="Run this route today" />
-					<SettingsListSelectOptionSingle
-						key="__none__"
-						label="Automatisch"
-						isSelected={selectedRoute === null}
-						selectionColor={PRIMARY_COLOR}
-						onPress={() => {
-							setSelectedRoute(null);
-							closeRouteModal();
-						}}
-						groupPosition={routes.length === 0 ? 'single' : 'top'}
-					/>
-					{routes.map((route, i) => {
-						const position = i === routes.length - 1 ? 'bottom' : 'middle';
-						return (
-							<SettingsListSelectOptionSingle
-								key={route.id}
-								label={route.name}
-								isSelected={selectedRoute?.id === route.id}
-								selectionColor={PRIMARY_COLOR}
-								onPress={() => {
-									setSelectedRoute(route);
-									closeRouteModal();
-								}}
-								groupPosition={position}
-							/>
-						);
-					})}
-				</View>
+				<RouteSelectionSheet
+					routes={routes}
+					activities={activities}
+					selectedRouteId={selectedRoute?.id ?? null}
+					onSelect={(route) => {
+						setSelectedRoute(route);
+						closeRouteModal();
+					}}
+				/>
 			),
 		});
-	}, [showRouteModal, closeRouteModal, selectedRoute]);
+	}, [showRouteModal, closeRouteModal, selectedRoute, showAlert, translate]);
 
 	// Show a modal to select a saved activity for debug replay.
 	const showDebugActivitySelectionModal = useCallback(async (onSelected: (activity: SavedActivity | null) => void) => {

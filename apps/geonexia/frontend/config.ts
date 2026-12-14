@@ -171,7 +171,8 @@ export function getVersionPatch() {
 	// 145: home button asks to place the castle, castle tile offers to move home
 	// 146: announcements can play recorded voice lines (assets/voices),
 	//      text to speech stays the fallback
-	return 146;
+	// 147: metrics only while running, route picker with search and cards
+	return 147;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates

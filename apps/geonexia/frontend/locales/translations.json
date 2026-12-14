@@ -2063,6 +2063,22 @@
     "de": "Mit Checkpoints bearbeiten",
     "en": "Edit with checkpoints"
   },
+  "route_selection_automatic": {
+    "de": "Automatisch",
+    "en": "Automatic"
+  },
+  "route_selection_automatic_description": {
+    "de": "Geonexia erkennt deine Route beim Laufen.",
+    "en": "Geonexia recognises your route while you run."
+  },
+  "route_selection_search_placeholder": {
+    "de": "Route suchen",
+    "en": "Search route"
+  },
+  "route_selection_no_results": {
+    "de": "Keine Route gefunden.",
+    "en": "No route found."
+  },
   "home_set_question_title": {
     "de": "Noch keine Burg gesetzt",
     "en": "No castle placed yet"

@@ -24,10 +24,12 @@ type PreviewCardProps = {
 	children: React.ReactNode;
 	onPress: () => void;
 	accessibilityLabel: string;
+	/** Draws an accent border, e.g. for the chosen route in a picker. */
+	selectedColor?: string;
 	style?: StyleProp<ViewStyle>;
 };
 
-export default function PreviewCard({ index, visual, children, onPress, accessibilityLabel, style }: Readonly<PreviewCardProps>) {
+export default function PreviewCard({ index, visual, children, onPress, accessibilityLabel, selectedColor, style }: Readonly<PreviewCardProps>) {
 	const { isDark } = useTheme();
 	const intro = useRef(new Animated.Value(0)).current;
 	const press = useRef(new Animated.Value(1)).current;
@@ -53,9 +55,11 @@ export default function PreviewCard({ index, visual, children, onPress, accessib
 				onPressOut={() => springTo(1)}
 				accessibilityRole="button"
 				accessibilityLabel={accessibilityLabel}
+				accessibilityState={selectedColor ? { selected: true } : undefined}
 				style={[
 					styles.card,
 					isDark ? styles.cardDark : styles.cardLight,
+					selectedColor ? [styles.cardSelected, { borderColor: selectedColor }] : null,
 				]}
 			>
 				{visual}
@@ -223,6 +227,9 @@ const styles = StyleSheet.create({
 		backgroundColor: '#242424',
 		borderWidth: StyleSheet.hairlineWidth,
 		borderColor: 'rgba(255,255,255,0.08)',
+	},
+	cardSelected: {
+		borderWidth: 2,
 	},
 	body: {
 		paddingHorizontal: 14,
