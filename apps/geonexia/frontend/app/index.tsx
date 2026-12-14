@@ -2181,11 +2181,13 @@ function buildHexTileInfoRows(
 	];
 }
 
-function HexTileInfoContent({ h3Index }: Readonly<{ h3Index: string }>) {
+function HexTileInfoContent({ h3Index, onMoveHome }: Readonly<{ h3Index: string; onMoveHome?: () => void }>) {
 	const { theme } = useTheme();
 	const dispatch = useDispatch();
+	const { translate } = useTranslation();
 	const { show: showModal, close: closeModal } = useMyScrollViewModal();
 	const record = useSelector((state: RootState) => state.hexTiles.records[h3Index] ?? null);
+	const isHomeTile = useSelector((state: RootState) => state.playerInformation.homeHexTile === h3Index);
 	const [selectedObjectAnchor, setSelectedObjectAnchor] = useState<BillboardAnchorPosition>(BillboardAnchorPosition.CENTER);
 	const [selectedTextureAdaptionAnchor, setSelectedTextureAdaptionAnchor] = useState<BillboardAnchorPosition>(BillboardAnchorPosition.CENTER);
 	const [mapFeatures, setMapFeatures] = useState<MapFeatureInfo[] | null>(null);
@@ -2344,6 +2346,20 @@ function HexTileInfoContent({ h3Index }: Readonly<{ h3Index: string }>) {
 
 	return (
 		<View style={styles.hexInfoContainer}>
+			{/* ── Home (castle) tile: offer to move the home to another tile ── */}
+			{isHomeTile && onMoveHome && (
+				<>
+					<SettingsListGroupTitle title={translate(GeonexiaTranslationKeys.home_section_title)} />
+					<SettingsList
+						leftIcon={<MaterialIcons name="home" size={20} color="#ffffff" />}
+						iconBackgroundColor={STATUS_WARNING_COLOR}
+						title={translate(GeonexiaTranslationKeys.home_move)}
+						value={translate(GeonexiaTranslationKeys.home_move_hint)}
+						onPress={onMoveHome}
+						groupPosition="single"
+					/>
+				</>
+			)}
 			{/* ── Stats rows ── */}
 			{infoRows.map((row, i) => (
 				<View
@@ -3468,6 +3484,21 @@ function handleMapViewportChanged(
 	}
 }
 
+/** Moving the home: clear the castle on the old home tile, unless the player
+ * replaced it with another object there in the meantime. */
+function removeCastleFromPreviousHome(newHomeHex: string, dispatch: AppDispatch): void {
+	const previousHomeHex = store.getState().playerInformation.homeHexTile;
+	if (previousHomeHex === null || previousHomeHex === newHomeHex) return;
+	const previousRecord = store.getState().hexTiles.records[previousHomeHex];
+	const centerBillboard = previousRecord ? getEffectiveBillboards(previousRecord)[BillboardAnchorPosition.CENTER] : undefined;
+	if (centerBillboard !== BILLBOARD_CASTLE2_KEY) return;
+	dispatch(setBillboardAtAnchor({
+		h3Index: previousHomeHex,
+		anchorColor: BillboardAnchorPosition.CENTER,
+		billboard: null,
+	}));
+}
+
 /** Handles the 'HexTileClicked' map message: dispatches to whichever click
  * mode (set-home, coloring, magnify, or default tile-info) is currently active. */
 function handleHexTileClicked(options: {
@@ -3489,6 +3520,7 @@ function handleHexTileClicked(options: {
 			// Set-home mode: place castle2 at the center of the selected tile
 			// and store it as the player's home.
 			const newHomeHex = clickedMsg.h3Index;
+			removeCastleFromPreviousHome(newHomeHex, dispatch);
 			dispatch(setBillboardAtAnchor({
 				h3Index: newHomeHex,
 				anchorColor: BillboardAnchorPosition.CENTER,
@@ -4080,6 +4112,38 @@ function MapOverlayButtons({
 	finishMeasurement,
 	undoMeasurePoint,
 }: MapOverlayButtonsProps) {
+	const { showAlert } = useGeonexiaAlert();
+	const { translate } = useTranslation();
+
+	const handleHomePress = () => {
+		if (isSettingHome) {
+			isSettingHomeRef.current = false;
+			setIsSettingHome(false);
+		} else if (homeHexTile === null) {
+			// No castle yet: ask first instead of silently switching into placing mode.
+			showAlert(
+				translate(GeonexiaTranslationKeys.home_set_question_title),
+				translate(GeonexiaTranslationKeys.home_set_question_message),
+				[
+					{
+						text: translate(GeonexiaTranslationKeys.home_set_now),
+						onPress: () => {
+							isSettingHomeRef.current = true;
+							setIsSettingHome(true);
+						},
+					},
+					{ text: translate(GeonexiaTranslationKeys.home_later), style: 'cancel' },
+				],
+			);
+		} else {
+			const [lat, lng] = cellToLatLng(homeHexTile);
+			mapRef.current?.sendToMap({
+				mapCenterPosition: { lat, lng },
+				zoom: 17,
+			});
+		}
+	};
+
 	return (
 		<View style={[styles.mapOverlayButtons, mapControlStyles.column]} pointerEvents="box-none">
 			{/* Compass / heading-mode toggle button */}
@@ -4109,18 +4173,7 @@ function MapOverlayButtons({
 					active={isSettingHome}
 					activeColor={STATUS_WARNING_COLOR}
 					iconColor={homeButtonIconColor}
-					onPress={() => {
-						if (!isSettingHome && homeHexTile !== null) {
-							const [lat, lng] = cellToLatLng(homeHexTile);
-							mapRef.current?.sendToMap({
-								mapCenterPosition: { lat, lng },
-								zoom: 17,
-							});
-						} else {
-							isSettingHomeRef.current = !isSettingHome;
-							setIsSettingHome(!isSettingHome);
-						}
-					}}
+					onPress={handleHomePress}
 				/>
 			)}
 			{/* Search highlight button, always visible in RecordScreen */}
@@ -5118,10 +5171,18 @@ export default function RecordScreen() {
 		showModal({
 			title: '🗺️ Hex Tile Info',
 			children: (
-				<HexTileInfoContent h3Index={h3Index} />
+				<HexTileInfoContent
+					h3Index={h3Index}
+					onMoveHome={() => {
+						// The next tile tap places the castle there (old one is removed).
+						closeModal();
+						isSettingHomeRef.current = true;
+						setIsSettingHome(true);
+					}}
+				/>
 			),
 		});
-	}, [showModal]);
+	}, [showModal, closeModal]);
 
 	const showMagnifyHexTileModal = useCallback((h3Index: string) => {
 		showMagnifyModal({
