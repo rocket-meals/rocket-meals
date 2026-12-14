@@ -1,15 +1,15 @@
 {
   "report_version": "^0.1.103",
-  "report_timestamp": "2026-12-14T10:07:37.810Z",
+  "report_timestamp": "2026-12-14T10:25:36.015Z",
   "target_language": "typescript",
   "report_summary": {
     "additional": {
       "invertedIndexSoftwareProjectStatistics": {
         "invertedFieldToClasses": {
-          "median": 1,
+          "median": 1.5,
           "maximum": 149,
-          "average": 1.5144241864758827,
-          "amountSavedValuesForKeys": 6562,
+          "average": 1.5140552995391705,
+          "amountSavedValuesForKeys": 6571,
           "amountKeys": 32
         },
         "invertedParameterToMethods": {
@@ -20,23 +20,23 @@
           "amountKeys": 29
         },
         "invertedParameterToClasses": {
-          "median": 1,
+          "median": 1.5,
           "maximum": 149,
-          "average": 1.5285348241323085,
-          "amountSavedValuesForKeys": 6562,
+          "average": 1.528139534883721,
+          "amountSavedValuesForKeys": 6571,
           "amountKeys": 34
         }
       },
       "timer_information": {
-        "ast_generation_time_ms": 5714,
-        "detection_time_ms": 154,
+        "ast_generation_time_ms": 6151,
+        "detection_time_ms": 172,
         "machine_information": {
           "os": "Linux",
           "os_release": "7.0.0-1020-azure",
           "os_platform": "linux",
           "os_arch": "x64",
-          "os_uptime": 138.26,
-          "os_memory_free": 14776950784,
+          "os_uptime": 136.85,
+          "os_memory_free": 14687657984,
           "os_memory_total": 16759431168,
           "os_cpu_cores": 4,
           "os_cpu_model": "AMD EPYC 7763 64-Core Processor",
@@ -44,28 +44,28 @@
         }
       }
     },
-    "amount_classes_or_interfaces_with_data_clumps": 26,
-    "amount_files_with_data_clumps": 23,
+    "amount_classes_or_interfaces_with_data_clumps": 28,
+    "amount_files_with_data_clumps": 25,
     "amount_methods_with_data_clumps": 10,
-    "fields_to_fields_data_clump": 26,
+    "fields_to_fields_data_clump": 28,
     "parameters_to_fields_data_clump": 0,
     "parameters_to_parameters_data_clump": 18,
-    "amount_data_clumps": 44
+    "amount_data_clumps": 46
   },
   "project_info": {
     "project_url": "https://github.com/rocket-meals/rocket-meals",
     "project_name": "rocket-meals",
-    "project_version": "31f9da1399516c4bd5a224a4f1c74aa44ec1e67c",
-    "project_commit_hash": "31f9da1399516c4bd5a224a4f1c74aa44ec1e67c",
+    "project_version": "2ef6021c03acc8c4c0d32f8ea48eb914969ec35b",
+    "project_commit_hash": "2ef6021c03acc8c4c0d32f8ea48eb914969ec35b",
     "project_tag": null,
-    "project_commit_date": "1797242717",
+    "project_commit_date": "1797243594",
     "additional": {
       "relative_path_to_source_folder_in_project": ""
     },
-    "number_of_files": 901,
-    "number_of_classes_or_interfaces": 2145,
-    "number_of_methods": 2754,
-    "number_of_data_fields": 6562,
+    "number_of_files": 903,
+    "number_of_classes_or_interfaces": 2148,
+    "number_of_methods": 2755,
+    "number_of_data_fields": 6571,
     "number_of_method_parameters": 3314
   },
   "detector": {
@@ -3029,6 +3029,200 @@
         "cluster_type": 3
       }
     },
+    "fields_to_fields_data_clump-apps/geonexia/frontend/components/PreviewCard/index.tsx-apps/geonexia/frontend/components/PreviewCard/index.tsx/interface/PreviewCardProps-apps/geonexia/frontend/components/RouteCard/index.tsx/interface/RouteCardProps-indexonPressselectedColor": {
+      "type": "data_clump",
+      "key": "fields_to_fields_data_clump-apps/geonexia/frontend/components/PreviewCard/index.tsx-apps/geonexia/frontend/components/PreviewCard/index.tsx/interface/PreviewCardProps-apps/geonexia/frontend/components/RouteCard/index.tsx/interface/RouteCardProps-indexonPressselectedColor",
+      "probability": 1,
+      "from_file_path": "apps/geonexia/frontend/components/PreviewCard/index.tsx",
+      "from_class_or_interface_key": "apps/geonexia/frontend/components/PreviewCard/index.tsx/interface/PreviewCardProps",
+      "from_class_or_interface_name": "PreviewCardProps",
+      "from_method_name": null,
+      "from_method_key": null,
+      "to_file_path": "apps/geonexia/frontend/components/RouteCard/index.tsx",
+      "to_class_or_interface_key": "apps/geonexia/frontend/components/RouteCard/index.tsx/interface/RouteCardProps",
+      "to_class_or_interface_name": "RouteCardProps",
+      "to_method_key": null,
+      "to_method_name": null,
+      "data_clump_type": "fields_to_fields_data_clump",
+      "data_clump_data": {
+        "apps/geonexia/frontend/components/PreviewCard/index.tsx/interface/PreviewCardProps/memberField/index": {
+          "key": "apps/geonexia/frontend/components/PreviewCard/index.tsx/interface/PreviewCardProps/memberField/index",
+          "name": "index",
+          "type": "number",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "apps/geonexia/frontend/components/RouteCard/index.tsx/interface/RouteCardProps/memberField/index",
+            "name": "index",
+            "type": "number",
+            "modifiers": [],
+            "position": {
+              "startLine": 20,
+              "startColumn": 2,
+              "endLine": 20,
+              "endColumn": 16
+            }
+          },
+          "position": {
+            "startLine": 22,
+            "startColumn": 2,
+            "endLine": 22,
+            "endColumn": 16
+          }
+        },
+        "apps/geonexia/frontend/components/PreviewCard/index.tsx/interface/PreviewCardProps/memberField/onPress": {
+          "key": "apps/geonexia/frontend/components/PreviewCard/index.tsx/interface/PreviewCardProps/memberField/onPress",
+          "name": "onPress",
+          "type": "() => void",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "apps/geonexia/frontend/components/RouteCard/index.tsx/interface/RouteCardProps/memberField/onPress",
+            "name": "onPress",
+            "type": "() => void",
+            "modifiers": [],
+            "position": {
+              "startLine": 21,
+              "startColumn": 2,
+              "endLine": 21,
+              "endColumn": 22
+            }
+          },
+          "position": {
+            "startLine": 25,
+            "startColumn": 2,
+            "endLine": 25,
+            "endColumn": 22
+          }
+        },
+        "apps/geonexia/frontend/components/PreviewCard/index.tsx/interface/PreviewCardProps/memberField/selectedColor": {
+          "key": "apps/geonexia/frontend/components/PreviewCard/index.tsx/interface/PreviewCardProps/memberField/selectedColor",
+          "name": "selectedColor",
+          "type": "string",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "apps/geonexia/frontend/components/RouteCard/index.tsx/interface/RouteCardProps/memberField/selectedColor",
+            "name": "selectedColor",
+            "type": "string",
+            "modifiers": [],
+            "position": {
+              "startLine": 23,
+              "startColumn": 2,
+              "endLine": 23,
+              "endColumn": 25
+            }
+          },
+          "position": {
+            "startLine": 28,
+            "startColumn": 2,
+            "endLine": 28,
+            "endColumn": 25
+          }
+        }
+      },
+      "data_clump_type_additional": {
+        "cluster_id": 9,
+        "cluster_type": 2
+      }
+    },
+    "fields_to_fields_data_clump-apps/geonexia/frontend/components/RouteCard/index.tsx-apps/geonexia/frontend/components/RouteCard/index.tsx/interface/RouteCardProps-apps/geonexia/frontend/components/PreviewCard/index.tsx/interface/PreviewCardProps-indexonPressselectedColor": {
+      "type": "data_clump",
+      "key": "fields_to_fields_data_clump-apps/geonexia/frontend/components/RouteCard/index.tsx-apps/geonexia/frontend/components/RouteCard/index.tsx/interface/RouteCardProps-apps/geonexia/frontend/components/PreviewCard/index.tsx/interface/PreviewCardProps-indexonPressselectedColor",
+      "probability": 1,
+      "from_file_path": "apps/geonexia/frontend/components/RouteCard/index.tsx",
+      "from_class_or_interface_key": "apps/geonexia/frontend/components/RouteCard/index.tsx/interface/RouteCardProps",
+      "from_class_or_interface_name": "RouteCardProps",
+      "from_method_name": null,
+      "from_method_key": null,
+      "to_file_path": "apps/geonexia/frontend/components/PreviewCard/index.tsx",
+      "to_class_or_interface_key": "apps/geonexia/frontend/components/PreviewCard/index.tsx/interface/PreviewCardProps",
+      "to_class_or_interface_name": "PreviewCardProps",
+      "to_method_key": null,
+      "to_method_name": null,
+      "data_clump_type": "fields_to_fields_data_clump",
+      "data_clump_data": {
+        "apps/geonexia/frontend/components/RouteCard/index.tsx/interface/RouteCardProps/memberField/index": {
+          "key": "apps/geonexia/frontend/components/RouteCard/index.tsx/interface/RouteCardProps/memberField/index",
+          "name": "index",
+          "type": "number",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "apps/geonexia/frontend/components/PreviewCard/index.tsx/interface/PreviewCardProps/memberField/index",
+            "name": "index",
+            "type": "number",
+            "modifiers": [],
+            "position": {
+              "startLine": 22,
+              "startColumn": 2,
+              "endLine": 22,
+              "endColumn": 16
+            }
+          },
+          "position": {
+            "startLine": 20,
+            "startColumn": 2,
+            "endLine": 20,
+            "endColumn": 16
+          }
+        },
+        "apps/geonexia/frontend/components/RouteCard/index.tsx/interface/RouteCardProps/memberField/onPress": {
+          "key": "apps/geonexia/frontend/components/RouteCard/index.tsx/interface/RouteCardProps/memberField/onPress",
+          "name": "onPress",
+          "type": "() => void",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "apps/geonexia/frontend/components/PreviewCard/index.tsx/interface/PreviewCardProps/memberField/onPress",
+            "name": "onPress",
+            "type": "() => void",
+            "modifiers": [],
+            "position": {
+              "startLine": 25,
+              "startColumn": 2,
+              "endLine": 25,
+              "endColumn": 22
+            }
+          },
+          "position": {
+            "startLine": 21,
+            "startColumn": 2,
+            "endLine": 21,
+            "endColumn": 22
+          }
+        },
+        "apps/geonexia/frontend/components/RouteCard/index.tsx/interface/RouteCardProps/memberField/selectedColor": {
+          "key": "apps/geonexia/frontend/components/RouteCard/index.tsx/interface/RouteCardProps/memberField/selectedColor",
+          "name": "selectedColor",
+          "type": "string",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "apps/geonexia/frontend/components/PreviewCard/index.tsx/interface/PreviewCardProps/memberField/selectedColor",
+            "name": "selectedColor",
+            "type": "string",
+            "modifiers": [],
+            "position": {
+              "startLine": 28,
+              "startColumn": 2,
+              "endLine": 28,
+              "endColumn": 25
+            }
+          },
+          "position": {
+            "startLine": 23,
+            "startColumn": 2,
+            "endLine": 23,
+            "endColumn": 25
+          }
+        }
+      },
+      "data_clump_type_additional": {
+        "cluster_id": 9,
+        "cluster_type": 2
+      }
+    },
     "fields_to_fields_data_clump-apps/geonexia/frontend/helpers/TileFeatureHelper.ts-apps/geonexia/frontend/helpers/TileFeatureHelper.ts/interface/LatLngBounds-apps/geonexia/frontend/helpers/WalkRouter.ts/interface/Box-minLatminLngmaxLatmaxLng": {
       "type": "data_clump",
       "key": "fields_to_fields_data_clump-apps/geonexia/frontend/helpers/TileFeatureHelper.ts-apps/geonexia/frontend/helpers/TileFeatureHelper.ts/interface/LatLngBounds-apps/geonexia/frontend/helpers/WalkRouter.ts/interface/Box-minLatminLngmaxLatmaxLng",
@@ -3147,7 +3341,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 9,
+        "cluster_id": 10,
         "cluster_type": 2
       }
     },
@@ -3269,7 +3463,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 9,
+        "cluster_id": 10,
         "cluster_type": 2
       }
     },
@@ -3560,7 +3754,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 10,
+        "cluster_id": 11,
         "cluster_type": 2
       }
     },
@@ -3876,7 +4070,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 10,
+        "cluster_id": 11,
         "cluster_type": 2
       }
     },
@@ -3973,7 +4167,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 11,
+        "cluster_id": 12,
         "cluster_type": 2
       }
     },
@@ -4070,7 +4264,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 11,
+        "cluster_id": 12,
         "cluster_type": 2
       }
     },
@@ -4508,7 +4702,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 12,
+        "cluster_id": 13,
         "cluster_type": 2
       }
     },
@@ -4605,7 +4799,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 12,
+        "cluster_id": 13,
         "cluster_type": 2
       }
     }
