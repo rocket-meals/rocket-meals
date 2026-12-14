@@ -1,0 +1,131 @@
+app_in_background	Die App läuft im Hintergrund
+target_pace_reached	Zielgeschwindigkeit erreicht
+too_fast	Zu schnell
+too_slow	Zu langsam
+current_pace	Aktuelle Pace
+target_pace	Ziel Pace
+average_pace	Durchschnittliche Pace
+average_speed	Durchschnittliche Geschwindigkeit
+pace	Pace
+tempo	Tempo
+one_kilometer	Ein Kilometer
+kilometer	Kilometer
+meter	Meter
+one_hour	Eine Stunde
+hours	Stunden
+minutes	Minuten
+seconds	Sekunden
+per_kilometer	pro Kilometer
+per_hour	pro Stunde
+and	und
+decimal_point	Komma
+number_0	Null
+number_1	Eins
+number_2	Zwei
+number_3	Drei
+number_4	Vier
+number_5	Fünf
+number_6	Sechs
+number_7	Sieben
+number_8	Acht
+number_9	Neun
+number_10	Zehn
+number_11	Elf
+number_12	Zwölf
+number_13	Dreizehn
+number_14	Vierzehn
+number_15	Fünfzehn
+number_16	Sechzehn
+number_17	Siebzehn
+number_18	Achtzehn
+number_19	Neunzehn
+number_20	Zwanzig
+number_21	Einundzwanzig
+number_22	Zweiundzwanzig
+number_23	Dreiundzwanzig
+number_24	Vierundzwanzig
+number_25	Fünfundzwanzig
+number_26	Sechsundzwanzig
+number_27	Siebenundzwanzig
+number_28	Achtundzwanzig
+number_29	Neunundzwanzig
+number_30	Dreißig
+number_31	Einunddreißig
+number_32	Zweiunddreißig
+number_33	Dreiunddreißig
+number_34	Vierunddreißig
+number_35	Fünfunddreißig
+number_36	Sechsunddreißig
+number_37	Siebenunddreißig
+number_38	Achtunddreißig
+number_39	Neununddreißig
+number_40	Vierzig
+number_41	Einundvierzig
+number_42	Zweiundvierzig
+number_43	Dreiundvierzig
+number_44	Vierundvierzig
+number_45	Fünfundvierzig
+number_46	Sechsundvierzig
+number_47	Siebenundvierzig
+number_48	Achtundvierzig
+number_49	Neunundvierzig
+number_50	Fünfzig
+number_51	Einundfünfzig
+number_52	Zweiundfünfzig
+number_53	Dreiundfünfzig
+number_54	Vierundfünfzig
+number_55	Fünfundfünfzig
+number_56	Sechsundfünfzig
+number_57	Siebenundfünfzig
+number_58	Achtundfünfzig
+number_59	Neunundfünfzig
+number_60	Sechzig
+number_61	Einundsechzig
+number_62	Zweiundsechzig
+number_63	Dreiundsechzig
+number_64	Vierundsechzig
+number_65	Fünfundsechzig
+number_66	Sechsundsechzig
+number_67	Siebenundsechzig
+number_68	Achtundsechzig
+number_69	Neunundsechzig
+number_70	Siebzig
+number_71	Einundsiebzig
+number_72	Zweiundsiebzig
+number_73	Dreiundsiebzig
+number_74	Vierundsiebzig
+number_75	Fünfundsiebzig
+number_76	Sechsundsiebzig
+number_77	Siebenundsiebzig
+number_78	Achtundsiebzig
+number_79	Neunundsiebzig
+number_80	Achtzig
+number_81	Einundachtzig
+number_82	Zweiundachtzig
+number_83	Dreiundachtzig
+number_84	Vierundachtzig
+number_85	Fünfundachtzig
+number_86	Sechsundachtzig
+number_87	Siebenundachtzig
+number_88	Achtundachtzig
+number_89	Neunundachtzig
+number_90	Neunzig
+number_91	Einundneunzig
+number_92	Zweiundneunzig
+number_93	Dreiundneunzig
+number_94	Vierundneunzig
+number_95	Fünfundneunzig
+number_96	Sechsundneunzig
+number_97	Siebenundneunzig
+number_98	Achtundneunzig
+number_99	Neunundneunzig
+number_100	Hundert
+number_200	Zweihundert
+number_300	Dreihundert
+number_400	Vierhundert
+number_500	Fünfhundert
+number_600	Sechshundert
+number_700	Siebenhundert
+number_800	Achthundert
+number_900	Neunhundert
+number_1000	Tausend

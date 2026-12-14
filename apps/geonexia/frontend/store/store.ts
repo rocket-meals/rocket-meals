@@ -19,6 +19,7 @@ import { HexTextureConfigState, saveHexTextureConfig } from '../helpers/HexTextu
 import { saveGpsIntervalSeconds } from '../helpers/GpsIntervalStorage';
 import { saveTTSEnabled } from '../helpers/TTSStorage';
 import { saveSpeechSettings } from '../helpers/SpeechSettingsStorage';
+import { AnnouncementVoice } from '../helpers/VoiceLineCatalog';
 import { saveDisplaySettings } from '../helpers/DisplaySettingsStorage';
 import { saveReplaySettings } from '../helpers/ReplaySettingsStorage';
 import { PlayerInformation, savePlayerInformation } from '../helpers/PlayerInformationStorage';
@@ -185,6 +186,7 @@ store.subscribe(() => {
 	persistImmediate(state.tts.ttsEnabled, ttsEnabledRef, saveTTSEnabled);
 
 	persistDebounced(state.speechSettings, speechSettingsRef, saveSpeechSettings);
+	AnnouncementVoice.preference = state.speechSettings.announcementVoice;
 	persistDebounced(state.displaySettings, displaySettingsRef, saveDisplaySettings);
 
 	persistImmediate(state.playerInformation, playerInformationRef, (playerInformation) => {
