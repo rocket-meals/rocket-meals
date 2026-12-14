@@ -169,9 +169,11 @@ export function getVersionPatch() {
 	// 143: enclosed tiles of an activity or route are filled in light green
 	// 144: all map buttons share one size and style, side buttons of the record panel match
 	// 145: home button asks to place the castle, castle tile offers to move home
-	// 146: whole app polished: German number format, consistent terms (Felder, Wegpunkt, Herausforderungen),
+	// 146: announcements can play recorded voice lines (assets/voices),
+	//      text to speech stays the fallback
+	// 147: whole app polished: German number format, consistent terms (Felder, Wegpunkt, Herausforderungen),
 	//      all screens translated, detail maps use the chosen map style, activities menu with labels
-	return 146;
+	return 147;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates

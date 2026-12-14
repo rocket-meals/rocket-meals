@@ -19,8 +19,15 @@ jest.mock('expo-audio', () => ({
 jest.mock('../helpers/TTSLogStorage', () => ({ appendTTSLogEntry: jest.fn(async () => {}) }));
 jest.mock('react-native', () => ({ Platform: { OS: 'ios' } }));
 
+type SequenceResult = { outcome: 'done' | 'stopped' | 'error'; playedClips: number; error?: string };
+const mockPlaySequence = jest.fn<Promise<SequenceResult>, [unknown[], unknown]>();
+jest.mock('../helpers/VoiceClipPlayer', () => ({
+	VoiceClipPlayer: { playSequence: (steps: unknown[], options: unknown) => mockPlaySequence(steps, options), stop: jest.fn() },
+}));
+
 import { enqueueAnnouncement, clearAudioQueue } from '../helpers/AudioQueueHelper';
 import { SpeechAudioSession } from '../helpers/SpeechAudioSession';
+import { AnnouncementVoice, ANNOUNCEMENT_VOICE_AUTO } from '../helpers/VoiceLineCatalog';
 
 function lastSpeakOptions(): SpeakOptions {
 	const call = mockSpeak.mock.calls.at(-1);
@@ -113,6 +120,47 @@ describe('AudioQueueHelper releases the audio session', () => {
 		lastSpeakOptions().onStopped?.();
 		jest.advanceTimersByTime(SpeechAudioSession.RELEASE_DELAY_MS);
 		expect(mockSetIsAudioActiveAsync).toHaveBeenCalledTimes(2);
+		warn.mockRestore();
+	});
+});
+
+describe('AudioQueueHelper with a recorded voice', () => {
+	const pack = { id: 'test', name: 'Test', languages: { de: { too_fast: 1, too_slow: 2 } } };
+
+	beforeEach(() => {
+		mockSpeak.mockClear();
+		mockPlaySequence.mockReset();
+		AnnouncementVoice.packs = [pack];
+		AnnouncementVoice.preference = ANNOUNCEMENT_VOICE_AUTO;
+	});
+
+	afterAll(() => {
+		AnnouncementVoice.packs = [];
+	});
+
+	it('plays the recorded lines instead of text to speech', async () => {
+		mockPlaySequence.mockResolvedValue({ outcome: 'done', playedClips: 2 });
+		enqueueAnnouncement('Zu schnell. Zu langsam', 'de', { volume: 0.5 });
+		await flush();
+		expect(mockPlaySequence).toHaveBeenCalledTimes(1);
+		expect(mockPlaySequence.mock.calls[0]![1]).toEqual({ volume: 0.5, rate: undefined });
+		expect(mockSpeak).not.toHaveBeenCalled();
+	});
+
+	it('uses text to speech when a line is missing', () => {
+		enqueueAnnouncement('Zielgeschwindigkeit erreicht', 'de');
+		expect(mockPlaySequence).not.toHaveBeenCalled();
+		expect(mockSpeak).toHaveBeenCalledWith('Zielgeschwindigkeit erreicht', expect.anything());
+		lastSpeakOptions().onDone?.();
+	});
+
+	it('falls back to text to speech when the first file cannot be played', async () => {
+		const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+		mockPlaySequence.mockResolvedValue({ outcome: 'error', playedClips: 0, error: 'too_fast: clip did not load' });
+		enqueueAnnouncement('Zu schnell', 'de');
+		await flush();
+		expect(mockSpeak).toHaveBeenCalledWith('Zu schnell', expect.anything());
+		lastSpeakOptions().onDone?.();
 		warn.mockRestore();
 	});
 });
