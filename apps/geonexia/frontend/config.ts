@@ -177,7 +177,8 @@ export function getVersionPatch() {
 	//      recorded announcements no longer stay silent after the first one on iOS
 	// 149: whole app polished: German number format, consistent terms (Felder, Wegpunkt, Herausforderungen),
 	//      all screens translated, detail maps use the chosen map style, activities menu with labels
-	return 149;
+	// 150: route picker cards show the same map picture as the routes screen
+	return 150;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates
