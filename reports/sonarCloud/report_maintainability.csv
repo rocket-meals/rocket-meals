@@ -1,4 +1,9 @@
 Key,Message,Component,Line
+"AaJ0CRHacipnH1J4VPVq","Make this public static property readonly.","rocket-meals_rocket-meals:apps/geonexia/frontend/helpers/AudioQueueHelper.ts",20
+"AaJ0CRHgcipnH1J4VPVr","Refactor this function to reduce its Cognitive Complexity from 18 to the 15 allowed.","rocket-meals_rocket-meals:apps/geonexia/frontend/helpers/VoiceClipPlayer.ts",37
+"AaJ0CRGCcipnH1J4VPVn","Prefer using an optional chain expression instead, as it's more concise and easier to read.","rocket-meals_rocket-meals:apps/geonexia/frontend/helpers/VoiceLineCatalog.ts",110
+"AaJ0CRGCcipnH1J4VPVo","Make this public static property readonly.","rocket-meals_rocket-meals:apps/geonexia/frontend/helpers/VoiceLineCatalog.ts",164
+"AaJ0CRGCcipnH1J4VPVp","Make this public static property readonly.","rocket-meals_rocket-meals:apps/geonexia/frontend/helpers/VoiceLineCatalog.ts",165
 "AaJs0dSR4g4v9mwI1uAx","Use `.includes()` instead of `.some()` when checking value existence.","rocket-meals_rocket-meals:apps/geonexia/frontend/app/routes/plan.tsx",122
 "AaJs0dSR4g4v9mwI1uAy","Move this component definition out of the parent component and pass data as props.","rocket-meals_rocket-meals:apps/geonexia/frontend/app/routes/plan.tsx",330
 "AaJs0dSR4g4v9mwI1uAz","Use a stable ID as key, because the index changes when the list changes.","rocket-meals_rocket-meals:apps/geonexia/frontend/app/routes/plan.tsx",490

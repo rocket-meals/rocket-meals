@@ -535,6 +535,10 @@ export const GeonexiaTranslationKeys = {
 
 	// Route planner
 	route_plan_new: 'route_plan_new',
+	route_selection_automatic: 'route_selection_automatic',
+	route_selection_automatic_description: 'route_selection_automatic_description',
+	route_selection_search_placeholder: 'route_selection_search_placeholder',
+	route_selection_no_results: 'route_selection_no_results',
 	route_plan_title: 'route_plan_title',
 	route_plan_hint_start: 'route_plan_hint_start',
 	route_plan_hint_confirm: 'route_plan_hint_confirm',
@@ -669,6 +673,18 @@ export const GeonexiaTranslationKeys = {
 	advanced_junction_hint: 'advanced_junction_hint',
 	advanced_actions_group: 'advanced_actions_group',
 	advanced_reset: 'advanced_reset',
+	// Settings: test screen for the recorded voice lines
+	voice_lines_title: 'voice_lines_title',
+	voice_lines_intro: 'voice_lines_intro',
+	voice_lines_none: 'voice_lines_none',
+	voice_lines_clip_count: 'voice_lines_clip_count',
+	voice_lines_play_all: 'voice_lines_play_all',
+	voice_lines_stop: 'voice_lines_stop',
+	voice_lines_examples: 'voice_lines_examples',
+	voice_lines_recorded: 'voice_lines_recorded',
+	voice_lines_system_fallback: 'voice_lines_system_fallback',
+	voice_lines_group_numbers: 'voice_lines_group_numbers',
+	voice_lines_group_words: 'voice_lines_group_words',
 } as const;
 
 export type GeonexiaTranslationKeys = (typeof GeonexiaTranslationKeys)[keyof typeof GeonexiaTranslationKeys];

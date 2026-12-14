@@ -326,6 +326,13 @@ function ThemedDrawerNavigator() {
 					drawerIcon: makeDrawerIcon(Ionicons, 'settings-outline'),
 				}}
 			/>
+			<Drawer.Screen
+				name="settings/voice-lines/index"
+				options={{
+					title: translate(GeonexiaTranslationKeys.voice_lines_title),
+					drawerItemStyle: { display: 'none' },
+				}}
+			/>
 			{/* Reached only via the drawer footer links, not as a regular menu item. */}
 			<Drawer.Screen
 				name="privacy-policy/index"

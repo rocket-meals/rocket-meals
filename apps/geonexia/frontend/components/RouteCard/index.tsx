@@ -19,10 +19,12 @@ type RouteCardProps = {
 	lastActivityAt?: number;
 	index: number;
 	onPress: () => void;
+	/** Accent border color when this route is the chosen one in a picker. */
+	selectedColor?: string;
 };
 
 /** Card for a saved route: hex tile map on top, name and key facts below. */
-export default function RouteCard({ route, activityCount, lastActivityAt, index, onPress }: Readonly<RouteCardProps>) {
+export default function RouteCard({ route, activityCount, lastActivityAt, index, onPress, selectedColor }: Readonly<RouteCardProps>) {
 	const { translate, language } = useTranslation();
 	const sport = getSportMeta(route.sportType);
 	const count = activityCount ?? route.activityIds?.length ?? 0;
@@ -47,6 +49,7 @@ export default function RouteCard({ route, activityCount, lastActivityAt, index,
 		<PreviewCard
 			index={index}
 			onPress={onPress}
+			selectedColor={selectedColor}
 			accessibilityLabel={`${route.name}, ${formatCardDistance(distanceKm, language)}, ${activityLabel}`}
 			visual={
 				<>

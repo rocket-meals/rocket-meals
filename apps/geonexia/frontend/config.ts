@@ -171,9 +171,13 @@ export function getVersionPatch() {
 	// 145: home button asks to place the castle, castle tile offers to move home
 	// 146: announcements can play recorded voice lines (assets/voices),
 	//      text to speech stays the fallback
-	// 147: whole app polished: German number format, consistent terms (Felder, Wegpunkt, Herausforderungen),
+	// 147: metrics only while running, route picker with search and cards
+	// 148: recorded voice "Nils (männlich)" for German announcements (131 clips), shown as default
+	//      next to "System generiert"; test screen for every voice line in the settings;
+	//      recorded announcements no longer stay silent after the first one on iOS
+	// 149: whole app polished: German number format, consistent terms (Felder, Wegpunkt, Herausforderungen),
 	//      all screens translated, detail maps use the chosen map style, activities menu with labels
-	return 147;
+	return 149;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates

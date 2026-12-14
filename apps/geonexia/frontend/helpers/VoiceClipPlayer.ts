@@ -27,6 +27,14 @@ export class VoiceClipPlayer {
 	static readonly LOAD_TIMEOUT_MS = 5000;
 	/** Extra time on top of the file length before a clip counts as stuck. */
 	static readonly FINISH_GRACE_MS = 2000;
+	/**
+	 * A finished player is released a moment later, when the next clip is
+	 * already playing. Every player holds the audio session while it exists
+	 * (`keepAudioSessionActive`). Released right away, the session would close
+	 * in the pause between two sentences and other apps' music would jump back
+	 * to full volume in the middle of an announcement (iOS).
+	 */
+	static readonly RELEASE_DELAY_MS = 800;
 	/** Upper limit for a clip whose length the player does not report. */
 	static readonly UNKNOWN_DURATION_MS = 15000;
 
@@ -81,7 +89,7 @@ export class VoiceClipPlayer {
 
 	private static playClip(source: VoiceLineSource, options: VoiceClipPlaybackOptions): Promise<void> {
 		return new Promise((resolve, reject) => {
-			const player = createAudioPlayer(source);
+			const player = createAudioPlayer(source, { keepAudioSessionActive: true });
 			const timers: { load: ReturnType<typeof setTimeout> | null; finish: ReturnType<typeof setTimeout> | null } = { load: null, finish: null };
 
 			const cleanUp = () => {
@@ -90,10 +98,16 @@ export class VoiceClipPlayer {
 				subscription.remove();
 				try {
 					player.pause();
-					player.remove();
 				} catch {
 					// The player may already be released by the system.
 				}
+				setTimeout(() => {
+					try {
+						player.remove();
+					} catch {
+						// The player may already be released by the system.
+					}
+				}, VoiceClipPlayer.RELEASE_DELAY_MS);
 				VoiceClipPlayer.currentAbort = null;
 			};
 			const fail = (message: string) => {
