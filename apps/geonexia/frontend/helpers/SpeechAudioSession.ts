@@ -49,6 +49,23 @@ export class SpeechAudioSession {
 		SpeechAudioSession.clearTimer();
 	}
 
+	/**
+	 * Call before recorded voice lines are played. The release above switches
+	 * audio off for the whole app (expo-audio ignores `play()` until it is
+	 * switched on again). The speech synthesizer wakes the session on its own,
+	 * audio players do not: without this every announcement after the first
+	 * one would stay silent.
+	 */
+	static async activate(): Promise<void> {
+		SpeechAudioSession.clearTimer();
+		if (!SpeechAudioSession.isSupported()) return;
+		try {
+			await setIsAudioActiveAsync(true);
+		} catch (err) {
+			console.warn('[SpeechAudioSession] Could not activate the audio session:', err);
+		}
+	}
+
 	/** Call when the announcement queue is empty and nothing is being spoken. */
 	static scheduleRelease(): void {
 		if (!SpeechAudioSession.isSupported()) return;

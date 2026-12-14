@@ -1,0 +1,919 @@
+{
+ "app_in_background": {
+  "text": "Die App läuft im Hintergrund",
+  "heard": "Die App läuft im Hintergrund.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 1.599
+ },
+ "target_pace_reached": {
+  "text": "Zielgeschwindigkeit erreicht",
+  "heard": "Zielgeschwindigkeit erreicht.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 1.624
+ },
+ "too_fast": {
+  "text": "Zu schnell",
+  "heard": "zu schnell.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.754
+ },
+ "too_slow": {
+  "text": "Zu langsam",
+  "heard": "Zu langsam.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 1.008
+ },
+ "current_pace": {
+  "text": "Aktuelle Pace",
+  "heard": "Aktuelle Pace.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 1.076
+ },
+ "target_pace": {
+  "text": "Ziel Pace",
+  "heard": "Ziel Pace",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 1.038
+ },
+ "average_pace": {
+  "text": "Durchschnittliche Pace",
+  "heard": "Durchschnittliche Pace.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 1.374
+ },
+ "average_speed": {
+  "text": "Durchschnittliche Geschwindigkeit",
+  "heard": "durchschnittliche Geschwindigkeit.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 1.598
+ },
+ "pace": {
+  "text": "Pace",
+  "heard": "Pace.",
+  "score": 1.0,
+  "seed": 1002,
+  "seconds": 0.657
+ },
+ "tempo": {
+  "text": "Tempo",
+  "heard": "Tempo",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.872
+ },
+ "one_kilometer": {
+  "text": "Ein Kilometer",
+  "heard": "Ein Kilometer",
+  "score": 1.0,
+  "seed": 1001,
+  "seconds": 1.369
+ },
+ "kilometer": {
+  "text": "Kilometer",
+  "heard": "Kilometer.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 1.075
+ },
+ "meter": {
+  "text": "Meter",
+  "heard": "Meter",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.861
+ },
+ "one_hour": {
+  "text": "Eine Stunde",
+  "heard": "Eine Stunde.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 1.15
+ },
+ "hours": {
+  "text": "Stunden",
+  "heard": "Stunden",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.662
+ },
+ "minutes": {
+  "text": "Minuten",
+  "heard": "Minuten",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.973
+ },
+ "seconds": {
+  "text": "Sekunden",
+  "heard": "Sekunden.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.954
+ },
+ "per_kilometer": {
+  "text": "pro Kilometer",
+  "heard": "pro Kilometer.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 1.244
+ },
+ "and": {
+  "text": "und",
+  "heard": "Und",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.748
+ },
+ "decimal_point": {
+  "text": "Komma",
+  "heard": "Komma.",
+  "score": 1.0,
+  "seed": 1001,
+  "seconds": 0.833
+ },
+ "number_0": {
+  "text": "Null",
+  "heard": "Null.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.536
+ },
+ "number_1": {
+  "text": "Eins",
+  "heard": "Eins.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.592
+ },
+ "number_2": {
+  "text": "Zwei",
+  "heard": "Zwei.",
+  "score": 1.0,
+  "seed": 1002,
+  "seconds": 0.699
+ },
+ "number_3": {
+  "text": "Drei",
+  "heard": "3",
+  "score": 1.0,
+  "seed": 1002,
+  "seconds": 0.75
+ },
+ "number_4": {
+  "text": "Vier",
+  "heard": "4",
+  "score": 1.0,
+  "seed": 1002,
+  "seconds": 0.638
+ },
+ "number_5": {
+  "text": "Fünf",
+  "heard": "5.",
+  "score": 1.0,
+  "seed": 1002,
+  "seconds": 0.502
+ },
+ "number_6": {
+  "text": "Sechs",
+  "heard": "6.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.699
+ },
+ "number_7": {
+  "text": "Sieben",
+  "heard": "7.",
+  "score": 1.0,
+  "seed": 1001,
+  "seconds": 0.883
+ },
+ "number_8": {
+  "text": "Acht",
+  "heard": "8.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.558
+ },
+ "number_9": {
+  "text": "Neun",
+  "heard": "9",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.71
+ },
+ "number_10": {
+  "text": "Zehn",
+  "heard": "10.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.657
+ },
+ "number_11": {
+  "text": "Elf",
+  "heard": "11",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.569
+ },
+ "number_12": {
+  "text": "Zwölf",
+  "heard": "12",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.718
+ },
+ "number_13": {
+  "text": "Dreizehn",
+  "heard": "13.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.871
+ },
+ "number_14": {
+  "text": "Vierzehn",
+  "heard": "14.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.682
+ },
+ "number_15": {
+  "text": "Fünfzehn",
+  "heard": "15.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.681
+ },
+ "number_16": {
+  "text": "Sechzehn",
+  "heard": "16.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.732
+ },
+ "number_17": {
+  "text": "Siebzehn",
+  "heard": "17",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.792
+ },
+ "number_18": {
+  "text": "Achtzehn",
+  "heard": "18",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.813
+ },
+ "number_19": {
+  "text": "Neunzehn",
+  "heard": "19",
+  "score": 1.0,
+  "seed": 1001,
+  "seconds": 0.792
+ },
+ "number_20": {
+  "text": "Zwanzig",
+  "heard": "20.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.641
+ },
+ "number_21": {
+  "text": "Einundzwanzig",
+  "heard": "21.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 1.111
+ },
+ "number_22": {
+  "text": "Zweiundzwanzig",
+  "heard": "22.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.978
+ },
+ "number_23": {
+  "text": "Dreiundzwanzig",
+  "heard": "23",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.993
+ },
+ "number_24": {
+  "text": "Vierundzwanzig",
+  "heard": "24.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 1.034
+ },
+ "number_25": {
+  "text": "Fünfundzwanzig",
+  "heard": "25.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 1.0
+ },
+ "number_26": {
+  "text": "Sechsundzwanzig",
+  "heard": "26.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 1.015
+ },
+ "number_27": {
+  "text": "Siebenundzwanzig",
+  "heard": "27.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 1.322
+ },
+ "number_28": {
+  "text": "Achtundzwanzig",
+  "heard": "28.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 1.104
+ },
+ "number_29": {
+  "text": "Neunundzwanzig",
+  "heard": "29.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.997
+ },
+ "number_30": {
+  "text": "Dreißig",
+  "heard": "30.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.863
+ },
+ "number_31": {
+  "text": "Einunddreißig",
+  "heard": "31",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 1.066
+ },
+ "number_32": {
+  "text": "Zweiunddreißig",
+  "heard": "32",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.962
+ },
+ "number_33": {
+  "text": "Dreiunddreißig",
+  "heard": "33.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.946
+ },
+ "number_34": {
+  "text": "Vierunddreißig",
+  "heard": "34",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 1.039
+ },
+ "number_35": {
+  "text": "Fünfunddreißig",
+  "heard": "35",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 1.035
+ },
+ "number_36": {
+  "text": "Sechsunddreißig",
+  "heard": "36",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 1.043
+ },
+ "number_37": {
+  "text": "Siebenunddreißig",
+  "heard": "37",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 1.325
+ },
+ "number_38": {
+  "text": "Achtunddreißig",
+  "heard": "38.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.97
+ },
+ "number_39": {
+  "text": "Neununddreißig",
+  "heard": "39.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.927
+ },
+ "number_40": {
+  "text": "Vierzig",
+  "heard": "40",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.873
+ },
+ "number_41": {
+  "text": "Einundvierzig",
+  "heard": "41.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.84
+ },
+ "number_42": {
+  "text": "Zweiundvierzig",
+  "heard": "42.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 1.011
+ },
+ "number_43": {
+  "text": "Dreiundvierzig",
+  "heard": "43.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.935
+ },
+ "number_44": {
+  "text": "Vierundvierzig",
+  "heard": "44",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 1.049
+ },
+ "number_45": {
+  "text": "Fünfundvierzig",
+  "heard": "45",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.947
+ },
+ "number_46": {
+  "text": "Sechsundvierzig",
+  "heard": "46.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.994
+ },
+ "number_47": {
+  "text": "Siebenundvierzig",
+  "heard": "47.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.993
+ },
+ "number_48": {
+  "text": "Achtundvierzig",
+  "heard": "48",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 1.145
+ },
+ "number_49": {
+  "text": "Neunundvierzig",
+  "heard": "49.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 1.007
+ },
+ "number_50": {
+  "text": "Fünfzig",
+  "heard": "50",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.728
+ },
+ "number_51": {
+  "text": "Einundfünfzig",
+  "heard": "51.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.971
+ },
+ "number_52": {
+  "text": "Zweiundfünfzig",
+  "heard": "52.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 1.003
+ },
+ "number_53": {
+  "text": "Dreiundfünfzig",
+  "heard": "53.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.991
+ },
+ "number_54": {
+  "text": "Vierundfünfzig",
+  "heard": "54.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.975
+ },
+ "number_55": {
+  "text": "Fünfundfünfzig",
+  "heard": "55",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 1.034
+ },
+ "number_56": {
+  "text": "Sechsundfünfzig",
+  "heard": "56.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 1.024
+ },
+ "number_57": {
+  "text": "Siebenundfünfzig",
+  "heard": "57.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 1.298
+ },
+ "number_58": {
+  "text": "Achtundfünfzig",
+  "heard": "58",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 1.172
+ },
+ "number_59": {
+  "text": "Neunundfünfzig",
+  "heard": "59",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.951
+ },
+ "number_60": {
+  "text": "Sechzig",
+  "heard": "60.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.758
+ },
+ "number_61": {
+  "text": "Einundsechzig",
+  "heard": "61",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 1.057
+ },
+ "number_62": {
+  "text": "Zweiundsechzig",
+  "heard": "62",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 1.002
+ },
+ "number_63": {
+  "text": "Dreiundsechzig",
+  "heard": "63.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.992
+ },
+ "number_64": {
+  "text": "Vierundsechzig",
+  "heard": "64.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.971
+ },
+ "number_65": {
+  "text": "Fünfundsechzig",
+  "heard": "65.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.966
+ },
+ "number_66": {
+  "text": "Sechsundsechzig",
+  "heard": "66",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 1.148
+ },
+ "number_67": {
+  "text": "Siebenundsechzig",
+  "heard": "67",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 1.284
+ },
+ "number_68": {
+  "text": "Achtundsechzig",
+  "heard": "68.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.956
+ },
+ "number_69": {
+  "text": "Neunundsechzig",
+  "heard": "69",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 1.173
+ },
+ "number_70": {
+  "text": "Siebzig",
+  "heard": "70",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.708
+ },
+ "number_71": {
+  "text": "Einundsiebzig",
+  "heard": "71.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 1.083
+ },
+ "number_72": {
+  "text": "Zweiundsiebzig",
+  "heard": "72",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 1.017
+ },
+ "number_73": {
+  "text": "Dreiundsiebzig",
+  "heard": "73.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.94
+ },
+ "number_74": {
+  "text": "Vierundsiebzig",
+  "heard": "74.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 1.041
+ },
+ "number_75": {
+  "text": "Fünfundsiebzig",
+  "heard": "75.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 1.088
+ },
+ "number_76": {
+  "text": "Sechsundsiebzig",
+  "heard": "76.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 1.049
+ },
+ "number_77": {
+  "text": "Siebenundsiebzig",
+  "heard": "77",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 1.241
+ },
+ "number_78": {
+  "text": "Achtundsiebzig",
+  "heard": "78",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 1.074
+ },
+ "number_79": {
+  "text": "Neunundsiebzig",
+  "heard": "79",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 1.017
+ },
+ "number_80": {
+  "text": "Achtzig",
+  "heard": "80.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.787
+ },
+ "number_81": {
+  "text": "Einundachtzig",
+  "heard": "81",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 1.043
+ },
+ "number_82": {
+  "text": "Zweiundachtzig",
+  "heard": "82",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.999
+ },
+ "number_83": {
+  "text": "Dreiundachtzig",
+  "heard": "83",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.991
+ },
+ "number_84": {
+  "text": "Vierundachtzig",
+  "heard": "84",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 1.182
+ },
+ "number_85": {
+  "text": "Fünfundachtzig",
+  "heard": "85.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 1.065
+ },
+ "number_86": {
+  "text": "Sechsundachtzig",
+  "heard": "86",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 1.083
+ },
+ "number_87": {
+  "text": "Siebenundachtzig",
+  "heard": "87",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 1.179
+ },
+ "number_88": {
+  "text": "Achtundachtzig",
+  "heard": "88",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 1.06
+ },
+ "number_89": {
+  "text": "Neunundachtzig",
+  "heard": "89",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.947
+ },
+ "number_90": {
+  "text": "Neunzig",
+  "heard": "90.",
+  "score": 1.0,
+  "seed": 1001,
+  "seconds": 0.552
+ },
+ "number_91": {
+  "text": "Einundneunzig",
+  "heard": "91.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 1.007
+ },
+ "number_92": {
+  "text": "Zweiundneunzig",
+  "heard": "92",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.97
+ },
+ "number_93": {
+  "text": "Dreiundneunzig",
+  "heard": "93.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.997
+ },
+ "number_94": {
+  "text": "Vierundneunzig",
+  "heard": "94.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.948
+ },
+ "number_95": {
+  "text": "Fünfundneunzig",
+  "heard": "95",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 1.008
+ },
+ "number_96": {
+  "text": "Sechsundneunzig",
+  "heard": "96",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 1.087
+ },
+ "number_97": {
+  "text": "Siebenundneunzig",
+  "heard": "97",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 1.312
+ },
+ "number_98": {
+  "text": "Achtundneunzig",
+  "heard": "98",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 1.113
+ },
+ "number_99": {
+  "text": "Neunundneunzig",
+  "heard": "99.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 1.042
+ },
+ "number_100": {
+  "text": "Hundert",
+  "heard": "100",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.782
+ },
+ "number_200": {
+  "text": "Zweihundert",
+  "heard": "200",
+  "score": 1.0,
+  "seed": 1001,
+  "seconds": 0.702
+ },
+ "number_300": {
+  "text": "Dreihundert",
+  "heard": "300.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 1.048
+ },
+ "number_400": {
+  "text": "Vierhundert",
+  "heard": "400",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.682
+ },
+ "number_500": {
+  "text": "Fünfhundert",
+  "heard": "500",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 1.021
+ },
+ "number_600": {
+  "text": "Sechshundert",
+  "heard": "600.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.795
+ },
+ "number_700": {
+  "text": "Siebenhundert",
+  "heard": "700",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 1.046
+ },
+ "number_800": {
+  "text": "Achthundert",
+  "heard": "800.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.991
+ },
+ "number_900": {
+  "text": "Neunhundert",
+  "heard": "900",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.708
+ },
+ "per_hour": {
+  "text": "pro Stunde",
+  "heard": "pro Stunde",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.708
+ },
+ "number_1000": {
+  "text": "Tausend",
+  "heard": "1000.",
+  "score": 1.0,
+  "seed": 1000,
+  "seconds": 0.861
+ }
+}

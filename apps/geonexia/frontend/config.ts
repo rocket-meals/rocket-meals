@@ -172,7 +172,10 @@ export function getVersionPatch() {
 	// 146: announcements can play recorded voice lines (assets/voices),
 	//      text to speech stays the fallback
 	// 147: metrics only while running, route picker with search and cards
-	return 147;
+	// 148: recorded voice "Nils (männlich)" for German announcements (131 clips), shown as default
+	//      next to "System generiert"; test screen for every voice line in the settings;
+	//      recorded announcements no longer stay silent after the first one on iOS
+	return 148;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates

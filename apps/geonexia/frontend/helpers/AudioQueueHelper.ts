@@ -32,7 +32,9 @@ function finishItem(): void {
  * nothing was audible yet and text to speech reads the whole text instead.
  */
 function playRecordedVoice(item: QueueItem, clips: VoiceClipStep[]): void {
-	void VoiceClipPlayer.playSequence(clips, { volume: item.options?.volume, rate: item.options?.rate }).then((result) => {
+	void SpeechAudioSession.activate()
+		.then(() => VoiceClipPlayer.playSequence(clips, { volume: item.options?.volume, rate: item.options?.rate }))
+		.then((result) => {
 		if (result.outcome === 'stopped') {
 			QueueState.isPlaying = false;
 			SpeechAudioSession.scheduleRelease();

@@ -27,7 +27,7 @@ import { updateSpeechSettings, SpeechSettingsState } from '../store/speechSettin
 import type { SpeechRate } from '../store/speechSettingsSlice';
 import { speakAnnouncement, buildPeriodicAnnouncement, speechRateToNumber } from '../helpers/TTSHelper';
 import type { AppDispatch, RootState } from '../store/store';
-import { ANNOUNCEMENT_VOICE_AUTO, ANNOUNCEMENT_VOICE_TTS, AnnouncementVoice } from '../helpers/VoiceLineCatalog';
+import { ANNOUNCEMENT_VOICE_AUTO, ANNOUNCEMENT_VOICE_TTS, AnnouncementVoice, resolveVoicePack } from '../helpers/VoiceLineCatalog';
 import { useTranslation } from '../hooks/useTranslation';
 import { GeonexiaTranslationKeys } from '../locales/keys';
 
@@ -261,15 +261,21 @@ export default function SpeechSettingsContent() {
 	const { translate } = useTranslation();
 	const { theme } = useTheme();
 
-	// Automatic, the system voice and every recorded voice from assets/voices.
-	const voiceOptions = [
-		{ id: ANNOUNCEMENT_VOICE_AUTO, label: translate(GeonexiaTranslationKeys.settings_speech_voice_auto) },
-		{ id: ANNOUNCEMENT_VOICE_TTS, label: translate(GeonexiaTranslationKeys.settings_speech_voice_system) },
-		...AnnouncementVoice.packs.map((pack) => ({ id: pack.id, label: pack.name })),
-	];
-
 	const locale = getLocales()[0]?.languageTag ?? 'en-US';
 	const langCode = locale.split('-')[0].toLowerCase();
+
+	// Every recorded voice from assets/voices, then the voice of the device.
+	// A fresh install is on "auto": the first recorded voice that speaks the
+	// language of the device. It is shown as that voice, not as an option of its own.
+	const voiceOptions = [
+		...AnnouncementVoice.packs.map((pack) => ({ id: pack.id, label: pack.name })),
+		{ id: ANNOUNCEMENT_VOICE_TTS, label: translate(GeonexiaTranslationKeys.settings_speech_voice_system) },
+	];
+	const selectedVoice =
+		settings.announcementVoice === ANNOUNCEMENT_VOICE_AUTO
+			? (resolveVoicePack(ANNOUNCEMENT_VOICE_AUTO, langCode, AnnouncementVoice.packs)?.id ?? ANNOUNCEMENT_VOICE_TTS)
+			: settings.announcementVoice;
+
 
 	const update = useCallback(
 		(partial: Partial<SpeechSettingsState>) => {
@@ -424,7 +430,7 @@ export default function SpeechSettingsContent() {
 			<SettingsListGroupTitle title={translate(GeonexiaTranslationKeys.settings_speech_voice_group)} />
 			<SettingsListSelectOption<string>
 				options={voiceOptions}
-				selectedOption={settings.announcementVoice}
+				selectedOption={selectedVoice}
 				onSelect={(opt) => update({ announcementVoice: opt.id })}
 				iconBgColor={TTS_COLOR}
 				selectionColor={TTS_COLOR}

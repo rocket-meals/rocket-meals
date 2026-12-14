@@ -579,6 +579,19 @@ export const GeonexiaTranslationKeys = {
 	home_section_title: 'home_section_title',
 	home_move: 'home_move',
 	home_move_hint: 'home_move_hint',
+
+	// Settings: test screen for the recorded voice lines
+	voice_lines_title: 'voice_lines_title',
+	voice_lines_intro: 'voice_lines_intro',
+	voice_lines_none: 'voice_lines_none',
+	voice_lines_clip_count: 'voice_lines_clip_count',
+	voice_lines_play_all: 'voice_lines_play_all',
+	voice_lines_stop: 'voice_lines_stop',
+	voice_lines_examples: 'voice_lines_examples',
+	voice_lines_recorded: 'voice_lines_recorded',
+	voice_lines_system_fallback: 'voice_lines_system_fallback',
+	voice_lines_group_numbers: 'voice_lines_group_numbers',
+	voice_lines_group_words: 'voice_lines_group_words',
 } as const;
 
 export type GeonexiaTranslationKeys = (typeof GeonexiaTranslationKeys)[keyof typeof GeonexiaTranslationKeys];

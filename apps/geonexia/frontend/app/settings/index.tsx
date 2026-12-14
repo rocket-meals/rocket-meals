@@ -73,6 +73,7 @@ import { loadTTSLog, clearTTSLog, type TTSLogEntry } from '../../helpers/TTSLogS
 import useGeonexiaAlert from '../../hooks/useGeonexiaAlert';
 import { useTranslation } from '../../hooks/useTranslation';
 import { GeonexiaTranslationKeys } from '../../locales/keys';
+import { useRouter } from 'expo-router';
 import { GEONEXIA_CLOUD_BACKUP_APP, geonexiaCloudBackupStorage, hasGeonexiaLocalData } from '../../helpers/CloudBackupStorage';
 
 type Translate = ReturnType<typeof useTranslation>['translate'];
@@ -479,6 +480,7 @@ async function migrateActivityEnclosedTiles(activity: SavedActivity): Promise<vo
 // ─── Settings Screen ──────────────────────────────────────────────────────────
 
 export default function SettingsScreen() {
+	const router = useRouter();
 	const [notifications, setNotifications] = useState(true);
 	const [showDeveloper, setShowDeveloper] = useState(false);
 	const { theme } = useTheme();
@@ -843,6 +845,15 @@ export default function SettingsScreen() {
 					handleFunction={handleOpenSpeechSettings}
 					titleNumberOfLines={1}
 					groupPosition="top"
+				/>
+				<SettingsList
+					iconBgColor={AUDIO_COLOR}
+					leftIcon={<MaterialIcons name="record-voice-over" size={22} color={WHITE} />}
+					label={translate(GeonexiaTranslationKeys.voice_lines_title)}
+					rightIcon={chevron}
+					handleFunction={() => router.push('/settings/voice-lines')}
+					titleNumberOfLines={1}
+					groupPosition="middle"
 				/>
 				<SettingsList
 					iconBgColor={AUDIO_COLOR}

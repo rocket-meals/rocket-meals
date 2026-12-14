@@ -14,6 +14,8 @@ Eine `voice.json` im Ordner der Stimme setzt den Namen, der in der App angezeigt
 
 ## Deutsch (`de`), 131 Dateien
 
+- Stimme `nils`: 131 von 131 aufgenommen
+
 | Datei | Text zum Aufnehmen |
 | --- | --- |
 | `app_in_background` | Die App läuft im Hintergrund |

@@ -36,8 +36,10 @@ function lastSpeakOptions(): SpeakOptions {
 }
 
 async function flush(): Promise<void> {
-	await Promise.resolve();
-	await Promise.resolve();
+	// Enough turns for the chain "activate the session, play, handle the result".
+	for (const _ of Array.from({ length: 8 })) {
+		await Promise.resolve();
+	}
 }
 
 describe('AudioQueueHelper releases the audio session', () => {
@@ -145,6 +147,18 @@ describe('AudioQueueHelper with a recorded voice', () => {
 		expect(mockPlaySequence).toHaveBeenCalledTimes(1);
 		expect(mockPlaySequence.mock.calls[0]![1]).toEqual({ volume: 0.5, rate: undefined });
 		expect(mockSpeak).not.toHaveBeenCalled();
+	});
+
+	it('switches audio back on before it plays files', async () => {
+		// After an announcement the queue switches audio off for the whole app (iOS).
+		// Audio players stay silent until it is switched on again.
+		mockSetIsAudioActiveAsync.mockReset();
+		mockSetIsAudioActiveAsync.mockResolvedValue(undefined);
+		mockPlaySequence.mockResolvedValue({ outcome: 'done', playedClips: 1 });
+		enqueueAnnouncement('Zu schnell', 'de');
+		await flush();
+		expect(mockSetIsAudioActiveAsync).toHaveBeenCalledWith(true);
+		expect(mockSetIsAudioActiveAsync.mock.invocationCallOrder[0]!).toBeLessThan(mockPlaySequence.mock.invocationCallOrder[0]!);
 	});
 
 	it('uses text to speech when a line is missing', () => {

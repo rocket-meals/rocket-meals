@@ -1340,8 +1340,8 @@
     "en": "Automatic"
   },
   "settings_speech_voice_system": {
-    "de": "Systemstimme",
-    "en": "System voice"
+    "de": "System generiert",
+    "en": "System generated"
   },
   "settings_speech_voice_hint": {
     "de": "Eigene Stimmen spielen aufgenommene Audio Dateien ab. Fehlt für eine Ansage eine Datei, liest die Systemstimme sie vor.",
@@ -2106,5 +2106,49 @@
   "home_move_hint": {
     "de": "Danach auf das neue Feld tippen",
     "en": "Then tap the new tile"
+  },
+  "voice_lines_title": {
+    "de": "Sprachclips testen",
+    "en": "Test voice lines"
+  },
+  "voice_lines_intro": {
+    "de": "Hier kannst du alle aufgenommenen Sprachclips anhören. Lautstärke und Tempo kommen aus den Sprachansagen.",
+    "en": "Listen to every recorded voice line here. Volume and speed come from the speech settings."
+  },
+  "voice_lines_none": {
+    "de": "Es ist noch keine Stimme aufgenommen.",
+    "en": "No voice has been recorded yet."
+  },
+  "voice_lines_clip_count": {
+    "de": "{{count}} Clips",
+    "en": "{{count}} clips"
+  },
+  "voice_lines_play_all": {
+    "de": "Alle abspielen",
+    "en": "Play all"
+  },
+  "voice_lines_stop": {
+    "de": "Stoppen",
+    "en": "Stop"
+  },
+  "voice_lines_examples": {
+    "de": "Beispielansagen",
+    "en": "Example announcements"
+  },
+  "voice_lines_recorded": {
+    "de": "Aufnahme",
+    "en": "Recording"
+  },
+  "voice_lines_system_fallback": {
+    "de": "System generiert",
+    "en": "System generated"
+  },
+  "voice_lines_group_numbers": {
+    "de": "Zahlen",
+    "en": "Numbers"
+  },
+  "voice_lines_group_words": {
+    "de": "Wörter und Sätze",
+    "en": "Words and phrases"
   }
 }
