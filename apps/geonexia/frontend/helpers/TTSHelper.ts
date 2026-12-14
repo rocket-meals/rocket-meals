@@ -1,5 +1,5 @@
 import * as Speech from 'expo-speech';
-import { setAudioModeAsync } from 'expo-audio';
+import { SpeechAudioSession } from './SpeechAudioSession';
 import type { SpeechRate } from '../store/speechSettingsSlice';
 import { enqueueAnnouncement } from './AudioQueueHelper';
 import type { AnnouncementToggles } from './AnnouncementToggles';
@@ -30,32 +30,15 @@ export function speechRateToNumber(rate: SpeechRate): number {
  * reset when recording stops.
  */
 export async function enableBackgroundAudio(): Promise<void> {
-	try {
-		await setAudioModeAsync({
-			shouldPlayInBackground: true,
-			playsInSilentMode: true,
-			interruptionMode: 'duckOthers',
-			interruptionModeAndroid: 'duckOthers',
-		});
-	} catch (err) {
-		console.warn('[TTSHelper] Failed to enable background audio:', err);
-	}
+	await SpeechAudioSession.configure(true);
 }
 
 /**
- * Reset the audio session to default settings when recording stops.
+ * Reset the audio session when recording stops. Sound stays audible with the
+ * mute switch on, so the test buttons in the settings can be heard.
  */
 export async function disableBackgroundAudio(): Promise<void> {
-	try {
-		await setAudioModeAsync({
-			shouldPlayInBackground: false,
-			playsInSilentMode: false,
-			interruptionMode: 'mixWithOthers',
-			interruptionModeAndroid: 'duckOthers',
-		});
-	} catch (err) {
-		console.warn('[TTSHelper] Failed to disable background audio:', err);
-	}
+	await SpeechAudioSession.configure(false);
 }
 
 /**

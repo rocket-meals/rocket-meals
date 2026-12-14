@@ -178,7 +178,9 @@ export function getVersionPatch() {
 	// 149: whole app polished: German number format, consistent terms (Felder, Wegpunkt, Herausforderungen),
 	//      all screens translated, detail maps use the chosen map style, activities menu with labels
 	// 150: route picker cards show the same map picture as the routes screen
-	return 150;
+	// 151: recorded voice lines are audible with the iPhone's mute switch on (test buttons in the
+	//      settings were silent on a muted phone)
+	return 151;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates

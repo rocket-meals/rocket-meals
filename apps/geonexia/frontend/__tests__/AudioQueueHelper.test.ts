@@ -8,6 +8,7 @@ type SpeakOptions = { onDone?: () => void; onError?: (err: Error) => void; onSto
 const mockSpeak = jest.fn<void, [string, SpeakOptions]>();
 const mockStop = jest.fn();
 const mockSetIsAudioActiveAsync = jest.fn<Promise<void>, [boolean]>();
+const mockSetAudioModeAsync = jest.fn<Promise<void>, [{ playsInSilentMode: boolean }]>();
 
 jest.mock('expo-speech', () => ({
 	speak: (text: string, options: SpeakOptions) => mockSpeak(text, options),
@@ -15,6 +16,7 @@ jest.mock('expo-speech', () => ({
 }));
 jest.mock('expo-audio', () => ({
 	setIsAudioActiveAsync: (active: boolean) => mockSetIsAudioActiveAsync(active),
+	setAudioModeAsync: (mode: { playsInSilentMode: boolean }) => mockSetAudioModeAsync(mode),
 }));
 jest.mock('../helpers/TTSLogStorage', () => ({ appendTTSLogEntry: jest.fn(async () => {}) }));
 jest.mock('react-native', () => ({ Platform: { OS: 'ios' } }));
@@ -159,6 +161,14 @@ describe('AudioQueueHelper with a recorded voice', () => {
 		await flush();
 		expect(mockSetIsAudioActiveAsync).toHaveBeenCalledWith(true);
 		expect(mockSetIsAudioActiveAsync.mock.invocationCallOrder[0]!).toBeLessThan(mockPlaySequence.mock.invocationCallOrder[0]!);
+	});
+
+	it('keeps files audible with the mute switch on, in and outside a recording', async () => {
+		mockSetAudioModeAsync.mockReset();
+		mockSetAudioModeAsync.mockResolvedValue(undefined);
+		await SpeechAudioSession.configure(false);
+		await SpeechAudioSession.configure(true);
+		expect(mockSetAudioModeAsync.mock.calls.map(([mode]) => mode.playsInSilentMode)).toEqual([true, true]);
 	});
 
 	it('uses text to speech when a line is missing', () => {

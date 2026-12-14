@@ -1,5 +1,5 @@
 import { Platform } from 'react-native';
-import { setIsAudioActiveAsync } from 'expo-audio';
+import { setAudioModeAsync, setIsAudioActiveAsync } from 'expo-audio';
 
 // ─── Releasing the audio session after an announcement ───────────────────────
 //
@@ -31,6 +31,30 @@ export class SpeechAudioSession {
 	static readonly MAX_RETRIES = 5;
 
 	private static releaseTimer: ReleaseTimer | null = null;
+	/** Whether the app has set up its audio session since it started. */
+	private static modeConfigured = false;
+
+	/**
+	 * Sets up how the app plays sound. `background` is on during a recording,
+	 * announcements then keep playing with the screen off.
+	 *
+	 * Sound always plays with the iPhone's mute switch on. Without this the
+	 * recorded voice lines stay silent on a muted phone, while the system
+	 * voice was still audible: the test buttons in the settings seemed broken.
+	 */
+	static async configure(background: boolean): Promise<void> {
+		SpeechAudioSession.modeConfigured = true;
+		try {
+			await setAudioModeAsync({
+				shouldPlayInBackground: background,
+				playsInSilentMode: true,
+				interruptionMode: 'duckOthers',
+				interruptionModeAndroid: 'duckOthers',
+			});
+		} catch (err) {
+			console.warn('[SpeechAudioSession] Could not set the audio mode:', err);
+		}
+	}
 
 	/** Whether this platform needs the explicit release at all. */
 	private static isSupported(): boolean {
@@ -59,6 +83,8 @@ export class SpeechAudioSession {
 	static async activate(): Promise<void> {
 		SpeechAudioSession.clearTimer();
 		if (!SpeechAudioSession.isSupported()) return;
+		// Before the first recording nobody has set up the session yet.
+		if (!SpeechAudioSession.modeConfigured) await SpeechAudioSession.configure(false);
 		try {
 			await setIsAudioActiveAsync(true);
 		} catch (err) {
