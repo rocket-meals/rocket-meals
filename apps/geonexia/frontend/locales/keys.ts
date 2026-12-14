@@ -566,6 +566,15 @@ export const GeonexiaTranslationKeys = {
 	route_plan_data_note: 'route_plan_data_note',
 	route_plan_save_error: 'route_plan_save_error',
 	route_plan_edit_with_planner: 'route_plan_edit_with_planner',
+
+	// Home (castle) tile
+	home_set_question_title: 'home_set_question_title',
+	home_set_question_message: 'home_set_question_message',
+	home_set_now: 'home_set_now',
+	home_later: 'home_later',
+	home_section_title: 'home_section_title',
+	home_move: 'home_move',
+	home_move_hint: 'home_move_hint',
 } as const;
 
 export type GeonexiaTranslationKeys = (typeof GeonexiaTranslationKeys)[keyof typeof GeonexiaTranslationKeys];
