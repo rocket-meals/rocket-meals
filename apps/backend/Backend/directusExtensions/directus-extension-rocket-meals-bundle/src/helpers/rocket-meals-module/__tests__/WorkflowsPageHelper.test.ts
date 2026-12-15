@@ -134,6 +134,7 @@ describe('WorkflowsPageHelper', () => {
 
     it('accepts empty input and valid JSON only', () => {
       expect(WorkflowsPageHelper.parseInput('  ')).toEqual({ ok: true, input: null });
+      expect(WorkflowsPageHelper.parseInput(null)).toEqual({ ok: true, input: null });
       expect(WorkflowsPageHelper.parseInput('{"a": 1}')).toEqual({ ok: true, input: '{"a": 1}' });
       expect(WorkflowsPageHelper.parseInput('{a: 1}')).toEqual({ ok: false });
     });
