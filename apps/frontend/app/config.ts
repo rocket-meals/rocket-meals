@@ -424,7 +424,8 @@ export function getVersionPatch() {
         // 274: common-ui: MyMap can remember its last camera
         // 275: collectible event live numbers count up (CountUpBadge), event monitor
         // 276: common-ui: map location and north buttons accept a style and icon size
-        return 276;
+        // 277: common-ui: markdown keeps paragraph gaps on iOS and Android (render engine defaults)
+        return 277;
 }
 
 export function getVersionInternalForAppsettingsScreen() {

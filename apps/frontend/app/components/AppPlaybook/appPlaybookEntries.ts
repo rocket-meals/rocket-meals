@@ -4,6 +4,7 @@ import FoodFeedbackCommentTimelinePlaybook from './FoodFeedbackCommentTimelinePl
 import FoodFeedbackResponsesPlaybook from './FoodFeedbackResponsesPlaybook';
 import ToastDesignsPlaybook from './ToastDesignsPlaybook';
 import CollectibleEventLiveCountPlaybook from './CollectibleEventLiveCountPlaybook';
+import PopupEventSheetPlaybook from './PopupEventSheetPlaybook';
 
 /**
  * Playbook pages of the app itself, next to the common-ui components of the registry. They use app
@@ -36,6 +37,11 @@ export const appPlaybookEntries: readonly AppPlaybookEntry[] = [
 		name: 'CollectibleEventLiveCount',
 		description: 'Items found by all in a collectible event: the rows of the event screen and the big numbers of the monitor, counting up every 10 seconds.',
 		component: CollectibleEventLiveCountPlaybook,
+	},
+	{
+		name: 'PopupEventSheet',
+		description: 'The popup of a news with a text of several paragraphs and a list of lines, like it comes from the communication module.',
+		component: PopupEventSheetPlaybook,
 	},
 ];
 

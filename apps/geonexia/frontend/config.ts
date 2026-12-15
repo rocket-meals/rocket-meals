@@ -180,7 +180,8 @@ export function getVersionPatch() {
 	// 150: route picker cards show the same map picture as the routes screen
 	// 151: recorded voice lines are audible with the iPhone's mute switch on (test buttons in the
 	//      settings were silent on a muted phone)
-	return 151;
+	// 152: common-ui: markdown keeps paragraph gaps on iOS and Android (render engine defaults)
+	return 152;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates
