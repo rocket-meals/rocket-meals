@@ -145,7 +145,8 @@ export function getVersionPatch() {
 	// 122: common-ui: MyMap last view stores only the camera
 	// 123: common: CountUpBuffer and CollectibleEventStatsHelper
 	// 124: common-ui: map location and north buttons accept a style and icon size
-	return 124;
+	// 125: common-ui: markdown keeps paragraph gaps on iOS and Android (render engine defaults)
+	return 125;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates

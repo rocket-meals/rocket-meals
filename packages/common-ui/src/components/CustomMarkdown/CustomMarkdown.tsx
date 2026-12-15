@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { DimensionValue, Image, Linking, Text, View, useWindowDimensions } from 'react-native';
-import RenderHtml, { CustomBlockRenderer, HTMLContentModel, HTMLElementModel, defaultSystemFonts } from 'react-native-render-html';
+import RenderHtml, { CustomBlockRenderer, HTMLContentModel, HTMLElementModel, defaultFallbackFonts, defaultSystemFonts } from 'react-native-render-html';
 import { MarkdownBlockNode, parseMarkdownToBlocks } from 'repo-depkit-common';
 import { useTheme } from '../../context/ThemeContext';
 import { myContrastColor } from '../../helpers/ColorHelper';
@@ -154,6 +154,22 @@ function makeSupRenderer(fontSize: number, textColor: string) {
 const MONOSPACE_FONT = FontHelper.getMonospaceFontFamily();
 const SYSTEM_FONTS = [...defaultSystemFonts, MONOSPACE_FONT];
 
+/**
+ * react-native-render-html sets these through `TRenderEngineProvider.defaultProps`. React 19 ignores
+ * `defaultProps` of function components when the JSX runtime creates the element, and on iOS and Android
+ * Metro bundles the library from its `src` folder with exactly that runtime (the web build uses the
+ * precompiled `lib` with `createElement`, which still applies them). Without them the user agent styles
+ * are off on native: paragraphs lose their gap, so blank lines of the backend text disappear in the
+ * app, and lists, headings and quotes lose their spacing. Passed explicitly so native looks like web.
+ */
+const RENDER_ENGINE_DEFAULTS = {
+	enableUserAgentStyles: true,
+	enableCSSInlineProcessing: true,
+	emSize: 14,
+	fallbackFonts: defaultFallbackFonts,
+	htmlParserOptions: { decodeEntities: true },
+};
+
 const HTML_ELEMENT_MODELS = {
 	sub: HTMLElementModel.fromCustomModel({ tagName: 'sub', contentModel: HTMLContentModel.textual }),
 	sup: HTMLElementModel.fromCustomModel({ tagName: 'sup', contentModel: HTMLContentModel.textual }),
@@ -238,6 +254,7 @@ const CustomMarkdown: React.FC<CustomMarkdownProps> = ({
 					return (
 						<RenderHtml
 							key={key}
+							{...RENDER_ENGINE_DEFAULTS}
 							contentWidth={windowWidth}
 							baseStyle={baseStyle}
 							renderers={customRenderers}
