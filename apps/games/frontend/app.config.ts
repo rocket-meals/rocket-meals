@@ -94,6 +94,9 @@ module.exports = function getExpoConfig({ config }: ConfigContext): ExpoConfig {
 			typedRoutes: true,
 		},
 		extra: {
+			eas: {
+				projectId: '957f43ef-cffe-4321-99ef-5901d28c31f1',
+			},
 			// Open-source dependency versions of this app and of its workspace
 			// packages, collected from node_modules at config-evaluation time and
 			// read at runtime via Constants.expoConfig.extra.licenses.
