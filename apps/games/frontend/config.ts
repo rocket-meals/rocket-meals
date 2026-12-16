@@ -1,0 +1,69 @@
+import { ImageSourcePropType } from 'react-native';
+import type { CustomerConfigBase } from 'repo-depkit-common/appconfig/expoAppConfig';
+
+// Shared shape (see repo-depkit-common/appconfig/expoAppConfig.ts) bound to
+// react-native's image source type.
+export type CustomerConfig = CustomerConfigBase<ImageSourcePropType>;
+
+// DO NOT CHANGE THE NAME OF THIS FUNCTION: getBuildNumber
+// The workflow action check-build-number-online will use this function to determine the build number
+// and will fail if the function is not present or does not return a number.
+// The build number is used to determine if a new build is required.
+export function getBuildNumber() {
+	// 1: first version (game collection with the lineup crime game)
+	return 1;
+}
+
+// DO NOT CHANGE THE NAME OF THIS FUNCTION: getMajorVersion
+// While the major version is below 1 the app counts as still in development
+// and is only distributed via TestFlight.
+export function getMajorVersion() {
+	return 0;
+}
+
+export function getVersionPatch() {
+	// Never decrease the visible patch version.
+	// 0: first version
+	return 0;
+}
+
+// Version used for app.config.ts (`version`, and thus the expo-updates
+// runtimeVersion via policy "appVersion"). The patch segment is pinned to 0
+// like in the other apps: OTA updates only apply when the runtime version
+// matches the installed binary exactly.
+export function getVersion() {
+	return getMajorVersion() + '.' + getBuildNumber() + '.' + 0;
+}
+
+// Full version incl. the real patch segment, shown in the drawer so it is
+// visible which OTA update is running.
+export function getVersionInternalForAppsettingsScreen() {
+	return getMajorVersion() + '.' + getBuildNumber() + '.' + getVersionPatch();
+}
+
+export const SUPPORT_EMAIL = 'nils@baumgartner-software.de';
+
+export const gamesConfig: CustomerConfig = {
+	// User-facing brand name, matches `name` in app.config.ts.
+	projectName: 'Games',
+	// App Store Connect Apple-ID (App-Informationen -> Apple-ID), required for
+	// non-interactive "eas submit" (injected as submit.production.ios.ascAppId
+	// by `yarn workspace games generate:eas`). Empty until the app exists in
+	// App Store Connect: the CI then only builds and does not submit.
+	appleAppId: '',
+	images: {
+		company_logo_source_get_for_react_native: () => require('./assets/icons/app_icon_source.png'),
+	},
+};
+
+export function getCustomerConfig(): CustomerConfig {
+	return gamesConfig;
+}
+
+export function getCompanyLogoLocalSaved(): ImageSourcePropType {
+	return getCustomerConfig().images.company_logo_source_get_for_react_native();
+}
+
+export function getAppIconInsideExpoLocalSaved() {
+	return require('./assets/icons/app_icon_source.png');
+}

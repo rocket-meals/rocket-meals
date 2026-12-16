@@ -18,6 +18,8 @@ const EAS_CONFIG_FILES = [
   'apps/score-tracker/frontend/eas.json',
   'apps/score-tracker/frontend/eas.template.json',
   'apps/tag-und-jahr/frontend/eas.json',
+  'apps/games/frontend/eas.json',
+  'apps/games/frontend/eas.template.json',
 ];
 
 type BuildProfile = { channel?: string } & Record<string, unknown>;
