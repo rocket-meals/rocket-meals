@@ -25,6 +25,8 @@ export type StoredLineupCase = {
 	revealedClueCount: number;
 	selectedId: string | null;
 	accusedId: string | null;
+	/** Suspects the player crossed out. Missing in cases saved by older versions. */
+	excludedIds?: string[];
 };
 
 async function readJson<T>(key: string): Promise<T | null> {
@@ -71,7 +73,16 @@ export async function loadCurrentLineupCase(): Promise<StoredLineupCase | null> 
 	if (!stored || typeof stored.seed !== 'number' || !Object.values(LineupDifficulty).includes(stored.difficulty)) {
 		return null;
 	}
-	return stored;
+	return { ...stored, excludedIds: Array.isArray(stored.excludedIds) ? stored.excludedIds.filter((id) => typeof id === 'string') : [] };
+}
+
+/** Crosses a suspect out or brings them back. A crossed out suspect cannot stay selected. */
+export function toggleExcludedSuspect(value: StoredLineupCase, suspectId: string): StoredLineupCase {
+	const excludedIds = value.excludedIds ?? [];
+	if (excludedIds.includes(suspectId)) {
+		return { ...value, excludedIds: excludedIds.filter((id) => id !== suspectId) };
+	}
+	return { ...value, excludedIds: [...excludedIds, suspectId], selectedId: value.selectedId === suspectId ? null : value.selectedId };
 }
 
 export async function saveCurrentLineupCase(value: StoredLineupCase): Promise<void> {

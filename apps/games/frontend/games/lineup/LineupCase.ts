@@ -111,7 +111,11 @@ export type LineupCaseData = {
 	cameraTime: string;
 };
 
-export const HEIGHT_MIN_CM = 152;
+/**
+ * The scenes show 140 to 220 cm. A head is about 22 cm tall, so nobody is smaller than this
+ * or their chin would be cut off at the lower edge.
+ */
+export const HEIGHT_MIN_CM = 163;
 export const HEIGHT_MAX_CM = 198;
 /** Two heights closer than this cannot be told apart on the height chart. */
 export const HEIGHT_MIN_DIFFERENCE_CM = 9;
