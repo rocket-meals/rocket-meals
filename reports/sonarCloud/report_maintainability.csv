@@ -1,4 +1,7 @@
 Key,Message,Component,Line
+"AaJ_SfwNWCEgIEtknYVS","Redirect this error message to stderr (>&2).","rocket-meals_rocket-meals:.github/actions/games-expo-update/action.yml",125
+"AaJ_SfwNWCEgIEtknYVT","Redirect this error message to stderr (>&2).","rocket-meals_rocket-meals:.github/actions/games-expo-update/action.yml",133
+"AaJ_SfuDWCEgIEtknYVR","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/frontend/app/lineup/index.tsx",140
 "AaJ0GRE58YPbS7QfM1sA","Refactor this function to reduce its Cognitive Complexity from 33 to the 15 allowed.","rocket-meals_rocket-meals:apps/geonexia/frontend/scripts/voice-lines/generate.py",129
 "AaJ0CRHacipnH1J4VPVq","Make this public static property readonly.","rocket-meals_rocket-meals:apps/geonexia/frontend/helpers/AudioQueueHelper.ts",20
 "AaJ0CRHgcipnH1J4VPVr","Refactor this function to reduce its Cognitive Complexity from 18 to the 15 allowed.","rocket-meals_rocket-meals:apps/geonexia/frontend/helpers/VoiceClipPlayer.ts",45
