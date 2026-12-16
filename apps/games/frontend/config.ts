@@ -11,7 +11,8 @@ export type CustomerConfig = CustomerConfigBase<ImageSourcePropType>;
 // The build number is used to determine if a new build is required.
 export function getBuildNumber() {
 	// 1: first version (game collection with the lineup crime game)
-	return 1;
+	// 2: App Store Connect app created, builds go to TestFlight
+	return 2;
 }
 
 // DO NOT CHANGE THE NAME OF THIS FUNCTION: getMajorVersion
@@ -50,7 +51,7 @@ export const gamesConfig: CustomerConfig = {
 	// non-interactive "eas submit" (injected as submit.production.ios.ascAppId
 	// by `yarn workspace games generate:eas`). Empty until the app exists in
 	// App Store Connect: the CI then only builds and does not submit.
-	appleAppId: '',
+	appleAppId: '6848178211',
 	images: {
 		company_logo_source_get_for_react_native: () => require('./assets/icons/app_icon_source.png'),
 	},
