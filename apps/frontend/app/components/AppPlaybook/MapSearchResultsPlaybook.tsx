@@ -1,14 +1,17 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { DatabaseTypes } from 'repo-depkit-common';
 
+import MapHeader from '@/app/(app)/map/components/MapHeader';
 import MapSearchResults from '@/app/(app)/map/components/MapSearchResults';
+import { useAppSelector } from '@/redux/hooks';
 import { useTheme } from '@/hooks/useTheme';
 
 /**
- * Playbook page of the search results of the map: the floating card above a stand in for the map and
- * its buttons on the right. Sample buildings with and without image (sample photos from picsum.photos).
+ * Playbook page of the search results of the map: the real header with its search bar, below it the
+ * results above a stand in for the map and its buttons on the right. Sample buildings with and
+ * without image (sample photos from picsum.photos).
  * Developer page, its sample texts are not translated, like the rest of the playbook.
  */
 const SAMPLE_BUILDINGS = [
@@ -19,10 +22,13 @@ const SAMPLE_BUILDINGS = [
 
 const MapSearchResultsPlaybook = () => {
 	const { theme } = useTheme();
-	const [selected, setSelected] = useState('-');
+	const drawerPosition = useAppSelector(state => state.settings.drawerPosition);
+	const [query, setQuery] = useState('4');
+	const results = SAMPLE_BUILDINGS.filter(building => (building.alias ?? '').toLowerCase().includes(query.trim().toLowerCase()));
 
 	return (
-		<View style={styles.container}>
+		<View style={styles.container} nativeID="map-search-results-playbook">
+			<MapHeader drawerPosition={drawerPosition} query={query} onQueryChange={setQuery} />
 			<View style={styles.mapStandIn}>
 				<View style={styles.buttons}>
 					{(['explore', 'my-location', 'touch-app'] as const).map(icon => (
@@ -31,9 +37,8 @@ const MapSearchResultsPlaybook = () => {
 						</View>
 					))}
 				</View>
-				<MapSearchResults results={SAMPLE_BUILDINGS} onSelect={building => setSelected(building.alias ?? '')} />
+				{query.trim() !== '' && <MapSearchResults results={results} onSelect={() => setQuery('')} />}
 			</View>
-			<Text style={{ color: theme.screen.text }}>{`Selected: ${selected}`}</Text>
 		</View>
 	);
 };
@@ -41,14 +46,10 @@ const MapSearchResultsPlaybook = () => {
 const styles = StyleSheet.create({
 	container: {
 		width: '100%',
-		padding: 16,
-		gap: 12,
 	},
 	mapStandIn: {
-		height: 420,
-		borderRadius: 12,
+		height: 480,
 		backgroundColor: '#dfe6d8',
-		overflow: 'hidden',
 	},
 	buttons: {
 		position: 'absolute',
