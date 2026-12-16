@@ -8,7 +8,7 @@ import SuspectFigure, { getFigureTopGap, getFigureWidth } from './SuspectFigure'
 const LABEL_WIDTH = 30;
 /** Narrowest column a suspect may get, more suspects wrap into a second row. */
 const MIN_COLUMN_WIDTH = 92;
-const MAX_ROW_HEIGHT = 340;
+const MAX_ROW_HEIGHT = 295;
 /**
  * Width of a figure relative to its column. The avatar picture has empty space left and right
  * of the shoulders, so it may be wider than the column: the column clips only that empty part.
@@ -64,7 +64,7 @@ function chunk<T>(items: readonly T[], size: number): T[][] {
 }
 
 /**
- * The lineup in front of the height chart, cropped to 115 to 220 cm: heights, faces and clothing.
+ * The lineup in front of the height chart, cropped to 130 to 220 cm: heights, faces and the top of the clothing.
  * Tapping a figure cycles it like a field in Minesweeper: selected, crossed out, open again.
  */
 const LineupScene: React.FC<LineupSceneProps> = ({

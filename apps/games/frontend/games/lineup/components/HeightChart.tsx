@@ -12,7 +12,7 @@ export const VIEW_HEIGHT_CM = VIEW_TO_CM - VIEW_FROM_CM;
  * The lineup reaches lower than the camera, so the clothing below the shoulders stays visible
  * even for the smallest suspects: the witnesses describe it.
  */
-export const LINEUP_VIEW_FROM_CM = 115;
+export const LINEUP_VIEW_FROM_CM = 130;
 export const LINEUP_VIEW_HEIGHT_CM = VIEW_TO_CM - LINEUP_VIEW_FROM_CM;
 const LINE_STEP_CM = 5;
 const LABEL_STEP_CM = 10;

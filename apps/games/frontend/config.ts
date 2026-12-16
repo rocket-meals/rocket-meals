@@ -30,7 +30,8 @@ export function getVersionPatch() {
 	// 2: tap cycle on suspects like Minesweeper: select, rule out, reset
 	// 3: lineup shows clothing (115 to 220 cm), light glasses over the mask, play button route fixed
 	// 4: figures with arms and seamless shoulders instead of a plain block
-	return 4;
+	// 5: lineup from 130 cm, so only the top of the clothing shows and torsos stay short
+	return 5;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates
