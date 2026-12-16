@@ -2,13 +2,13 @@ import React, { useState } from 'react';
 import { LayoutChangeEvent, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import type { Suspect } from '../LineupCase';
-import HeightChart, { getTopForHeight, VIEW_HEIGHT_CM } from './HeightChart';
+import HeightChart, { getTopForHeight, LINEUP_VIEW_FROM_CM, LINEUP_VIEW_HEIGHT_CM } from './HeightChart';
 import SuspectFigure, { getFigureTopGap, getFigureWidth } from './SuspectFigure';
 
 const LABEL_WIDTH = 30;
 /** Narrowest column a suspect may get, more suspects wrap into a second row. */
 const MIN_COLUMN_WIDTH = 92;
-const MAX_ROW_HEIGHT = 260;
+const MAX_ROW_HEIGHT = 340;
 /**
  * Width of a figure relative to its column. The avatar picture has empty space left and right
  * of the shoulders, so it may be wider than the column: the column clips only that empty part.
@@ -55,8 +55,8 @@ function getLayout(width: number, count: number): Layout {
 	const rows = Math.max(1, Math.ceil(count / maxPerRow));
 	const perRow = Math.max(1, Math.ceil(count / rows));
 	const columnWidth = available / perRow;
-	const pxPerCm = Math.min(MAX_ROW_HEIGHT / VIEW_HEIGHT_CM, (columnWidth * FIGURE_FILL) / getFigureWidth(1));
-	return { perRow, columnWidth, pxPerCm, rowHeight: VIEW_HEIGHT_CM * pxPerCm };
+	const pxPerCm = Math.min(MAX_ROW_HEIGHT / LINEUP_VIEW_HEIGHT_CM, (columnWidth * FIGURE_FILL) / getFigureWidth(1));
+	return { perRow, columnWidth, pxPerCm, rowHeight: LINEUP_VIEW_HEIGHT_CM * pxPerCm };
 }
 
 function chunk<T>(items: readonly T[], size: number): T[][] {
@@ -64,7 +64,7 @@ function chunk<T>(items: readonly T[], size: number): T[][] {
 }
 
 /**
- * The lineup in front of the height chart, cropped to 140 to 220 cm like a real lineup photo.
+ * The lineup in front of the height chart, cropped to 115 to 220 cm: heights, faces and clothing.
  * Tapping a figure cycles it like a field in Minesweeper: selected, crossed out, open again.
  */
 const LineupScene: React.FC<LineupSceneProps> = ({
@@ -104,6 +104,7 @@ const LineupScene: React.FC<LineupSceneProps> = ({
 										linesTo={width}
 										labelLeft={0}
 										labelWidth={LABEL_WIDTH - 4}
+										fromCm={LINEUP_VIEW_FROM_CM}
 									/>
 									{row.map((suspect, index) => {
 										const selected = suspect.id === selectedId;

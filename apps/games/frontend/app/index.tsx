@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { horizontalScreenPadding, useTheme } from 'repo-depkit-common-ui';
 import { useTranslation } from '../hooks/useTranslation';
 import { GamesTranslationKeys } from '../locales/keys';
-import { GAMES, getGameStartRoute } from '../games/registry';
+import { GAMES, getGameStartRoute, getRouteHref } from '../games/registry';
 
 /** The collection: one card per game, plus a placeholder for the games still to come. */
 export default function CollectionScreen() {
@@ -21,7 +21,7 @@ export default function CollectionScreen() {
 					<Pressable
 						key={game.id}
 						accessibilityRole="button"
-						onPress={() => router.navigate(getGameStartRoute(game) as never)}
+						onPress={() => router.navigate(getRouteHref(getGameStartRoute(game)) as never)}
 						style={({ pressed }) => [styles.card, { backgroundColor: '#1b2233', opacity: pressed ? 0.85 : 1 }]}
 					>
 						<View style={[styles.iconCircle, { backgroundColor: game.color }]}>
