@@ -288,6 +288,9 @@ jobs:
       - name: "🧪 Geonexia app"
         if: ${{ needs.check-repository.outputs.is-upstream == 'true' }}
         run: yarn workspace geonexia test
+      - name: "🧪 Games app"
+        if: ${{ needs.check-repository.outputs.is-upstream == 'true' }}
+        run: yarn workspace games test
 
   backend-directus:
     name: "🔨 Directus Backend Build"
@@ -754,6 +757,98 @@ jobs:
           paths: README.md
           description: "update Tag und Jahr Android preview APK link in README"
 
+  games-check-build:
+    name: "🔍 Games Check iOS Build Number (online)"
+    runs-on: ubuntu-latest
+    needs: check-repository
+    if: ${{ needs.check-repository.outputs.is-upstream == 'true' }}
+    outputs:
+      should-build: ${{ steps.check.outputs.should-build }}
+    steps:
+      - name: "🔄 Checkout Repository"
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - name: "🧰 Setup Node.js, Yarn & Dependencies"
+        uses: ./.github/actions/setup-and-install
+        with:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      - name: "🔍 Compare Games iOS Build Number against EAS"
+        id: check
+        uses: ./.github/actions/check-build-number-online
+        with:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          working-directory: ./apps/games/frontend
+          platform: ios
+
+  games-build-ios:
+    name: "📦 Games Build & 🚀 Submit iOS App"
+    runs-on: ubuntu-latest
+    needs: [games-check-build, check-repository]
+    if: needs.games-check-build.outputs.should-build == 'true' && needs.check-repository.outputs.is-upstream == 'true'
+    steps:
+      - name: "🔄 Checkout Repository"
+        uses: actions/checkout@v4
+        with:
+          ref: master
+      - name: "🧰 Setup Node.js, Yarn & Dependencies"
+        uses: ./.github/actions/setup-and-install
+        with:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EXPO_APPLE_APPSTORECONNECT_API_KEY_CONTENT: ${{ secrets.EXPO_APPLE_APPSTORECONNECT_API_KEY_CONTENT }}
+      # On the very first run the app is not linked to an EAS project yet (the
+      # link is committed later by games-expo-update via publish-staged-changes).
+      # Linking here as well lets the first build run right away. Idempotent.
+      - name: "🔧 Initialize Games EAS project if not configured"
+        uses: ./.github/actions/eas-init-project
+        with:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          working-directory: ./apps/games/frontend
+      # Creates/validates the iOS credentials headless (registers the bundle id
+      # de.baumgartner-software.games on the first run), see tag-und-jahr.
+      - name: "🔐 Ensure Games iOS build credentials"
+        uses: ./.github/actions/eas-ios-build-credentials
+        with:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          working-directory: ./apps/games/frontend
+      - name: "🔑 Provide ASC API key for auto-submit"
+        run: cp "$EXPO_ASC_API_KEY_PATH" ./apps/games/frontend/asc-api-key.p8
+      # Submitting to TestFlight needs the app record in App Store Connect
+      # (cannot be created via API). Until its Apple-ID is set as appleAppId in
+      # apps/games/frontend/config.ts (then `yarn workspace games generate:eas`),
+      # the job only builds, so the bundle id and credentials already exist.
+      - name: "🛠️ Build (and Submit) Games iOS App"
+        working-directory: ./apps/games/frontend
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          ASC_APP_ID=$(node -e 'console.log(require("./eas.json").submit?.production?.ios?.ascAppId ?? "")')
+          if [ -n "$ASC_APP_ID" ]; then
+            eas build --platform ios --non-interactive --auto-submit
+          else
+            echo "::warning::Games has no ascAppId yet (app missing in App Store Connect) - building without TestFlight upload."
+            eas build --platform ios --non-interactive
+          fi
+
+  games-expo-update:
+    name: "🕵️ Games EAS Update (OTA)"
+    runs-on: ubuntu-latest
+    needs: [check-repository]
+    if: ${{ needs.check-repository.outputs.is-upstream == 'true' }}
+    permissions:
+      contents: write
+    steps:
+      - name: "🔄 Checkout Repository"
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - name: "🚀 Publish Games OTA update"
+        uses: ./.github/actions/games-expo-update
+        with:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ref_name: ${{ github.ref_name }}
+
   deploy-gh-pages:
     name: "🌍 Deploy to GitHub Pages"
     runs-on: ubuntu-latest
@@ -796,6 +891,7 @@ jobs:
       - geonexia-expo-update
       - score-tracker-expo-update
       - tag-und-jahr-expo-update
+      - games-expo-update
       - build-android-preview
       - geonexia-build-android-preview
       - score-tracker-build-android-preview

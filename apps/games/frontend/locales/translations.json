@@ -1,0 +1,334 @@
+{
+  "collection_title": {
+    "de": "Spielesammlung",
+    "en": "Game collection"
+  },
+  "collection_subtitle": {
+    "de": "Wähle ein Spiel aus der Sammlung.",
+    "en": "Pick a game from the collection."
+  },
+  "back_to_collection": {
+    "de": "Zurück zur Sammlung",
+    "en": "Back to collection"
+  },
+  "play": {
+    "de": "Spielen",
+    "en": "Play"
+  },
+  "more_games_soon_title": {
+    "de": "Weitere Spiele folgen",
+    "en": "More games coming soon"
+  },
+  "more_games_soon_description": {
+    "de": "Hier landen nach und nach neue Spielideen zum Ausprobieren.",
+    "en": "New game ideas will show up here to try out."
+  },
+  "update_checking": {
+    "de": "Suche nach Updates …",
+    "en": "Checking for updates …"
+  },
+  "update_downloading": {
+    "de": "Update wird heruntergeladen …",
+    "en": "Downloading update …"
+  },
+  "lineup_title": {
+    "de": "Wer war's?",
+    "en": "Who did it?"
+  },
+  "lineup_description": {
+    "de": "Ein Krimi Rätsel: Finde mit Kamerabild und Zeugenaussagen die schuldige Person in der Gegenüberstellung.",
+    "en": "A crime puzzle: use the camera picture and the witness statements to find the culprit in the lineup."
+  },
+  "lineup_menu_case": {
+    "de": "Aktueller Fall",
+    "en": "Current case"
+  },
+  "lineup_menu_rules": {
+    "de": "Anleitung",
+    "en": "How to play"
+  },
+  "lineup_menu_stats": {
+    "de": "Statistik",
+    "en": "Statistics"
+  },
+  "lineup_new_case": {
+    "de": "Neuer Fall",
+    "en": "New case"
+  },
+  "lineup_case_number": {
+    "de": "Fall Nr. {{number}}",
+    "en": "Case no. {{number}}"
+  },
+  "case_jewelry_title": {
+    "de": "Einbruch beim Juwelier",
+    "en": "Break-in at the jeweller"
+  },
+  "case_jewelry_story": {
+    "de": "Mitten in der Nacht wurde die Vitrine eingeschlagen und ein Diamantring ist verschwunden.",
+    "en": "In the middle of the night the display case was smashed and a diamond ring is gone."
+  },
+  "case_museum_title": {
+    "de": "Das verschwundene Gemälde",
+    "en": "The missing painting"
+  },
+  "case_museum_story": {
+    "de": "Kurz vor Schließung des Museums hängt plötzlich nur noch ein leerer Rahmen an der Wand.",
+    "en": "Just before the museum closed, only an empty frame was left on the wall."
+  },
+  "case_bakery_title": {
+    "de": "Griff in die Kasse",
+    "en": "Hand in the till"
+  },
+  "case_bakery_story": {
+    "de": "In der Bäckerei fehlt die gesamte Tageskasse. Die Kamera über dem Hinterausgang lief zum Glück.",
+    "en": "The whole day's takings are missing from the bakery. Luckily the camera above the back door was running."
+  },
+  "case_bike_title": {
+    "de": "Der Fahrraddieb",
+    "en": "The bike thief"
+  },
+  "case_bike_story": {
+    "de": "Vor dem Bahnhof wurde ein teures E-Bike geknackt. Die Kamera am Fahrradständer hat alles aufgenommen.",
+    "en": "An expensive e-bike was cracked in front of the station. The camera at the bike rack recorded everything."
+  },
+  "case_bank_title": {
+    "de": "Überfall auf die Sparkasse",
+    "en": "Bank robbery"
+  },
+  "case_bank_story": {
+    "de": "Eine maskierte Person hat den Schalter leer geräumt und ist zu Fuß geflohen.",
+    "en": "A masked person emptied the counter and fled on foot."
+  },
+  "case_manor_title": {
+    "de": "Mord im Herrenhaus",
+    "en": "Murder at the manor"
+  },
+  "case_manor_story": {
+    "de": "Der Hausherr wurde in der Bibliothek gefunden. Eine Person ist kurz danach durch den Flur geschlichen.",
+    "en": "The lord of the manor was found in the library. Shortly after, someone sneaked through the hallway."
+  },
+  "lineup_camera_title": {
+    "de": "Überwachungskamera",
+    "en": "Surveillance camera"
+  },
+  "lineup_camera_caption": {
+    "de": "Die Person war maskiert. Größe, Frisur, Haarfarbe und Brille sind trotzdem zu erkennen.",
+    "en": "The person was masked. Height, hairstyle, hair color and glasses are still visible."
+  },
+  "lineup_witnesses_title": {
+    "de": "Zeugenaussagen",
+    "en": "Witness statements"
+  },
+  "lineup_witness_hidden": {
+    "de": "Aussage von {{witness}} anhören",
+    "en": "Hear what {{witness}} saw"
+  },
+  "lineup_witness_cost": {
+    "de": "Kostet {{points}} Punkte",
+    "en": "Costs {{points}} points"
+  },
+  "lineup_witness_says": {
+    "de": "{{witness}} sagt:",
+    "en": "{{witness}} says:"
+  },
+  "clue_facialHair_none": {
+    "de": "„Die Person hatte keinen Bart.“",
+    "en": "“The person had no beard.”"
+  },
+  "clue_facialHair_beard": {
+    "de": "„Die Person hatte einen Vollbart.“",
+    "en": "“The person had a full beard.”"
+  },
+  "clue_facialHair_moustache": {
+    "de": "„Die Person hatte einen Schnurrbart.“",
+    "en": "“The person had a moustache.”"
+  },
+  "clue_outfit_hoodie": {
+    "de": "„Vor der Tat trug die Person einen Hoodie.“",
+    "en": "“Before the crime the person wore a hoodie.”"
+  },
+  "clue_outfit_blazer": {
+    "de": "„Vor der Tat trug die Person einen Blazer.“",
+    "en": "“Before the crime the person wore a blazer.”"
+  },
+  "clue_outfit_sweater": {
+    "de": "„Vor der Tat trug die Person einen Pullover mit Kragen.“",
+    "en": "“Before the crime the person wore a sweater with a collar.”"
+  },
+  "clue_outfit_shirt": {
+    "de": "„Vor der Tat trug die Person ein T-Shirt.“",
+    "en": "“Before the crime the person wore a T-shirt.”"
+  },
+  "clue_outfitColor_red": {
+    "de": "„Die Kleidung war rot.“",
+    "en": "“The clothes were red.”"
+  },
+  "clue_outfitColor_blue": {
+    "de": "„Die Kleidung war blau.“",
+    "en": "“The clothes were blue.”"
+  },
+  "clue_outfitColor_green": {
+    "de": "„Die Kleidung war grün.“",
+    "en": "“The clothes were green.”"
+  },
+  "clue_outfitColor_yellow": {
+    "de": "„Die Kleidung war gelb.“",
+    "en": "“The clothes were yellow.”"
+  },
+  "clue_outfitColor_grey": {
+    "de": "„Die Kleidung war grau.“",
+    "en": "“The clothes were grey.”"
+  },
+  "clue_outfitColor_pink": {
+    "de": "„Die Kleidung war pink.“",
+    "en": "“The clothes were pink.”"
+  },
+  "lineup_lineup_title": {
+    "de": "Gegenüberstellung",
+    "en": "Lineup"
+  },
+  "lineup_tap_to_select": {
+    "de": "Tippe auf die Person, die du verdächtigst.",
+    "en": "Tap the person you suspect."
+  },
+  "lineup_accuse_none": {
+    "de": "Person auswählen",
+    "en": "Select a person"
+  },
+  "lineup_accuse": {
+    "de": "{{name}} beschuldigen",
+    "en": "Accuse {{name}}"
+  },
+  "lineup_suspect_label": {
+    "de": "Person {{letter}}: {{name}}",
+    "en": "Person {{letter}}: {{name}}"
+  },
+  "lineup_solved_title": {
+    "de": "Fall gelöst!",
+    "en": "Case solved!"
+  },
+  "lineup_solved_text": {
+    "de": "Richtig, {{name}} war es. Du bekommst {{points}} Punkte.",
+    "en": "Correct, it was {{name}}. You get {{points}} points."
+  },
+  "lineup_failed_title": {
+    "de": "Leider daneben",
+    "en": "Not quite"
+  },
+  "lineup_failed_text": {
+    "de": "{{accused}} war es nicht. Schuldig ist {{name}}.",
+    "en": "It was not {{accused}}. The culprit is {{name}}."
+  },
+  "lineup_explanation_title": {
+    "de": "Auflösung",
+    "en": "Solution"
+  },
+  "lineup_explanation_culprit": {
+    "de": "Passt zu allen Hinweisen",
+    "en": "Matches every clue"
+  },
+  "lineup_explanation_mismatch": {
+    "de": "Passt nicht: {{traits}}",
+    "en": "Does not match: {{traits}}"
+  },
+  "trait_heightCm": {
+    "de": "Größe",
+    "en": "Height"
+  },
+  "trait_hairStyle": {
+    "de": "Frisur",
+    "en": "Hairstyle"
+  },
+  "trait_hairColor": {
+    "de": "Haarfarbe",
+    "en": "Hair color"
+  },
+  "trait_glasses": {
+    "de": "Brille",
+    "en": "Glasses"
+  },
+  "trait_facialHair": {
+    "de": "Bart",
+    "en": "Beard"
+  },
+  "trait_outfit": {
+    "de": "Kleidung",
+    "en": "Clothes"
+  },
+  "trait_outfitColor": {
+    "de": "Farbe der Kleidung",
+    "en": "Color of the clothes"
+  },
+  "difficulty_title": {
+    "de": "Schwierigkeit",
+    "en": "Difficulty"
+  },
+  "difficulty_easy": {
+    "de": "Leicht",
+    "en": "Easy"
+  },
+  "difficulty_normal": {
+    "de": "Mittel",
+    "en": "Medium"
+  },
+  "difficulty_hard": {
+    "de": "Schwer",
+    "en": "Hard"
+  },
+  "stats_played": {
+    "de": "Gespielte Fälle",
+    "en": "Cases played"
+  },
+  "stats_solved": {
+    "de": "Gelöste Fälle",
+    "en": "Cases solved"
+  },
+  "stats_current_streak": {
+    "de": "Aktuelle Serie",
+    "en": "Current streak"
+  },
+  "stats_best_streak": {
+    "de": "Beste Serie",
+    "en": "Best streak"
+  },
+  "stats_total_points": {
+    "de": "Punkte gesamt",
+    "en": "Total points"
+  },
+  "stats_reset": {
+    "de": "Statistik zurücksetzen",
+    "en": "Reset statistics"
+  },
+  "rules_goal_title": {
+    "de": "Ziel",
+    "en": "Goal"
+  },
+  "rules_goal_text": {
+    "de": "Eine Straftat ist passiert. In der Gegenüberstellung steht genau eine Person, die zu allen Hinweisen passt. Finde sie.",
+    "en": "A crime has happened. Exactly one person in the lineup matches every clue. Find them."
+  },
+  "rules_camera_title": {
+    "de": "Das Kamerabild",
+    "en": "The camera picture"
+  },
+  "rules_camera_text": {
+    "de": "Die Kamera zeigt die maskierte Person vor einer Messlatte. Vergleiche Größe, Frisur, Haarfarbe und Brille mit der Gegenüberstellung.",
+    "en": "The camera shows the masked person in front of a height chart. Compare height, hairstyle, hair color and glasses with the lineup."
+  },
+  "rules_witness_title": {
+    "de": "Zeugenaussagen",
+    "en": "Witness statements"
+  },
+  "rules_witness_text": {
+    "de": "Zeugen haben die Person vor der Tat ohne Maske gesehen. Jede Aussage, die du anhörst, kostet Punkte.",
+    "en": "Witnesses saw the person without a mask before the crime. Every statement you listen to costs points."
+  },
+  "rules_points_title": {
+    "de": "Punkte",
+    "en": "Points"
+  },
+  "rules_points_text": {
+    "de": "Ein gelöster Fall bringt 100 Punkte, jede angehörte Aussage zieht 20 ab. Eine falsche Beschuldigung beendet den Fall ohne Punkte.",
+    "en": "A solved case is worth 100 points, every statement heard takes 20 away. A wrong accusation ends the case without points."
+  }
+}
