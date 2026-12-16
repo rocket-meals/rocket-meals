@@ -1,6 +1,6 @@
 /**
- * Ruling out suspects in the lineup: crossed out suspects are stored with the case and a
- * crossed out suspect never stays the selected one.
+ * Tapping suspects in the lineup: select, cross out, reset. Crossed out suspects are stored
+ * with the case.
  */
 
 jest.mock('repo-depkit-common-ui', () => ({
@@ -10,7 +10,7 @@ jest.mock('repo-depkit-common-ui', () => ({
 
 import { getStorageItem } from 'repo-depkit-common-ui';
 import { LineupDifficulty } from '../games/lineup/LineupCase';
-import { loadCurrentLineupCase, toggleExcludedSuspect, type StoredLineupCase } from '../games/lineup/LineupStorage';
+import { cycleSuspect, loadCurrentLineupCase, type StoredLineupCase } from '../games/lineup/LineupStorage';
 
 const BASE_CASE: StoredLineupCase = {
 	seed: 42,
@@ -21,23 +21,36 @@ const BASE_CASE: StoredLineupCase = {
 	excludedIds: [],
 };
 
-describe('toggleExcludedSuspect', () => {
-	it('crosses a suspect out and brings them back', () => {
-		const excluded = toggleExcludedSuspect(BASE_CASE, 'suspect-2');
-		expect(excluded.excludedIds).toEqual(['suspect-2']);
-		expect(excluded.selectedId).toBe('suspect-1');
-		expect(toggleExcludedSuspect(excluded, 'suspect-2').excludedIds).toEqual([]);
+describe('cycleSuspect', () => {
+	it('selects, crosses out and resets a suspect like a Minesweeper field', () => {
+		const open = { ...BASE_CASE, selectedId: null };
+		const selected = cycleSuspect(open, 'suspect-2');
+		expect(selected.selectedId).toBe('suspect-2');
+		expect(selected.excludedIds).toEqual([]);
+
+		const crossedOut = cycleSuspect(selected, 'suspect-2');
+		expect(crossedOut.selectedId).toBeNull();
+		expect(crossedOut.excludedIds).toEqual(['suspect-2']);
+
+		const reset = cycleSuspect(crossedOut, 'suspect-2');
+		expect(reset.selectedId).toBeNull();
+		expect(reset.excludedIds).toEqual([]);
 	});
 
-	it('clears the selection when the selected suspect is crossed out', () => {
-		const excluded = toggleExcludedSuspect(BASE_CASE, 'suspect-1');
-		expect(excluded.excludedIds).toEqual(['suspect-1']);
-		expect(excluded.selectedId).toBeNull();
+	it('keeps only one suspect selected', () => {
+		const other = cycleSuspect(BASE_CASE, 'suspect-3');
+		expect(other.selectedId).toBe('suspect-3');
+		expect(other.excludedIds).toEqual([]);
+	});
+
+	it('keeps crossed out suspects when another one is selected', () => {
+		const crossedOut = { ...BASE_CASE, excludedIds: ['suspect-0'] };
+		expect(cycleSuspect(crossedOut, 'suspect-4').excludedIds).toEqual(['suspect-0']);
 	});
 
 	it('works on cases saved before ruling out existed', () => {
 		const { excludedIds: _ignored, ...oldCase } = BASE_CASE;
-		expect(toggleExcludedSuspect(oldCase, 'suspect-0').excludedIds).toEqual(['suspect-0']);
+		expect(cycleSuspect(oldCase, 'suspect-1').excludedIds).toEqual(['suspect-1']);
 	});
 });
 

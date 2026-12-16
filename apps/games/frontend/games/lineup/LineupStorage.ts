@@ -76,13 +76,20 @@ export async function loadCurrentLineupCase(): Promise<StoredLineupCase | null> 
 	return { ...stored, excludedIds: Array.isArray(stored.excludedIds) ? stored.excludedIds.filter((id) => typeof id === 'string') : [] };
 }
 
-/** Crosses a suspect out or brings them back. A crossed out suspect cannot stay selected. */
-export function toggleExcludedSuspect(value: StoredLineupCase, suspectId: string): StoredLineupCase {
+/**
+ * One tap on a suspect, like flagging a field in Minesweeper: an open suspect gets selected,
+ * a selected one gets crossed out, a crossed out one is open again. Only one suspect can be
+ * selected, selecting another one sets the previous selection back to open.
+ */
+export function cycleSuspect(value: StoredLineupCase, suspectId: string): StoredLineupCase {
 	const excludedIds = value.excludedIds ?? [];
 	if (excludedIds.includes(suspectId)) {
 		return { ...value, excludedIds: excludedIds.filter((id) => id !== suspectId) };
 	}
-	return { ...value, excludedIds: [...excludedIds, suspectId], selectedId: value.selectedId === suspectId ? null : value.selectedId };
+	if (value.selectedId === suspectId) {
+		return { ...value, selectedId: null, excludedIds: [...excludedIds, suspectId] };
+	}
+	return { ...value, selectedId: suspectId, excludedIds };
 }
 
 export async function saveCurrentLineupCase(value: StoredLineupCase): Promise<void> {
