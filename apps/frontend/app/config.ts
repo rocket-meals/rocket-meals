@@ -425,7 +425,8 @@ export function getVersionPatch() {
         // 275: collectible event live numbers count up (CountUpBadge), event monitor
         // 276: common-ui: map location and north buttons accept a style and icon size
         // 277: common-ui: markdown keeps paragraph gaps on iOS and Android (render engine defaults)
-        return 277;
+        // 278: map search: results with a small building image above the map buttons, a single result jumps to the building
+        return 278;
 }
 
 export function getVersionInternalForAppsettingsScreen() {
