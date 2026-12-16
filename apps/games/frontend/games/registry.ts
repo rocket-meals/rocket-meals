@@ -54,3 +54,18 @@ export function findGameForRoute(routeName: string): GameDefinition | undefined 
 export function getGameStartRoute(game: GameDefinition): string {
 	return game.menu[0]?.route ?? COLLECTION_ROUTE;
 }
+
+const INDEX_SUFFIX = '/index';
+
+/**
+ * expo-router href of a route name, e.g. `lineup/index` becomes `/lineup`. `router.navigate`
+ * needs an absolute href: a bare route name is resolved relative to the current URL and ends
+ * on the "Unmatched Route" screen in the native app.
+ */
+export function getRouteHref(routeName: string): string {
+	if (routeName === COLLECTION_ROUTE) {
+		return '/';
+	}
+	const path = routeName.endsWith(INDEX_SUFFIX) ? routeName.slice(0, -INDEX_SUFFIX.length) : routeName;
+	return `/${path}`;
+}

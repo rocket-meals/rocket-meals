@@ -44,6 +44,9 @@ export const OUTFIT_COLOR_HEX: Record<OutfitColor, string> = {
 
 /** Color of the mask and the black hoodie of the culprit in the camera picture. */
 export const MASK_COLOR_HEX = '262e33';
+/** Frame color of glasses. Over the black mask they are light, otherwise they would vanish. */
+const GLASSES_COLOR_HEX = '262e33';
+const GLASSES_ON_MASK_COLOR_HEX = 'e8edf2';
 
 type AvatarOptions = Record<string, string[] | boolean | number>;
 
@@ -59,7 +62,7 @@ export function getSuspectAvatarOptions(suspect: Suspect, masked: boolean): Avat
 	return {
 		...(top ? { top: [top] } : {}),
 		hairColor: [hairColor],
-		...(traits.glasses ? { accessories: ['prescription02'], accessoriesColor: ['262e33'] } : {}),
+		...(traits.glasses ? { accessories: ['prescription02'], accessoriesColor: [masked ? GLASSES_ON_MASK_COLOR_HEX : GLASSES_COLOR_HEX] } : {}),
 		...(facialHair ? { facialHair: [facialHair], facialHairColor: [hairColor] } : {}),
 		clothing: [masked ? OUTFIT_CLOTHING[Outfit.HOODIE] : OUTFIT_CLOTHING[traits.outfit]],
 		clothesColor: [masked ? MASK_COLOR_HEX : OUTFIT_COLOR_HEX[traits.outfitColor]],
