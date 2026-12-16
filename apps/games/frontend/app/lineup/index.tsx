@@ -24,7 +24,7 @@ import {
 	loadLineupStats,
 	saveCurrentLineupCase,
 	saveLineupStats,
-	toggleExcludedSuspect,
+	cycleSuspect,
 	type StoredLineupCase,
 } from '../../games/lineup/LineupStorage';
 import CameraScene from '../../games/lineup/components/CameraScene';
@@ -96,14 +96,8 @@ export default function LineupCaseScreen() {
 
 	const excludedIds = stored.excludedIds ?? [];
 
-	const selectSuspect = (suspectId: string) => {
-		if (finished) return;
-		// Selecting a crossed out suspect means the player changed their mind about them.
-		update({ ...stored, selectedId: suspectId, excludedIds: excludedIds.filter((id) => id !== suspectId) });
-	};
-
-	const toggleExcluded = (suspectId: string) => {
-		if (!finished) update(toggleExcludedSuspect(stored, suspectId));
+	const tapSuspect = (suspectId: string) => {
+		if (!finished) update(cycleSuspect(stored, suspectId));
 	};
 
 	const accuse = () => {
@@ -116,9 +110,8 @@ export default function LineupCaseScreen() {
 	const suspectParams = (suspect: Suspect) => ({ letter: suspect.letter, name: suspect.name });
 	const sceneTexts: LineupSceneTexts = {
 		suspectLabel: (suspect) => translate(GamesTranslationKeys.lineup_suspect_label, suspectParams(suspect)),
-		exclude: (suspect) => translate(GamesTranslationKeys.lineup_exclude, suspectParams(suspect)),
-		include: (suspect) => translate(GamesTranslationKeys.lineup_include, suspectParams(suspect)),
 		excluded: translate(GamesTranslationKeys.lineup_excluded),
+		tapHint: translate(GamesTranslationKeys.lineup_tap_hint),
 	};
 
 	return (
@@ -182,8 +175,7 @@ export default function LineupCaseScreen() {
 				selectedId={finished ? stored.accusedId : stored.selectedId}
 				excludedIds={excludedIds}
 				revealedCulpritId={finished ? lineupCase.culpritId : null}
-				onSelect={finished ? undefined : selectSuspect}
-				onToggleExcluded={finished ? undefined : toggleExcluded}
+				onTap={finished ? undefined : tapSuspect}
 				selectionColor={finished ? '#d64545' : PRIMARY_COLOR}
 				textColor={textColor}
 				mutedColor={mutedColor}

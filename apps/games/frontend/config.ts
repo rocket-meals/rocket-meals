@@ -27,7 +27,8 @@ export function getVersionPatch() {
 	// Never decrease the visible patch version.
 	// 0: first version
 	// 1: lineup cropped to 140 to 220 cm, larger figures in rows, ruling out suspects
-	return 1;
+	// 2: tap cycle on suspects like Minesweeper: select, rule out, reset
+	return 2;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates

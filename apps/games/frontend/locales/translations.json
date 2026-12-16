@@ -188,16 +188,12 @@
     "en": "Lineup"
   },
   "lineup_tap_to_select": {
-    "de": "Tippe auf die Person, die du verdächtigst. Mit dem Kreuz unter einer Person schließt du sie aus.",
-    "en": "Tap the person you suspect. Use the cross below a person to rule them out."
+    "de": "Tippe eine Person einmal an, um sie zu verdächtigen. Beim zweiten Mal wird sie ausgeschlossen, beim dritten Mal zurückgesetzt.",
+    "en": "Tap a person once to suspect them. A second tap rules them out, a third tap resets them."
   },
-  "lineup_exclude": {
-    "de": "Person {{letter}}: {{name}} ausschließen",
-    "en": "Rule out person {{letter}}: {{name}}"
-  },
-  "lineup_include": {
-    "de": "Person {{letter}}: {{name}} wieder verdächtigen",
-    "en": "Suspect person {{letter}}: {{name}} again"
+  "lineup_tap_hint": {
+    "de": "Einmal tippen: verdächtigen. Zweimal: ausschließen. Dreimal: zurücksetzen.",
+    "en": "Tap once to suspect, twice to rule out, three times to reset."
   },
   "lineup_excluded": {
     "de": "ausgeschlossen",
@@ -344,8 +340,8 @@
     "en": "Ruling out"
   },
   "rules_exclude_text": {
-    "de": "Tippe auf das Kreuz unter einer Person, die nicht passen kann. Sie wird durchgestrichen und blasser. Mit dem Pfeil holst du sie zurück. Das kostet keine Punkte.",
-    "en": "Tap the cross below a person who cannot be the one. They get crossed out and faded. The arrow brings them back. This costs no points."
+    "de": "Tippe eine Person an, um sie zu verdächtigen. Tippst du noch einmal, wird sie ausgeschlossen: Sie wird blass und durchgestrichen. Ein drittes Tippen setzt sie zurück. Das kostet keine Punkte.",
+    "en": "Tap a person to suspect them. Tap again to rule them out: they get faded and crossed out. A third tap resets them. This costs no points."
   },
   "rules_points_title": {
     "de": "Punkte",

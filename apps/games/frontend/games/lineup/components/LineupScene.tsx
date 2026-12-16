@@ -22,9 +22,9 @@ const HEAD_CENTER_BELOW_TOP_CM = 12;
 export type LineupSceneTexts = {
 	/** Accessibility label of a suspect, e.g. "Suspect A, Alex". */
 	suspectLabel: (suspect: Suspect) => string;
-	exclude: (suspect: Suspect) => string;
-	include: (suspect: Suspect) => string;
 	excluded: string;
+	/** Explains the tap cycle: select, cross out, reset. */
+	tapHint: string;
 };
 
 export type LineupSceneProps = {
@@ -33,8 +33,8 @@ export type LineupSceneProps = {
 	excludedIds: readonly string[];
 	/** After the accusation: highlights the culprit, the accused suspect and fades the rest. */
 	revealedCulpritId?: string | null;
-	onSelect?: (suspectId: string) => void;
-	onToggleExcluded?: (suspectId: string) => void;
+	/** One tap: select, second tap: cross out, third tap: reset. */
+	onTap?: (suspectId: string) => void;
 	selectionColor: string;
 	textColor: string;
 	mutedColor: string;
@@ -65,15 +65,14 @@ function chunk<T>(items: readonly T[], size: number): T[][] {
 
 /**
  * The lineup in front of the height chart, cropped to 140 to 220 cm like a real lineup photo.
- * Tapping a figure selects the suspect, the button below a figure marks it as ruled out.
+ * Tapping a figure cycles it like a field in Minesweeper: selected, crossed out, open again.
  */
 const LineupScene: React.FC<LineupSceneProps> = ({
 	suspects,
 	selectedId,
 	excludedIds,
 	revealedCulpritId,
-	onSelect,
-	onToggleExcluded,
+	onTap,
 	selectionColor,
 	textColor,
 	mutedColor,
@@ -115,11 +114,12 @@ const LineupScene: React.FC<LineupSceneProps> = ({
 										return (
 											<Pressable
 												key={suspect.id}
-												onPress={onSelect ? () => onSelect(suspect.id) : undefined}
-												disabled={!onSelect}
+												onPress={onTap ? () => onTap(suspect.id) : undefined}
+												disabled={!onTap}
 												accessibilityRole="button"
-												accessibilityState={{ selected, disabled: !onSelect }}
+												accessibilityState={{ selected, disabled: !onTap }}
 												accessibilityLabel={excluded ? `${texts.suspectLabel(suspect)}, ${texts.excluded}` : texts.suspectLabel(suspect)}
+												accessibilityHint={onTap ? texts.tapHint : undefined}
 												style={[styles.column, { left: offset + index * layout.columnWidth, width: layout.columnWidth, height: layout.rowHeight }]}
 											>
 												<View
@@ -174,25 +174,6 @@ const LineupScene: React.FC<LineupSceneProps> = ({
 												>
 													{`${suspect.letter} ${suspect.name}`}
 												</Text>
-												{onToggleExcluded && !revealed ? (
-													<Pressable
-														onPress={() => onToggleExcluded(suspect.id)}
-														accessibilityRole="button"
-														accessibilityState={{ checked: excluded }}
-														accessibilityLabel={excluded ? texts.include(suspect) : texts.exclude(suspect)}
-														hitSlop={6}
-														style={({ pressed }) => [
-															styles.excludeButton,
-															{
-																borderColor: excluded ? EXCLUDED_COLOR : mutedColor,
-																backgroundColor: excluded ? EXCLUDED_COLOR : 'transparent',
-																opacity: pressed ? 0.6 : 1,
-															},
-														]}
-													>
-														<Ionicons name={excluded ? 'arrow-undo' : 'close'} size={16} color={excluded ? '#ffffff' : mutedColor} />
-													</Pressable>
-												) : null}
 											</View>
 										);
 									})}
@@ -278,14 +259,6 @@ const styles = StyleSheet.create({
 	},
 	nameExcluded: {
 		textDecorationLine: 'line-through',
-	},
-	excludeButton: {
-		width: 30,
-		height: 30,
-		borderRadius: 15,
-		borderWidth: 1.5,
-		alignItems: 'center',
-		justifyContent: 'center',
 	},
 });
 
