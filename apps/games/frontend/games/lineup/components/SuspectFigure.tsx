@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { AvatarStyle, MyAvatar } from 'repo-depkit-common-ui';
-import { getBodyColor, getSuspectAvatarOptions } from '../LineupAvatar';
+import { getBodyColor, getSuspectAvatarOptions, MASK_COLOR_HEX } from '../LineupAvatar';
 import { Outfit, type Suspect } from '../LineupCase';
 
 /**
@@ -12,7 +12,10 @@ const AVATAR_SIZE_CM = 40;
 /** Space above the hair inside the avatar picture, as part of its size. */
 const AVATAR_TOP_GAP = 0.1;
 /** The avatar shoulders end at its bottom edge, the torso continues there. */
-const TORSO_WIDTH = 0.69;
+const TORSO_WIDTH = 0.715;
+/** Arms hang along the sides of the torso, as part of its width. */
+const ARM_WIDTH = 0.19;
+const HAND_HEIGHT_CM = 9;
 const LEG_WIDTH = 0.26;
 const SHOE_HEIGHT_CM = 4;
 
@@ -52,6 +55,12 @@ const SuspectFigure: React.FC<SuspectFigureProps> = ({ suspect, pxPerCm, masked 
 	const torsoWidth = avatarSize * TORSO_WIDTH;
 	const legWidth = avatarSize * LEG_WIDTH;
 	const legGap = avatarSize * 0.03;
+	const torsoLeft = (avatarSize - torsoWidth) / 2;
+	const armWidth = torsoWidth * ARM_WIDTH;
+	const armTop = bustBottom - avatarSize * 0.02;
+	const armBottom = hipFromTop + heightPx * 0.04;
+	const handHeight = HAND_HEIGHT_CM * pxPerCm;
+	const handColor = `#${masked ? MASK_COLOR_HEX : suspect.skinColor}`;
 
 	return (
 		<View style={{ width: avatarSize, height: figureHeight }} pointerEvents="none">
@@ -60,22 +69,57 @@ const SuspectFigure: React.FC<SuspectFigureProps> = ({ suspect, pxPerCm, masked 
 				style={[
 					styles.torso,
 					{
-						top: bustBottom - avatarSize * 0.08,
+						top: bustBottom - avatarSize * 0.02,
 						left: (avatarSize - torsoWidth) / 2,
 						width: torsoWidth,
-						height: Math.max(hipFromTop - bustBottom + avatarSize * 0.08, 0),
+						height: Math.max(hipFromTop - bustBottom + avatarSize * 0.02, 0),
 						backgroundColor: bodyColor,
 						borderBottomLeftRadius: avatarSize * 0.06,
 						borderBottomRightRadius: avatarSize * 0.06,
 					},
 				]}
 			/>
+			{/* arms with sleeves in the outfit color, a seam separates them from the torso */}
+			{[-1, 1].map((side) => (
+				<React.Fragment key={`arm${side}`}>
+					<View
+						style={[
+							styles.arm,
+							{
+								top: armTop,
+								left: side < 0 ? torsoLeft : torsoLeft + torsoWidth - armWidth,
+								width: armWidth,
+								height: armBottom - armTop,
+								backgroundColor: bodyColor,
+								borderColor: SEAM,
+								borderLeftWidth: side < 0 ? 0 : 1.5,
+								borderRightWidth: side < 0 ? 1.5 : 0,
+								borderBottomLeftRadius: armWidth / 2,
+								borderBottomRightRadius: armWidth / 2,
+							},
+						]}
+					/>
+					<View
+						style={[
+							styles.arm,
+							{
+								top: armBottom - armWidth * 0.3,
+								left: (side < 0 ? torsoLeft : torsoLeft + torsoWidth - armWidth) + armWidth * 0.1,
+								width: armWidth * 0.8,
+								height: handHeight,
+								backgroundColor: handColor,
+								borderRadius: armWidth * 0.4,
+							},
+						]}
+					/>
+				</React.Fragment>
+			))}
 			{masked ? null : (
 				<OutfitDetails
 					outfit={suspect.traits.outfit}
 					top={bustBottom}
-					left={(avatarSize - torsoWidth) / 2}
-					width={torsoWidth}
+					left={torsoLeft + armWidth}
+					width={torsoWidth - 2 * armWidth}
 					height={Math.max(hipFromTop - bustBottom, 0)}
 				/>
 			)}
@@ -119,6 +163,7 @@ const SuspectFigure: React.FC<SuspectFigureProps> = ({ suspect, pxPerCm, masked 
 };
 
 const SHADE = 'rgba(0, 0, 0, 0.2)';
+const SEAM = 'rgba(0, 0, 0, 0.22)';
 
 /**
  * Makes the clothing type readable on the torso as well, not only on the small shoulders of
@@ -151,6 +196,9 @@ const styles = StyleSheet.create({
 		left: 0,
 	},
 	torso: {
+		position: 'absolute',
+	},
+	arm: {
 		position: 'absolute',
 	},
 	leg: {
