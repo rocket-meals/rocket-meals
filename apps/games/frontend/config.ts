@@ -12,7 +12,8 @@ export type CustomerConfig = CustomerConfigBase<ImageSourcePropType>;
 export function getBuildNumber() {
 	// 1: first version (game collection with the lineup crime game)
 	// 2: App Store Connect app created, builds go to TestFlight
-	return 2;
+	// 3: app name „Games Baumgartner“ (Apple rejects the taken name „Games“, error 90129)
+	return 3;
 }
 
 // DO NOT CHANGE THE NAME OF THIS FUNCTION: getMajorVersion

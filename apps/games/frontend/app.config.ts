@@ -57,7 +57,7 @@ module.exports = function getExpoConfig({ config }: ConfigContext): ExpoConfig {
 	const expoConfig: ExpoConfig = {
 		...config,
 		owner: EXPO_OWNER,
-		name: 'Games',
+		name: 'Games Baumgartner',
 		slug: 'games',
 		version: getVersion(),
 		orientation: 'default',
