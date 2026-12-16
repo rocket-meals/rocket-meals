@@ -1,42 +1,42 @@
 {
   "report_version": "^0.1.103",
-  "report_timestamp": "2026-12-15T07:01:39.279Z",
+  "report_timestamp": "2026-12-16T13:09:26.187Z",
   "target_language": "typescript",
   "report_summary": {
     "additional": {
       "invertedIndexSoftwareProjectStatistics": {
         "invertedFieldToClasses": {
-          "median": 1,
+          "median": 1.5,
           "maximum": 149,
-          "average": 1.5139368809030178,
-          "amountSavedValuesForKeys": 6572,
+          "average": 1.5138185168125289,
+          "amountSavedValuesForKeys": 6573,
           "amountKeys": 32
         },
         "invertedParameterToMethods": {
-          "median": 1,
+          "median": 1.5,
           "maximum": 89,
-          "average": 2.27553118574366,
-          "amountSavedValuesForKeys": 3320,
+          "average": 2.2746575342465754,
+          "amountSavedValuesForKeys": 3321,
           "amountKeys": 29
         },
         "invertedParameterToClasses": {
-          "median": 1,
+          "median": 1.5,
           "maximum": 149,
-          "average": 1.5280167402929552,
-          "amountSavedValuesForKeys": 6572,
+          "average": 1.5278940027894004,
+          "amountSavedValuesForKeys": 6573,
           "amountKeys": 34
         }
       },
       "timer_information": {
-        "ast_generation_time_ms": 5794,
-        "detection_time_ms": 175,
+        "ast_generation_time_ms": 5867,
+        "detection_time_ms": 168,
         "machine_information": {
           "os": "Linux",
           "os_release": "7.0.0-1020-azure",
           "os_platform": "linux",
           "os_arch": "x64",
-          "os_uptime": 193.68,
-          "os_memory_free": 14725173248,
+          "os_uptime": 229.57,
+          "os_memory_free": 14786723840,
           "os_memory_total": 16759431168,
           "os_cpu_cores": 4,
           "os_cpu_model": "AMD EPYC 7763 64-Core Processor",
@@ -55,18 +55,18 @@
   "project_info": {
     "project_url": "https://github.com/rocket-meals/rocket-meals",
     "project_name": "rocket-meals",
-    "project_version": "2afbe99cad91b0b9d428b4f97cb54ab2ce990e40",
-    "project_commit_hash": "2afbe99cad91b0b9d428b4f97cb54ab2ce990e40",
+    "project_version": "97532ae05daf9e161013fe79fb39810f017336c1",
+    "project_commit_hash": "97532ae05daf9e161013fe79fb39810f017336c1",
     "project_tag": null,
-    "project_commit_date": "1797317969",
+    "project_commit_date": "1797426394",
     "additional": {
       "relative_path_to_source_folder_in_project": ""
     },
-    "number_of_files": 904,
-    "number_of_classes_or_interfaces": 2149,
-    "number_of_methods": 2758,
-    "number_of_data_fields": 6572,
-    "number_of_method_parameters": 3320
+    "number_of_files": 905,
+    "number_of_classes_or_interfaces": 2150,
+    "number_of_methods": 2759,
+    "number_of_data_fields": 6573,
+    "number_of_method_parameters": 3321
   },
   "detector": {
     "name": "data-clumps-doctor",
