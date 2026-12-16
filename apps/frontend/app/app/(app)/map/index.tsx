@@ -31,6 +31,7 @@ import MyMap from '@/components/MyMap';
 import type { MyMapHandle } from '@/components/MyMap/MyMapHelper';
 import { MapStyleKey, SettingsListMyMapThemeSelection, MAP_STYLE_DEFINITIONS } from 'repo-depkit-common-ui';
 import useAppRatingScore from '@/hooks/useAppRatingScore';
+import MapSearchResults from '@/app/(app)/map/components/MapSearchResults';
 
 type BuildingCoordinates = { coordinates?: [number, number] } | null;
 
@@ -622,7 +623,9 @@ const DEFAULT_ZOOM = 16;
 const BUILDING_MARKER_SIZE = MARKER_DEFAULT_SIZE;
 const BUILDING_MARKER_COLOR = '#1565c0';
 const MAX_BUILDING_LABEL_CHARS = 8;
-const MAX_SEARCH_RESULTS = 3;
+const MAX_SEARCH_RESULTS = 5;
+// Wait a moment after typing before jumping to a single result, so it does not jump while the user is still typing.
+const SINGLE_SEARCH_RESULT_JUMP_DELAY_MS = 700;
 
 const noop = () => {};
 
@@ -1179,6 +1182,14 @@ const OsmVectorMapScreen: React.FC = () => {
 		setSearchQuery('');
 		Keyboard.dismiss();
 	}, []);
+
+	// Exactly one match: jump to the building as if the result had been pressed.
+	useEffect(() => {
+		if (searchResults.length !== 1) return;
+		const onlyResult = searchResults[0];
+		const timeout = setTimeout(() => handleSearchResultSelect(onlyResult), SINGLE_SEARCH_RESULT_JUMP_DELAY_MS);
+		return () => clearTimeout(timeout);
+	}, [searchResults, handleSearchResultSelect]);
 
 	const selectedStyleUrl = MAP_STYLE_DEFINITIONS[selectedStyleKey]?.styleUrl ?? MAP_STYLE_DEFINITIONS[MapStyleKey.DEFAULT].styleUrl;
 
@@ -1791,19 +1802,8 @@ const OsmVectorMapScreen: React.FC = () => {
 						</>
 					))}
 				</View>
-				{!gameMode && !isFullscreen && searchResults.length > 0 && (
-					<View style={[styles.searchResultsContainer, { backgroundColor: theme.screen.background }]}>
-						{searchResults.map((building, index) => (
-							<SettingsList
-								key={building.id ?? index}
-								title={building.alias ?? ''}
-								onPress={() => handleSearchResultSelect(building)}
-								showSeparator={index < searchResults.length - 1}
-								groupPosition={getListGroupPosition(index, searchResults.length)}
-								noIconIndent
-							/>
-						))}
-					</View>
+				{!gameMode && !isFullscreen && (
+					<MapSearchResults results={searchResults} onSelect={handleSearchResultSelect} />
 				)}
 			</View>
 		</SafeAreaView>
@@ -1833,14 +1833,6 @@ const styles = StyleSheet.create({
 		shadowOpacity: 0.2,
 		shadowRadius: 3,
 		elevation: 3,
-	},
-	searchResultsContainer: {
-		position: 'absolute',
-		top: 0,
-		left: 0,
-		right: 0,
-		zIndex: 10,
-		elevation: 10,
 	},
 	logContainer: {
 		maxHeight: 120,

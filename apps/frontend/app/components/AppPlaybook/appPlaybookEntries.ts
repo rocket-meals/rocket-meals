@@ -5,6 +5,7 @@ import FoodFeedbackResponsesPlaybook from './FoodFeedbackResponsesPlaybook';
 import ToastDesignsPlaybook from './ToastDesignsPlaybook';
 import CollectibleEventLiveCountPlaybook from './CollectibleEventLiveCountPlaybook';
 import PopupEventSheetPlaybook from './PopupEventSheetPlaybook';
+import MapSearchResultsPlaybook from './MapSearchResultsPlaybook';
 
 /**
  * Playbook pages of the app itself, next to the common-ui components of the registry. They use app
@@ -42,6 +43,11 @@ export const appPlaybookEntries: readonly AppPlaybookEntry[] = [
 		name: 'PopupEventSheet',
 		description: 'The popup of a news with a text of several paragraphs and a list of lines, like it comes from the communication module.',
 		component: PopupEventSheetPlaybook,
+	},
+	{
+		name: 'MapSearchResults',
+		description: 'The search results of the map: a card with a small image per building, above the map buttons on the right.',
+		component: MapSearchResultsPlaybook,
 	},
 ];
 
