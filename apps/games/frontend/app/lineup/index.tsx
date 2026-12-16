@@ -18,9 +18,17 @@ import {
 	type TraitKey,
 	type WitnessClue,
 } from '../../games/lineup/LineupCase';
-import { addCaseResult, loadCurrentLineupCase, loadLineupStats, saveCurrentLineupCase, saveLineupStats, type StoredLineupCase } from '../../games/lineup/LineupStorage';
+import {
+	addCaseResult,
+	loadCurrentLineupCase,
+	loadLineupStats,
+	saveCurrentLineupCase,
+	saveLineupStats,
+	toggleExcludedSuspect,
+	type StoredLineupCase,
+} from '../../games/lineup/LineupStorage';
 import CameraScene from '../../games/lineup/components/CameraScene';
-import LineupScene from '../../games/lineup/components/LineupScene';
+import LineupScene, { type LineupSceneTexts } from '../../games/lineup/components/LineupScene';
 
 const DIFFICULTY_LABELS: Record<LineupDifficulty, GamesTranslationKeys> = {
 	[LineupDifficulty.EASY]: GamesTranslationKeys.difficulty_easy,
@@ -39,7 +47,7 @@ function getTraitKey(trait: TraitKey): GamesTranslationKeys {
 }
 
 function newStoredCase(difficulty: LineupDifficulty): StoredLineupCase {
-	return { seed: createRandomSeed(), difficulty, revealedClueCount: 0, selectedId: null, accusedId: null };
+	return { seed: createRandomSeed(), difficulty, revealedClueCount: 0, selectedId: null, accusedId: null, excludedIds: [] };
 }
 
 export default function LineupCaseScreen() {
@@ -86,8 +94,16 @@ export default function LineupCaseScreen() {
 
 	const revealClue = () => update({ ...stored, revealedClueCount: Math.min(stored.revealedClueCount + 1, lineupCase.clues.length) });
 
+	const excludedIds = stored.excludedIds ?? [];
+
 	const selectSuspect = (suspectId: string) => {
-		if (!finished) update({ ...stored, selectedId: suspectId });
+		if (finished) return;
+		// Selecting a crossed out suspect means the player changed their mind about them.
+		update({ ...stored, selectedId: suspectId, excludedIds: excludedIds.filter((id) => id !== suspectId) });
+	};
+
+	const toggleExcluded = (suspectId: string) => {
+		if (!finished) update(toggleExcludedSuspect(stored, suspectId));
 	};
 
 	const accuse = () => {
@@ -97,7 +113,13 @@ export default function LineupCaseScreen() {
 		void loadLineupStats().then((stats) => saveLineupStats(addCaseResult(stats, caseSolved, points)));
 	};
 
-	const suspectLabel = (suspect: Suspect) => translate(GamesTranslationKeys.lineup_suspect_label, { letter: suspect.letter, name: suspect.name });
+	const suspectParams = (suspect: Suspect) => ({ letter: suspect.letter, name: suspect.name });
+	const sceneTexts: LineupSceneTexts = {
+		suspectLabel: (suspect) => translate(GamesTranslationKeys.lineup_suspect_label, suspectParams(suspect)),
+		exclude: (suspect) => translate(GamesTranslationKeys.lineup_exclude, suspectParams(suspect)),
+		include: (suspect) => translate(GamesTranslationKeys.lineup_include, suspectParams(suspect)),
+		excluded: translate(GamesTranslationKeys.lineup_excluded),
+	};
 
 	return (
 		<ScrollView style={{ backgroundColor: theme.screen.background }} contentContainerStyle={styles.content}>
@@ -150,22 +172,23 @@ export default function LineupCaseScreen() {
 
 			{/* Lineup */}
 			<Text style={[styles.sectionTitle, { color: textColor }]}>{translate(GamesTranslationKeys.lineup_lineup_title)}</Text>
+			{finished ? null : (
+				<Text style={[styles.hint, { color: mutedColor }]}>
+					{translate(GamesTranslationKeys.lineup_remaining, { count: lineupCase.suspects.length - excludedIds.length, total: lineupCase.suspects.length })}
+				</Text>
+			)}
 			<LineupScene
 				suspects={lineupCase.suspects}
 				selectedId={finished ? stored.accusedId : stored.selectedId}
+				excludedIds={excludedIds}
 				revealedCulpritId={finished ? lineupCase.culpritId : null}
 				onSelect={finished ? undefined : selectSuspect}
-				accessibilityLabelFor={suspectLabel}
+				onToggleExcluded={finished ? undefined : toggleExcluded}
 				selectionColor={finished ? '#d64545' : PRIMARY_COLOR}
+				textColor={textColor}
+				mutedColor={mutedColor}
+				texts={sceneTexts}
 			/>
-			<View style={styles.nameRow}>
-				{lineupCase.suspects.map((suspect) => (
-					<Text key={suspect.id} style={[styles.name, { color: suspect.id === stored.selectedId ? textColor : mutedColor }]} numberOfLines={1}>
-						{`${suspect.letter} ${suspect.name}`}
-					</Text>
-				))}
-			</View>
-
 			{finished ? (
 				<View style={[cardStyle, styles.resultCard, { borderColor: solved ? '#2e9d57' : '#d64545' }]}>
 					<Text style={[styles.caseTitle, { color: textColor }]}>
@@ -295,15 +318,6 @@ const styles = StyleSheet.create({
 	clueText: {
 		fontSize: 15,
 		fontWeight: '600',
-	},
-	nameRow: {
-		flexDirection: 'row',
-		paddingLeft: 42,
-	},
-	name: {
-		flex: 1,
-		fontSize: 12,
-		textAlign: 'center',
 	},
 	resultCard: {
 		borderWidth: 2,

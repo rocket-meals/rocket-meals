@@ -26,7 +26,8 @@ export function getMajorVersion() {
 export function getVersionPatch() {
 	// Never decrease the visible patch version.
 	// 0: first version
-	return 0;
+	// 1: lineup cropped to 140 to 220 cm, larger figures in rows, ruling out suspects
+	return 1;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates

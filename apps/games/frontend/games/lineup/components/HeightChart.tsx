@@ -1,63 +1,63 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-/** The scene shows everything from the floor up to this height. */
-export const SCENE_HEIGHT_CM = 206;
-const LINE_FROM_CM = 140;
-const LINE_TO_CM = 200;
+/**
+ * The scenes only show the part of the wall where heights are compared, like the crop of a
+ * real lineup photo: from 140 cm up to 220 cm. Everything below is cut off.
+ */
+export const VIEW_FROM_CM = 140;
+export const VIEW_TO_CM = 220;
+export const VIEW_HEIGHT_CM = VIEW_TO_CM - VIEW_FROM_CM;
 const LINE_STEP_CM = 5;
-const LABEL_STEP_CM = 20;
-const LABEL_FIRST_CM = 150;
+const LABEL_STEP_CM = 10;
+
+/** Distance in pixels from the top edge of a scene to the given height. */
+export function getTopForHeight(cm: number, pxPerCm: number): number {
+	return (VIEW_TO_CM - cm) * pxPerCm;
+}
 
 export type HeightChartProps = {
-	width: number;
 	pxPerCm: number;
 	lineColor: string;
 	labelColor: string;
-	labelSide: 'left' | 'right';
 	/** Horizontal range of the lines, in pixels from the left edge. */
 	linesFrom: number;
 	linesTo: number;
+	/** Left edge of the labels, they are right aligned in front of the lines. */
+	labelLeft: number;
+	labelWidth: number;
 };
 
 /**
  * The height chart behind the figures, like the lines on a police lineup wall: a thin line
- * every 5 cm, a strong one every 10 cm, labels at 150, 170 and 190 cm.
+ * every 5 cm, a strong one with a label every 10 cm.
  */
-const HeightChart: React.FC<HeightChartProps> = ({ width, pxPerCm, lineColor, labelColor, labelSide, linesFrom, linesTo }) => {
-	const sceneHeight = SCENE_HEIGHT_CM * pxPerCm;
-	const lines = Array.from({ length: (LINE_TO_CM - LINE_FROM_CM) / LINE_STEP_CM + 1 }, (_, i) => LINE_FROM_CM + i * LINE_STEP_CM);
+const HeightChart: React.FC<HeightChartProps> = ({ pxPerCm, lineColor, labelColor, linesFrom, linesTo, labelLeft, labelWidth }) => {
+	const lines = Array.from({ length: VIEW_HEIGHT_CM / LINE_STEP_CM + 1 }, (_, i) => VIEW_FROM_CM + i * LINE_STEP_CM);
 	return (
-		<View style={[StyleSheet.absoluteFill, { width }]} pointerEvents="none">
+		<View style={StyleSheet.absoluteFill} pointerEvents="none">
 			{lines.map((cm) => {
-				const strong = cm % 10 === 0;
-				const showLabel = cm >= LABEL_FIRST_CM && (cm - LABEL_FIRST_CM) % LABEL_STEP_CM === 0;
-				const top = sceneHeight - cm * pxPerCm;
+				const strong = cm % LABEL_STEP_CM === 0;
+				const top = getTopForHeight(cm, pxPerCm);
 				return (
 					<React.Fragment key={cm}>
 						<View
 							style={[
 								styles.line,
 								{
-									top,
+									top: top - (strong ? 1 : 0.5),
 									left: linesFrom,
 									width: linesTo - linesFrom,
 									height: strong ? 2 : 1,
 									backgroundColor: lineColor,
-									opacity: strong ? 0.9 : 0.45,
+									opacity: strong ? 0.85 : 0.4,
 								},
 							]}
 						/>
-						{showLabel ? (
-							<Text
-								style={[
-									styles.label,
-									{ top: top - 8, color: labelColor },
-									labelSide === 'left' ? { left: Math.max(linesFrom - 50, 2), textAlign: linesFrom > 50 ? 'right' : 'left' } : { left: linesTo + 4 },
-								]}
-							>
-								{/* Technical unit label, not translated (like the marks on a real height chart). */}
-								{`${cm} cm`}
+						{strong && cm > VIEW_FROM_CM && cm < VIEW_TO_CM ? (
+							<Text style={[styles.label, { top: top - 7, left: labelLeft, width: labelWidth, color: labelColor }]}>
+								{/* Technical number on the wall, not translated (like the marks on a real height chart). */}
+								{String(cm)}
 							</Text>
 						) : null}
 					</React.Fragment>
@@ -73,8 +73,10 @@ const styles = StyleSheet.create({
 	},
 	label: {
 		position: 'absolute',
-		width: 46,
-		fontSize: 10,
+		fontSize: 11,
+		lineHeight: 14,
+		fontWeight: '600',
+		textAlign: 'right',
 		fontVariant: ['tabular-nums'],
 	},
 });

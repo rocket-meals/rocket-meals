@@ -1,11 +1,14 @@
 import React, { useState } from 'react';
 import { LayoutChangeEvent, StyleSheet, Text, View } from 'react-native';
 import type { Suspect } from '../LineupCase';
-import HeightChart, { SCENE_HEIGHT_CM } from './HeightChart';
-import SuspectFigure, { getFigureWidth } from './SuspectFigure';
+import HeightChart, { getTopForHeight, VIEW_HEIGHT_CM } from './HeightChart';
+import SuspectFigure, { getFigureTopGap, getFigureWidth } from './SuspectFigure';
 
 const MAX_SCENE_HEIGHT = 300;
-const FLOOR_HEIGHT = 18;
+/** The scene never gets wider than this ratio of its height, so the figure stays large on tablets. */
+const MAX_WIDTH_PER_HEIGHT = 2.2;
+const LABEL_WIDTH = 30;
+const DOOR_HEIGHT_CM = 210;
 
 export type CameraSceneProps = {
 	culprit: Suspect;
@@ -14,32 +17,45 @@ export type CameraSceneProps = {
 
 /**
  * The surveillance camera picture: the masked culprit in front of the height chart next to
- * the door, with the smashed display case on the left. Shows height, hair and glasses only.
+ * the door, cropped like the lineup to 140 to 220 cm. Shows height, hair and glasses only.
  */
 const CameraScene: React.FC<CameraSceneProps> = ({ culprit, time }) => {
 	const [width, setWidth] = useState(0);
 	const onLayout = (event: LayoutChangeEvent) => setWidth(event.nativeEvent.layout.width);
-	const pxPerCm = MAX_SCENE_HEIGHT / SCENE_HEIGHT_CM;
-	const sceneHeight = SCENE_HEIGHT_CM * pxPerCm;
+	const sceneHeight = Math.min(MAX_SCENE_HEIGHT, Math.max(width / MAX_WIDTH_PER_HEIGHT, MAX_SCENE_HEIGHT * 0.8));
+	const pxPerCm = sceneHeight / VIEW_HEIGHT_CM;
 	const figureWidth = getFigureWidth(pxPerCm);
-	const figureLeft = width * 0.62 - figureWidth / 2;
+	const doorWidth = Math.min(width * 0.22, 110);
+	const doorLeft = width - doorWidth - 16;
+	const linesFrom = LABEL_WIDTH + 8;
+	const figureLeft = linesFrom + (doorLeft - linesFrom) * 0.55 - figureWidth / 2;
+	const doorTop = getTopForHeight(DOOR_HEIGHT_CM, pxPerCm);
 
 	return (
-		<View style={[styles.frame, { height: sceneHeight + FLOOR_HEIGHT }]} onLayout={onLayout}>
+		<View style={[styles.frame, { height: sceneHeight }]} onLayout={onLayout}>
 			{width > 0 ? (
 				<>
-					{/* door */}
-					<View style={[styles.door, { left: width - 64, top: sceneHeight - 210 * pxPerCm, height: 210 * pxPerCm }]} />
-					<HeightChart width={width} pxPerCm={pxPerCm} lineColor="#9fb3d9" labelColor="#c9d6ef" labelSide="left" linesFrom={width * 0.38} linesTo={width - 72} />
-					{/* display case with broken glass */}
-					<View style={[styles.counter, { top: sceneHeight - 90 * pxPerCm, height: 90 * pxPerCm, width: width * 0.3 }]} />
-					<View style={[styles.glass, { top: sceneHeight - 120 * pxPerCm, height: 30 * pxPerCm, width: width * 0.3 }]}>
-						<View style={[styles.crack, { transform: [{ rotate: '35deg' }] }]} />
-						<View style={[styles.crack, { transform: [{ rotate: '-50deg' }], left: '55%' }]} />
+					{/* door with frame and handle, its top edge is at 210 cm */}
+					<View style={[styles.door, { left: doorLeft, top: doorTop, width: doorWidth, height: sceneHeight - doorTop + 4 }]}>
+						<View style={[styles.doorWindow, { height: Math.min(40 * pxPerCm, sceneHeight * 0.35) }]} />
 					</View>
-					<View style={[styles.floor, { top: sceneHeight, height: FLOOR_HEIGHT }]} />
-					<View style={[styles.figure, { left: figureLeft, top: sceneHeight - culprit.traits.heightCm * pxPerCm - 0.1 * figureWidth }]}>
+					<HeightChart
+						pxPerCm={pxPerCm}
+						lineColor="#9fb3d9"
+						labelColor="#dbe4f5"
+						linesFrom={linesFrom}
+						linesTo={doorLeft - 6}
+						labelLeft={4}
+						labelWidth={LABEL_WIDTH}
+					/>
+					<View style={[styles.figure, { left: figureLeft, top: getTopForHeight(culprit.traits.heightCm, pxPerCm) - getFigureTopGap(pxPerCm) }]}>
 						<SuspectFigure suspect={culprit} pxPerCm={pxPerCm} masked />
+					</View>
+					{/* scan lines of the camera picture */}
+					<View style={styles.scanLines} pointerEvents="none">
+						{Array.from({ length: Math.floor(sceneHeight / 6) }, (_, index) => (
+							<View key={index} style={styles.scanLine} />
+						))}
 					</View>
 					<View style={styles.rec}>
 						<View style={styles.recDot} />
@@ -68,60 +84,54 @@ const styles = StyleSheet.create({
 	},
 	door: {
 		position: 'absolute',
-		width: 54,
 		backgroundColor: '#4d6089',
+		borderWidth: 3,
+		borderColor: '#2c3954',
+		alignItems: 'center',
+		paddingTop: 10,
+	},
+	doorWindow: {
+		width: '60%',
+		backgroundColor: 'rgba(190, 215, 255, 0.25)',
 		borderWidth: 2,
 		borderColor: '#2c3954',
-	},
-	counter: {
-		position: 'absolute',
-		left: 10,
-		backgroundColor: '#58637a',
-		borderTopWidth: 3,
-		borderTopColor: '#7b879e',
-	},
-	glass: {
-		position: 'absolute',
-		left: 10,
-		backgroundColor: 'rgba(200, 225, 255, 0.25)',
-		borderWidth: 1,
-		borderColor: 'rgba(220, 235, 255, 0.7)',
-		overflow: 'hidden',
-	},
-	crack: {
-		position: 'absolute',
-		top: '50%',
-		left: '20%',
-		width: '45%',
-		height: 1.5,
-		backgroundColor: 'rgba(255, 255, 255, 0.85)',
-	},
-	floor: {
-		position: 'absolute',
-		left: 0,
-		right: 0,
-		backgroundColor: '#2c3650',
 	},
 	figure: {
 		position: 'absolute',
 	},
+	scanLines: {
+		position: 'absolute',
+		top: 0,
+		left: 0,
+		right: 0,
+		bottom: 0,
+		justifyContent: 'space-between',
+	},
+	scanLine: {
+		height: 1,
+		backgroundColor: 'rgba(255, 255, 255, 0.04)',
+	},
 	rec: {
 		position: 'absolute',
-		bottom: 26,
-		left: 12,
+		top: 12,
+		right: 14,
 		flexDirection: 'row',
 		alignItems: 'center',
 		gap: 6,
+		backgroundColor: 'rgba(0, 0, 0, 0.35)',
+		borderRadius: 6,
+		paddingHorizontal: 6,
+		paddingVertical: 2,
 	},
 	recDot: {
-		width: 10,
-		height: 10,
+		width: 9,
+		height: 9,
 		borderRadius: 5,
 		backgroundColor: '#ff3b30',
 	},
 	recText: {
 		color: '#ffffff',
-		fontSize: 13,
+		fontSize: 12,
 		fontWeight: '600',
 		fontVariant: ['tabular-nums'],
 	},

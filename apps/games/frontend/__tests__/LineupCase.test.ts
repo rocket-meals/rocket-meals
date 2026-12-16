@@ -95,3 +95,16 @@ describe('getScore', () => {
 		expect(getScore(10)).toBe(20);
 	});
 });
+
+describe('heights fit the cropped scenes', () => {
+	it('keeps every head inside the 140 to 220 cm view', () => {
+		for (const seed of Array.from({ length: 300 }, (_, index) => index * 7919)) {
+			for (const difficulty of Object.values(LineupDifficulty)) {
+				for (const suspect of createLineupCase({ seed, difficulty }).suspects) {
+					expect(suspect.traits.heightCm).toBeGreaterThanOrEqual(163);
+					expect(suspect.traits.heightCm).toBeLessThanOrEqual(198);
+				}
+			}
+		}
+	});
+});

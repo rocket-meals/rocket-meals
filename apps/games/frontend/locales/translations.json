@@ -188,8 +188,24 @@
     "en": "Lineup"
   },
   "lineup_tap_to_select": {
-    "de": "Tippe auf die Person, die du verdächtigst.",
-    "en": "Tap the person you suspect."
+    "de": "Tippe auf die Person, die du verdächtigst. Mit dem Kreuz unter einer Person schließt du sie aus.",
+    "en": "Tap the person you suspect. Use the cross below a person to rule them out."
+  },
+  "lineup_exclude": {
+    "de": "Person {{letter}}: {{name}} ausschließen",
+    "en": "Rule out person {{letter}}: {{name}}"
+  },
+  "lineup_include": {
+    "de": "Person {{letter}}: {{name}} wieder verdächtigen",
+    "en": "Suspect person {{letter}}: {{name}} again"
+  },
+  "lineup_excluded": {
+    "de": "ausgeschlossen",
+    "en": "ruled out"
+  },
+  "lineup_remaining": {
+    "de": "Noch {{count}} von {{total}} Personen verdächtig",
+    "en": "{{count}} of {{total}} people still suspected"
   },
   "lineup_accuse_none": {
     "de": "Person auswählen",
@@ -322,6 +338,14 @@
   "rules_witness_text": {
     "de": "Zeugen haben die Person vor der Tat ohne Maske gesehen. Jede Aussage, die du anhörst, kostet Punkte.",
     "en": "Witnesses saw the person without a mask before the crime. Every statement you listen to costs points."
+  },
+  "rules_exclude_title": {
+    "de": "Ausschließen",
+    "en": "Ruling out"
+  },
+  "rules_exclude_text": {
+    "de": "Tippe auf das Kreuz unter einer Person, die nicht passen kann. Sie wird durchgestrichen und blasser. Mit dem Pfeil holst du sie zurück. Das kostet keine Punkte.",
+    "en": "Tap the cross below a person who cannot be the one. They get crossed out and faded. The arrow brings them back. This costs no points."
   },
   "rules_points_title": {
     "de": "Punkte",
