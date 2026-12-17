@@ -44,6 +44,9 @@ runs:
     - name: ⚙️ Setup EAS CLI
       uses: expo/expo-github-action@v8
       with:
+        # eas-cli über npm von npmjs installieren. Der Standard (yarn classic global) lädt vom
+        # Spiegel registry.yarnpkg.com, der zeitweise 404 liefert und CI Läufe abbrechen lässt.
+        packager: npm
         eas-version: latest
         token: ${{ inputs.EXPO_TOKEN }}
 
