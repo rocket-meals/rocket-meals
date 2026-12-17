@@ -4,9 +4,9 @@ import type { Suspect } from '../LineupCase';
 import HeightChart, { getTopForHeight, VIEW_HEIGHT_CM } from './HeightChart';
 import SuspectFigure, { getFigureTopGap, getFigureWidth } from './SuspectFigure';
 
-const MAX_SCENE_HEIGHT = 300;
+const MAX_SCENE_HEIGHT = 380;
 /** The scene never gets wider than this ratio of its height, so the figure stays large on tablets. */
-const MAX_WIDTH_PER_HEIGHT = 2.2;
+const MAX_WIDTH_PER_HEIGHT = 1.6;
 const LABEL_WIDTH = 30;
 const DOOR_HEIGHT_CM = 210;
 
@@ -22,7 +22,7 @@ export type CameraSceneProps = {
 const CameraScene: React.FC<CameraSceneProps> = ({ culprit, time }) => {
 	const [width, setWidth] = useState(0);
 	const onLayout = (event: LayoutChangeEvent) => setWidth(event.nativeEvent.layout.width);
-	const sceneHeight = Math.min(MAX_SCENE_HEIGHT, Math.max(width / MAX_WIDTH_PER_HEIGHT, MAX_SCENE_HEIGHT * 0.8));
+	const sceneHeight = Math.min(MAX_SCENE_HEIGHT, Math.max(width / MAX_WIDTH_PER_HEIGHT, 300));
 	const pxPerCm = sceneHeight / VIEW_HEIGHT_CM;
 	const figureWidth = getFigureWidth(pxPerCm);
 	const doorWidth = Math.min(width * 0.22, 110);
@@ -32,7 +32,7 @@ const CameraScene: React.FC<CameraSceneProps> = ({ culprit, time }) => {
 	const doorTop = getTopForHeight(DOOR_HEIGHT_CM, pxPerCm);
 
 	return (
-		<View style={[styles.frame, { height: sceneHeight }]} onLayout={onLayout}>
+		<View testID="lineup-camera" style={[styles.frame, { height: sceneHeight }]} onLayout={onLayout}>
 			{width > 0 ? (
 				<>
 					{/* door with frame and handle, its top edge is at 210 cm */}
@@ -41,8 +41,8 @@ const CameraScene: React.FC<CameraSceneProps> = ({ culprit, time }) => {
 					</View>
 					<HeightChart
 						pxPerCm={pxPerCm}
-						lineColor="#9fb3d9"
-						labelColor="#dbe4f5"
+						lineColor="#56657d"
+						labelColor="#2c3647"
 						linesFrom={linesFrom}
 						linesTo={doorLeft - 6}
 						labelLeft={4}
@@ -78,23 +78,24 @@ const CORNER = 18;
 const styles = StyleSheet.create({
 	frame: {
 		width: '100%',
-		backgroundColor: '#3a4868',
+		// light wall: dark hair and the black mask must stand out against it
+		backgroundColor: '#c3cbd6',
 		borderRadius: 12,
 		overflow: 'hidden',
 	},
 	door: {
 		position: 'absolute',
-		backgroundColor: '#4d6089',
+		backgroundColor: '#99a6b8',
 		borderWidth: 3,
-		borderColor: '#2c3954',
+		borderColor: '#5d6b80',
 		alignItems: 'center',
 		paddingTop: 10,
 	},
 	doorWindow: {
 		width: '60%',
-		backgroundColor: 'rgba(190, 215, 255, 0.25)',
+		backgroundColor: 'rgba(235, 242, 252, 0.6)',
 		borderWidth: 2,
-		borderColor: '#2c3954',
+		borderColor: '#5d6b80',
 	},
 	figure: {
 		position: 'absolute',
@@ -109,7 +110,7 @@ const styles = StyleSheet.create({
 	},
 	scanLine: {
 		height: 1,
-		backgroundColor: 'rgba(255, 255, 255, 0.04)',
+		backgroundColor: 'rgba(0, 0, 0, 0.035)',
 	},
 	rec: {
 		position: 'absolute',
@@ -139,7 +140,7 @@ const styles = StyleSheet.create({
 		position: 'absolute',
 		width: CORNER,
 		height: CORNER,
-		borderColor: '#ffffff',
+		borderColor: '#2c3647',
 	},
 	cornerTopLeft: { top: 6, left: 6, borderTopWidth: 2, borderLeftWidth: 2 },
 	cornerTopRight: { top: 6, right: 6, borderTopWidth: 2, borderRightWidth: 2 },

@@ -182,7 +182,7 @@ export default function LineupCaseScreen() {
 				texts={sceneTexts}
 			/>
 			{finished ? (
-				<View style={[cardStyle, styles.resultCard, { borderColor: solved ? '#2e9d57' : '#d64545' }]}>
+				<View testID={solved ? 'lineup-result-solved' : 'lineup-result-failed'} style={[cardStyle, styles.resultCard, { borderColor: solved ? '#2e9d57' : '#d64545' }]}>
 					<Text style={[styles.caseTitle, { color: textColor }]}>
 						{translate(solved ? GamesTranslationKeys.lineup_solved_title : GamesTranslationKeys.lineup_failed_title)}
 					</Text>
@@ -196,7 +196,7 @@ export default function LineupCaseScreen() {
 						const contradictions = getContradictions(suspect.traits, culprit.traits);
 						const isCulprit = suspect.id === lineupCase.culpritId;
 						return (
-							<View key={suspect.id} style={styles.explanationRow}>
+							<View key={suspect.id} testID={isCulprit ? `lineup-culprit-${suspect.letter}` : undefined} style={styles.explanationRow}>
 								<Ionicons name={isCulprit ? 'checkmark-circle' : 'close-circle-outline'} size={20} color={isCulprit ? '#2e9d57' : mutedColor} />
 								<Text style={[styles.explanationText, { color: textColor }]}>
 									<Text style={styles.bold}>{`${suspect.letter} ${suspect.name}: `}</Text>
