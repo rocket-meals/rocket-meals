@@ -32,7 +32,8 @@ export function getVersionPatch() {
 	// 4: figures with arms and seamless shoulders instead of a plain block
 	// 5: lineup from 130 cm, so only the top of the clothing shows and torsos stay short
 	// 6: camera picture with a light wall and larger, so hair, glasses and height are readable
-	return 6;
+	// 7: witness statements free and visible with a small picture, camera from 130 cm, points by difficulty
+	return 7;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates

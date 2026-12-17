@@ -44,8 +44,6 @@ export const GamesTranslationKeys = {
 	lineup_camera_title: 'lineup_camera_title',
 	lineup_camera_caption: 'lineup_camera_caption',
 	lineup_witnesses_title: 'lineup_witnesses_title',
-	lineup_witness_hidden: 'lineup_witness_hidden',
-	lineup_witness_cost: 'lineup_witness_cost',
 	lineup_witness_says: 'lineup_witness_says',
 	clue_facialHair_none: 'clue_facialHair_none',
 	clue_facialHair_beard: 'clue_facialHair_beard',

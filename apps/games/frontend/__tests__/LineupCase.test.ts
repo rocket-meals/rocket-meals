@@ -88,11 +88,10 @@ describe('getContradictions', () => {
 });
 
 describe('getScore', () => {
-	it('gives fewer points for more revealed clues, but never less than 20', () => {
-		expect(getScore(0)).toBe(100);
-		expect(getScore(1)).toBe(80);
-		expect(getScore(3)).toBe(40);
-		expect(getScore(10)).toBe(20);
+	it('gives more points for harder cases', () => {
+		expect(getScore(LineupDifficulty.EASY)).toBe(50);
+		expect(getScore(LineupDifficulty.NORMAL)).toBe(75);
+		expect(getScore(LineupDifficulty.HARD)).toBe(100);
 	});
 });
 

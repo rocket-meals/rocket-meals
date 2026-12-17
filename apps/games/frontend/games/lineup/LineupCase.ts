@@ -360,12 +360,16 @@ export function getRemainingSuspects(lineupCase: LineupCaseData, revealedClueCou
 	return lineupCase.suspects.filter((suspect) => knownTraits.every((trait) => matchesTrait(suspect.traits, culprit, trait)));
 }
 
-export const MAX_SCORE = 100;
-export const SCORE_PER_CLUE = 20;
+/** Points for a solved case by difficulty. All witness statements are free. */
+export const SCORE_BY_DIFFICULTY: Record<LineupDifficulty, number> = {
+	[LineupDifficulty.EASY]: 50,
+	[LineupDifficulty.NORMAL]: 75,
+	[LineupDifficulty.HARD]: 100,
+};
 
-/** Points for a solved case: fewer revealed clues give more points. */
-export function getScore(revealedClueCount: number): number {
-	return Math.max(MAX_SCORE - revealedClueCount * SCORE_PER_CLUE, 20);
+/** Points for a solved case. */
+export function getScore(difficulty: LineupDifficulty): number {
+	return SCORE_BY_DIFFICULTY[difficulty];
 }
 
 export function createRandomSeed(): number {
