@@ -24904,9 +24904,6 @@ __metadata:
     node-gyp: "npm:^10.2.0"
     prettier: "npm:^3.6.2"
     typescript: "npm:^5.9.2"
-  dependenciesMeta:
-    isolated-vm:
-      built: false
   languageName: unknown
   linkType: soft
 
