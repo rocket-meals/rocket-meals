@@ -1,14 +1,12 @@
 Key,Message,Component,Line
 "AaKE00hmYBkuiwyllfKl","Refactor this function to reduce its Cognitive Complexity from 28 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/scripts/check-in-browser.mjs",67
 "AaKE00hmYBkuiwyllfKm","Merge these Array#push() calls into a single call with multiple arguments.","rocket-meals_rocket-meals:apps/games/scripts/check-in-browser.mjs",108
-"AaKE00hmYBkuiwyllfKn","Remove the declaration of the unused '_clue' variable.","rocket-meals_rocket-meals:apps/games/scripts/check-in-browser.mjs",119
-"AaKE00hmYBkuiwyllfKo","Refactor this code to not use nested template literals.","rocket-meals_rocket-meals:apps/games/scripts/check-in-browser.mjs",146
-"AaKE00hmYBkuiwyllfKp","Prefer top-level await over using a promise chain.","rocket-meals_rocket-meals:apps/games/scripts/check-in-browser.mjs",160
+"AaKE00hmYBkuiwyllfKo","Refactor this code to not use nested template literals.","rocket-meals_rocket-meals:apps/games/scripts/check-in-browser.mjs",144
+"AaKE00hmYBkuiwyllfKp","Prefer top-level await over using a promise chain.","rocket-meals_rocket-meals:apps/games/scripts/check-in-browser.mjs",158
 "AaJ_nW8M8hSTXaJbKiW2","Refactor this function to reduce its Cognitive Complexity from 18 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/frontend/app/lineup/index.tsx",53
 "AaJ_nW638hSTXaJbKiW1","Use a stable ID as key, because the index changes when the list changes.","rocket-meals_rocket-meals:apps/games/frontend/games/lineup/components/LineupScene.tsx",96
-"AaJ_SfwNWCEgIEtknYVS","Redirect this error message to stderr (>&2).","rocket-meals_rocket-meals:.github/actions/games-expo-update/action.yml",125
-"AaJ_SfwNWCEgIEtknYVT","Redirect this error message to stderr (>&2).","rocket-meals_rocket-meals:.github/actions/games-expo-update/action.yml",133
-"AaJ_SfuDWCEgIEtknYVR","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/frontend/app/lineup/index.tsx",155
+"AaJ_SfwNWCEgIEtknYVS","Redirect this error message to stderr (>&2).","rocket-meals_rocket-meals:.github/actions/games-expo-update/action.yml",128
+"AaJ_SfwNWCEgIEtknYVT","Redirect this error message to stderr (>&2).","rocket-meals_rocket-meals:.github/actions/games-expo-update/action.yml",136
 "AaJ0GRE58YPbS7QfM1sA","Refactor this function to reduce its Cognitive Complexity from 33 to the 15 allowed.","rocket-meals_rocket-meals:apps/geonexia/frontend/scripts/voice-lines/generate.py",129
 "AaJ0CRHacipnH1J4VPVq","Make this public static property readonly.","rocket-meals_rocket-meals:apps/geonexia/frontend/helpers/AudioQueueHelper.ts",20
 "AaJ0CRHgcipnH1J4VPVr","Refactor this function to reduce its Cognitive Complexity from 18 to the 15 allowed.","rocket-meals_rocket-meals:apps/geonexia/frontend/helpers/VoiceClipPlayer.ts",45
@@ -150,15 +148,15 @@ Key,Message,Component,Line
 "AaEv5PHqBIquHGRjEP34","Move function 'setCorsHeaders' to the outer scope.","rocket-meals_rocket-meals:apps/maintenance-server/server.mjs",223
 "AaEv5PHqBIquHGRjEP35","Move function 'sendJson' to the outer scope.","rocket-meals_rocket-meals:apps/maintenance-server/server.mjs",235
 "AaGMPaS1Si3bF6oTNtz3","Add a default case (*) to handle unexpected values.","rocket-meals_rocket-meals:.github/actions/stage-changes/action.yml",48
-"AaGMPaSFSi3bF6oTNtzx","Redirect this error message to stderr (>&2).","rocket-meals_rocket-meals:.github/actions/tag-und-jahr-expo-update/action.yml",129
-"AaGMPaSFSi3bF6oTNtzy","Redirect this error message to stderr (>&2).","rocket-meals_rocket-meals:.github/actions/tag-und-jahr-expo-update/action.yml",137
+"AaGMPaSFSi3bF6oTNtzx","Redirect this error message to stderr (>&2).","rocket-meals_rocket-meals:.github/actions/tag-und-jahr-expo-update/action.yml",132
+"AaGMPaSFSi3bF6oTNtzy","Redirect this error message to stderr (>&2).","rocket-meals_rocket-meals:.github/actions/tag-und-jahr-expo-update/action.yml",140
 "AaE1lSmzTIntY0cLRjeG","'repo-depkit-common-ui' imported multiple times.","rocket-meals_rocket-meals:apps/frontend/app/app/(app)/experimentell/onboarding/index.tsx",26
 "AaGMPaQpSi3bF6oTNtzw","Redirect this error message to stderr (>&2).","rocket-meals_rocket-meals:.github/workflows/frontend-maestro.yml",92
 "AaJh45h_tUk61X9ZQP9V","'repo-depkit-common-ui' imported multiple times.","rocket-meals_rocket-meals:apps/frontend/app/app/_layout.tsx",53
-"AaGMPaStSi3bF6oTNtz1","Redirect this error message to stderr (>&2).","rocket-meals_rocket-meals:.github/actions/score-tracker-expo-update/action.yml",138
-"AaGMPaStSi3bF6oTNtz2","Redirect this error message to stderr (>&2).","rocket-meals_rocket-meals:.github/actions/score-tracker-expo-update/action.yml",146
-"AaGMPaSmSi3bF6oTNtzz","Redirect this error message to stderr (>&2).","rocket-meals_rocket-meals:.github/actions/geonexia-expo-update/action.yml",138
-"AaGMPaSmSi3bF6oTNtz0","Redirect this error message to stderr (>&2).","rocket-meals_rocket-meals:.github/actions/geonexia-expo-update/action.yml",146
+"AaGMPaStSi3bF6oTNtz1","Redirect this error message to stderr (>&2).","rocket-meals_rocket-meals:.github/actions/score-tracker-expo-update/action.yml",141
+"AaGMPaStSi3bF6oTNtz2","Redirect this error message to stderr (>&2).","rocket-meals_rocket-meals:.github/actions/score-tracker-expo-update/action.yml",149
+"AaGMPaSmSi3bF6oTNtzz","Redirect this error message to stderr (>&2).","rocket-meals_rocket-meals:.github/actions/geonexia-expo-update/action.yml",141
+"AaGMPaSmSi3bF6oTNtz0","Redirect this error message to stderr (>&2).","rocket-meals_rocket-meals:.github/actions/geonexia-expo-update/action.yml",149
 "AaIsGLtb44peyagz90Ad","The value assigned to ""screenWidth"" is never read. Use it or remove this assignment.","rocket-meals_rocket-meals:apps/frontend/app/components/FoodItem/FoodItem.tsx",177
 "AaHuzw2oSu2tYJWuiFyD","Remove this unused import of 'useWindowDimensions'.","rocket-meals_rocket-meals:apps/frontend/app/app/(app)/campus/index.tsx",5
 "AaIsivfIwvn5VcAVHH5X","'@/constants/HelperFunctions' imported multiple times.","rocket-meals_rocket-meals:apps/frontend/app/app/(auth)/login.tsx",20
