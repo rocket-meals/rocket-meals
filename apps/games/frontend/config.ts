@@ -34,7 +34,8 @@ export function getVersionPatch() {
 	// 6: camera picture with a light wall and larger, so hair, glasses and height are readable
 	// 7: witness statements free and visible with a small picture, camera from 130 cm, points by difficulty
 	// 8: camera split into single clues, suspects on top and a scrollable clue list below, clues can be checked off
-	return 8;
+	// 9: new game „Bergsee“: 3D lake with kayak, rowing boat, motorboat or swimming, settings for time of day and waves
+	return 9;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates

@@ -16,6 +16,8 @@ export type GameMenuEntry = {
 	route: string;
 	labelKey: GamesTranslationKeys;
 	icon: IoniconName;
+	/** The screen draws edge to edge with its own buttons: no header and no swipe to open the sidebar. */
+	fullscreen?: boolean;
 };
 
 export type GameDefinition = {
@@ -43,6 +45,14 @@ export const GAMES: readonly GameDefinition[] = [
 			{ route: 'lineup/rules', labelKey: GamesTranslationKeys.lineup_menu_rules, icon: 'book-outline' },
 			{ route: 'lineup/stats', labelKey: GamesTranslationKeys.lineup_menu_stats, icon: 'stats-chart-outline' },
 		],
+	},
+	{
+		id: 'lake',
+		titleKey: GamesTranslationKeys.lake_title,
+		descriptionKey: GamesTranslationKeys.lake_description,
+		icon: 'boat',
+		color: '#4fb3d9',
+		menu: [{ route: 'lake/index', labelKey: GamesTranslationKeys.lake_menu_play, icon: 'boat-outline', fullscreen: true }],
 	},
 ];
 

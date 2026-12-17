@@ -2,11 +2,12 @@
  * check-in-browser.mjs – plays the games app in a real browser and takes screenshots.
  *
  * Meant for AI agents and humans after every change to a game: it proves the app still starts,
- * every route opens, the lineup game can be played to the end (lost and won), and it stores
+ * every route opens, the lineup game can be played to the end (lost and won), the lake game
+ * steers, hides and shows its controls and changes its settings, and it stores
  * screenshots that must be looked at (see the checklist in apps/games/README.md).
  *
  *   yarn workspace games export:web
- *   node apps/games/scripts/check-in-browser.mjs [--cases 4] [--out <dir>]
+ *   node apps/games/scripts/check-in-browser.mjs [--cases 4] [--out <dir>] [--games lineup,lake]
  *
  * Needs `playwright` from the root node_modules (run from the repo root). Exit code 1 on any
  * failed check or browser error.
@@ -26,6 +27,7 @@ const argValue = (name, fallback) => {
 	return index >= 0 ? args[index + 1] : fallback;
 };
 const CASES = Number(argValue('--cases', '3'));
+const GAMES = argValue('--games', 'lineup,lake').split(',');
 const OUT = resolve(argValue('--out', join(process.env.TMPDIR ?? '/tmp', 'games-browser-check')));
 
 /** Tall viewports: element screenshots must not be covered by the sticky header. Only the width matters for the layout. */
@@ -64,6 +66,82 @@ async function screenshot(page, name, selector) {
 	return path;
 }
 
+/** Multiplied opacity of an element and its ancestors, the lake fades its controls via a parent. */
+async function visibleOpacity(page, selector) {
+	return page.locator(selector).first().evaluate((element) => {
+		const state = { opacity: 1, node: element };
+		while (state.node) {
+			state.opacity *= Number(getComputedStyle(state.node).opacity);
+			state.node = state.node.parentElement;
+		}
+		return state.opacity;
+	});
+}
+
+/** Lake: scene renders, dragging steers, controls fade out and come back, settings and back button work. */
+async function checkLake(browser, base, shots) {
+	const LAKE_VIEWPORTS = [
+		{ name: 'phone', width: 390, height: 844 },
+		{ name: 'landscape', width: 844, height: 390 },
+		{ name: 'tablet', width: 1024, height: 768 },
+	];
+	for (const viewport of LAKE_VIEWPORTS) {
+		const context = await browser.newContext({ viewport, deviceScaleFactor: 2, locale: 'de-DE', colorScheme: 'dark' });
+		const page = await context.newPage();
+		const errors = [];
+		page.on('pageerror', (error) => errors.push(error.message));
+		page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
+		const label = `lake-${viewport.name}`;
+
+		await page.goto(base);
+		await page.getByText(/^(Spielen|Play)$/).nth(1).click();
+		await page.waitForSelector('[data-testid="lake-scene"]', { timeout: 15000 });
+		check(new URL(page.url()).pathname === '/lake', `${label}: play button opens /lake (${page.url()})`);
+		check((await visibleOpacity(page, '[data-testid="lake-back"]')) > 0.9, `${label}: controls visible at start`);
+		await page.waitForTimeout(1200);
+		shots.push(await screenshot(page, `${label}-1-controls`));
+
+		const center = { x: viewport.width / 2, y: viewport.height / 2 };
+		await page.mouse.move(center.x, center.y);
+		await page.mouse.down();
+		// Checked on touch down: the software WebGL of headless Chromium is so slow that the 3.5 s
+		// fade can already run out during the drag itself.
+		check((await visibleOpacity(page, '[data-testid="lake-back"]')) > 0.9, `${label}: controls visible when dragging starts`);
+		await page.mouse.move(center.x - 160, center.y + 60, { steps: 12 });
+		await page.mouse.up();
+		await page.waitForTimeout(800);
+		shots.push(await screenshot(page, `${label}-2-steered`));
+
+		await page.waitForTimeout(4200);
+		check((await visibleOpacity(page, '[data-testid="lake-back"]')) < 0.05, `${label}: controls fade out without touches`);
+		shots.push(await screenshot(page, `${label}-3-hidden`));
+
+		await page.mouse.click(center.x, center.y);
+		await page.waitForTimeout(400);
+		check((await visibleOpacity(page, '[data-testid="lake-back"]')) > 0.9, `${label}: a touch brings the controls back`);
+
+		await page.locator('[data-testid="lake-settings"]').click();
+		await page.getByText('Tageszeit').first().waitFor({ timeout: 5000 });
+		check((await page.getByText('Fahrzeug').count()) > 0, `${label}: settings show time of day and vehicle`);
+		await page.getByText('Nacht', { exact: true }).click();
+		await page.getByText('Motorboot', { exact: true }).click();
+		shots.push(await screenshot(page, `${label}-4-settings`));
+		await page.locator('#modal-close-button').first().click();
+		await page.waitForTimeout(1500);
+		await page.mouse.click(center.x, center.y);
+		await page.locator('[data-testid="lake-faster"]').click();
+		await page.locator('[data-testid="lake-faster"]').click();
+		await page.waitForTimeout(2500);
+		shots.push(await screenshot(page, `${label}-5-night-motorboat`));
+
+		await page.locator('[data-testid="lake-back"]').click();
+		await page.waitForTimeout(800);
+		check(new URL(page.url()).pathname === '/', `${label}: back button returns to the collection`);
+		check(errors.length === 0, `${label}: no browser errors${errors.length ? `: ${errors.slice(0, 3).join(' | ')}` : ''}`);
+		await context.close();
+	}
+}
+
 async function main() {
 	if (!existsSync(join(DIST, 'index.html'))) {
 		console.error('No web export found. Run: yarn workspace games export:web');
@@ -72,10 +150,11 @@ async function main() {
 	mkdirSync(OUT, { recursive: true });
 	const server = await serve();
 	const base = `http://localhost:${server.address().port}`;
-	const browser = await chromium.launch();
+	// CHROMIUM_PATH: use a preinstalled browser when the Playwright download does not match.
+	const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 	const shots = [];
 
-	for (const viewport of VIEWPORTS) {
+	for (const viewport of GAMES.includes('lineup') ? VIEWPORTS : []) {
 		const context = await browser.newContext({ viewport, deviceScaleFactor: 2, locale: 'de-DE', colorScheme: 'dark' });
 		const page = await context.newPage();
 		const errors = [];
@@ -144,6 +223,8 @@ async function main() {
 		check(errors.length === 0, `${viewport.name}: no browser errors${errors.length ? `: ${errors.slice(0, 3).join(' | ')}` : ''}`);
 		await context.close();
 	}
+
+	if (GAMES.includes('lake')) await checkLake(browser, base, shots);
 
 	await browser.close();
 	server.close();

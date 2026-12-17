@@ -406,5 +406,89 @@
   "rules_points_text": {
     "de": "Ein gelöster Fall bringt je nach Schwierigkeit 50, 75 oder 100 Punkte. Eine falsche Beschuldigung beendet den Fall ohne Punkte.",
     "en": "A solved case is worth 50, 75 or 100 points depending on the difficulty. A wrong accusation ends the case without points."
+  },
+  "lake_title": {
+    "de": "Bergsee",
+    "en": "Mountain lake"
+  },
+  "lake_description": {
+    "de": "Gleite mit Kajak, Ruderboot, Motorboot oder schwimmend über einen See in den Bergen. Ziehen lenkt und neigt die Kamera.",
+    "en": "Glide across a lake in the mountains by kayak, rowing boat, motorboat or swimming. Drag to steer and tilt the camera."
+  },
+  "lake_menu_play": {
+    "de": "Auf den See",
+    "en": "On the lake"
+  },
+  "lake_drag_hint": {
+    "de": "Ziehen zum Lenken und Neigen",
+    "en": "Drag to steer and tilt"
+  },
+  "lake_speed": {
+    "de": "Tempo",
+    "en": "Speed"
+  },
+  "lake_faster": {
+    "de": "Schneller",
+    "en": "Faster"
+  },
+  "lake_slower": {
+    "de": "Langsamer",
+    "en": "Slower"
+  },
+  "lake_settings_time_of_day": {
+    "de": "Tageszeit",
+    "en": "Time of day"
+  },
+  "lake_settings_vehicle": {
+    "de": "Fahrzeug",
+    "en": "Vehicle"
+  },
+  "lake_settings_waves": {
+    "de": "Wellen",
+    "en": "Waves"
+  },
+  "lake_time_morning": {
+    "de": "Morgen",
+    "en": "Morning"
+  },
+  "lake_time_noon": {
+    "de": "Mittag",
+    "en": "Noon"
+  },
+  "lake_time_sunset": {
+    "de": "Sonnenuntergang",
+    "en": "Sunset"
+  },
+  "lake_time_night": {
+    "de": "Nacht",
+    "en": "Night"
+  },
+  "lake_vehicle_swim": {
+    "de": "Schwimmen",
+    "en": "Swimming"
+  },
+  "lake_vehicle_kayak": {
+    "de": "Kajak",
+    "en": "Kayak"
+  },
+  "lake_vehicle_rowboat": {
+    "de": "Ruderboot",
+    "en": "Rowing boat"
+  },
+  "lake_vehicle_motorboat": {
+    "de": "Motorboot",
+    "en": "Motorboat"
+  },
+  "lake_waves_calm": {
+    "de": "Ruhig",
+    "en": "Calm"
+  },
+  "lake_waves_normal": {
+    "de": "Normal",
+    "en": "Normal"
+  },
+  "lake_waves_storm": {
+    "de": "Stürmisch",
+    "en": "Stormy"
   }
 }
