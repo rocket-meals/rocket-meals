@@ -1,4 +1,5 @@
 Key,Message,Component,Line
+"AaKE00hmYBkuiwyllfKk","Make sure publicly writable directories are used safely here.","rocket-meals_rocket-meals:apps/games/scripts/check-in-browser.mjs",29
 "AaIr1tkwp6pEdBDy-7Ez","Make sure the ""PATH"" variable only contains fixed, unwriteable directories.","rocket-meals_rocket-meals:apps/frontend/app/scripts/export-web-tenants.js",68
 "AaHuzw6JSu2tYJWuiFyI","Make sure the ""PATH"" variable only contains fixed, unwriteable directories.","rocket-meals_rocket-meals:apps/frontend/cloud-simulator/run.mjs",51
 "AaHOha6pfY76Tqmwbdni","This image might run with ""root"" as the default user. Make sure it is safe here.","rocket-meals_rocket-meals:apps/backend/dockerOffsiteBackup/Dockerfile",6

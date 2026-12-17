@@ -4,15 +4,15 @@
 
 | Category | Total Issues | Shown |
 |----------|-------------|-------|
-| 🔒 Security | 11 | 11 |
-| 🐛 Reliability | 59 | 39 |
-| 🔧 Maintainability | 158 | 0 |
+| 🔒 Security | 12 | 12 |
+| 🐛 Reliability | 59 | 38 |
+| 🔧 Maintainability | 163 | 0 |
 
-**Total issues:** 228 (showing top 50 prioritized by: Security > Reliability > Maintainability)
+**Total issues:** 234 (showing top 50 prioritized by: Security > Reliability > Maintainability)
 
 ---
 
-## 🔒 Security (11/11)
+## 🔒 Security (12/12)
 
 - **"npx" can install packages on-demand and run their lifecycle scripts.**
   .github/workflows/frontend-accessibility.yml:46
@@ -46,6 +46,10 @@
   apps/frontend/cloud-simulator/run.mjs:51
   https://github.com/rocket-meals/rocket-meals/blob/master/apps/frontend/cloud-simulator/run.mjs#L51
 
+- **Make sure publicly writable directories are used safely here.**
+  apps/games/scripts/check-in-browser.mjs:29
+  https://github.com/rocket-meals/rocket-meals/blob/master/apps/games/scripts/check-in-browser.mjs#L29
+
 - **Client-Side Request Forgery via unsanitized user input**
   apps/maintenance-server/server.mjs:185
   https://github.com/rocket-meals/rocket-meals/blob/master/apps/maintenance-server/server.mjs#L185
@@ -58,7 +62,7 @@
   apps/scripts/store-screenshots-load.ts:55
   https://github.com/rocket-meals/rocket-meals/blob/master/apps/scripts/store-screenshots-load.ts#L55
 
-## 🐛 Reliability (39/59)
+## 🐛 Reliability (38/59)
 
 - **Prefer `String#codePointAt()` over `String#charCodeAt()`.**
   apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/ai-connect-endpoint/index.ts:102
@@ -211,8 +215,4 @@
 - **Review this async function: it has no await expression.**
   apps/frontend/app/components/AppPlaybook/FoodFeedbackCommentTimelinePlaybook.tsx:53
   https://github.com/rocket-meals/rocket-meals/blob/master/apps/frontend/app/components/AppPlaybook/FoodFeedbackCommentTimelinePlaybook.tsx#L53
-
-- **Review this async function: it has no await expression.**
-  apps/frontend/app/components/AppPlaybook/FoodFeedbackCommentTimelinePlaybook.tsx:54
-  https://github.com/rocket-meals/rocket-meals/blob/master/apps/frontend/app/components/AppPlaybook/FoodFeedbackCommentTimelinePlaybook.tsx#L54
 

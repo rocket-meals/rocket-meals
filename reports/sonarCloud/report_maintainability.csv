@@ -1,5 +1,10 @@
 Key,Message,Component,Line
-"AaJ_nW8M8hSTXaJbKiW2","Refactor this function to reduce its Cognitive Complexity from 16 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/frontend/app/lineup/index.tsx",53
+"AaKE00hmYBkuiwyllfKl","Refactor this function to reduce its Cognitive Complexity from 28 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/scripts/check-in-browser.mjs",67
+"AaKE00hmYBkuiwyllfKm","Merge these Array#push() calls into a single call with multiple arguments.","rocket-meals_rocket-meals:apps/games/scripts/check-in-browser.mjs",108
+"AaKE00hmYBkuiwyllfKn","Remove the declaration of the unused '_clue' variable.","rocket-meals_rocket-meals:apps/games/scripts/check-in-browser.mjs",119
+"AaKE00hmYBkuiwyllfKo","Refactor this code to not use nested template literals.","rocket-meals_rocket-meals:apps/games/scripts/check-in-browser.mjs",146
+"AaKE00hmYBkuiwyllfKp","Prefer top-level await over using a promise chain.","rocket-meals_rocket-meals:apps/games/scripts/check-in-browser.mjs",160
+"AaJ_nW8M8hSTXaJbKiW2","Refactor this function to reduce its Cognitive Complexity from 18 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/frontend/app/lineup/index.tsx",53
 "AaJ_nW638hSTXaJbKiW1","Use a stable ID as key, because the index changes when the list changes.","rocket-meals_rocket-meals:apps/games/frontend/games/lineup/components/LineupScene.tsx",96
 "AaJ_SfwNWCEgIEtknYVS","Redirect this error message to stderr (>&2).","rocket-meals_rocket-meals:.github/actions/games-expo-update/action.yml",125
 "AaJ_SfwNWCEgIEtknYVT","Redirect this error message to stderr (>&2).","rocket-meals_rocket-meals:.github/actions/games-expo-update/action.yml",133
