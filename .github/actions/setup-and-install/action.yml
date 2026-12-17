@@ -51,6 +51,10 @@ runs:
         token: ${{ inputs.EXPO_TOKEN }}
 
     - name: 📦 Install dependencies
+      env:
+        # isolated-vm 5.0.3 (needed by Directus, also in the backend tests) misses <cstdint> and does
+        # not compile with the newer GCC on some runners. Including the header fixes the build.
+        CXXFLAGS: -include cstdint
       run: yarn install --immutable # NOSONAR - lifecycle scripts are required: dependencies such as puppeteer, sharp, esbuild and sqlite3 download or build their native binaries in install scripts, and the install is pinned to the committed yarn.lock (--immutable)
       shell: bash
 
