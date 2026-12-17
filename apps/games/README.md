@@ -24,6 +24,27 @@ Krimi Rätsel: Eine Überwachungskamera zeigt eine maskierte Person vor einer Me
 - `frontend/games/lineup/LineupCase.ts` erzeugt jeden Fall reproduzierbar aus einem Seed. Jede unschuldige Person unterscheidet sich in ein bis zwei Merkmalen vom Täter. Die Tests (`frontend/__tests__/LineupCase.test.ts`) prüfen für hunderte Seeds, dass es immer genau eine Lösung gibt.
 - Schwierigkeit: Leicht 4 Personen, Mittel 5, Schwer 6 (jeder Unschuldige unterscheidet sich nur in einem Merkmal).
 
+## Nach jeder Änderung: im Browser prüfen (Workflow für KI und Menschen)
+
+Ein Spiel gilt erst als fertig, wenn es im echten Browser spielbar ist und die Screenshots angesehen wurden. Tests allein reichen nicht, weil sie nicht zeigen, ob man etwas **erkennen** kann.
+
+1. `yarn workspace games test` und `npx tsc --noEmit -p apps/games/frontend` (Logik: jeder Fall hat genau eine Lösung).
+2. `yarn workspace games export:web`
+3. `node apps/games/scripts/check-in-browser.mjs --cases 3 --out <ordner>` (aus dem Repo Root, nutzt Playwright aus `node_modules`). Das Skript
+   - startet die Sammlung, tippt „Spielen“ und prüft, dass `/lineup` öffnet (kein „Unmatched Route“), dazu alle Menüseiten,
+   - spielt für Leicht, Mittel und Schwer je einen Fall auf Handy (390 px), kleinem Handy (320 px) und Tablet (1024 px) im Dunkelmodus: Antippen (auswählen, ausschließen, zurücksetzen), alle Zeugen anhören, falsch beschuldigen, denselben Fall erneut laden und den Täter richtig beschuldigen,
+   - meldet Browserfehler und endet mit Exit Code 1, wenn etwas fehlschlägt,
+   - legt Screenshots von Kamera, Gegenüberstellung und Ergebnis ab.
+4. **Screenshots selbst ansehen** (nicht nur den Exit Code) und gegen die Checkliste prüfen:
+   - Kamera: Größe an der Messlatte ablesbar, Frisur und Haarfarbe klar vor der Wand, Brille sichtbar (falls vorhanden), auch bei kleinen Personen.
+   - Gegenüberstellung: alle Gesichter vollständig, Bart erkennbar, Oberteil (Art und Farbe) sichtbar, keine überlangen Oberkörper, Buchstaben und Namen lesbar.
+   - Ausgeschlossene Personen: Kreuz auf dem Gesicht, Name durchgestrichen.
+   - Nichts abgeschnitten oder überlappend auf 320 px, Tablet nutzt die Breite sinnvoll.
+   - Alles, was ein Zeuge oder die Kamera als Hinweis nennt, muss im Bild auch zu sehen sein.
+5. Erst danach Pull Request mit einem der Screenshots (siehe `AGENTS.md`), bei einer sichtbaren Änderung Vorher und Nachher.
+
+Neue Spiele ergänzen das Skript um ihren eigenen Durchlauf (`data-testid` über `testID` in den Komponenten).
+
 ## Build, TestFlight, OTA
 
 Wie bei den anderen Apps über `.github/workflows/ci.yml` (Jobs `games-check-build`, `games-build-ios`, `games-expo-update`):

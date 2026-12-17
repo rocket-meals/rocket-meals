@@ -87,7 +87,7 @@ const LineupScene: React.FC<LineupSceneProps> = ({
 	const markSize = Math.min(layout.columnWidth * 0.75, 96);
 
 	return (
-		<View style={styles.container} onLayout={onLayout}>
+		<View testID="lineup-scene" style={styles.container} onLayout={onLayout}>
 			{width > 0
 				? rows.map((row, rowIndex) => {
 						// A shorter last row is centered under the full rows.
@@ -115,6 +115,7 @@ const LineupScene: React.FC<LineupSceneProps> = ({
 										return (
 											<Pressable
 												key={suspect.id}
+												testID={`lineup-suspect-${suspect.letter}`}
 												onPress={onTap ? () => onTap(suspect.id) : undefined}
 												disabled={!onTap}
 												accessibilityRole="button"

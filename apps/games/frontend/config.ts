@@ -31,7 +31,8 @@ export function getVersionPatch() {
 	// 3: lineup shows clothing (115 to 220 cm), light glasses over the mask, play button route fixed
 	// 4: figures with arms and seamless shoulders instead of a plain block
 	// 5: lineup from 130 cm, so only the top of the clothing shows and torsos stay short
-	return 5;
+	// 6: camera picture with a light wall and larger, so hair, glasses and height are readable
+	return 6;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates
