@@ -17,7 +17,7 @@ export type CameraSceneProps = {
 
 /**
  * The surveillance camera picture: the masked culprit in front of the height chart next to
- * the door, cropped like the lineup to 140 to 220 cm. Shows height, hair and glasses only.
+ * the door, cropped like the lineup to 130 to 220 cm. Shows height, hair and glasses only.
  */
 const CameraScene: React.FC<CameraSceneProps> = ({ culprit, time }) => {
 	const [width, setWidth] = useState(0);

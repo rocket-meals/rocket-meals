@@ -22,6 +22,7 @@ export const EMPTY_LINEUP_STATS: LineupStats = { played: 0, solved: 0, currentSt
 export type StoredLineupCase = {
 	seed: number;
 	difficulty: LineupDifficulty;
+	/** Unused since all witness statements are free, kept for stored cases of older versions. */
 	revealedClueCount: number;
 	selectedId: string | null;
 	accusedId: string | null;

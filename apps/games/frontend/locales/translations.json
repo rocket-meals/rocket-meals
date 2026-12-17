@@ -119,14 +119,6 @@
     "de": "Zeugenaussagen",
     "en": "Witness statements"
   },
-  "lineup_witness_hidden": {
-    "de": "Aussage von {{witness}} anhören",
-    "en": "Hear what {{witness}} saw"
-  },
-  "lineup_witness_cost": {
-    "de": "Kostet {{points}} Punkte",
-    "en": "Costs {{points}} points"
-  },
   "lineup_witness_says": {
     "de": "{{witness}} sagt:",
     "en": "{{witness}} says:"
@@ -332,8 +324,8 @@
     "en": "Witness statements"
   },
   "rules_witness_text": {
-    "de": "Zeugen haben die Person vor der Tat ohne Maske gesehen. Jede Aussage, die du anhörst, kostet Punkte.",
-    "en": "Witnesses saw the person without a mask before the crime. Every statement you listen to costs points."
+    "de": "Zeugen haben die Person vor der Tat ohne Maske gesehen. Ihre Aussagen siehst du sofort, mit einem kleinen Bild dazu.",
+    "en": "Witnesses saw the person without a mask before the crime. You see their statements right away, each with a small picture."
   },
   "rules_exclude_title": {
     "de": "Ausschließen",
@@ -348,7 +340,7 @@
     "en": "Points"
   },
   "rules_points_text": {
-    "de": "Ein gelöster Fall bringt 100 Punkte, jede angehörte Aussage zieht 20 ab. Eine falsche Beschuldigung beendet den Fall ohne Punkte.",
-    "en": "A solved case is worth 100 points, every statement heard takes 20 away. A wrong accusation ends the case without points."
+    "de": "Ein gelöster Fall bringt je nach Schwierigkeit 50, 75 oder 100 Punkte. Eine falsche Beschuldigung beendet den Fall ohne Punkte.",
+    "en": "A solved case is worth 50, 75 or 100 points depending on the difficulty. A wrong accusation ends the case without points."
   }
 }

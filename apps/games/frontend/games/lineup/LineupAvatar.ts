@@ -78,3 +78,27 @@ export function getSuspectAvatarOptions(suspect: Suspect, masked: boolean): Avat
 export function getBodyColor(suspect: Suspect, masked: boolean): string {
 	return `#${masked ? MASK_COLOR_HEX : OUTFIT_COLOR_HEX[suspect.traits.outfitColor]}`;
 }
+
+/** Neutral gray skin for the clue pictures: they show a feature, not a person. */
+const CLUE_SKIN_HEX = 'd5d9df';
+const CLUE_CLOTHES_HEX = '9aa0a6';
+
+/**
+ * Avatar options for the small picture next to a witness statement: a neutral face with the
+ * beard of the culprit, or a neutral bust in the clothing type of the culprit. No hair, no
+ * glasses and gray skin, so the picture does not point to one suspect by itself.
+ */
+export function getClueAvatarOptions(suspect: Suspect, trait: 'facialHair' | 'outfit'): AvatarOptions {
+	const { traits } = suspect;
+	const facialHair = trait === 'facialHair' ? FACIAL_HAIR_OPTION[traits.facialHair] : null;
+	return {
+		...(facialHair ? { facialHair: [facialHair], facialHairColor: [HAIR_COLOR_HEX[traits.hairColor]] } : {}),
+		clothing: [trait === 'outfit' ? OUTFIT_CLOTHING[traits.outfit] : OUTFIT_CLOTHING[Outfit.SHIRT]],
+		clothesColor: [CLUE_CLOTHES_HEX],
+		skinColor: [CLUE_SKIN_HEX],
+		eyes: ['default'],
+		eyebrows: ['defaultNatural'],
+		mouth: ['serious'],
+		nose: ['default'],
+	};
+}

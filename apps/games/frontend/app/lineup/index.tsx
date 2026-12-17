@@ -12,7 +12,6 @@ import {
 	getCulprit,
 	getScore,
 	LineupDifficulty,
-	SCORE_PER_CLUE,
 	type LineupCaseData,
 	type Suspect,
 	type TraitKey,
@@ -28,6 +27,7 @@ import {
 	type StoredLineupCase,
 } from '../../games/lineup/LineupStorage';
 import CameraScene from '../../games/lineup/components/CameraScene';
+import CluePicture from '../../games/lineup/components/CluePicture';
 import LineupScene, { type LineupSceneTexts } from '../../games/lineup/components/LineupScene';
 
 const DIFFICULTY_LABELS: Record<LineupDifficulty, GamesTranslationKeys> = {
@@ -83,7 +83,7 @@ export default function LineupCaseScreen() {
 	const culprit = getCulprit(lineupCase);
 	const finished = stored.accusedId !== null;
 	const solved = stored.accusedId === lineupCase.culpritId;
-	const points = getScore(stored.revealedClueCount);
+	const points = getScore(lineupCase.difficulty);
 	const selectedSuspect = lineupCase.suspects.find((suspect) => suspect.id === stored.selectedId);
 	const accusedSuspect = lineupCase.suspects.find((suspect) => suspect.id === stored.accusedId);
 	const textColor = theme.screen.text;
@@ -92,7 +92,6 @@ export default function LineupCaseScreen() {
 
 	const startNewCase = () => update(newStoredCase(nextDifficulty));
 
-	const revealClue = () => update({ ...stored, revealedClueCount: Math.min(stored.revealedClueCount + 1, lineupCase.clues.length) });
 
 	const excludedIds = stored.excludedIds ?? [];
 
@@ -132,36 +131,15 @@ export default function LineupCaseScreen() {
 
 			{/* Witnesses */}
 			<Text style={[styles.sectionTitle, { color: textColor }]}>{translate(GamesTranslationKeys.lineup_witnesses_title)}</Text>
-			{lineupCase.clues.map((clue, index) => {
-				const revealed = finished || index < stored.revealedClueCount;
-				const isNext = index === stored.revealedClueCount && !finished;
-				if (revealed) {
-					return (
-						<View key={clue.trait} style={[cardStyle, styles.clueCard]}>
-							<Ionicons name="chatbubble-ellipses-outline" size={22} color={textColor} />
-							<View style={styles.clueTexts}>
-								<Text style={[styles.clueWitness, { color: mutedColor }]}>{translate(GamesTranslationKeys.lineup_witness_says, { witness: clue.witnessName })}</Text>
-								<Text style={[styles.clueText, { color: textColor }]}>{translate(getClueKey(clue, lineupCase))}</Text>
-							</View>
-						</View>
-					);
-				}
-				return (
-					<Pressable
-						key={clue.trait}
-						disabled={!isNext}
-						onPress={revealClue}
-						accessibilityRole="button"
-						style={({ pressed }) => [cardStyle, styles.clueCard, styles.hiddenClue, { borderColor: theme.screen.border, opacity: isNext ? (pressed ? 0.7 : 1) : 0.5 }]}
-					>
-						<Ionicons name="lock-closed-outline" size={22} color={mutedColor} />
-						<View style={styles.clueTexts}>
-							<Text style={[styles.clueText, { color: textColor }]}>{translate(GamesTranslationKeys.lineup_witness_hidden, { witness: clue.witnessName })}</Text>
-							<Text style={[styles.clueWitness, { color: mutedColor }]}>{translate(GamesTranslationKeys.lineup_witness_cost, { points: SCORE_PER_CLUE })}</Text>
-						</View>
-					</Pressable>
-				);
-			})}
+			{lineupCase.clues.map((clue) => (
+				<View key={clue.trait} testID={`lineup-clue-${clue.trait}`} style={[cardStyle, styles.clueCard]}>
+					<CluePicture culprit={culprit} trait={clue.trait} backgroundColor={theme.screen.background} />
+					<View style={styles.clueTexts}>
+						<Text style={[styles.clueWitness, { color: mutedColor }]}>{translate(GamesTranslationKeys.lineup_witness_says, { witness: clue.witnessName })}</Text>
+						<Text style={[styles.clueText, { color: textColor }]}>{translate(getClueKey(clue, lineupCase))}</Text>
+					</View>
+				</View>
+			))}
 
 			{/* Lineup */}
 			<Text style={[styles.sectionTitle, { color: textColor }]}>{translate(GamesTranslationKeys.lineup_lineup_title)}</Text>
@@ -295,10 +273,6 @@ const styles = StyleSheet.create({
 		flexDirection: 'row',
 		alignItems: 'center',
 		gap: 12,
-	},
-	hiddenClue: {
-		borderWidth: 1,
-		borderStyle: 'dashed',
 	},
 	clueTexts: {
 		flex: 1,

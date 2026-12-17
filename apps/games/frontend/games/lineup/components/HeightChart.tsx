@@ -3,16 +3,16 @@ import { StyleSheet, Text, View } from 'react-native';
 
 /**
  * The scenes only show the part of the wall where heights are compared, like the crop of a
- * real lineup photo: the camera from 140 cm up to 220 cm. Everything below is cut off.
+ * real lineup photo: from 130 cm up to 220 cm. Everything below is cut off.
  */
-export const VIEW_FROM_CM = 140;
+export const VIEW_FROM_CM = 130;
 export const VIEW_TO_CM = 220;
 export const VIEW_HEIGHT_CM = VIEW_TO_CM - VIEW_FROM_CM;
 /**
  * The lineup reaches lower than the camera, so the clothing below the shoulders stays visible
  * even for the smallest suspects: the witnesses describe it.
  */
-export const LINEUP_VIEW_FROM_CM = 130;
+export const LINEUP_VIEW_FROM_CM = VIEW_FROM_CM;
 export const LINEUP_VIEW_HEIGHT_CM = VIEW_TO_CM - LINEUP_VIEW_FROM_CM;
 const LINE_STEP_CM = 5;
 const LABEL_STEP_CM = 10;

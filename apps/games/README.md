@@ -18,7 +18,7 @@ Eine Expo App als Spielwiese: mehrere kleine Spiele in einer App, damit neue Spi
 
 ## Spiel 1: Wer war's? (`lineup`)
 
-Krimi Rätsel: Eine Überwachungskamera zeigt eine maskierte Person vor einer Messlatte. Größe, Frisur, Haarfarbe und Brille sind zu erkennen. Zeugen haben die Person vorher ohne Maske gesehen (Bart, Kleidung, Farbe), jede angehörte Aussage kostet Punkte. In der Gegenüberstellung passt genau eine Person zu allen Hinweisen.
+Krimi Rätsel: Eine Überwachungskamera zeigt eine maskierte Person vor einer Messlatte. Größe, Frisur, Haarfarbe und Brille sind zu erkennen. Zeugen haben die Person vorher ohne Maske gesehen (Bart, Kleidung, Farbe), ihre Aussagen sind sofort sichtbar, jeweils mit einem kleinen Bild. Ein gelöster Fall bringt je nach Schwierigkeit 50, 75 oder 100 Punkte. In der Gegenüberstellung passt genau eine Person zu allen Hinweisen.
 
 - Die Figuren nutzen die Avatar Library (`MyAvatar`, DiceBear avataaars) aus `repo-depkit-common-ui`, mit Körper und Messlatte darunter.
 - `frontend/games/lineup/LineupCase.ts` erzeugt jeden Fall reproduzierbar aus einem Seed. Jede unschuldige Person unterscheidet sich in ein bis zwei Merkmalen vom Täter. Die Tests (`frontend/__tests__/LineupCase.test.ts`) prüfen für hunderte Seeds, dass es immer genau eine Lösung gibt.
@@ -32,12 +32,13 @@ Ein Spiel gilt erst als fertig, wenn es im echten Browser spielbar ist und die S
 2. `yarn workspace games export:web`
 3. `node apps/games/scripts/check-in-browser.mjs --cases 3 --out <ordner>` (aus dem Repo Root, nutzt Playwright aus `node_modules`). Das Skript
    - startet die Sammlung, tippt „Spielen“ und prüft, dass `/lineup` öffnet (kein „Unmatched Route“), dazu alle Menüseiten,
-   - spielt für Leicht, Mittel und Schwer je einen Fall auf Handy (390 px), kleinem Handy (320 px) und Tablet (1024 px) im Dunkelmodus: Antippen (auswählen, ausschließen, zurücksetzen), alle Zeugen anhören, falsch beschuldigen, denselben Fall erneut laden und den Täter richtig beschuldigen,
+   - spielt für Leicht, Mittel und Schwer je einen Fall auf Handy (390 px), kleinem Handy (320 px) und Tablet (1024 px) im Dunkelmodus: Antippen (auswählen, ausschließen, zurücksetzen), drei Zeugenaussagen sichtbar, falsch beschuldigen, denselben Fall erneut laden und den Täter richtig beschuldigen,
    - meldet Browserfehler und endet mit Exit Code 1, wenn etwas fehlschlägt,
    - legt Screenshots von Kamera, Gegenüberstellung und Ergebnis ab.
 4. **Screenshots selbst ansehen** (nicht nur den Exit Code) und gegen die Checkliste prüfen:
    - Kamera: Größe an der Messlatte ablesbar, Frisur und Haarfarbe klar vor der Wand, Brille sichtbar (falls vorhanden), auch bei kleinen Personen.
    - Gegenüberstellung: alle Gesichter vollständig, Bart erkennbar, Oberteil (Art und Farbe) sichtbar, keine überlangen Oberkörper, Buchstaben und Namen lesbar.
+   - Zeugenaussagen: alle sofort sichtbar, das Bild zeigt Bart, Kleidungsart oder Farbe eindeutig.
    - Ausgeschlossene Personen: Kreuz auf dem Gesicht, Name durchgestrichen.
    - Nichts abgeschnitten oder überlappend auf 320 px, Tablet nutzt die Breite sinnvoll.
    - Alles, was ein Zeuge oder die Kamera als Hinweis nennt, muss im Bild auch zu sehen sein.

@@ -115,13 +115,11 @@ async function main() {
 				check((await page.getByText(/Noch \d+ von \d+/).first().innerText()).startsWith('Noch ' + ((await page.locator('[data-testid^="lineup-suspect-"]').count()) - 1)), `${label}: second tap rules out`);
 				await first.click();
 
-				// Reveal all witness statements
-				for (const _clue of [1, 2, 3]) {
-					const locked = page.getByText(/anhören$/).first();
-					if ((await locked.count()) === 0) break;
-					await locked.click();
+				// Witness statements are free and visible right away, each with a picture
+				check((await page.locator('[data-testid^="lineup-clue-"]').count()) === 3, `${label}: three witness statements visible`);
+				if (index === 0) {
+					for (const clueIndex of [0, 1, 2]) shots.push(await screenshot(page, `${label}-clue-${clueIndex + 1}`, `[data-testid^="lineup-clue-"] >> nth=${clueIndex}`));
 				}
-				check((await page.getByText(/anhören$/).count()) === 0, `${label}: all statements revealed`);
 
 				// Lose once with suspect A (unless A is the culprit), then replay the same case and win
 				await first.click();
