@@ -426,7 +426,8 @@ export function getVersionPatch() {
         // 276: common-ui: map location and north buttons accept a style and icon size
         // 277: common-ui: markdown keeps paragraph gaps on iOS and Android (render engine defaults)
         // 278: map search: results with a small building image above the map buttons, a single result jumps to the building
-        return 278;
+        // 279: marking images on the food card and in the marking sheet are fitted, not cropped (wide icons like the recipe contest crown)
+        return 279;
 }
 
 export function getVersionInternalForAppsettingsScreen() {

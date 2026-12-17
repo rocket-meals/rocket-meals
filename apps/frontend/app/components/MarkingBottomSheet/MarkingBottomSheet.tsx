@@ -74,6 +74,7 @@ export const MarkingContent: React.FC = () => {
 							backgroundColor: markingDetails?.background_color ? markingDetails?.background_color : 'transparent',
 							borderRadius: markingImageBorderRadius,
 						}}
+						resizeMode="contain"
 					/>
 				</View>
 				<MyMarkdownProjectColored content={description} />

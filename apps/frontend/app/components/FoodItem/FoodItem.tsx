@@ -455,7 +455,7 @@ export const FoodItemBase: React.FC<FoodItemProps> = memo(
                         <TouchableOpacity key={mark.id} onPress={() => openMarkingLabel(mark)}>
                           <MyImage
                             remote_image_url={mark?.image_remote_url || getImageUrl(mark?.image as string)}
-                            contentFit="cover"
+                            contentFit="contain"
                             style={[
                               styles.categoryLogo,
                               {

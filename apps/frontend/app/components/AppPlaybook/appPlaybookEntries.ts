@@ -6,6 +6,7 @@ import ToastDesignsPlaybook from './ToastDesignsPlaybook';
 import CollectibleEventLiveCountPlaybook from './CollectibleEventLiveCountPlaybook';
 import PopupEventSheetPlaybook from './PopupEventSheetPlaybook';
 import MapSearchResultsPlaybook from './MapSearchResultsPlaybook';
+import RecipeContestMarkingPlaybook from './RecipeContestMarkingPlaybook';
 
 /**
  * Playbook pages of the app itself, next to the common-ui components of the registry. They use app
@@ -48,6 +49,11 @@ export const appPlaybookEntries: readonly AppPlaybookEntry[] = [
 		name: 'MapSearchResults',
 		description: 'The search results of the map: a card with a small image per building, above the map buttons on the right.',
 		component: MapSearchResultsPlaybook,
+	},
+	{
+		name: 'RecipeContestMarking',
+		description: 'Food cards with the wide recipe contest marking (TL1 95), fitted into the marking spot instead of cut off.',
+		component: RecipeContestMarkingPlaybook,
 	},
 ];
 
