@@ -3,8 +3,8 @@ Key,Message,Component,Line
 "AaKE00hmYBkuiwyllfKm","Merge these Array#push() calls into a single call with multiple arguments.","rocket-meals_rocket-meals:apps/games/scripts/check-in-browser.mjs",108
 "AaKE00hmYBkuiwyllfKo","Refactor this code to not use nested template literals.","rocket-meals_rocket-meals:apps/games/scripts/check-in-browser.mjs",144
 "AaKE00hmYBkuiwyllfKp","Prefer top-level await over using a promise chain.","rocket-meals_rocket-meals:apps/games/scripts/check-in-browser.mjs",158
-"AaJ_nW8M8hSTXaJbKiW2","Refactor this function to reduce its Cognitive Complexity from 18 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/frontend/app/lineup/index.tsx",53
-"AaJ_nW638hSTXaJbKiW1","Use a stable ID as key, because the index changes when the list changes.","rocket-meals_rocket-meals:apps/games/frontend/games/lineup/components/LineupScene.tsx",96
+"AaJ_nW8M8hSTXaJbKiW2","Refactor this function to reduce its Cognitive Complexity from 22 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/frontend/app/lineup/index.tsx",59
+"AaJ_nW638hSTXaJbKiW1","Use a stable ID as key, because the index changes when the list changes.","rocket-meals_rocket-meals:apps/games/frontend/games/lineup/components/LineupScene.tsx",102
 "AaJ_SfwNWCEgIEtknYVS","Redirect this error message to stderr (>&2).","rocket-meals_rocket-meals:.github/actions/games-expo-update/action.yml",128
 "AaJ_SfwNWCEgIEtknYVT","Redirect this error message to stderr (>&2).","rocket-meals_rocket-meals:.github/actions/games-expo-update/action.yml",136
 "AaJ0GRE58YPbS7QfM1sA","Refactor this function to reduce its Cognitive Complexity from 33 to the 15 allowed.","rocket-meals_rocket-meals:apps/geonexia/frontend/scripts/voice-lines/generate.py",129
