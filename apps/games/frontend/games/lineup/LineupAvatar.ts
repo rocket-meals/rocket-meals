@@ -83,15 +83,23 @@ export function getBodyColor(suspect: Suspect, masked: boolean): string {
 const CLUE_SKIN_HEX = 'd5d9df';
 const CLUE_CLOTHES_HEX = '9aa0a6';
 
+/** Hair of the clue picture for the hairstyle: the shape counts, so the color stays neutral. */
+const CLUE_HAIR_HEX = '6b6f76';
+
+export type ClueAvatarTrait = 'facialHair' | 'outfit' | 'hairStyle' | 'hairColor';
+
 /**
- * Avatar options for the small picture next to a witness statement: a neutral face with the
- * beard of the culprit, or a neutral bust in the clothing type of the culprit. No hair, no
- * glasses and gray skin, so the picture does not point to one suspect by itself.
+ * Avatar options for the small picture next to a clue: a neutral face with the beard or the
+ * hair of the culprit, or a neutral bust in the clothing type of the culprit. Gray skin and
+ * only the feature of the clue, so the picture does not point to one suspect by itself.
  */
-export function getClueAvatarOptions(suspect: Suspect, trait: 'facialHair' | 'outfit'): AvatarOptions {
+export function getClueAvatarOptions(suspect: Suspect, trait: ClueAvatarTrait): AvatarOptions {
 	const { traits } = suspect;
 	const facialHair = trait === 'facialHair' ? FACIAL_HAIR_OPTION[traits.facialHair] : null;
+	const showsHair = trait === 'hairStyle' || trait === 'hairColor';
+	const top = showsHair ? HAIR_STYLE_TOP[traits.hairStyle] : null;
 	return {
+		...(top ? { top: [top], hairColor: [trait === 'hairColor' ? HAIR_COLOR_HEX[traits.hairColor] : CLUE_HAIR_HEX] } : {}),
 		...(facialHair ? { facialHair: [facialHair], facialHairColor: [HAIR_COLOR_HEX[traits.hairColor]] } : {}),
 		clothing: [trait === 'outfit' ? OUTFIT_CLOTHING[traits.outfit] : OUTFIT_CLOTHING[Outfit.SHIRT]],
 		clothesColor: [CLUE_CLOTHES_HEX],

@@ -1,5 +1,6 @@
 import {
 	ALL_TRAITS,
+	CAMERA_TRAITS,
 	DIFFICULTY_SETUP,
 	HairStyle,
 	LineupDifficulty,
@@ -37,7 +38,7 @@ describe.each(DIFFICULTIES)('createLineupCase (%s)', (difficulty) => {
 
 	it.each(SEEDS)('has exactly one solution once every clue is revealed (seed %i)', (seed) => {
 		const lineupCase = createLineupCase({ seed, difficulty });
-		const remaining = getRemainingSuspects(lineupCase, lineupCase.clues.length);
+		const remaining = getRemainingSuspects(lineupCase, lineupCase.clues.map((clue) => clue.trait));
 		expect(remaining.map((suspect) => suspect.id)).toEqual([lineupCase.culpritId]);
 	});
 
@@ -55,17 +56,22 @@ describe.each(DIFFICULTIES)('createLineupCase (%s)', (difficulty) => {
 		}
 	});
 
-	it('has one witness clue per witness trait', () => {
+	it('has one clue per trait, camera traits come from the camera and the rest from witnesses', () => {
 		const lineupCase = createLineupCase({ seed: 99, difficulty });
-		expect(lineupCase.clues.map((clue) => clue.trait).sort()).toEqual(['facialHair', 'outfit', 'outfitColor']);
+		expect(lineupCase.clues.map((clue) => clue.trait).sort()).toEqual([...ALL_TRAITS].sort());
+		for (const clue of lineupCase.clues) {
+			const fromCamera = CAMERA_TRAITS.includes(clue.trait);
+			expect(clue.source).toBe(fromCamera ? 'camera' : 'witness');
+			expect(clue.witnessName === '').toBe(fromCamera);
+		}
 	});
 });
 
 describe('hard cases', () => {
-	it('mostly need witness statements: the camera alone rarely solves them', () => {
+	it('need witness statements: the camera clues alone never solve them', () => {
 		const solvedByCamera = SEEDS.filter((seed) => {
 			const lineupCase = createLineupCase({ seed, difficulty: LineupDifficulty.HARD });
-			return getRemainingSuspects(lineupCase, 0).length === 1;
+			return getRemainingSuspects(lineupCase, CAMERA_TRAITS).length === 1;
 		});
 		expect(solvedByCamera).toHaveLength(0);
 	});

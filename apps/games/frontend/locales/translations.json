@@ -111,17 +111,81 @@
     "de": "Überwachungskamera",
     "en": "Surveillance camera"
   },
-  "lineup_camera_caption": {
-    "de": "Die Person war maskiert. Größe, Frisur, Haarfarbe und Brille sind trotzdem zu erkennen.",
-    "en": "The person was masked. Height, hairstyle, hair color and glasses are still visible."
-  },
-  "lineup_witnesses_title": {
-    "de": "Zeugenaussagen",
-    "en": "Witness statements"
-  },
   "lineup_witness_says": {
     "de": "{{witness}} sagt:",
     "en": "{{witness}} says:"
+  },
+  "lineup_camera_says": {
+    "de": "Kamera, {{time}} Uhr:",
+    "en": "Camera, {{time}}:"
+  },
+  "lineup_clues_title": {
+    "de": "Hinweise",
+    "en": "Clues"
+  },
+  "lineup_clues_checked": {
+    "de": "{{count}} von {{total}} abgehakt",
+    "en": "{{count}} of {{total}} checked"
+  },
+  "lineup_clue_check_hint": {
+    "de": "Tippe, um den Hinweis abzuhaken oder den Haken zu entfernen.",
+    "en": "Tap to check the clue off or to remove the tick."
+  },
+  "clue_heightCm": {
+    "de": "Die Person ist etwa {{height}} cm groß.",
+    "en": "The person is about {{height}} cm tall."
+  },
+  "clue_hairStyle_short": {
+    "de": "Die Person hat kurze glatte Haare.",
+    "en": "The person has short straight hair."
+  },
+  "clue_hairStyle_long": {
+    "de": "Die Person hat lange glatte Haare.",
+    "en": "The person has long straight hair."
+  },
+  "clue_hairStyle_curly": {
+    "de": "Die Person hat kurze Locken.",
+    "en": "The person has short curls."
+  },
+  "clue_hairStyle_bun": {
+    "de": "Die Person trägt einen Dutt.",
+    "en": "The person wears a bun."
+  },
+  "clue_hairColor_blond": {
+    "de": "Die Haare sind blond.",
+    "en": "The hair is blond."
+  },
+  "clue_hairColor_black": {
+    "de": "Die Haare sind schwarz.",
+    "en": "The hair is black."
+  },
+  "clue_hairColor_brown": {
+    "de": "Die Haare sind braun.",
+    "en": "The hair is brown."
+  },
+  "clue_hairColor_red": {
+    "de": "Die Haare sind rot.",
+    "en": "The hair is red."
+  },
+  "clue_hairColor_grey": {
+    "de": "Die Haare sind grau.",
+    "en": "The hair is grey."
+  },
+  "clue_glasses_true": {
+    "de": "Die Person trägt eine Brille.",
+    "en": "The person wears glasses."
+  },
+  "clue_glasses_false": {
+    "de": "Die Person trägt keine Brille.",
+    "en": "The person wears no glasses."
+  },
+  "rules_check_title": {
+    "de": "Hinweise abhaken",
+    "en": "Check off clues"
+  },
+  "rules_check_text": {
+    "de": "Oben stehen die Verdächtigen, darunter alle Hinweise. Tippe auf einen Hinweis, sobald du ihn geprüft hast. Er wird abgehakt und blasser, so behältst du den Überblick.",
+    "en": "The suspects are at the top, all clues below. Tap a clue once you have checked it. It gets a tick and fades, so you keep track."
   },
   "clue_facialHair_none": {
     "de": "„Die Person hatte keinen Bart.“",
@@ -192,8 +256,8 @@
     "en": "ruled out"
   },
   "lineup_remaining": {
-    "de": "Noch {{count}} von {{total}} Personen verdächtig",
-    "en": "{{count}} of {{total}} people still suspected"
+    "de": "Noch {{count}} von {{total}} verdächtig",
+    "en": "{{count}} of {{total}} still suspected"
   },
   "lineup_accuse_none": {
     "de": "Person auswählen",
@@ -316,16 +380,16 @@
     "en": "The camera picture"
   },
   "rules_camera_text": {
-    "de": "Die Kamera zeigt die maskierte Person vor einer Messlatte. Vergleiche Größe, Frisur, Haarfarbe und Brille mit der Gegenüberstellung.",
-    "en": "The camera shows the masked person in front of a height chart. Compare height, hairstyle, hair color and glasses with the lineup."
+    "de": "Die Kamera hat die maskierte Person gefilmt. Daraus stammen die Hinweise zu Größe, Frisur, Haarfarbe und Brille. Vergleiche sie mit der Gegenüberstellung.",
+    "en": "The camera filmed the masked person. The clues on height, hairstyle, hair color and glasses come from it. Compare them with the lineup."
   },
   "rules_witness_title": {
     "de": "Zeugenaussagen",
     "en": "Witness statements"
   },
   "rules_witness_text": {
-    "de": "Zeugen haben die Person vor der Tat ohne Maske gesehen. Ihre Aussagen siehst du sofort, mit einem kleinen Bild dazu.",
-    "en": "Witnesses saw the person without a mask before the crime. You see their statements right away, each with a small picture."
+    "de": "Zeugen haben die Person vor der Tat ohne Maske gesehen. Ihre Aussagen stehen zwischen den Kamerahinweisen, jeweils mit einem kleinen Bild.",
+    "en": "Witnesses saw the person without a mask before the crime. Their statements are listed with the camera clues, each with a small picture."
   },
   "rules_exclude_title": {
     "de": "Ausschließen",

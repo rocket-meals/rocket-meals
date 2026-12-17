@@ -10,7 +10,7 @@ jest.mock('repo-depkit-common-ui', () => ({
 
 import { getStorageItem } from 'repo-depkit-common-ui';
 import { LineupDifficulty } from '../games/lineup/LineupCase';
-import { cycleSuspect, loadCurrentLineupCase, type StoredLineupCase } from '../games/lineup/LineupStorage';
+import { cycleSuspect, loadCurrentLineupCase, toggleClue, type StoredLineupCase } from '../games/lineup/LineupStorage';
 
 const BASE_CASE: StoredLineupCase = {
 	seed: 42,
@@ -19,6 +19,7 @@ const BASE_CASE: StoredLineupCase = {
 	selectedId: 'suspect-1',
 	accusedId: null,
 	excludedIds: [],
+	checkedClueTraits: [],
 };
 
 describe('cycleSuspect', () => {
@@ -55,9 +56,28 @@ describe('cycleSuspect', () => {
 });
 
 describe('loadCurrentLineupCase', () => {
-	it('adds an empty list of crossed out suspects to older saved cases', async () => {
-		const { excludedIds: _ignored, ...oldCase } = BASE_CASE;
+	it('adds empty lists of crossed out suspects and checked clues to older saved cases', async () => {
+		const { excludedIds: _ignored, checkedClueTraits: _ignoredClues, ...oldCase } = BASE_CASE;
 		(getStorageItem as jest.Mock).mockResolvedValueOnce(JSON.stringify(oldCase));
-		await expect(loadCurrentLineupCase()).resolves.toEqual({ ...oldCase, excludedIds: [] });
+		await expect(loadCurrentLineupCase()).resolves.toEqual({ ...oldCase, excludedIds: [], checkedClueTraits: [] });
+	});
+
+	it('drops unknown clue traits', async () => {
+		(getStorageItem as jest.Mock).mockResolvedValueOnce(JSON.stringify({ ...BASE_CASE, checkedClueTraits: ['glasses', 'shoeSize'] }));
+		await expect(loadCurrentLineupCase()).resolves.toEqual({ ...BASE_CASE, checkedClueTraits: ['glasses'] });
+	});
+});
+
+describe('toggleClue', () => {
+	it('ticks a clue off and removes the tick again', () => {
+		const checked = toggleClue(BASE_CASE, 'heightCm');
+		expect(checked.checkedClueTraits).toEqual(['heightCm']);
+		expect(toggleClue(checked, 'glasses').checkedClueTraits).toEqual(['heightCm', 'glasses']);
+		expect(toggleClue(checked, 'heightCm').checkedClueTraits).toEqual([]);
+	});
+
+	it('works on cases saved before clues could be checked', () => {
+		const { checkedClueTraits: _ignored, ...oldCase } = BASE_CASE;
+		expect(toggleClue(oldCase, 'outfit').checkedClueTraits).toEqual(['outfit']);
 	});
 });
