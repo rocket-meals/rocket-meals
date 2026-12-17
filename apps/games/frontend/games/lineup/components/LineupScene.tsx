@@ -6,7 +6,7 @@ import HeightChart, { getTopForHeight, LINEUP_VIEW_FROM_CM, LINEUP_VIEW_HEIGHT_C
 import SuspectFigure, { getFigureTopGap, getFigureWidth } from './SuspectFigure';
 
 const LABEL_WIDTH = 30;
-/** Narrowest column a suspect may get, more suspects wrap into a second row. */
+/** Narrowest column a suspect may get by default, more suspects wrap into a second row. */
 const MIN_COLUMN_WIDTH = 92;
 const MAX_ROW_HEIGHT = 295;
 /**
@@ -39,6 +39,10 @@ export type LineupSceneProps = {
 	textColor: string;
 	mutedColor: string;
 	texts: LineupSceneTexts;
+	/** Narrowest column before the lineup wraps. A small value keeps everyone in one row. */
+	minColumnWidth?: number;
+	/** Highest the picture may get, so the lineup fits above the clue list. */
+	maxRowHeight?: number;
 };
 
 type Layout = {
@@ -49,13 +53,13 @@ type Layout = {
 };
 
 /** Splits the lineup into rows so that every figure stays large enough on small phones. */
-function getLayout(width: number, count: number): Layout {
+function getLayout(width: number, count: number, minColumnWidth: number, maxRowHeight: number): Layout {
 	const available = Math.max(width - LABEL_WIDTH, 1);
-	const maxPerRow = Math.max(1, Math.floor(available / MIN_COLUMN_WIDTH));
+	const maxPerRow = Math.max(1, Math.floor(available / minColumnWidth));
 	const rows = Math.max(1, Math.ceil(count / maxPerRow));
 	const perRow = Math.max(1, Math.ceil(count / rows));
 	const columnWidth = available / perRow;
-	const pxPerCm = Math.min(MAX_ROW_HEIGHT / LINEUP_VIEW_HEIGHT_CM, (columnWidth * FIGURE_FILL) / getFigureWidth(1));
+	const pxPerCm = Math.min(maxRowHeight / LINEUP_VIEW_HEIGHT_CM, (columnWidth * FIGURE_FILL) / getFigureWidth(1));
 	return { perRow, columnWidth, pxPerCm, rowHeight: LINEUP_VIEW_HEIGHT_CM * pxPerCm };
 }
 
@@ -77,10 +81,12 @@ const LineupScene: React.FC<LineupSceneProps> = ({
 	textColor,
 	mutedColor,
 	texts,
+	minColumnWidth = MIN_COLUMN_WIDTH,
+	maxRowHeight = MAX_ROW_HEIGHT,
 }) => {
 	const [width, setWidth] = useState(0);
 	const onLayout = (event: LayoutChangeEvent) => setWidth(event.nativeEvent.layout.width);
-	const layout = getLayout(width, suspects.length);
+	const layout = getLayout(width, suspects.length, minColumnWidth, maxRowHeight);
 	const figureWidth = getFigureWidth(layout.pxPerCm);
 	const rows = chunk(suspects, layout.perRow);
 	const revealed = Boolean(revealedCulpritId);

@@ -24,9 +24,9 @@ import {
 	saveCurrentLineupCase,
 	saveLineupStats,
 	cycleSuspect,
+	toggleClue,
 	type StoredLineupCase,
 } from '../../games/lineup/LineupStorage';
-import CameraScene from '../../games/lineup/components/CameraScene';
 import CluePicture from '../../games/lineup/components/CluePicture';
 import LineupScene, { type LineupSceneTexts } from '../../games/lineup/components/LineupScene';
 
@@ -36,8 +36,9 @@ const DIFFICULTY_LABELS: Record<LineupDifficulty, GamesTranslationKeys> = {
 	[LineupDifficulty.HARD]: GamesTranslationKeys.difficulty_hard,
 };
 
-/** Texts of the statements are keyed by trait and value, e.g. `clue_outfit_hoodie`. */
+/** Texts of the clues are keyed by trait and value, e.g. `clue_outfit_hoodie`. The height has one text with a number. */
 function getClueKey(clue: WitnessClue, lineupCase: LineupCaseData): GamesTranslationKeys {
+	if (clue.trait === 'heightCm') return GamesTranslationKeys.clue_heightCm;
 	const culprit = getCulprit(lineupCase);
 	return `clue_${clue.trait}_${String(culprit.traits[clue.trait])}` as GamesTranslationKeys;
 }
@@ -47,8 +48,13 @@ function getTraitKey(trait: TraitKey): GamesTranslationKeys {
 }
 
 function newStoredCase(difficulty: LineupDifficulty): StoredLineupCase {
-	return { seed: createRandomSeed(), difficulty, revealedClueCount: 0, selectedId: null, accusedId: null, excludedIds: [] };
+	return { seed: createRandomSeed(), difficulty, revealedClueCount: 0, selectedId: null, accusedId: null, excludedIds: [], checkedClueTraits: [] };
 }
+
+/** The lineup sits above the clue list, so it stays in one row and lower than on its own. */
+const COMPACT_MIN_COLUMN_WIDTH = 50;
+const COMPACT_MAX_ROW_HEIGHT = 200;
+const CONTENT_MAX_WIDTH = 720;
 
 export default function LineupCaseScreen() {
 	const { theme } = useTheme();
@@ -113,115 +119,156 @@ export default function LineupCaseScreen() {
 		tapHint: translate(GamesTranslationKeys.lineup_tap_hint),
 	};
 
+	const checkedTraits = stored.checkedClueTraits ?? [];
+	const toggleCheckedClue = (trait: TraitKey) => update(toggleClue(stored, trait));
+
+	const getClueSource = (clue: WitnessClue) =>
+		clue.source === 'camera'
+			? translate(GamesTranslationKeys.lineup_camera_says, { time: lineupCase.cameraTime.slice(0, 5) })
+			: translate(GamesTranslationKeys.lineup_witness_says, { witness: clue.witnessName });
+
 	return (
-		<ScrollView style={{ backgroundColor: theme.screen.background }} contentContainerStyle={styles.content}>
-			{/* Case */}
-			<View style={cardStyle}>
-				<Text style={[styles.caseNumber, { color: mutedColor }]}>
-					{translate(GamesTranslationKeys.lineup_case_number, { number: lineupCase.seed % 100000 })} · {translate(DIFFICULTY_LABELS[lineupCase.difficulty])}
-				</Text>
-				<Text style={[styles.caseTitle, { color: textColor }]}>{translate(`case_${lineupCase.caseType}_title` as GamesTranslationKeys)}</Text>
-				<Text style={[styles.body, { color: textColor }]}>{translate(`case_${lineupCase.caseType}_story` as GamesTranslationKeys)}</Text>
-			</View>
-
-			{/* Camera */}
-			<Text style={[styles.sectionTitle, { color: textColor }]}>{translate(GamesTranslationKeys.lineup_camera_title)}</Text>
-			<CameraScene culprit={culprit} time={lineupCase.cameraTime} />
-			<Text style={[styles.hint, { color: mutedColor }]}>{translate(GamesTranslationKeys.lineup_camera_caption)}</Text>
-
-			{/* Witnesses */}
-			<Text style={[styles.sectionTitle, { color: textColor }]}>{translate(GamesTranslationKeys.lineup_witnesses_title)}</Text>
-			{lineupCase.clues.map((clue) => (
-				<View key={clue.trait} testID={`lineup-clue-${clue.trait}`} style={[cardStyle, styles.clueCard]}>
-					<CluePicture culprit={culprit} trait={clue.trait} backgroundColor={theme.screen.background} />
-					<View style={styles.clueTexts}>
-						<Text style={[styles.clueWitness, { color: mutedColor }]}>{translate(GamesTranslationKeys.lineup_witness_says, { witness: clue.witnessName })}</Text>
-						<Text style={[styles.clueText, { color: textColor }]}>{translate(getClueKey(clue, lineupCase))}</Text>
+		<View style={[styles.screen, { backgroundColor: theme.screen.background }]}>
+			{/* Top area: the suspects stay in view while the clues scroll below */}
+			<View style={[styles.top, { borderBottomColor: theme.screen.border }]}>
+				<View style={styles.topInner}>
+					<View style={styles.caseHeader}>
+						<Text style={[styles.caseTitleSmall, { color: textColor }]} numberOfLines={1}>
+							{translate(`case_${lineupCase.caseType}_title` as GamesTranslationKeys)}
+						</Text>
+						<Text style={[styles.caseNumber, styles.noShrink, { color: mutedColor }]} numberOfLines={1}>
+							{translate(DIFFICULTY_LABELS[lineupCase.difficulty])}
+						</Text>
 					</View>
-				</View>
-			))}
-
-			{/* Lineup */}
-			<Text style={[styles.sectionTitle, { color: textColor }]}>{translate(GamesTranslationKeys.lineup_lineup_title)}</Text>
-			{finished ? null : (
-				<Text style={[styles.hint, { color: mutedColor }]}>
-					{translate(GamesTranslationKeys.lineup_remaining, { count: lineupCase.suspects.length - excludedIds.length, total: lineupCase.suspects.length })}
-				</Text>
-			)}
-			<LineupScene
-				suspects={lineupCase.suspects}
-				selectedId={finished ? stored.accusedId : stored.selectedId}
-				excludedIds={excludedIds}
-				revealedCulpritId={finished ? lineupCase.culpritId : null}
-				onTap={finished ? undefined : tapSuspect}
-				selectionColor={finished ? '#d64545' : PRIMARY_COLOR}
-				textColor={textColor}
-				mutedColor={mutedColor}
-				texts={sceneTexts}
-			/>
-			{finished ? (
-				<View testID={solved ? 'lineup-result-solved' : 'lineup-result-failed'} style={[cardStyle, styles.resultCard, { borderColor: solved ? '#2e9d57' : '#d64545' }]}>
-					<Text style={[styles.caseTitle, { color: textColor }]}>
-						{translate(solved ? GamesTranslationKeys.lineup_solved_title : GamesTranslationKeys.lineup_failed_title)}
-					</Text>
-					<Text style={[styles.body, { color: textColor }]}>
-						{solved
-							? translate(GamesTranslationKeys.lineup_solved_text, { name: culprit.name, points })
-							: translate(GamesTranslationKeys.lineup_failed_text, { accused: accusedSuspect?.name ?? '', name: culprit.name })}
-					</Text>
-					<Text style={[styles.sectionTitleSmall, { color: textColor }]}>{translate(GamesTranslationKeys.lineup_explanation_title)}</Text>
-					{lineupCase.suspects.map((suspect) => {
-						const contradictions = getContradictions(suspect.traits, culprit.traits);
-						const isCulprit = suspect.id === lineupCase.culpritId;
-						return (
-							<View key={suspect.id} testID={isCulprit ? `lineup-culprit-${suspect.letter}` : undefined} style={styles.explanationRow}>
-								<Ionicons name={isCulprit ? 'checkmark-circle' : 'close-circle-outline'} size={20} color={isCulprit ? '#2e9d57' : mutedColor} />
-								<Text style={[styles.explanationText, { color: textColor }]}>
-									<Text style={styles.bold}>{`${suspect.letter} ${suspect.name}: `}</Text>
-									{isCulprit
-										? translate(GamesTranslationKeys.lineup_explanation_culprit)
-										: translate(GamesTranslationKeys.lineup_explanation_mismatch, {
-												traits: contradictions.map((trait) => translate(getTraitKey(trait))).join(', '),
-											})}
-								</Text>
-							</View>
-						);
-					})}
-				</View>
-			) : (
-				<>
-					<Text style={[styles.hint, { color: mutedColor }]}>{translate(GamesTranslationKeys.lineup_tap_to_select)}</Text>
-					<MyButton
-						text={selectedSuspect ? translate(GamesTranslationKeys.lineup_accuse, { name: selectedSuspect.name }) : translate(GamesTranslationKeys.lineup_accuse_none)}
-						icon="gavel"
-						disabled={!selectedSuspect}
-						onPress={accuse}
+					<LineupScene
+						suspects={lineupCase.suspects}
+						selectedId={finished ? stored.accusedId : stored.selectedId}
+						excludedIds={excludedIds}
+						revealedCulpritId={finished ? lineupCase.culpritId : null}
+						onTap={finished ? undefined : tapSuspect}
+						selectionColor={finished ? '#d64545' : PRIMARY_COLOR}
+						textColor={textColor}
+						mutedColor={mutedColor}
+						texts={sceneTexts}
+						minColumnWidth={COMPACT_MIN_COLUMN_WIDTH}
+						maxRowHeight={COMPACT_MAX_ROW_HEIGHT}
 					/>
-				</>
-			)}
-
-			{/* Next case */}
-			<View style={[cardStyle, styles.newCaseCard]}>
-				<Text style={[styles.sectionTitleSmall, { color: textColor }]}>{translate(GamesTranslationKeys.difficulty_title)}</Text>
-				<View style={styles.chips}>
-					{Object.values(LineupDifficulty).map((difficulty) => {
-						const active = difficulty === nextDifficulty;
-						return (
-							<Pressable
-								key={difficulty}
-								onPress={() => setNextDifficulty(difficulty)}
-								accessibilityRole="button"
-								accessibilityState={{ selected: active }}
-								style={[styles.chip, { backgroundColor: active ? PRIMARY_COLOR : 'transparent', borderColor: active ? PRIMARY_COLOR : theme.screen.border }]}
-							>
-								<Text style={[styles.chipLabel, { color: active ? '#1b2233' : textColor }]}>{translate(DIFFICULTY_LABELS[difficulty])}</Text>
-							</Pressable>
-						);
-					})}
+					{finished ? (
+						<View testID={solved ? 'lineup-result-solved' : 'lineup-result-failed'} style={styles.actionRow}>
+							<Ionicons name={solved ? 'checkmark-circle' : 'close-circle'} size={26} color={solved ? '#2e9d57' : '#d64545'} />
+							<Text style={[styles.resultTitle, { color: textColor }]} numberOfLines={2}>
+								{translate(solved ? GamesTranslationKeys.lineup_solved_title : GamesTranslationKeys.lineup_failed_title)}
+							</Text>
+							<MyButton text={translate(GamesTranslationKeys.lineup_new_case)} icon="refresh" onPress={startNewCase} />
+						</View>
+					) : (
+						<View style={styles.actionRow}>
+							<Text style={[styles.remaining, { color: mutedColor }]}>
+								{translate(GamesTranslationKeys.lineup_remaining, { count: lineupCase.suspects.length - excludedIds.length, total: lineupCase.suspects.length })}
+							</Text>
+							<MyButton
+								text={selectedSuspect ? translate(GamesTranslationKeys.lineup_accuse, { name: selectedSuspect.name }) : translate(GamesTranslationKeys.lineup_accuse_none)}
+								icon="gavel"
+								disabled={!selectedSuspect}
+								onPress={accuse}
+							/>
+						</View>
+					)}
 				</View>
-				<MyButton text={translate(GamesTranslationKeys.lineup_new_case)} icon="refresh" variant={finished ? 'primary' : 'secondary'} onPress={startNewCase} />
 			</View>
-		</ScrollView>
+
+			{/* Bottom area: story, clues to check off, result and the next case */}
+			<ScrollView style={styles.bottom} contentContainerStyle={styles.content}>
+				{finished ? (
+					<View style={[cardStyle, styles.resultCard, { borderColor: solved ? '#2e9d57' : '#d64545' }]}>
+						<Text style={[styles.body, { color: textColor }]}>
+							{solved
+								? translate(GamesTranslationKeys.lineup_solved_text, { name: culprit.name, points })
+								: translate(GamesTranslationKeys.lineup_failed_text, { accused: accusedSuspect?.name ?? '', name: culprit.name })}
+						</Text>
+						<Text style={[styles.sectionTitleSmall, { color: textColor }]}>{translate(GamesTranslationKeys.lineup_explanation_title)}</Text>
+						{lineupCase.suspects.map((suspect) => {
+							const contradictions = getContradictions(suspect.traits, culprit.traits);
+							const isCulprit = suspect.id === lineupCase.culpritId;
+							return (
+								<View key={suspect.id} testID={isCulprit ? `lineup-culprit-${suspect.letter}` : undefined} style={styles.explanationRow}>
+									<Ionicons name={isCulprit ? 'checkmark-circle' : 'close-circle-outline'} size={20} color={isCulprit ? '#2e9d57' : mutedColor} />
+									<Text style={[styles.explanationText, { color: textColor }]}>
+										<Text style={styles.bold}>{`${suspect.letter} ${suspect.name}: `}</Text>
+										{isCulprit
+											? translate(GamesTranslationKeys.lineup_explanation_culprit)
+											: translate(GamesTranslationKeys.lineup_explanation_mismatch, {
+													traits: contradictions.map((trait) => translate(getTraitKey(trait))).join(', '),
+												})}
+									</Text>
+								</View>
+							);
+						})}
+					</View>
+				) : null}
+
+				<View style={cardStyle}>
+					<Text style={[styles.caseNumber, { color: mutedColor }]}>{translate(GamesTranslationKeys.lineup_case_number, { number: lineupCase.seed % 100000 })}</Text>
+					<Text style={[styles.body, { color: textColor }]}>{translate(`case_${lineupCase.caseType}_story` as GamesTranslationKeys)}</Text>
+					{finished ? null : <Text style={[styles.hint, { color: mutedColor }]}>{translate(GamesTranslationKeys.lineup_tap_to_select)}</Text>}
+				</View>
+
+				<View style={styles.cluesHeader}>
+					<Text style={[styles.sectionTitle, { color: textColor }]}>{translate(GamesTranslationKeys.lineup_clues_title)}</Text>
+					<Text style={[styles.hint, { color: mutedColor }]}>
+						{translate(GamesTranslationKeys.lineup_clues_checked, { count: checkedTraits.length, total: lineupCase.clues.length })}
+					</Text>
+				</View>
+				{lineupCase.clues.map((clue) => {
+					const checked = checkedTraits.includes(clue.trait);
+					const clueText = translate(getClueKey(clue, lineupCase), { height: culprit.traits.heightCm });
+					return (
+						<Pressable
+							key={clue.trait}
+							testID={`lineup-clue-${clue.trait}`}
+							onPress={() => toggleCheckedClue(clue.trait)}
+							accessibilityRole="checkbox"
+							accessibilityState={{ checked }}
+							accessibilityLabel={`${getClueSource(clue)} ${clueText}`}
+							accessibilityHint={translate(GamesTranslationKeys.lineup_clue_check_hint)}
+							style={[cardStyle, styles.clueCard, checked ? styles.clueChecked : null]}
+						>
+							<CluePicture culprit={culprit} trait={clue.trait} backgroundColor={theme.screen.background} textColor={textColor} />
+							<View style={styles.clueTexts}>
+								<View style={styles.clueSourceRow}>
+									<Ionicons name={clue.source === 'camera' ? 'videocam-outline' : 'chatbubble-ellipses-outline'} size={14} color={mutedColor} />
+									<Text style={[styles.clueWitness, { color: mutedColor }]}>{getClueSource(clue)}</Text>
+								</View>
+								<Text style={[styles.clueText, { color: textColor }, checked ? styles.clueTextChecked : null]}>{clueText}</Text>
+							</View>
+							<Ionicons name={checked ? 'checkmark-circle' : 'ellipse-outline'} size={28} color={checked ? '#2e9d57' : mutedColor} />
+						</Pressable>
+					);
+				})}
+
+				{/* Next case */}
+				<View style={[cardStyle, styles.newCaseCard]}>
+					<Text style={[styles.sectionTitleSmall, { color: textColor }]}>{translate(GamesTranslationKeys.difficulty_title)}</Text>
+					<View style={styles.chips}>
+						{Object.values(LineupDifficulty).map((difficulty) => {
+							const active = difficulty === nextDifficulty;
+							return (
+								<Pressable
+									key={difficulty}
+									onPress={() => setNextDifficulty(difficulty)}
+									accessibilityRole="button"
+									accessibilityState={{ selected: active }}
+									style={[styles.chip, { backgroundColor: active ? PRIMARY_COLOR : 'transparent', borderColor: active ? PRIMARY_COLOR : theme.screen.border }]}
+								>
+									<Text style={[styles.chipLabel, { color: active ? '#1b2233' : textColor }]}>{translate(DIFFICULTY_LABELS[difficulty])}</Text>
+								</Pressable>
+							);
+						})}
+					</View>
+					<MyButton text={translate(GamesTranslationKeys.lineup_new_case)} icon="refresh" variant="secondary" onPress={startNewCase} />
+				</View>
+			</ScrollView>
+		</View>
 	);
 }
 
@@ -231,13 +278,77 @@ const styles = StyleSheet.create({
 		alignItems: 'center',
 		justifyContent: 'center',
 	},
+	screen: {
+		flex: 1,
+	},
+	top: {
+		borderBottomWidth: StyleSheet.hairlineWidth,
+		paddingHorizontal: horizontalScreenPadding,
+		paddingTop: 8,
+		paddingBottom: 10,
+	},
+	topInner: {
+		width: '100%',
+		maxWidth: CONTENT_MAX_WIDTH,
+		alignSelf: 'center',
+		gap: 8,
+	},
+	caseHeader: {
+		flexDirection: 'row',
+		alignItems: 'baseline',
+		justifyContent: 'space-between',
+		gap: 8,
+	},
+	noShrink: {
+		flexShrink: 0,
+	},
+	caseTitleSmall: {
+		flexShrink: 1,
+		fontSize: 17,
+		fontWeight: '700',
+	},
+	actionRow: {
+		flexDirection: 'row',
+		alignItems: 'center',
+		gap: 10,
+	},
+	remaining: {
+		flex: 1,
+		fontSize: 13,
+		lineHeight: 18,
+	},
+	resultTitle: {
+		flex: 1,
+		fontSize: 16,
+		fontWeight: '700',
+	},
+	bottom: {
+		flex: 1,
+	},
 	content: {
 		padding: horizontalScreenPadding,
 		paddingBottom: 48,
-		gap: 12,
+		gap: 10,
 		width: '100%',
-		maxWidth: 720,
+		maxWidth: CONTENT_MAX_WIDTH,
 		alignSelf: 'center',
+	},
+	cluesHeader: {
+		flexDirection: 'row',
+		alignItems: 'baseline',
+		justifyContent: 'space-between',
+		marginTop: 4,
+	},
+	clueChecked: {
+		opacity: 0.5,
+	},
+	clueSourceRow: {
+		flexDirection: 'row',
+		alignItems: 'center',
+		gap: 4,
+	},
+	clueTextChecked: {
+		textDecorationLine: 'line-through',
 	},
 	card: {
 		borderRadius: 14,
@@ -247,10 +358,6 @@ const styles = StyleSheet.create({
 	caseNumber: {
 		fontSize: 13,
 	},
-	caseTitle: {
-		fontSize: 22,
-		fontWeight: '700',
-	},
 	body: {
 		fontSize: 15,
 		lineHeight: 21,
@@ -258,7 +365,6 @@ const styles = StyleSheet.create({
 	sectionTitle: {
 		fontSize: 18,
 		fontWeight: '700',
-		marginTop: 8,
 	},
 	sectionTitleSmall: {
 		fontSize: 16,

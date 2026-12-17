@@ -95,8 +95,14 @@ export type Suspect = {
 	smiling: boolean;
 };
 
+/** Where a clue comes from: the surveillance camera or a witness. */
+export type ClueSource = 'camera' | 'witness';
+
+/** One clue per trait. Camera traits come from the camera picture, the rest from witnesses. */
 export type WitnessClue = {
 	trait: TraitKey;
+	source: ClueSource;
+	/** Name of the witness, empty for camera clues. */
 	witnessName: string;
 };
 
@@ -330,10 +336,14 @@ export function createLineupCase(params: { seed: number; difficulty: LineupDiffi
 	}));
 	const culpritIndex = lineupTraits.indexOf(culpritTraits);
 	const witnesses = random.shuffle(WITNESS_NAMES);
-	const clues: WitnessClue[] = random.shuffle(WITNESS_TRAITS).map((trait, index) => ({
-		trait,
-		witnessName: witnesses[index] as string,
-	}));
+	const clues: WitnessClue[] = random.shuffle(ALL_TRAITS).map((trait) => {
+		const source: ClueSource = CAMERA_TRAITS.includes(trait) ? 'camera' : 'witness';
+		return {
+			trait,
+			source,
+			witnessName: source === 'witness' ? (witnesses[WITNESS_TRAITS.indexOf(trait)] as string) : '',
+		};
+	});
 
 	return {
 		seed: params.seed,
@@ -351,12 +361,10 @@ export function getCulprit(lineupCase: LineupCaseData): Suspect {
 }
 
 /**
- * Suspects that still match everything the player knows: the camera picture plus the
- * revealed witness clues. With all clues revealed only the culprit is left.
+ * Suspects that still match the given clues (by trait). With every clue only the culprit is left.
  */
-export function getRemainingSuspects(lineupCase: LineupCaseData, revealedClueCount: number): Suspect[] {
+export function getRemainingSuspects(lineupCase: LineupCaseData, knownTraits: readonly TraitKey[]): Suspect[] {
 	const culprit = getCulprit(lineupCase).traits;
-	const knownTraits: TraitKey[] = [...CAMERA_TRAITS, ...lineupCase.clues.slice(0, revealedClueCount).map((clue) => clue.trait)];
 	return lineupCase.suspects.filter((suspect) => knownTraits.every((trait) => matchesTrait(suspect.traits, culprit, trait)));
 }
 

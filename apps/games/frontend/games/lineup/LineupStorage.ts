@@ -3,7 +3,7 @@
  * shared key value storage of repo-depkit-common-ui.
  */
 import { getStorageItem, setStorageItem } from 'repo-depkit-common-ui';
-import { LineupDifficulty } from './LineupCase';
+import { ALL_TRAITS, LineupDifficulty, type TraitKey } from './LineupCase';
 
 const STATS_KEY = 'games-lineup-stats.json';
 const CURRENT_CASE_KEY = 'games-lineup-current-case.json';
@@ -28,6 +28,8 @@ export type StoredLineupCase = {
 	accusedId: string | null;
 	/** Suspects the player crossed out. Missing in cases saved by older versions. */
 	excludedIds?: string[];
+	/** Clues the player ticked off as checked. Missing in cases saved by older versions. */
+	checkedClueTraits?: TraitKey[];
 };
 
 async function readJson<T>(key: string): Promise<T | null> {
@@ -74,7 +76,20 @@ export async function loadCurrentLineupCase(): Promise<StoredLineupCase | null> 
 	if (!stored || typeof stored.seed !== 'number' || !Object.values(LineupDifficulty).includes(stored.difficulty)) {
 		return null;
 	}
-	return { ...stored, excludedIds: Array.isArray(stored.excludedIds) ? stored.excludedIds.filter((id) => typeof id === 'string') : [] };
+	return {
+		...stored,
+		excludedIds: Array.isArray(stored.excludedIds) ? stored.excludedIds.filter((id) => typeof id === 'string') : [],
+		checkedClueTraits: Array.isArray(stored.checkedClueTraits) ? stored.checkedClueTraits.filter((trait) => ALL_TRAITS.includes(trait)) : [],
+	};
+}
+
+/** Ticks a clue off as checked, or removes the tick again. */
+export function toggleClue(value: StoredLineupCase, trait: TraitKey): StoredLineupCase {
+	const checked = value.checkedClueTraits ?? [];
+	return {
+		...value,
+		checkedClueTraits: checked.includes(trait) ? checked.filter((current) => current !== trait) : [...checked, trait],
+	};
 }
 
 /**

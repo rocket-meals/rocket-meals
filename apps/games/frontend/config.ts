@@ -33,7 +33,8 @@ export function getVersionPatch() {
 	// 5: lineup from 130 cm, so only the top of the clothing shows and torsos stay short
 	// 6: camera picture with a light wall and larger, so hair, glasses and height are readable
 	// 7: witness statements free and visible with a small picture, camera from 130 cm, points by difficulty
-	return 7;
+	// 8: camera split into single clues, suspects on top and a scrollable clue list below, clues can be checked off
+	return 8;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates
