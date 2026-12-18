@@ -554,5 +554,25 @@
   "lake_activity_river": {
     "de": "Wildwasser Flussabfahrt",
     "en": "Whitewater river run"
+  },
+  "lake_activity_endless": {
+    "de": "Endloser Fluss mit Wasserfällen",
+    "en": "Endless river with waterfalls"
+  },
+  "lake_endless_brake": {
+    "de": "Bremsen",
+    "en": "Brake"
+  },
+  "lake_endless_paddle": {
+    "de": "Paddeln",
+    "en": "Paddle"
+  },
+  "lake_endless_left": {
+    "de": "Nach links lenken",
+    "en": "Steer left"
+  },
+  "lake_endless_right": {
+    "de": "Nach rechts lenken",
+    "en": "Steer right"
   }
 }

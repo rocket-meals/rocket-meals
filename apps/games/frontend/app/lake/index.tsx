@@ -12,15 +12,18 @@ import LakeView, { type LakeViewHandle } from '../../games/lake/components/LakeV
 import LakeSettingsSheet from '../../games/lake/components/LakeSettingsSheet';
 import {
 	DEFAULT_LAKE_SETTINGS,
+	hostFocus,
 	hostLayout,
 	hostMap,
 	hostUi,
+	isSierraVisible,
 	loadLakeSettings,
 	saveLakeSettings,
 	sierraRestart,
 	sierraVisible,
 	toSierraChanges,
 	toSierraMessages,
+	type EndlessTexts,
 	type LakeQuality,
 	type LakeSettingsValue,
 	type SceneMessage,
@@ -57,6 +60,14 @@ export default function LakeScreen() {
 		messages.forEach((message) => lakeRef.current?.send(message));
 	}, []);
 
+	const endlessTextsRef = useRef<EndlessTexts>({ brake: '', faster: '', left: '', right: '' });
+	endlessTextsRef.current = {
+		brake: translate(GamesTranslationKeys.lake_endless_brake),
+		faster: translate(GamesTranslationKeys.lake_endless_paddle),
+		left: translate(GamesTranslationKeys.lake_endless_left),
+		right: translate(GamesTranslationKeys.lake_endless_right),
+	};
+
 	const applySettings = useCallback(
 		(next: LakeSettingsValue, persist: boolean) => {
 			const previous = settingsRef.current;
@@ -67,7 +78,7 @@ export default function LakeScreen() {
 				setProgress({ value: 0 });
 				setQuality(next.quality);
 			} else if (sceneReady.current) {
-				send(toSierraChanges(previous, next));
+				send(toSierraChanges(previous, next, endlessTextsRef.current));
 			}
 			if (persist) void saveLakeSettings(next);
 		},
@@ -106,12 +117,13 @@ export default function LakeScreen() {
 
 	useEffect(() => clearHideTimer, [clearHideTimer]);
 
-	// Sierra pauses and draws nothing while the screen is not shown (the drawer keeps it mounted).
+	// Sierra and the endless river pause while the screen is not shown (the drawer keeps it mounted).
+	// Behind the endless river Sierra stays paused.
 	useFocusEffect(
 		useCallback(() => {
-			if (sceneReady.current) lakeRef.current?.send(sierraVisible(true));
-			return () => lakeRef.current?.send(sierraVisible(false));
-		}, []),
+			if (sceneReady.current) send([sierraVisible(isSierraVisible(true, settingsRef.current)), hostFocus(true)]);
+			return () => send([sierraVisible(false), hostFocus(false)]);
+		}, [send]),
 	);
 
 	const handleSceneMessage = useCallback(
@@ -122,7 +134,7 @@ export default function LakeScreen() {
 				// Sierra answers every hello with ready, the settings only need to go out the first time.
 				if (!sceneReady.current) {
 					sceneReady.current = true;
-					send([hostLayout(insets.top), ...toSierraMessages(settingsRef.current)]);
+					send([hostLayout(insets.top), ...toSierraMessages(settingsRef.current, endlessTextsRef.current)]);
 					scheduleHide();
 				}
 				setProgress(null);
