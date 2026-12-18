@@ -68,6 +68,8 @@ import { FriendsContent } from '@/components/FriendsContent';
 import { ComponentIds } from '@/constants/ComponentIds';
 import { useAvatarProfileEditor, AVATAR_BACKGROUND, AVATAR_SETTINGS_ROW_SIZE } from '@/hooks/useAvatarProfileEditor';
 import { useFeatureWishesModal } from '@/components/FeatureWishes/useFeatureWishesModal';
+import SemesterBreakToggle from '@/components/SemesterBreakToggle';
+import { useHasSemesterDependentBusinessHours } from '@/components/BusinessHoursDayChip';
 
 type CollectibleItemSize = 'small' | 'medium' | 'large';
 
@@ -210,6 +212,7 @@ const Settings = () => {
         );
 
         const foods_area_color = appSettings?.foods_area_color ? appSettings?.foods_area_color : primaryColor;
+        const hasSemesterDependentBusinessHours = useHasSemesterDependentBusinessHours();
         const campus_area_color = appSettings?.campus_area_color ? appSettings?.campus_area_color : primaryColor;
 
         const customerServerUrl = useCustomerServerUrl();
@@ -758,6 +761,10 @@ const Settings = () => {
 				foodofferSettingsRows.eatingHabits,
 				foodofferSettingsRows.sort,
 				foodofferSettingsRows.averageRating,
+				hasSemesterDependentBusinessHours &&
+					settingsRow('semester-break', translate(TranslationKeys.semester_break), (groupPosition, showSeparator) => (
+						<SemesterBreakToggle iconBgColor={foods_area_color} iconSize={24} groupPosition={groupPosition} showSeparator={showSeparator} />
+					)),
 				showFriendsInSettings &&
 					settingsRow('canteen-visits-visibility', translate(TranslationKeys.canteen_visits_visibility), (groupPosition, showSeparator) => (
 						<SettingsList
@@ -1175,7 +1182,7 @@ const Settings = () => {
 	}, [
 		translate, primaryColor, theme, isRegisteredUser, user?.id, profile, nickNameLocal,
 		logoutButtonLabel, logoutButtonHandler, openNicknameSheet, openLanguageModal, languageName,
-		handleDeleteAccount, foods_area_color, foodofferSettingsRows, housingSettingsRows,
+		handleDeleteAccount, foods_area_color, hasSemesterDependentBusinessHours, foodofferSettingsRows, housingSettingsRows,
 		openColorSchemeSheet, openMenuPositionModal,
 		openCardColumnsModal, openFirstDayOfWeekModal, selectedTheme, drawerPosition,
 		amountColumnsForcard, firstDayOfTheWeek, appSettings?.housing_enabled, appSettings?.friends_enabled,

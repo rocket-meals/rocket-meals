@@ -1,4 +1,4 @@
-import { BusinessHoursDayHelper, BusinessHoursRowLike } from '../BusinessHoursDayHelper';
+import { BusinessHoursDayHelper, BusinessHoursGroupLike, BusinessHoursGroupPeriod, BusinessHoursRowLike } from '../BusinessHoursDayHelper';
 
 const weekdays = { monday: true, tuesday: true, wednesday: true, thursday: true, friday: true };
 
@@ -30,7 +30,7 @@ describe('BusinessHoursDayHelper.getRowsValidOnDate', () => {
   });
 });
 
-describe('BusinessHoursDayHelper.mergeRanges and intersectRanges', () => {
+describe('BusinessHoursDayHelper.mergeRanges', () => {
   it('joins overlapping ranges and keeps separate ones', () => {
     expect(
       BusinessHoursDayHelper.mergeRanges([
@@ -44,43 +44,55 @@ describe('BusinessHoursDayHelper.mergeRanges and intersectRanges', () => {
     ]);
   });
 
-  it('keeps only the times in both lists', () => {
-    expect(BusinessHoursDayHelper.intersectRanges([{ start: '11:30', end: '14:30' }], [{ start: '11:30', end: '14:00' }])).toEqual([{ start: '11:30', end: '14:00' }]);
-    expect(
-      BusinessHoursDayHelper.intersectRanges(
-        [
-          { start: '08:00', end: '10:00' },
-          { start: '12:00', end: '15:00' },
-        ],
-        [{ start: '09:00', end: '13:00' }]
-      )
-    ).toEqual([
-      { start: '09:00', end: '10:00' },
-      { start: '12:00', end: '13:00' },
-    ]);
-    expect(BusinessHoursDayHelper.intersectRanges([{ start: '08:00', end: '10:00' }], [{ start: '10:00', end: '12:00' }])).toEqual([]);
+});
+
+const GROUPS: BusinessHoursGroupLike[] = [
+  { id: 'free-opening', sort: 1, names: ['Vorlesungsfreie Zeit: Öffnungszeiten', 'Lecture-free period: Opening hours'] },
+  { id: 'free-food', sort: 2, names: ['Vorlesungsfreie Zeit: Essensausgabe'] },
+  { id: 'lecture-opening', sort: 4, names: ['Vorlesungszeit: Öffnungszeiten'] },
+  { id: 'lecture-food', sort: 5, names: ['Vorlesungszeit: Essensausgabe'] },
+];
+
+describe('BusinessHoursDayHelper.getGroupPeriod and isGroupActive', () => {
+  it('reads the period from the names', () => {
+    expect(BusinessHoursDayHelper.getGroupPeriod(['Vorlesungsfreie Zeit: Essensausgabe'])).toBe(BusinessHoursGroupPeriod.semesterBreak);
+    expect(BusinessHoursDayHelper.getGroupPeriod(['Öffnungszeiten in den Semesterferien'])).toBe(BusinessHoursGroupPeriod.semesterBreak);
+    expect(BusinessHoursDayHelper.getGroupPeriod(['Vorlesungszeit: Essensausgabe'])).toBe(BusinessHoursGroupPeriod.semester);
+    expect(BusinessHoursDayHelper.getGroupPeriod(['Öffnungszeiten'])).toBeNull();
+  });
+
+  it('applies groups without a period always', () => {
+    expect(BusinessHoursDayHelper.isGroupActive(['Öffnungszeiten'], true)).toBe(true);
+    expect(BusinessHoursDayHelper.isGroupActive(['Vorlesungszeit: Essensausgabe'], false)).toBe(true);
+    expect(BusinessHoursDayHelper.isGroupActive(['Vorlesungszeit: Essensausgabe'], true)).toBe(false);
+    expect(BusinessHoursDayHelper.isGroupActive(['Vorlesungsfreie Zeit: Essensausgabe'], true)).toBe(true);
   });
 });
 
 describe('BusinessHoursDayHelper.getHoursOfDay', () => {
-  it('shows the time that holds in every group, whatever period it is', () => {
-    expect(BusinessHoursDayHelper.getHoursOfDay({ date: '2026-12-18', rows: ROWS })).toEqual({ state: 'open', ranges: [{ start: '11:30', end: '14:00' }] });
+  it('shows the food serving time of the semester', () => {
+    expect(BusinessHoursDayHelper.getHoursOfDay({ date: '2026-12-18', rows: ROWS, groups: GROUPS, semesterBreakActive: false })).toEqual({
+      state: 'open',
+      groupId: 'lecture-food',
+      ranges: [{ start: '11:30', end: '14:30' }],
+    });
   });
 
-  it('varies when one group is open and another is closed on that day', () => {
-    expect(BusinessHoursDayHelper.getHoursOfDay({ date: '2026-12-19', rows: ROWS })).toEqual({ state: 'varies' });
+  it('shows the food serving time of the semester break', () => {
+    expect(BusinessHoursDayHelper.getHoursOfDay({ date: '2026-12-18', rows: ROWS, groups: GROUPS, semesterBreakActive: true })).toEqual({
+      state: 'open',
+      groupId: 'free-food',
+      ranges: [{ start: '11:30', end: '14:00' }],
+    });
   });
 
-  it('varies when the groups have no common time', () => {
-    const rows: BusinessHoursRowLike[] = [
-      { group: 'breakfast', time_start: '08:00:00', time_end: '10:00:00', ...weekdays },
-      { group: 'lunch', time_start: '11:30:00', time_end: '14:00:00', ...weekdays },
-    ];
-    expect(BusinessHoursDayHelper.getHoursOfDay({ date: '2026-12-18', rows })).toEqual({ state: 'varies' });
-  });
-
-  it('is closed when no group has hours on that day', () => {
-    expect(BusinessHoursDayHelper.getHoursOfDay({ date: '2026-12-20', rows: ROWS })).toEqual({ state: 'closed' });
+  it('is closed when the group has no hours on that weekday', () => {
+    expect(BusinessHoursDayHelper.getHoursOfDay({ date: '2026-12-19', rows: ROWS, groups: GROUPS, semesterBreakActive: true })).toEqual({ state: 'closed', groupId: 'free-food' });
+    expect(BusinessHoursDayHelper.getHoursOfDay({ date: '2026-12-19', rows: ROWS, groups: GROUPS, semesterBreakActive: false })).toEqual({
+      state: 'open',
+      groupId: 'lecture-food',
+      ranges: [{ start: '11:45', end: '13:45' }],
+    });
   });
 
   it('shows the hours of a single list of hours, like the backends without groups', () => {
@@ -88,8 +100,8 @@ describe('BusinessHoursDayHelper.getHoursOfDay', () => {
       { group: null, time_start: '11:30:00', time_end: '14:15:00', ...weekdays },
       { group: null, time_start: '12:00:00', time_end: '13:00:00', saturday: true },
     ];
-    expect(BusinessHoursDayHelper.getHoursOfDay({ date: '2026-12-19', rows })).toEqual({ state: 'open', ranges: [{ start: '12:00', end: '13:00' }] });
-    expect(BusinessHoursDayHelper.getHoursOfDay({ date: '2026-12-18', rows })).toEqual({ state: 'open', ranges: [{ start: '11:30', end: '14:15' }] });
+    expect(BusinessHoursDayHelper.getHoursOfDay({ date: '2026-12-19', rows, groups: [], semesterBreakActive: false })).toEqual({ state: 'open', groupId: null, ranges: [{ start: '12:00', end: '13:00' }] });
+    expect(BusinessHoursDayHelper.getHoursOfDay({ date: '2026-12-20', rows, groups: [], semesterBreakActive: true })).toEqual({ state: 'closed', groupId: null });
   });
 
   it('uses dated rows of a group on their days', () => {
@@ -97,11 +109,12 @@ describe('BusinessHoursDayHelper.getHoursOfDay', () => {
       { group: 'food', time_start: '11:30:00', time_end: '14:30:00', ...weekdays },
       { group: 'food', time_start: '12:00:00', time_end: '13:30:00', date_valid_from: '2026-12-21', date_valid_till: '2026-12-23', ...weekdays },
     ];
-    expect(BusinessHoursDayHelper.getHoursOfDay({ date: '2026-12-22', rows })).toEqual({ state: 'open', ranges: [{ start: '12:00', end: '13:30' }] });
+    const groups: BusinessHoursGroupLike[] = [{ id: 'food', names: ['Essenausgabe'] }];
+    expect(BusinessHoursDayHelper.getHoursOfDay({ date: '2026-12-22', rows, groups, semesterBreakActive: false })).toEqual({ state: 'open', groupId: 'food', ranges: [{ start: '12:00', end: '13:30' }] });
   });
 
   it('returns null for a building without hours', () => {
-    expect(BusinessHoursDayHelper.getHoursOfDay({ date: '2026-12-18', rows: [] })).toBeNull();
-    expect(BusinessHoursDayHelper.getHoursOfDay({ date: '2026-12-18', rows: [{ ...ROWS[0], status: 'archived' }] })).toBeNull();
+    expect(BusinessHoursDayHelper.getHoursOfDay({ date: '2026-12-18', rows: [], groups: GROUPS, semesterBreakActive: false })).toBeNull();
+    expect(BusinessHoursDayHelper.getHoursOfDay({ date: '2026-12-18', rows: [{ ...ROWS[0], status: 'archived' }], groups: GROUPS, semesterBreakActive: true })).toBeNull();
   });
 });

@@ -9928,5 +9928,25 @@
     "ru": "Для монитора этой акции не включено ни одного числа.",
     "tr": "Bu etkinliğin monitörü için etkin bir sayı yok.",
     "zh": "此活动的显示屏未启用任何数字。"
+  },
+  "semester_break": {
+    "de": "Semesterferien",
+    "en": "Semester break",
+    "ar": "عطلة الفصل الدراسي",
+    "es": "Vacaciones del semestre",
+    "fr": "Vacances semestrielles",
+    "ru": "Каникулы",
+    "tr": "Dönem tatili",
+    "zh": "学期假期"
+  },
+  "semester_break_hint": {
+    "de": "Hervorgehoben sind die Zeiten, die jetzt gelten.",
+    "en": "Highlighted are the hours that apply now.",
+    "ar": "الأوقات المميزة هي التي تسري الآن.",
+    "es": "Resaltado está el horario que se aplica ahora.",
+    "fr": "Les horaires en évidence sont ceux qui s'appliquent maintenant.",
+    "ru": "Выделено время, которое действует сейчас.",
+    "tr": "Vurgulanan saatler şu anda geçerli olanlardır.",
+    "zh": "突出显示的是当前适用的时间。"
   }
 }

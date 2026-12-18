@@ -86,6 +86,8 @@ export type SettingsState = {
         mapClusterPixelRadius: number;
         foodoffersShowSeparatedMarkingsBreakdown: boolean | null;
         foodoffersShowAverageRatingOnCard: boolean | null;
+        /** The user says whether it is semester break now. Decides which business hours the app shows, see BusinessHoursDayHelper. */
+        semesterBreakActive: boolean;
         featureWishesLocal?: FeatureWishesLocalState;
         directusFieldChoices?: Record<string, DirectusFieldChoice[]>;
 }

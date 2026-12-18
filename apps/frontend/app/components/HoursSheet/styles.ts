@@ -57,4 +57,20 @@ export default StyleSheet.create({
 		fontSize: 18,
 		fontFamily: 'Poppins_400Regular',
 	},
+	groupTitleRow: {
+		flexDirection: 'row',
+		alignItems: 'flex-end',
+		gap: 6,
+	},
+	semesterBreakContainer: {
+		paddingHorizontal: 20,
+		marginTop: 10,
+		width: '100%',
+		gap: 6,
+	},
+	semesterBreakHint: {
+		fontSize: 13,
+		fontFamily: 'Poppins_400Regular',
+		opacity: 0.7,
+	},
 });

@@ -289,6 +289,8 @@ export const TranslationKeys = {
 	no_business_hours_available: 'no_business_hours_available',
 	foodservicehours: 'foodservicehours',
 	foodservicehoursDuringSemesterBreak: 'foodservicehoursDuringSemesterBreak',
+	semester_break: 'semester_break',
+	semester_break_hint: 'semester_break_hint',
 	undefined: 'undefined',
 	nutrition: 'nutrition',
 	environmental_impact: 'environmental_impact',

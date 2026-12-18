@@ -7,27 +7,35 @@ export type BusinessHoursRowLike = Partial<
 /** A time range of one day, as "HH:mm". */
 export type BusinessHoursTimeRange = { start: string; end: string };
 
-/**
- * - `open`: these ranges hold in every group of hours of the building, whatever group applies.
- * - `closed`: no group has hours on that day.
- * - `varies`: the groups disagree too much for one time (e.g. open in one, closed in another).
- */
-export type BusinessHoursOfDay = { state: 'open'; ranges: BusinessHoursTimeRange[] } | { state: 'closed' } | { state: 'varies' };
+/** A group of business hours with all its names (alias and every translation). */
+export type BusinessHoursGroupLike = { id: string; sort?: number | null; names: string[] };
+
+/** For which part of the year a group of hours is meant, read from its names. */
+export const BusinessHoursGroupPeriod = {
+  semester: 'semester',
+  semesterBreak: 'semester_break',
+} as const;
+export type BusinessHoursGroupPeriod = (typeof BusinessHoursGroupPeriod)[keyof typeof BusinessHoursGroupPeriod];
+
+/** `groupId` is `null` for rows without a group. */
+export type BusinessHoursOfDay = { state: 'open'; groupId: string | null; ranges: BusinessHoursTimeRange[] } | { state: 'closed'; groupId: string | null };
 
 const WEEKDAY_KEYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'] as const;
 type WeekdayKey = (typeof WEEKDAY_KEYS)[number];
 
 const NO_GROUP = '';
 
+const SEMESTER_BREAK_WORDS = ['semesterferien', 'vorlesungsfrei', 'semester break', 'lecture-free', 'lecture free'];
+const SEMESTER_WORDS = ['vorlesungszeit', 'semester', 'lecture period'];
+const FOOD_SERVING_WORDS = ['essen', 'food', 'meal'];
+
 /**
- * Finds the time a building is open on one day, for the time next to the day in the food offers
- * list, without knowing which group of hours applies.
+ * Finds the hours of a building on one day, for the time next to the day in the food offers list.
  *
  * Studierendenwerke keep several groups of hours, e.g. "Vorlesungszeit: Essensausgabe" and
- * "Vorlesungsfreie Zeit: Essensausgabe", but nobody keeps track of when the lecture period is.
- * So the day shows only the time that is in every group: the latest start and the earliest end
- * (e.g. 11:30-14:30 and 11:30-14:00 → 11:30-14:00). That time is right in every period. The
- * business hours modal still shows all groups, like the websites of the Studierendenwerke.
+ * "Vorlesungsfreie Zeit: Essensausgabe". Nobody keeps track of when the lecture period is, so the
+ * user says it: the setting "Semesterferien" of the app. The group names tell which group belongs
+ * to which part of the year; groups without such a word always apply.
  */
 export class BusinessHoursDayHelper {
   /** "2026-12-18" or "2026-12-18T10:00:00Z" → "2026-12-18". */
@@ -81,16 +89,6 @@ export class BusinessHoursDayHelper {
     }, []);
   }
 
-  /** The times that are in both lists of ranges. */
-  static intersectRanges(a: BusinessHoursTimeRange[], b: BusinessHoursTimeRange[]): BusinessHoursTimeRange[] {
-    const intersections = a.flatMap(rangeA =>
-      b
-        .map(rangeB => ({ start: rangeA.start > rangeB.start ? rangeA.start : rangeB.start, end: rangeA.end < rangeB.end ? rangeA.end : rangeB.end }))
-        .filter(range => range.start < range.end)
-    );
-    return BusinessHoursDayHelper.mergeRanges(intersections);
-  }
-
   private static getGroupKey(row: BusinessHoursRowLike): string {
     const group = row.group;
     if (!group) {
@@ -99,42 +97,78 @@ export class BusinessHoursDayHelper {
     return typeof group === 'string' ? group : group.id;
   }
 
+  private static namesContain(names: string[], words: string[]): boolean {
+    return names.some(name => {
+      const lowerName = name.toLowerCase();
+      return words.some(word => lowerName.includes(word));
+    });
+  }
+
+  /** `null`: the names say nothing about the semester, the group applies all year. */
+  static getGroupPeriod(names: string[]): BusinessHoursGroupPeriod | null {
+    if (BusinessHoursDayHelper.namesContain(names, SEMESTER_BREAK_WORDS)) {
+      return BusinessHoursGroupPeriod.semesterBreak;
+    }
+    if (BusinessHoursDayHelper.namesContain(names, SEMESTER_WORDS)) {
+      return BusinessHoursGroupPeriod.semester;
+    }
+    return null;
+  }
+
+  /** Whether a group applies now, depending on the setting "Semesterferien". */
+  static isGroupActive(names: string[], semesterBreakActive: boolean): boolean {
+    const period = BusinessHoursDayHelper.getGroupPeriod(names);
+    if (period === null) {
+      return true;
+    }
+    return period === (semesterBreakActive ? BusinessHoursGroupPeriod.semesterBreak : BusinessHoursGroupPeriod.semester);
+  }
+
   /**
-   * The time of a building on one day that holds in every group of its hours.
+   * The hours of a building on one day: of the groups that apply (see isGroupActive) the food
+   * serving group (name with "Essen") first, then by sort, rows without a group last.
    *
    * @param rows the business hours rows of the building
    * @returns `null` when the building has no hours at all
    */
-  static getHoursOfDay(params: { date: string; rows: BusinessHoursRowLike[] }): BusinessHoursOfDay | null {
-    const { date } = params;
+  static getHoursOfDay(params: { date: string; rows: BusinessHoursRowLike[]; groups: BusinessHoursGroupLike[]; semesterBreakActive: boolean }): BusinessHoursOfDay | null {
+    const { date, groups, semesterBreakActive } = params;
     const rows = params.rows.filter(row => BusinessHoursDayHelper.isPublished(row));
     if (rows.length === 0) {
       return null;
     }
     const weekday = BusinessHoursDayHelper.getWeekdayKey(date);
+    const groupsById = new Map(groups.map(group => [group.id, group]));
 
     const rowsByGroup = rows.reduce<Map<string, BusinessHoursRowLike[]>>((acc, row) => {
-      const key = BusinessHoursDayHelper.getGroupKey(row);
+      const groupKey = BusinessHoursDayHelper.getGroupKey(row);
+      const key = groupsById.has(groupKey) ? groupKey : NO_GROUP;
       acc.set(key, [...(acc.get(key) ?? []), row]);
       return acc;
     }, new Map());
 
-    const rangesPerGroup = [...rowsByGroup.values()].map(groupRows =>
+    const activeGroups = groups
+      .filter(group => rowsByGroup.has(group.id) && BusinessHoursDayHelper.isGroupActive(group.names, semesterBreakActive))
+      .sort((a, b) => {
+        const foodA = BusinessHoursDayHelper.namesContain(a.names, FOOD_SERVING_WORDS) ? 0 : 1;
+        const foodB = BusinessHoursDayHelper.namesContain(b.names, FOOD_SERVING_WORDS) ? 0 : 1;
+        return foodA - foodB || (a.sort ?? Number.MAX_SAFE_INTEGER) - (b.sort ?? Number.MAX_SAFE_INTEGER);
+      });
+    const candidateKeys = [...activeGroups.map(group => group.id), ...(rowsByGroup.has(NO_GROUP) ? [NO_GROUP] : [])];
+    if (candidateKeys.length === 0) {
+      return null;
+    }
+
+    const getRanges = (key: string) =>
       BusinessHoursDayHelper.mergeRanges(
-        BusinessHoursDayHelper.getRowsValidOnDate(groupRows, date)
+        BusinessHoursDayHelper.getRowsValidOnDate(rowsByGroup.get(key) ?? [], date)
           .filter(row => !!row[weekday] && !!row.time_start && !!row.time_end)
           .map(row => ({ start: BusinessHoursDayHelper.formatTime(row.time_start!), end: BusinessHoursDayHelper.formatTime(row.time_end!) }))
-      )
-    );
+      );
+    const toGroupId = (key: string) => (key === NO_GROUP ? null : key);
 
-    const openGroups = rangesPerGroup.filter(ranges => ranges.length > 0);
-    if (openGroups.length === 0) {
-      return { state: 'closed' };
-    }
-    if (openGroups.length < rangesPerGroup.length) {
-      return { state: 'varies' };
-    }
-    const common = openGroups.slice(1).reduce((acc, ranges) => BusinessHoursDayHelper.intersectRanges(acc, ranges), openGroups[0]!);
-    return common.length > 0 ? { state: 'open', ranges: common } : { state: 'varies' };
+    const firstKey = candidateKeys[0]!;
+    const ranges = getRanges(firstKey);
+    return ranges.length > 0 ? { state: 'open', groupId: toGroupId(firstKey), ranges } : { state: 'closed', groupId: toGroupId(firstKey) };
   }
 }
