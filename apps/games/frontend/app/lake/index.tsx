@@ -1,6 +1,6 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,13 +11,17 @@ import { getRouteHref, COLLECTION_ROUTE } from '../../games/registry';
 import LakeView, { type LakeViewHandle } from '../../games/lake/components/LakeView';
 import LakeSettingsSheet from '../../games/lake/components/LakeSettingsSheet';
 import {
-	clampSpeedLevel,
 	DEFAULT_LAKE_SETTINGS,
-	LAKE_MAX_SPEED_LEVEL,
+	hostLayout,
+	hostUi,
 	loadLakeSettings,
 	saveLakeSettings,
-	toSceneSettingsMessage,
+	sierraRestart,
+	sierraVisible,
+	toSierraChanges,
+	toSierraMessages,
 	type LakeSettingsValue,
+	type SceneMessage,
 } from '../../games/lake/LakeSettings';
 
 /** Controls fade out after this long without a touch. */
@@ -27,9 +31,10 @@ const LAKE_COLOR = '#4fb3d9';
 const OVERLAY_BACKGROUND = 'rgba(8, 16, 30, 0.55)';
 
 /**
- * Lake: a 3D lake in the mountains. Dragging steers (horizontal) and tilts the camera (vertical).
- * Back to the collection on the top left, settings (time of day, vehicle, waves) on the top right,
- * speed at the bottom. Without touches all controls fade out, the next touch brings them back.
+ * Lake: "Sierra Water" (MIT / CC BY 4.0, @rehan) full screen. Sierra handles dragging (look around),
+ * steering and its own helm. The app adds the back button on the top left and the settings on the
+ * top right (activity, time of day, wind). Without touches the buttons and Sierra's controls fade
+ * out together, the next touch brings them back.
  */
 export default function LakeScreen() {
 	const router = useRouter();
@@ -37,24 +42,30 @@ export default function LakeScreen() {
 	const { translate } = useTranslation();
 	const { show: showModal } = useMyScrollViewModal();
 	const lakeRef = useRef<LakeViewHandle>(null);
-	const [settings, setSettings] = useState<LakeSettingsValue>(DEFAULT_LAKE_SETTINGS);
-	const settingsRef = useRef(settings);
+	const settingsRef = useRef<LakeSettingsValue>(DEFAULT_LAKE_SETTINGS);
+	const sceneReady = useRef(false);
+	const [progress, setProgress] = useState<{ value: number } | null>({ value: 0 });
 	const [uiVisible, setUiVisible] = useState(true);
 	const opacity = useRef(new Animated.Value(1)).current;
 	const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-	const lastDrag = useRef({ dx: 0, dy: 0 });
 
-	const applySettings = useCallback((next: LakeSettingsValue, persist: boolean) => {
-		settingsRef.current = next;
-		setSettings(next);
-		lakeRef.current?.send(toSceneSettingsMessage(next));
-		if (persist) void saveLakeSettings(next);
+	const send = useCallback((messages: SceneMessage[]) => {
+		messages.forEach((message) => lakeRef.current?.send(message));
 	}, []);
+
+	const applySettings = useCallback(
+		(next: LakeSettingsValue, persist: boolean) => {
+			const previous = settingsRef.current;
+			settingsRef.current = next;
+			if (sceneReady.current) send(toSierraChanges(previous, next));
+			if (persist) void saveLakeSettings(next);
+		},
+		[send],
+	);
 
 	useEffect(() => {
 		void loadLakeSettings().then((stored) => applySettings(stored, false));
 	}, [applySettings]);
-
 
 	const clearHideTimer = useCallback(() => {
 		if (hideTimer.current) clearTimeout(hideTimer.current);
@@ -64,6 +75,7 @@ export default function LakeScreen() {
 	const scheduleHide = useCallback(() => {
 		clearHideTimer();
 		hideTimer.current = setTimeout(() => {
+			lakeRef.current?.send(hostUi(false));
 			Animated.timing(opacity, { toValue: 0, duration: UI_FADE_MS, useNativeDriver: true }).start(({ finished }) => {
 				if (finished) setUiVisible(false);
 			});
@@ -71,53 +83,56 @@ export default function LakeScreen() {
 	}, [clearHideTimer, opacity]);
 
 	const showUi = useCallback(() => {
+		// Right away instead of animated: a touch should never land on a button that is still fading in.
 		opacity.stopAnimation();
+		opacity.setValue(1);
 		setUiVisible(true);
-		Animated.timing(opacity, { toValue: 1, duration: 150, useNativeDriver: true }).start();
+		lakeRef.current?.send(hostUi(true));
 		scheduleHide();
 	}, [opacity, scheduleHide]);
 
 	useEffect(() => clearHideTimer, [clearHideTimer]);
 
-	// The controls start to fade only once the lake is visible, not while it is still loading.
-	const handleSceneReady = useCallback(() => {
-		lakeRef.current?.send(toSceneSettingsMessage(settingsRef.current));
-		scheduleHide();
-	}, [scheduleHide]);
-
-	const panResponder = useMemo(
-		() =>
-			PanResponder.create({
-				onStartShouldSetPanResponder: () => true,
-				onMoveShouldSetPanResponder: () => true,
-				onPanResponderGrant: () => {
-					lastDrag.current = { dx: 0, dy: 0 };
-					showUi();
-				},
-				onPanResponderMove: (_, gesture) => {
-					const dx = gesture.dx - lastDrag.current.dx;
-					const dy = gesture.dy - lastDrag.current.dy;
-					lastDrag.current = { dx: gesture.dx, dy: gesture.dy };
-					lakeRef.current?.send({ type: 'look', dx, dy });
-				},
-				onPanResponderRelease: () => scheduleHide(),
-				onPanResponderTerminate: () => scheduleHide(),
-			}),
-		[showUi, scheduleHide],
+	// Sierra pauses and draws nothing while the screen is not shown (the drawer keeps it mounted).
+	useFocusEffect(
+		useCallback(() => {
+			if (sceneReady.current) lakeRef.current?.send(sierraVisible(true));
+			return () => lakeRef.current?.send(sierraVisible(false));
+		}, []),
 	);
 
-	const changeSpeed = (delta: number) => {
-		showUi();
-		const current = settingsRef.current;
-		applySettings({ ...current, speedLevel: clampSpeedLevel(current.speedLevel + delta) }, true);
-	};
+	const handleSceneMessage = useCallback(
+		(message: SceneMessage) => {
+			if (message.type === 'progress' && typeof message.value === 'number') {
+				setProgress({ value: message.value });
+			} else if (message.type === 'ready') {
+				// Sierra answers every hello with ready, the settings only need to go out the first time.
+				if (!sceneReady.current) {
+					sceneReady.current = true;
+					send([hostLayout(insets.top), ...toSierraMessages(settingsRef.current)]);
+					scheduleHide();
+				}
+				setProgress(null);
+			} else if (message.type === 'interaction') {
+				showUi();
+			}
+		},
+		[insets.top, scheduleHide, send, showUi],
+	);
 
 	const openSettings = () => {
 		clearHideTimer();
 		showModal(
 			{
 				title: translate(GamesTranslationKeys.settings),
-				children: <LakeSettingsSheet initial={settingsRef.current} color={LAKE_COLOR} onChange={(next) => applySettings({ ...next, speedLevel: settingsRef.current.speedLevel }, true)} />,
+				children: (
+					<LakeSettingsSheet
+						initial={settingsRef.current}
+						color={LAKE_COLOR}
+						onChange={(next) => applySettings(next, true)}
+						onRestart={() => send([sierraRestart()])}
+					/>
+				),
 			},
 			{ onClosed: scheduleHide },
 		);
@@ -131,62 +146,25 @@ export default function LakeScreen() {
 	return (
 		<View style={styles.root} testID="lake-screen">
 			<StatusBar hidden={!uiVisible} style="light" />
-			<LakeView ref={lakeRef} onReady={handleSceneReady} />
-			<View style={StyleSheet.absoluteFill} {...panResponder.panHandlers} testID="lake-touch-layer" />
-			<Animated.View style={[StyleSheet.absoluteFill, { opacity }]} pointerEvents={uiVisible ? 'box-none' : 'none'}>
-				<View style={[styles.topRow, { paddingTop: insets.top + 10, paddingLeft: insets.left + 12, paddingRight: insets.right + 12 }]} pointerEvents="box-none">
-					<Pressable
-						accessibilityRole="button"
-						accessibilityLabel={translate(GamesTranslationKeys.back_to_collection)}
-						onPress={goBack}
-						style={styles.roundButton}
-						testID="lake-back"
-					>
-						<Ionicons name="arrow-back" size={24} color="#ffffff" />
-					</Pressable>
-					<Pressable
-						accessibilityRole="button"
-						accessibilityLabel={translate(GamesTranslationKeys.settings)}
-						onPress={openSettings}
-						style={styles.roundButton}
-						testID="lake-settings"
-					>
-						<Ionicons name="options-outline" size={24} color="#ffffff" />
-					</Pressable>
-				</View>
-				<View style={[styles.bottomArea, { paddingBottom: insets.bottom + 16 }]} pointerEvents="box-none">
-					<Text style={styles.hint}>{translate(GamesTranslationKeys.lake_drag_hint)}</Text>
-					<View style={styles.speedPanel}>
-						<Pressable
-							accessibilityRole="button"
-							accessibilityLabel={translate(GamesTranslationKeys.lake_slower)}
-							onPress={() => changeSpeed(-1)}
-							disabled={settings.speedLevel <= 0}
-							style={[styles.speedButton, settings.speedLevel <= 0 && styles.disabled]}
-							testID="lake-slower"
-						>
-							<Ionicons name="remove" size={26} color="#ffffff" />
-						</Pressable>
-						<View style={styles.speedInfo}>
-							<Text style={styles.speedLabel}>{translate(GamesTranslationKeys.lake_speed)}</Text>
-							<View style={styles.speedDots}>
-								{Array.from({ length: LAKE_MAX_SPEED_LEVEL }, (_, index) => (
-									<View key={index} style={[styles.speedDot, index < settings.speedLevel && styles.speedDotActive]} />
-								))}
-							</View>
-						</View>
-						<Pressable
-							accessibilityRole="button"
-							accessibilityLabel={translate(GamesTranslationKeys.lake_faster)}
-							onPress={() => changeSpeed(1)}
-							disabled={settings.speedLevel >= LAKE_MAX_SPEED_LEVEL}
-							style={[styles.speedButton, settings.speedLevel >= LAKE_MAX_SPEED_LEVEL && styles.disabled]}
-							testID="lake-faster"
-						>
-							<Ionicons name="add" size={26} color="#ffffff" />
-						</Pressable>
+			<LakeView ref={lakeRef} onMessage={handleSceneMessage} />
+			{progress ? (
+				<View style={styles.loading} pointerEvents="none" testID="lake-loading">
+					<Text style={styles.loadingTitle}>{translate(GamesTranslationKeys.lake_loading)}</Text>
+					<View style={styles.progressTrack}>
+						<View style={[styles.progressBar, { width: `${Math.round(Math.max(progress.value, 0.03) * 100)}%` }]} />
 					</View>
 				</View>
+			) : null}
+			<Animated.View
+				style={[styles.topRow, { opacity, paddingTop: insets.top + 10, paddingLeft: insets.left + 12, paddingRight: insets.right + 12 }]}
+				pointerEvents={uiVisible ? 'box-none' : 'none'}
+			>
+				<Pressable accessibilityRole="button" accessibilityLabel={translate(GamesTranslationKeys.back_to_collection)} onPress={goBack} style={styles.roundButton} testID="lake-back">
+					<Ionicons name="arrow-back" size={24} color="#ffffff" />
+				</Pressable>
+				<Pressable accessibilityRole="button" accessibilityLabel={translate(GamesTranslationKeys.settings)} onPress={openSettings} style={styles.roundButton} testID="lake-settings">
+					<Ionicons name="options-outline" size={24} color="#ffffff" />
+				</Pressable>
 			</Animated.View>
 		</View>
 	);
@@ -195,7 +173,7 @@ export default function LakeScreen() {
 const styles = StyleSheet.create({
 	root: {
 		flex: 1,
-		backgroundColor: '#0b1424',
+		backgroundColor: '#132824',
 	},
 	topRow: {
 		position: 'absolute',
@@ -213,64 +191,32 @@ const styles = StyleSheet.create({
 		alignItems: 'center',
 		justifyContent: 'center',
 	},
-	bottomArea: {
+	loading: {
 		position: 'absolute',
+		top: 0,
 		left: 0,
 		right: 0,
 		bottom: 0,
 		alignItems: 'center',
-		gap: 10,
-	},
-	hint: {
-		color: '#ffffff',
-		fontSize: 13,
-		backgroundColor: OVERLAY_BACKGROUND,
-		paddingHorizontal: 12,
-		paddingVertical: 5,
-		borderRadius: 12,
-		overflow: 'hidden',
-	},
-	speedPanel: {
-		flexDirection: 'row',
-		alignItems: 'center',
-		gap: 14,
-		backgroundColor: OVERLAY_BACKGROUND,
-		borderRadius: 30,
-		padding: 6,
-	},
-	speedButton: {
-		width: 48,
-		height: 48,
-		borderRadius: 24,
-		backgroundColor: LAKE_COLOR,
-		alignItems: 'center',
 		justifyContent: 'center',
+		gap: 14,
+		backgroundColor: '#132824',
 	},
-	disabled: {
-		opacity: 0.35,
-	},
-	speedInfo: {
-		alignItems: 'center',
-		gap: 6,
-		minWidth: 80,
-	},
-	speedLabel: {
+	loadingTitle: {
 		color: '#ffffff',
-		fontSize: 13,
+		fontSize: 16,
 		fontWeight: '600',
 	},
-	speedDots: {
-		flexDirection: 'row',
-		gap: 6,
+	progressTrack: {
+		width: 200,
+		height: 6,
+		borderRadius: 3,
+		backgroundColor: 'rgba(255, 255, 255, 0.2)',
+		overflow: 'hidden',
 	},
-	speedDot: {
-		width: 12,
-		height: 12,
-		borderRadius: 6,
-		borderWidth: 2,
-		borderColor: '#ffffff',
-	},
-	speedDotActive: {
-		backgroundColor: '#ffffff',
+	progressBar: {
+		height: 6,
+		borderRadius: 3,
+		backgroundColor: LAKE_COLOR,
 	},
 });

@@ -1,39 +1,41 @@
 import React, { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { LAKE_SCENE_HTML } from '../LakeSceneHtml';
+import { parseSceneMessage, sierraHello, type SceneMessage } from '../LakeSettings';
 import type { LakeViewHandle, LakeViewProps } from './LakeView';
 
-type LakeWindow = Window & { lakeReceive?: (message: object) => void };
+/** On web Metro serves the asset as a file and `require` returns its url. */
+const SCENE_URL = require('../../../assets/sierra/sierra.html') as string;
 
-/** Web: the scene runs in an iframe of the same origin (srcdoc), so it can be called directly. */
-const LakeView = forwardRef<LakeViewHandle, LakeViewProps>(({ onReady }, ref) => {
+/** Web: Sierra Water in an iframe, the app is its host page. */
+const LakeView = forwardRef<LakeViewHandle, LakeViewProps>(({ onMessage }, ref) => {
 	const iframeRef = useRef<HTMLIFrameElement>(null);
 
 	useImperativeHandle(ref, () => ({
-		send: (message: object) => {
-			const target = iframeRef.current?.contentWindow as LakeWindow | null | undefined;
-			target?.lakeReceive?.(message);
+		send: (message: SceneMessage) => {
+			iframeRef.current?.contentWindow?.postMessage(message, '*');
 		},
 	}));
 
 	useEffect(() => {
 		const listener = (event: MessageEvent) => {
-			if (event.source !== iframeRef.current?.contentWindow || typeof event.data !== 'string') return;
-			try {
-				const data = JSON.parse(event.data) as { type?: string; reason?: string };
-				if (data.type === 'ready') onReady();
-				if (data.type === 'error') console.warn('[LakeView] scene error', data.reason);
-			} catch {
-				// not a message of the scene
-			}
+			if (event.source !== iframeRef.current?.contentWindow) return;
+			const message = parseSceneMessage(event.data);
+			if (message) onMessage(message);
 		};
 		window.addEventListener('message', listener);
 		return () => window.removeEventListener('message', listener);
-	}, [onReady]);
+	}, [onMessage]);
 
 	return (
-		<View style={styles.container} pointerEvents="none">
-			<iframe ref={iframeRef} srcDoc={LAKE_SCENE_HTML} style={iframeStyle} title="lake" data-testid="lake-scene" />
+		<View style={styles.container}>
+			<iframe
+				ref={iframeRef}
+				src={SCENE_URL}
+				style={iframeStyle}
+				allow="autoplay; fullscreen"
+				data-testid="lake-scene"
+				onLoad={() => iframeRef.current?.contentWindow?.postMessage(sierraHello(), '*')}
+			/>
 		</View>
 	);
 });
@@ -42,11 +44,11 @@ LakeView.displayName = 'LakeView';
 
 export default LakeView;
 
-const iframeStyle: React.CSSProperties = { border: 0, width: '100%', height: '100%', display: 'block', pointerEvents: 'none' };
+const iframeStyle: React.CSSProperties = { border: 0, width: '100%', height: '100%', display: 'block' };
 
 const styles = StyleSheet.create({
 	container: {
 		flex: 1,
-		backgroundColor: '#0b1424',
+		backgroundColor: '#132824',
 	},
 });

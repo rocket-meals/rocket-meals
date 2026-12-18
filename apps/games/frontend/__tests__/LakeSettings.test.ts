@@ -1,6 +1,13 @@
-import { DEFAULT_LAKE_SETTINGS, LAKE_MAX_SPEED_LEVEL, LAKE_VEHICLE_SPEEDS } from '../games/lake/LakeConstants';
-import { LAKE_SCENE_HTML } from '../games/lake/LakeSceneHtml';
-import { clampSpeedLevel, sanitizeLakeSettings, toSceneSettingsMessage } from '../games/lake/LakeSettings';
+import {
+	DEFAULT_LAKE_SETTINGS,
+	LAKE_ACTIVITY_OPTIONS,
+	parseSceneMessage,
+	sanitizeLakeSettings,
+	toSierraChanges,
+	toSierraMessages,
+} from '../games/lake/LakeSettings';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 // The storage of repo-depkit-common-ui needs native modules, the tests only cover the pure logic.
 jest.mock('repo-depkit-common-ui', () => ({ getStorageItem: jest.fn(), setStorageItem: jest.fn() }));
@@ -8,38 +15,35 @@ jest.mock('repo-depkit-common-ui', () => ({ getStorageItem: jest.fn(), setStorag
 describe('LakeSettings', () => {
 	it('falls back to the defaults for unknown stored values', () => {
 		expect(sanitizeLakeSettings(null)).toEqual(DEFAULT_LAKE_SETTINGS);
-		expect(sanitizeLakeSettings({ vehicle: 'submarine', timeOfDay: 'noon', waves: 7, speedLevel: 99 })).toEqual({
-			...DEFAULT_LAKE_SETTINGS,
-			timeOfDay: 'noon',
-			speedLevel: LAKE_MAX_SPEED_LEVEL,
-		});
+		expect(sanitizeLakeSettings({ activity: 'submarine', light: 'noon', wind: 7 })).toEqual({ ...DEFAULT_LAKE_SETTINGS, light: 'noon' });
 	});
 
-	it('clamps the speed level', () => {
-		expect(clampSpeedLevel(-2)).toBe(0);
-		expect(clampSpeedLevel(1.4)).toBe(1);
-		expect(clampSpeedLevel(10)).toBe(LAKE_MAX_SPEED_LEVEL);
+	it('sends every setting through Sierra\'s own controls', () => {
+		expect(toSierraMessages({ activity: 'kayak', light: 'morning', wind: 'storm' })).toEqual([
+			{ channel: 'patch-block', type: 'set', id: 'scene', value: 'kayak' },
+			{ channel: 'patch-block', type: 'set', id: 'light', value: 'morning' },
+			{ channel: 'patch-block', type: 'set', id: 'wind', value: 120 },
+		]);
 	});
 
-	it('has a speed for every level of every vehicle, starting with standing still', () => {
-		Object.values(LAKE_VEHICLE_SPEEDS).forEach((speeds) => {
-			expect(speeds).toHaveLength(LAKE_MAX_SPEED_LEVEL + 1);
-			expect(speeds[0]).toBe(0);
-		});
+	it('only sends what changed, so a new light keeps the running activity', () => {
+		const changes = toSierraChanges(DEFAULT_LAKE_SETTINGS, { ...DEFAULT_LAKE_SETTINGS, light: 'noon' });
+		expect(changes).toEqual([{ channel: 'patch-block', type: 'set', id: 'light', value: 'noon' }]);
 	});
 
-	it('translates the settings into a scene message', () => {
-		expect(toSceneSettingsMessage({ vehicle: 'swim', timeOfDay: 'night', waves: 'storm', speedLevel: 2 })).toEqual({
-			type: 'settings',
-			vehicle: 'swim',
-			hour: 23,
-			waves: 2.2,
-			speedLevel: 2,
-		});
+	it('accepts only messages of the scene', () => {
+		expect(parseSceneMessage('{"channel":"patch-block","type":"ready"}')).toEqual({ channel: 'patch-block', type: 'ready' });
+		expect(parseSceneMessage({ channel: 'games-host', type: 'interaction' })).toEqual({ channel: 'games-host', type: 'interaction' });
+		expect(parseSceneMessage({ channel: 'other', type: 'ready' })).toBeNull();
+		expect(parseSceneMessage('not json')).toBeNull();
 	});
 
-	it('builds a self contained scene page', () => {
-		expect(LAKE_SCENE_HTML).toContain('window.lakeReceive');
-		expect(LAKE_SCENE_HTML).not.toMatch(/https?:\/\//);
+	it('only offers activities Sierra knows (patch.json of the Sierra source)', () => {
+		const patch = JSON.parse(readFileSync(join(__dirname, '../../sierra-water/patch.json'), 'utf8')) as {
+			recipe: { block: { controls: { id: string; options?: { value: string }[] }[] } };
+		};
+		const scene = patch.recipe.block.controls.find((control) => control.id === 'scene');
+		const known = scene?.options?.map((option) => option.value) ?? [];
+		LAKE_ACTIVITY_OPTIONS.forEach((option) => expect(known).toContain(option.value));
 	});
 });
