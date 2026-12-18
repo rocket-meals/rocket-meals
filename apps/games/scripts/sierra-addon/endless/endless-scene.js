@@ -14,6 +14,7 @@ import { RiverCourse } from '../../../frontend/games/lake/endless/RiverCourse.ts
 import { RiverField } from './river-field.js';
 import { EndlessWater } from './endless-water.js';
 import { EndlessForest } from './endless-forest.js';
+import { EndlessKayak } from './endless-kayak.js';
 import { noise } from '../../../sierra-water/src/world.js';
 
 /** Grid spacing near the water, in metres. Rows run across the valley at a fixed z. */
@@ -50,6 +51,10 @@ export class EndlessScene {
 	static distance = 0;
 	static hidden = [];
 	static seed = 1;
+	/** The kayak, when the river is played. Without it the camera glides down the river (checks, previews). */
+	static kayak = null;
+	static play = false;
+	static chase = null;
 	static pending = null;
 	static water = new Map();
 	static time = 0;
@@ -87,6 +92,8 @@ export class EndlessScene {
 		EndlessScene.distance = options.distance ?? 8;
 		EndlessScene.speed = options.speed ?? SPEED;
 		EndlessScene.route = [0];
+		EndlessScene.play = options.play === true;
+		EndlessScene.chase = null;
 		EndlessScene.setOrigin(0, 0, -START);
 		// Sierra's own valley, water, trees, fish, spray and boats step aside.
 		const groups = [ctx.landscape.group, ctx.forest.group, ctx.water.group, ctx.effects.group, ctx.game.group];
@@ -103,6 +110,12 @@ export class EndlessScene {
 		EndlessScene.waterGroup = new THREE.Group();
 		EndlessScene.waterGroup.name = 'Endless river water';
 		ctx.water.group.add(EndlessScene.waterGroup);
+		if (EndlessScene.play) {
+			EndlessScene.kayak = EndlessScene.kayak ?? new EndlessKayak(ctx.sunDir);
+			EndlessScene.course.extend(EndlessScene.distance + 20);
+			EndlessScene.kayak.place(EndlessScene.pointAt(EndlessScene.distance));
+			EndlessScene.waterGroup.add(EndlessScene.kayak.boat);
+		}
 		EndlessScene.active = true;
 		EndlessScene.update(0, true);
 		ctx.invalidate(true);
@@ -115,6 +128,7 @@ export class EndlessScene {
 		EndlessScene.chunks.clear();
 		EndlessScene.pending = null;
 		EndlessScene.clearWater();
+		if (EndlessScene.kayak) EndlessScene.waterGroup.remove(EndlessScene.kayak.boat);
 		ctx.water.group.remove(EndlessScene.waterGroup);
 		ctx.landscape.group.remove(EndlessScene.group);
 		EndlessScene.hidden.forEach((child) => {
@@ -130,22 +144,24 @@ export class EndlessScene {
 	/** Called every frame after Sierra moved its own camera, before it draws. */
 	static update(dt, all = false) {
 		if (!EndlessScene.active) return;
-		const { course, field } = EndlessScene;
-		EndlessScene.distance += dt * EndlessScene.speed;
+		const { course } = EndlessScene;
 		EndlessScene.time += dt;
 		EndlessWater.update(EndlessScene.time, EndlessScene.stage.ctx.scene);
+		if (EndlessScene.play) EndlessScene.paddle(dt);
+		else EndlessScene.distance += dt * EndlessScene.speed;
 		course.extend(EndlessScene.distance + AHEAD + 120);
-		// Until the kayak can steer (a later stage), the camera keeps to the first arm of every fork.
 		const fork = course.openFork;
-		if (fork) {
+		if (fork && !EndlessScene.play) {
+			// Without a kayak the camera keeps to the first arm of every fork.
 			course.choose(fork.arms[0]);
 			EndlessScene.route.push(fork.arms[0]);
 			course.extend(EndlessScene.distance + AHEAD + 120);
 		}
-		field.refresh();
+		EndlessScene.field.refresh();
 		const eye = EndlessScene.pointAt(EndlessScene.distance);
 		if (eye.z - EndlessScene.origin.z > LIMIT) EndlessScene.rebase(eye);
-		EndlessScene.placeCamera();
+		if (EndlessScene.play) EndlessScene.followKayak(dt);
+		else EndlessScene.placeCamera();
 		EndlessScene.buildChunks(eye, all);
 		EndlessScene.buildWater(eye);
 	}
@@ -211,6 +227,54 @@ export class EndlessScene {
 		const id = [...route].reverse().find((channel) => course.channels[channel].samples[0].s <= distance) ?? route[0];
 		const samples = course.channels[id].samples;
 		return samples[Math.max(0, Math.min(samples.length - 1, Math.round(distance - samples[0].s)))];
+	}
+
+	/** The channels the kayak can be in: the one it is in, the one before, and both arms of an open fork. */
+	static waterAt(x, z) {
+		const { course, route } = EndlessScene;
+		const fork = course.openFork;
+		const ids = [...route.slice(-2), ...(fork ? fork.arms : [])];
+		const found = ids
+			.map((id) => ({ id, ...course.nearest(course.channels[id], x, z) }))
+			.reduce((best, candidate) => (candidate.distance < best.distance ? candidate : best));
+		const samples = course.channels[found.id].samples;
+		const index = found.sample.s - samples[0].s;
+		const before = samples[Math.max(0, index - 2)];
+		const after = samples[Math.min(samples.length - 1, index + 2)];
+		const sample = found.sample;
+		const lateral = (x - sample.x) * Math.cos(sample.heading) - (z - sample.z) * Math.sin(sample.heading);
+		return { sample, lateral, slope: (before.level - after.level) / Math.max(1, after.s - before.s), channel: found.id };
+	}
+
+	/** The kayak's step: Sierra's controls in, the river's current, banks, boulders and drops. */
+	static paddle(dt) {
+		const { kayak, course, stage } = EndlessScene;
+		const nav = stage.ctx.nav;
+		const input = { axis: nav.axis(), accelerate: nav.accelerate() };
+		const rocks = [...EndlessScene.chunks.values()].flatMap((chunk) => chunk.userData.rocks ?? []).filter((rock) => Math.abs(rock.x - kayak.x) < 8 && Math.abs(rock.z - kayak.z) < 8);
+		const { slope } = kayak.update(dt, input, EndlessScene.waterAt, rocks);
+		// At a Y the kayak's own line decides the arm.
+		const arm = course.follow(kayak.x, kayak.z);
+		if (arm !== null) EndlessScene.route.push(arm);
+		EndlessScene.distance = kayak.travelled;
+		EndlessScene.slope = slope;
+	}
+
+	/** Sierra's chase view: behind and above the kayak, looking ahead down the river. */
+	static followKayak(dt) {
+		const { kayak, origin } = EndlessScene;
+		const camera = EndlessScene.stage.ctx.camera;
+		kayak.pose(origin, dt, EndlessScene.slope ?? 0, (x, z) => EndlessScene.waterAt(x + origin.x, z + origin.z).sample.level - origin.y);
+		const back = { x: kayak.x - Math.sin(kayak.yaw) * 5.6, z: kayak.z - Math.cos(kayak.yaw) * 5.6 };
+		const ahead = { x: kayak.x + Math.sin(kayak.yaw) * 7, z: kayak.z + Math.cos(kayak.yaw) * 7 };
+		const target = { x: back.x, y: Math.max(kayak.y, EndlessScene.waterAt(back.x, back.z).sample.level) + 2.4, z: back.z };
+		const chase = EndlessScene.chase ?? { ...target };
+		const rate = dt > 0 ? 1 - Math.exp(-5 * dt) : 1;
+		EndlessScene.chase = { x: chase.x + (target.x - chase.x) * rate, y: chase.y + (target.y - chase.y) * rate, z: chase.z + (target.z - chase.z) * rate };
+		const lookLevel = EndlessScene.waterAt(ahead.x, ahead.z).sample.level;
+		camera.position.set(EndlessScene.chase.x - origin.x, EndlessScene.chase.y - origin.y, EndlessScene.chase.z - origin.z);
+		camera.lookAt(ahead.x - origin.x, Math.min(kayak.y, lookLevel) + 0.5 - origin.y, ahead.z - origin.z);
+		camera.updateMatrixWorld();
 	}
 
 	/** Where the camera rides across a metre of the river: in the middle, or beside an island. */
@@ -387,7 +451,8 @@ class ChunkBuilder {
 		mesh.castShadow = true;
 		const chunk = new THREE.Group();
 		chunk.name = `Endless chunk ${this.index}`;
-		chunk.add(mesh, ...this.forest);
+		chunk.add(mesh, ...this.forest.meshes);
+		chunk.userData.rocks = this.forest.rocks;
 		return chunk;
 	}
 }

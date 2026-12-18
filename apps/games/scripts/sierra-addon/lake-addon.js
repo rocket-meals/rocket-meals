@@ -7,15 +7,16 @@
  *   Mirror Lake and only takes the helm while nobody holds a steering arrow.
  * - Map: a top down map of the lake with the water, the area a boat may drive in, the shore route
  *   and the own boat.
- * - Endless river run: Sierra's whitewater course for the kayak (`game.start()`, which no activity of
- *   Sierra's own starts), here from the top of the valley over the 12 m falls down to the lake, and
- *   with a short fade back to the top, again and again.
+ * - Endless river run: a river without end for the kayak, generated while it paddles (`endless/`):
+ *   bends, tight L bends, steep chutes, waterfalls, islands and Y forks, with Sierra's terrain
+ *   material, its water optics, forest and light.
  *
  * The app switches both through the `games-host` channel:
  *   { type: 'pilot', enabled }               shore ride on or off
  *   { type: 'map', visible, texts }          show or hide the map, texts come translated from the app
- *   { type: 'river', enabled }               river run on or off (the app sets Sierra's scene to kayak)
- *   { type: 'endless', enabled, seed }       endless river preview on or off (work in progress, see endless/)
+ *   { type: 'river', enabled }               endless river run on or off (the app sets Sierra's scene to kayak)
+ *   { type: 'endless', enabled, seed, distance, speed, play }   the endless river for checks: a
+ *                                            camera that glides down it, or with play the kayak
  * and hears back { type: 'map', visible: false } when the map was closed inside the scene.
  */
 import { level, ground, rocks, islets, clamp } from '../../sierra-water/src/world.js';
@@ -140,77 +141,36 @@ class Pilot {
 	}
 }
 
-/** The endless run cuts back to the top a little before the river opens into the lake. */
-const RIVER_END = 150;
-const RIVER_FADE_MS = 450;
-
 /**
- * Endless river run: Sierra's whole river, from the top of the valley (`gamesRiverStart`, set by the
- * head script) down the upper rapids, over the 12 m falls and through the lower rapids. Just before
- * the lake a short fade takes the kayak back to the top, so the run never ends. A counter shows the
- * metres paddled over all laps.
+ * Endless river run: the endless engine (`endless/`), a river that is generated while the kayak
+ * paddles down it, with Sierra's terrain, water, forest and light. No finish, no restart. A counter
+ * shows the metres paddled.
  */
 class River {
 	static enabled = false;
-	static fading = false;
-	static laps = 0;
 	static ui = null;
-
-	static top() {
-		return globalThis.gamesRiverStart ?? -6;
-	}
 
 	static set(enabled) {
 		River.enabled = enabled;
-		River.laps = 0;
 		document.documentElement.classList.toggle('games-river', enabled);
-		const stage = window.sierra;
-		const game = stage?.ctx?.game;
-		// Back to paddling on the lake, if the kayak is still on the river.
-		if (!enabled && stage?.scene === 'kayak' && game?.active && !game.lake) stage.recenter();
+		Endless.set(enabled, undefined, { play: true });
 	}
 
 	static build() {
 		const ui = document.createElement('div');
 		ui.id = 'games-river-ui';
-		ui.innerHTML = '<div class="games-river-distance"><span class="games-river-metres">0</span> m</div><div class="games-river-fade"></div>';
+		ui.innerHTML = '<div class="games-river-distance"><span class="games-river-metres">0</span> m</div>';
 		document.body.appendChild(ui);
 		return ui;
 	}
 
-	static begin(game, stage) {
-		game.fitChase(false);
-		game.start();
-		stage.ctx.invalidate(true);
-	}
-
-	/** Keeps the kayak on the river: starts the run, and takes it back to the top before the lake. */
+	/** Keeps the metre counter up to date. */
 	static watch() {
-		const stage = window.sierra;
-		const game = stage?.ctx?.game;
-		if (River.enabled && !River.fading && stage?.scene === 'kayak' && game?.active) {
-			if (game.lake) {
-				River.laps = 0;
-				River.begin(game, stage);
-			} else if (game.boat.position.z > RIVER_END || game.finished) {
-				// Fade out, back to the top, fade in. The fade hides the cut.
-				River.fading = true;
-				River.ui?.classList.add('fading');
-				window.setTimeout(() => {
-					River.laps += 1;
-					River.begin(game, stage);
-					window.setTimeout(() => {
-						River.ui?.classList.remove('fading');
-						River.fading = false;
-					}, 150);
-				}, RIVER_FADE_MS);
-			}
-		}
-		if (River.enabled && game?.active && !game.lake) {
+		if (River.enabled && EndlessScene.active && EndlessScene.kayak) {
 			if (!River.ui) River.ui = River.build();
-			const metres = Math.max(0, Math.floor(River.laps * (RIVER_END - River.top()) + game.boat.position.z - River.top()));
+			const metres = String(Math.max(0, Math.floor(EndlessScene.kayak.travelled)));
 			const label = River.ui.querySelector('.games-river-metres');
-			if (label.textContent !== String(metres)) label.textContent = String(metres);
+			if (label.textContent !== metres) label.textContent = metres;
 		}
 		window.setTimeout(River.watch, 100);
 	}
@@ -436,10 +396,12 @@ class Endless {
 		if (Endless.wanted) EndlessScene.enable(stage, Endless.wanted.seed, Endless.wanted);
 	}
 
-	/** `options` may hold `distance` (metres to start at) and `speed` (metres per second), for checks. */
+	/** `options`: `play` puts the kayak on the river, `distance` (metres to start at) and `speed` (of the gliding camera) are for checks. */
 	static set(enabled, seed, options = {}) {
 		const valid = (value) => (Number.isFinite(value) ? value : undefined);
-		Endless.wanted = enabled ? { seed: valid(seed) ?? Math.floor(Math.random() * 100000), distance: valid(options.distance), speed: valid(options.speed) } : null;
+		Endless.wanted = enabled
+			? { seed: valid(seed) ?? Math.floor(Math.random() * 100000), distance: valid(options.distance), speed: valid(options.speed), play: options.play === true }
+			: null;
 		if (!window.sierra) return;
 		EndlessScene.disable();
 		if (enabled) EndlessScene.enable(window.sierra, Endless.wanted.seed, Endless.wanted);
@@ -452,8 +414,6 @@ const STYLE = `
 html.games-river #games-river-ui{display:block}
 .games-river-distance{position:fixed;z-index:30;left:50%;transform:translateX(-50%);top:calc(var(--games-top, 0px) + 18px);padding:8px 14px;border-radius:18px;background:rgba(8,16,30,.55);color:#fff;font:600 15px/1 system-ui,-apple-system,sans-serif;transition:opacity .35s ease}
 html.games-ui-hidden .games-river-distance{opacity:0}
-.games-river-fade{position:fixed;inset:0;z-index:40;background:#0d1d22;opacity:0;pointer-events:none;transition:opacity .4s ease}
-#games-river-ui.fading .games-river-fade{opacity:1}
 #games-map{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(6,12,22,.62);font:14px/1.3 system-ui,-apple-system,sans-serif;color:#fff}
 #games-map.open{display:flex}
 .games-map-card{background:rgba(14,24,38,.94);border-radius:18px;padding:12px;max-width:calc(100vw - 20px);box-shadow:0 10px 40px rgba(0,0,0,.4)}
@@ -471,6 +431,10 @@ html.games-ui-hidden .games-river-distance{opacity:0}
 `;
 
 function start() {
+	// For the browser check (check-in-browser.mjs): what the endless river is doing.
+	Object.defineProperty(window, 'gamesEndless', {
+		get: () => ({ active: EndlessScene.active, play: EndlessScene.play, metres: EndlessScene.kayak?.travelled ?? 0, chunks: EndlessScene.chunks.size }),
+	});
 	const style = document.createElement('style');
 	style.textContent = STYLE;
 	document.head.appendChild(style);

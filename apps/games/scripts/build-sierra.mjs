@@ -38,6 +38,7 @@ const ADDON = resolve(HERE, 'sierra-addon/lake-addon.js');
  * Edits of Sierra's code, applied while bundling (the source stays unchanged):
  * - the bed worker becomes an inline worker, a separate worker file would not load from file://
  * - `kayak.js` exports the drivable area of the lake for the shore ride and the map
+ * - `stage.js` lets the sun's shadow box and the mirror follow the endless river (sierra-addon/endless)
  * - `demo.js` loads the app's addon (`sierra-addon/lake-addon.js`) and hands it the stage
  * - `stage.js` reads the graphics quality the app picked (`#quality=` in the url, see the head script)
  */
@@ -46,9 +47,6 @@ const EDITS = {
 	'/src/kayak.js': [
 		['const lakeStart=166, lakeEnd=246;', 'export const lakeStart=166, lakeEnd=246;'],
 		['function lakeBounds(z,launch=false) {', 'export function lakeBounds(z,launch=false) {'],
-		// The river run starts at the top of the valley (head script, gamesRiverStart), rocks there count too.
-		['const obstacles=rocks.filter(r=>r.z>-10 &&', 'const obstacles=rocks.filter(r=>r.z>(globalThis.gamesRiverStart??-6)-4 &&'],
-		['const start=-6;', 'const start=globalThis.gamesRiverStart??-6;'],
 	],
 	'/demo.js': [
 		['if(import.meta.env.DEV)window.sierra=stage;', "window.sierra=stage;window.dispatchEvent(new Event('games-sierra-ready'));"],
@@ -89,10 +87,9 @@ function applyEdits(code, file, edits) {
 }
 
 /**
- * Runs before Sierra: the graphics quality comes from the url, e.g. `sierra.html#quality=sharp`. The
- * river run starts at the top of the valley instead of below the falls (Sierra's -6).
+ * Runs before Sierra: the graphics quality comes from the url, e.g. `sierra.html#quality=sharp`.
  */
-const HEAD_SCRIPT = `<script>(function(){const match=/quality=(smooth|sharp|max)/.exec(location.hash);globalThis.gamesQuality=match?match[1]:'smooth';globalThis.gamesRiverStart=-195;})();</script>`;
+const HEAD_SCRIPT = `<script>(function(){const match=/quality=(smooth|sharp|max)/.exec(location.hash);globalThis.gamesQuality=match?match[1]:'smooth';})();</script>`;
 
 /**
  * Talks to the app: touches show the app's controls, `ui` messages fade Sierra's own controls with

@@ -160,24 +160,23 @@ async function checkLake(browser, base, shots) {
 		check((await scene.locator('#games-map.open').count()) === 0, `${label}: the map closes`);
 
 		if (viewport.name === 'phone') {
-			// River run: Sierra's kayak course on the river instead of the lake.
+			// Endless river run: the endless engine with the kayak instead of the lake.
 			await page.mouse.click(center.x, center.y);
 			await page.locator('[data-testid="lake-settings"]').click({ timeout: 5000 });
 			await page.getByText('Endlose Flussabfahrt', { exact: true }).click();
 			await page.locator('#modal-close-button').first().click();
 			const river = { on: false };
 			for (const attempt of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) {
-				river.on = await scene.locator('html').evaluate(() => {
-					const game = window.sierra?.ctx?.game;
-					return Boolean(game?.active && !game.lake && !game.launch);
-				});
+				river.on = await scene.locator('html').evaluate(() => Boolean(window.gamesEndless?.active && window.gamesEndless.play));
 				if (river.on || attempt === 10) break;
 				await page.waitForTimeout(500);
 			}
-			check(river.on, `${label}: the river run puts the kayak on the river`);
-			const riverStart = await scene.locator('html').evaluate(() => window.sierra.ctx.game.boat.position.z);
-			check(riverStart < -150, `${label}: the river run starts at the top of the valley (z ${riverStart.toFixed(0)})`);
+			check(river.on, `${label}: the river run puts the kayak on the endless river`);
+			const riverStart = await scene.locator('html').evaluate(() => window.gamesEndless.metres);
 			await page.waitForTimeout(5000);
+			const riverLater = await scene.locator('html').evaluate(() => window.gamesEndless);
+			check(riverLater.metres > riverStart, `${label}: the kayak travels down the river (${riverStart.toFixed(0)} m to ${riverLater.metres.toFixed(0)} m)`);
+			check(riverLater.chunks >= 4, `${label}: the valley is built around the kayak (${riverLater.chunks} pieces)`);
 			await page.mouse.click(center.x, center.y);
 			await page.waitForTimeout(500);
 			shots.push(await screenshot(page, `${label}-7-river`));

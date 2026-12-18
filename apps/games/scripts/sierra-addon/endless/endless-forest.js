@@ -128,6 +128,8 @@ class RockBatch {
 		this.position = [];
 		this.site = [];
 		this.indices = [];
+		/** Footprints in course coordinates, for the kayak to bump into. */
+		this.footprints = [];
 	}
 
 	rock(x, y, z, rx, ry, rz, angle, level, seed) {
@@ -186,7 +188,7 @@ export class EndlessForest {
 
 	/**
 	 * Trees and boulders for the ground between z0 and z1 (course coordinates), moved by `origin`.
-	 * Returns the meshes to add to the scene.
+	 * Returns the meshes to add to the scene and the boulders the kayak can hit.
 	 */
 	static build(field, seed, index, z0, z1, xs, origin) {
 		const random = rand(seed * 7919 + index * 104729 + 17);
@@ -237,9 +239,11 @@ export class EndlessForest {
 			if (keep > bank + stream * 0.6) return;
 			// Big blocks stand back from the water, the ones at the edge stay small enough to paddle past.
 			const r = ground.edge > 0 ? (0.5 + 2.2 * size ** 1.8 * smooth(0.5, 4, ground.edge)) * (1 + 0.5 * rough) : (0.3 + 0.6 * size ** 2) * (1 + 0.3 * rough);
+			// Only boulders that reach into the water can be hit.
+			if (ground.edge < r) rocks.footprints.push({ x, z, r: r * 0.85 });
 			rocks.rock(x - origin.x, ground.y - origin.y + r * 0.18, z - origin.z, r, r * (0.55 + 0.35 * keep), r * (0.8 + 0.3 * size), angle, ground.level - origin.y, size * 13 + keep);
 		});
-		return [trees.mesh(EndlessForest.canopy), rocks.mesh(EndlessForest.granite)].filter(Boolean);
+		return { meshes: [trees.mesh(EndlessForest.canopy), rocks.mesh(EndlessForest.granite)].filter(Boolean), rocks: rocks.footprints };
 	}
 }
 
