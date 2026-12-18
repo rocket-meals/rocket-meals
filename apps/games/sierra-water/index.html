@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#132824">
+  <meta name="version" content="1.2.1">
+  <title>Sierra Water</title>
+  <link rel="stylesheet" href="./play.css">
+</head>
+<body>
+  <canvas id="scene" tabindex="0" aria-label="Willow Cove. Drag to look. Tap the water to make ripples. Press W or cast off to drive."></canvas>
+  <div id="loading" role="status"><span id="phase">Opening Willow Cove</span><progress max="1" value=".03"></progress></div>
+  <button id="simple" hidden>Use lighter 3D</button>
+  <button id="restore" hidden>Switch to 3D</button>
+  <section id="recovery" role="alert" aria-label="3D graphics" hidden>
+    <p id="problem"></p>
+    <div><button id="wait" hidden>Keep waiting</button><button id="retry">Retry 3D</button></div>
+  </section>
+  <div id="gameplay" hidden>
+    <button id="listen" aria-label="Turn sound on" aria-pressed="false" title="Sound (M)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4 5.5 9H2v6h3.5l5.5 5Z"/><path class="off" d="m16 9 6 6m0-6-6 6"/><path class="on" d="M15 8a5 5 0 0 1 0 8m3-11a9 9 0 0 1 0 14"/></svg>
+      <span>Sound</span>
+    </button>
+    <div id="instruction">
+      <button id="cast" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 11 10-4 10 4-3 6M5 17l-3-6m10-4v9M7 9V5h10v4M2 20q2 2 5 0t5 0 5 0 5 0"/></svg>
+        Cast off <kbd>W</kbd>
+      </button>
+      <span id="hint"></span>
+    </div>
+    <div id="helm" hidden>
+      <div>
+        <button data-hold="left" aria-label="Steer left"><svg viewBox="0 0 24 24"><path d="M20 12H4m7 7-7-7 7-7"/></svg><kbd>A</kbd></button>
+        <button data-hold="right" aria-label="Steer right"><kbd>D</kbd><svg viewBox="0 0 24 24"><path d="M4 12h16m-7 7 7-7-7-7"/></svg></button>
+      </div>
+      <div>
+        <button data-hold="down">Brake <kbd>S</kbd></button>
+        <button data-hold="up"><span id="throttle">Faster</span><kbd>W</kbd></button>
+      </div>
+    </div>
+    <div id="transport" hidden>
+      <output id="result" aria-live="off"></output>
+      <button id="toggle" aria-label="Pause">Pause</button>
+      <button id="again" aria-label="Restart scene">Replay</button>
+      <button id="view" aria-label="Change camera">Wide</button>
+      <label id="waterControl" hidden>Low<input type="range" id="waterline" aria-label="Lake level" min="0" max="100" step=".1" value="100">Full</label>
+    </div>
+    <div id="nudges" role="group" aria-label="Nudge the red boat" hidden>
+      <button id="nudgeLeft" aria-label="Nudge red boat left" aria-keyshortcuts="ArrowLeft A"><svg viewBox="0 0 24 24"><path d="M20 12H4m7 7-7-7 7-7"/></svg></button>
+      <span>Nudge red boat</span>
+      <button id="nudgeRight" aria-label="Nudge red boat right" aria-keyshortcuts="ArrowRight D"><svg viewBox="0 0 24 24"><path d="M4 12h16m-7 7 7-7-7-7"/></svg></button>
+    </div>
+    <span id="gust" hidden aria-hidden="true"></span>
+  </div>
+  <div id="error" role="alert" hidden><span>Couldn’t start Sierra.</span><button id="reload">Try again</button></div>
+  <script type="module" src="./demo.js"></script>
+</body>
+</html>
