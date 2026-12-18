@@ -181,6 +181,26 @@ async function checkLake(browser, base, shots) {
 			await page.waitForTimeout(500);
 			shots.push(await screenshot(page, `${label}-7-river`));
 
+			// River run with gates: Sierra's own kayak course from the top of the valley, next to the endless one.
+			await page.mouse.click(center.x, center.y);
+			await page.locator('[data-testid="lake-settings"]').click({ timeout: 5000 });
+			await page.getByText('Flussabfahrt mit Toren', { exact: true }).click();
+			await page.locator('#modal-close-button').first().click();
+			const gates = { state: null };
+			for (const attempt of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) {
+				gates.state = await scene.locator('html').evaluate(() => {
+					const game = window.sierra?.ctx?.game;
+					return { endless: Boolean(window.gamesEndless?.active), racing: Boolean(game?.active && !game.lake), z: game?.boat?.position.z ?? 0 };
+				});
+				if ((gates.state.racing && !gates.state.endless) || attempt === 10) break;
+				await page.waitForTimeout(500);
+			}
+			check(gates.state.racing && !gates.state.endless, `${label}: the run with gates puts the kayak on Sierra's own river (z ${gates.state.z.toFixed(0)})`);
+			check(gates.state.z < -150, `${label}: the run with gates starts at the top of the valley (z ${gates.state.z.toFixed(0)})`);
+			await page.mouse.click(center.x, center.y);
+			await page.waitForTimeout(1500);
+			shots.push(await screenshot(page, `${label}-8-gates`));
+
 			// A new graphics quality loads the scene again with the quality in its url.
 			await page.mouse.click(center.x, center.y);
 			await page.locator('[data-testid="lake-settings"]').click({ timeout: 5000 });

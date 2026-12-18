@@ -1,0 +1,56 @@
+name: "🛶 Games: Endless river test"
+
+# Tests the endless river of the Games app's lake game in a real browser
+# (apps/games/scripts/check-endless-river.mjs): the kayak paddles more than a
+# kilometre without steering, through rapids and over waterfalls, and the test
+# checks the water under it, the depth, the banks and the chase camera.
+on:
+  pull_request:
+    paths:
+      - 'apps/games/**'
+      - '.github/workflows/games-endless-river.yml'
+  push:
+    branches: [master]
+    paths:
+      - 'apps/games/**'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  endless-river:
+    name: "🛶 Endless river in the browser"
+    runs-on: ubuntu-latest
+    # Pull requests from forks have no secrets for the shared setup.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    timeout-minutes: 30
+    steps:
+      - name: "🔄 Checkout Repository"
+        uses: actions/checkout@v4
+
+      - name: "🧰 Setup Node.js, Yarn & Dependencies"
+        uses: ./.github/actions/setup-and-install
+        with:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+
+      - name: "🌐 Install Chromium for Playwright"
+        run: npx playwright install --with-deps chromium
+
+      - name: "🏗️ Build the lake scene"
+        # The built scene is committed. Building it again tests the addon as it is in this commit.
+        run: |
+          (cd apps/games/sierra-water && npm ci --no-audit --no-fund)
+          node apps/games/scripts/build-sierra.mjs
+
+      - name: "🛶 Paddle down the endless river"
+        run: node apps/games/scripts/check-endless-river.mjs --out "$RUNNER_TEMP/endless-river"
+
+      - name: "📸 Upload screenshots"
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: endless-river-screenshots
+          path: ${{ runner.temp }}/endless-river
+          if-no-files-found: ignore

@@ -554,5 +554,9 @@
   "lake_activity_river": {
     "de": "Endlose Flussabfahrt",
     "en": "Endless river run"
+  },
+  "lake_activity_rapids": {
+    "de": "Flussabfahrt mit Toren",
+    "en": "River run with gates"
   }
 }
