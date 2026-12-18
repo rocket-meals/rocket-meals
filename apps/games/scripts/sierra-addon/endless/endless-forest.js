@@ -207,10 +207,10 @@ export class EndlessForest {
 			const spin = random();
 			const lean = [random(), random()];
 			const ground = field.sample(x, z);
-			if (ground.edge < 2.2 || ground.edge > 190) return;
+			if (ground.edge < 1.6 || ground.edge > 190) return;
 			const stand = noise(x * 0.021 + seed, z * 0.021) * 0.8 + noise(x * 0.07, z * 0.07 - seed) * 0.35;
 			const nearWater = 1 - smooth(3, 9, ground.edge);
-			const density = smooth(-0.35, 0.25, stand) * (0.55 + 0.3 * nearWater) * (1 - smooth(90, 190, ground.edge)) - 0.12;
+			const density = smooth(-0.35, 0.25, stand) * (0.6 + 0.7 * nearWater) * (1 - smooth(90, 190, ground.edge)) - 0.12;
 			if (pick > density) return;
 			// Not on steep rock: compare with the ground a little further out.
 			const slope = abs(field.sample(x + 1.5, z).y - ground.y) + abs(field.sample(x, z + 1.5).y - ground.y);
@@ -222,6 +222,24 @@ export class EndlessForest {
 			const shade = 0.74 + 0.44 * size;
 			const tint = HUES[kind].map((value) => value * shade);
 			trees.tree(x - origin.x, ground.y - origin.y - h * 0.044, z - origin.z, w, h, spin * PI, tile, tint, (lean[0] - 0.5) * h * 0.15, (lean[1] - 0.5) * h * 0.09, 0.048);
+		});
+		// Riverside thicket: low broadleaf bushes and young trees close to the water on both banks.
+		const thicket = Math.floor((z1 - z0) * 18);
+		Array.from({ length: thicket }, (_, i) => i).forEach(() => {
+			const x = xLow + random() * (xHigh - xLow);
+			const z = z0 + random() * (z1 - z0);
+			const pick = random();
+			const size = random();
+			const spin = random();
+			const ground = field.sample(x, z);
+			if (ground.edge < 0.7 || ground.edge > 11) return;
+			const patch = noise(x * 0.09 - seed, z * 0.09 + 5) * 0.5 + 0.5;
+			if (pick > 0.35 + 0.55 * patch) return;
+			const kind = spin < 0.7 ? 3 : 2;
+			const h = 2.2 + 3.6 * size * smooth(0.7, 6, ground.edge + 2);
+			const w = h * WIDTHS[kind] * (1 + 0.5 * spin);
+			const tint = HUES[kind].map((value) => value * (0.7 + 0.45 * size));
+			trees.tree(x - origin.x, ground.y - origin.y - h * 0.06, z - origin.z, w, h, spin * PI * 2, 5, tint, (random() - 0.5) * h * 0.12, (random() - 0.5) * h * 0.08, 0.06);
 		});
 		// Boulders: along the banks, more of them in chutes and beside falls, some in the current.
 		// The banks over the whole chunk, then many more tries for the stones in the water, which covers
@@ -256,7 +274,7 @@ export class EndlessForest {
 			const ry = r * (0.55 + 0.25 * keep);
 			const top = 0.12 + 0.25 * size;
 			const level = ground.level - origin.y;
-			rocks.footprints.push({ x, z, r: r * 0.85 });
+			rocks.footprints.push({ x, z, r: r * 0.85, rapid: ground.rapid });
 			rocks.rock(x - origin.x, level + top - ry, z - origin.z, r, ry, r * (0.8 + 0.3 * size), angle, level, size * 13 + keep);
 			const depth = Math.max(0, ground.level - ground.y);
 			if (depth > 2 * ry - top) {

@@ -20,6 +20,10 @@ const { sin, cos, atan, atan2, abs, min, max } = Math;
 const clamp = (value, low, high) => max(low, min(high, value));
 const damp = (current, target, rate, dt) => current + (target - current) * (1 - Math.exp(-rate * dt));
 const wrap = (angle) => atan2(sin(angle), cos(angle));
+const smooth = (a, b, x) => {
+	const t = clamp((x - a) / (b - a), 0, 1);
+	return t * t * (3 - 2 * t);
+};
 
 /** Sierra's creek kayak: how far its hull probes reach from the middle, metres. */
 const BOW = 0.93;
@@ -31,9 +35,13 @@ const ROOM = 0.74;
 const FERRY = 6.85;
 const GRAVITY = 9.81;
 
-/** The current of the endless river for a drop per metre, m/s: brisk in the calm, fast in rapids. */
-export function riverCurrent(slope) {
-	return 3.2 + min(5, max(0, slope) * 14);
+/**
+ * The current of the endless river for a drop per metre and a half width, m/s: brisk in the calm,
+ * fast in rapids, faster where the river narrows and slower where it widens, as the same water has
+ * to pass.
+ */
+export function riverCurrent(slope, half = 8.5) {
+	return (3.2 + min(5, max(0, slope) * 14)) * clamp(8.5 / max(1, half), 0.7, 1.5);
 }
 
 export class EndlessKayak {
@@ -76,7 +84,7 @@ export class EndlessKayak {
 		const { sample, lateral: offset } = here;
 		const heading = sample.heading;
 		const gradient = here.slope;
-		const current = riverCurrent(gradient);
+		const current = riverCurrent(gradient, sample.half - sample.island);
 		const rapids = sample.kind === 'chute' ? 1 : 0;
 		const drag = input.accelerate;
 		this.steer = damp(this.steer, input.axis, 9, dt);
@@ -88,7 +96,12 @@ export class EndlessKayak {
 		// Sierra's ferry: steering drives the kayak across, the current draws it back to its line.
 		// Beside an island the line is the middle of the arm the kayak is in.
 		const line = sample.island > 0.4 ? Math.sign(offset || 1) * (sample.island + sample.half) * 0.5 : 0;
-		this.lateral = damp(this.lateral, -this.steer * FERRY - (offset - line) * 0.23, 5, dt);
+		// Without steering the current keeps the kayak off the banks: the pull back to the line grows as
+		// the kayak nears an edge, and only while the player does not steer.
+		const free = 1 - smooth(0.15, 0.5, abs(this.steer));
+		const away = abs(offset - line) / max(1, sample.island > 0.4 ? (sample.half - sample.island) * 0.5 : sample.half * ROOM);
+		const pull = 0.23 + 1.6 * free * smooth(0.3, 0.9, away);
+		this.lateral = damp(this.lateral, -this.steer * FERRY - clamp((offset - line) * pull, -3.5, 3.5), 5, dt);
 		const across = { x: cos(heading), z: -sin(heading) };
 		this.x += (sin(heading) * this.speed + across.x * this.lateral) * dt;
 		this.z += (cos(heading) * this.speed + across.z * this.lateral) * dt;

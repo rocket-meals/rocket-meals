@@ -228,7 +228,7 @@ export class EndlessWater {
 			const previous = samples[Math.max(0, index - 1)];
 			const slope = (previous.level - next.level) / Math.max(1, next.s - previous.s);
 			// Faster where the water drops, a waterfall is fastest.
-			const speed = riverCurrent(slope);
+			const speed = riverCurrent(slope, sample.half - (sample.island ?? 0));
 			const dirX = Math.sin(sample.heading);
 			const dirZ = Math.cos(sample.heading);
 			const half = sample.half + OVERLAP;

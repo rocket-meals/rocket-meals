@@ -47,7 +47,8 @@ export function getVersionPatch() {
 	// 19: endless river drawn with Sierra's own water shader, the waves and light of Sierra's lake
 	// 20: endless river: Sierra's kayak wake and lake waves, deeper water, meandering course, stones and more rapids
 	// 21: endless river kayak moves with Sierra's descent physics and rides the waves on Sierra's hull probes, faster current, three times deeper water, smaller stones, more rapids
-	return 21;
+	// 22: endless river: Sierra's spray in the rapids, wider and narrower stretches with matching current, riverside thicket, kayak keeps off the banks without steering
+	return 22;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates

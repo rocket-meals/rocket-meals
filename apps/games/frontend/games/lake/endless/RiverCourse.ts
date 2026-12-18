@@ -144,6 +144,11 @@ function planPiece(random: SeededRandom, kind: PieceKind, last: RiverSample): Pi
 	}
 }
 
+/** The river's widening and narrowing at a distance along it, as a factor around 1. */
+function widthWave(s: number): number {
+	return 1 + 0.26 * Math.sin(s / 43 + 0.4) + 0.1 * Math.sin(s / 17 + 2.1);
+}
+
 /** The meander's swing of the heading at a distance along the river, radians. */
 function meander(s: number): number {
 	return 0.24 * Math.sin(s / 31) + 0.11 * Math.sin(s / 13 + 1.7);
@@ -163,7 +168,9 @@ function buildPiece(piece: Piece, last: RiverSample): RiverSample[] {
 		const dropShape = piece.kind === 'fall' ? (t >= 0.5 ? 1 : 0) - (t0 >= 0.5 ? 1 : 0) : ease(t) - ease(t0);
 		// An island grows wider in the middle of its piece and the river widens around it.
 		const island = piece.island * Math.sin(Math.PI * t) ** 0.8;
-		const half = last.half + (piece.half - last.half) * ease(t) + island * 1.15;
+		// Like a real river it widens and narrows along the way, on top of the piece's own width.
+		const breadth = clamp((last.half + (piece.half - last.half) * ease(t)) * (widthWave(s) / widthWave(last.s)), 3.5, 15);
+		const half = breadth + island * 1.15;
 		samples.push({
 			s: previous.s + STEP,
 			x: previous.x + Math.sin(heading) * STEP,
