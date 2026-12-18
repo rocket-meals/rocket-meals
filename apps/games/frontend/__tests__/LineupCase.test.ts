@@ -58,13 +58,36 @@ describe.each(DIFFICULTIES)('createLineupCase (%s)', (difficulty) => {
 		}
 	});
 
-	it('has one clue per trait, camera traits come from the camera and the rest from witnesses', () => {
-		const lineupCase = createLineupCase({ seed: 99, difficulty });
-		expect(lineupCase.clues.map((clue) => clue.trait).sort()).toEqual([...ALL_TRAITS].sort());
-		for (const clue of lineupCase.clues) {
-			const fromCamera = CAMERA_TRAITS.includes(clue.trait);
-			expect(clue.source).toBe(fromCamera ? 'camera' : 'witness');
-			expect(clue.witnessName === '').toBe(fromCamera);
+	it('has its number of clues, from the camera and from witnesses, every trait at most once', () => {
+		for (const seed of SEEDS.slice(0, 50)) {
+			const lineupCase = createLineupCase({ seed, difficulty });
+			const traits = lineupCase.clues.map((clue) => clue.trait);
+			expect(traits).toHaveLength(DIFFICULTY_SETUP[difficulty].clueCount);
+			expect(new Set(traits).size).toBe(traits.length);
+			expect(traits.some((trait) => CAMERA_TRAITS.includes(trait))).toBe(true);
+			expect(traits.some((trait) => !CAMERA_TRAITS.includes(trait))).toBe(true);
+			for (const clue of lineupCase.clues) {
+				const fromCamera = CAMERA_TRAITS.includes(clue.trait);
+				expect(clue.source).toBe(fromCamera ? 'camera' : 'witness');
+				expect(clue.witnessName === '').toBe(fromCamera);
+			}
+		}
+	});
+
+	it.each(SEEDS)('needs every clue: without any one of them more than one suspect is left (seed %i)', (seed) => {
+		const lineupCase = createLineupCase({ seed, difficulty });
+		const traits = lineupCase.clues.map((clue) => clue.trait);
+		for (const left of traits) {
+			expect(getRemainingSuspects(lineupCase, traits.filter((trait) => trait !== left)).length).toBeGreaterThan(1);
+		}
+	});
+
+	it('has no useless clue: every clue rules out at least one suspect', () => {
+		for (const seed of SEEDS) {
+			const lineupCase = createLineupCase({ seed, difficulty });
+			for (const clue of lineupCase.clues) {
+				expect(getRemainingSuspects(lineupCase, [clue.trait]).length).toBeLessThan(lineupCase.suspects.length);
+			}
 		}
 	});
 });
@@ -73,7 +96,8 @@ describe('hard cases', () => {
 	it('need witness statements: the camera clues alone never solve them', () => {
 		const solvedByCamera = SEEDS.filter((seed) => {
 			const lineupCase = createLineupCase({ seed, difficulty: LineupDifficulty.HARD });
-			return getRemainingSuspects(lineupCase, CAMERA_TRAITS).length === 1;
+			const cameraClues = lineupCase.clues.filter((clue) => clue.source === 'camera').map((clue) => clue.trait);
+			return getRemainingSuspects(lineupCase, cameraClues).length === 1;
 		});
 		expect(solvedByCamera).toHaveLength(0);
 	});

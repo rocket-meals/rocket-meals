@@ -21,9 +21,10 @@ Eine Expo App als Spielwiese: mehrere kleine Spiele in einer App, damit neue Spi
 Krimi Rätsel: Eine Überwachungskamera zeigt eine maskierte Person vor einer Messlatte. Größe, Frisur, Haarfarbe und Brille sind zu erkennen. Zeugen haben die Person vorher ohne Maske gesehen (Bart, Kleidung, Farbe), ihre Aussagen sind sofort sichtbar, jeweils mit einem kleinen Bild. Ein gelöster Fall bringt je nach Schwierigkeit 50, 75 oder 100 Punkte. In der Gegenüberstellung passt genau eine Person zu allen Hinweisen.
 
 - Die Figuren nutzen die Avatar Library (`MyAvatar`, DiceBear avataaars) aus `repo-depkit-common-ui`, mit Körper und Messlatte darunter.
-- `frontend/games/lineup/LineupCase.ts` erzeugt jeden Fall reproduzierbar aus einem Seed. Jede unschuldige Person unterscheidet sich in mindestens einem Merkmal vom Täter. Die Tests (`frontend/__tests__/LineupCase.test.ts`) prüfen für hunderte Seeds, dass es immer genau eine Lösung gibt.
-- Schwierigkeit: Leicht 4 Personen, Mittel 5, Schwer 6.
-- Keine Verräter bei Mittel und Schwer: Kein Merkmal hat nur eine einzige Person (sonst ist sofort klar, dass sie es nicht war), und der Täter ist nie allein die „typischste“ Person der Reihe. Dafür unterscheiden sich nur drei bis vier Merkmale, jedes mit einem gemeinsamen anderen Wert. `getGiveawayScore` misst das, die Tests prüfen es für hunderte Seeds.
+- `frontend/games/lineup/LineupCase.ts` erzeugt jeden Fall reproduzierbar aus einem Seed. Die Tests (`frontend/__tests__/LineupCase.test.ts`) prüfen für hunderte Seeds, dass es immer genau eine Lösung gibt.
+- Schwierigkeit: Leicht 4 Personen und 3 Hinweise, Mittel 5 und 3, Schwer 6 und 4.
+- Jeder Hinweis wird gebraucht: Zu jedem Hinweis gibt es eine unschuldige Person, die nur dieser Hinweis ausschließt (`needsEveryClue`). Es werden nur diese Hinweise gezeigt. Merkmale ohne Hinweis unterscheiden sich frei zwischen den Personen (zwei Gruppen mit je mindestens zwei Personen), es gibt also keinen Hinweis wie „rot“, wenn alle Rot tragen.
+- Keine Verräter bei Mittel und Schwer: Kein Merkmal hat nur eine einzige Person (sonst ist sofort klar, dass sie es nicht war), und der Täter ist nie allein die „typischste“ Person der Reihe. `getGiveawayScore` misst das, die Tests prüfen es für hunderte Seeds.
 - Größen liegen nur bei ca. 170, 180 oder 190 cm (je höchstens 2 cm daneben), damit man sie an der Messlatte ablesen kann. Der Hinweis nennt nur die runde Zahl.
 - Antippen einer Person: einmal ausschließen, zweimal verdächtigen, dreimal zurücksetzen.
 
