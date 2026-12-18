@@ -1,15 +1,16 @@
 import React, { useState } from 'react';
-import { View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { SettingsListGroupTitle, SettingsListSelectOptionSingle } from 'repo-depkit-common-ui';
+import { SettingsList, SettingsListGroupTitle, SettingsListSelectOptionSingle, horizontalScreenPadding, useTheme } from 'repo-depkit-common-ui';
 import { useTranslation } from '../../../hooks/useTranslation';
 import { GamesTranslationKeys } from '../../../locales/keys';
-import { LAKE_TIME_OPTIONS, LAKE_VEHICLE_OPTIONS, LAKE_WAVE_OPTIONS, type LakeOption, type LakeSettingsValue } from '../LakeSettings';
+import { LAKE_ACTIVITY_OPTIONS, LAKE_LIGHT_OPTIONS, LAKE_WIND_OPTIONS, type LakeOption, type LakeSettingsValue } from '../LakeSettings';
 
 export type LakeSettingsSheetProps = {
 	initial: LakeSettingsValue;
 	color: string;
 	onChange: (settings: LakeSettingsValue) => void;
+	onRestart: () => void;
 };
 
 function getGroupPosition(index: number, count: number): 'top' | 'middle' | 'bottom' | 'single' {
@@ -23,8 +24,9 @@ function getGroupPosition(index: number, count: number): 'top' | 'middle' | 'bot
  * Content of the settings modal. It keeps its own copy of the settings, because the modal shows
  * a snapshot of this element and would otherwise not see the selection change.
  */
-export default function LakeSettingsSheet({ initial, color, onChange }: LakeSettingsSheetProps) {
+export default function LakeSettingsSheet({ initial, color, onChange, onRestart }: LakeSettingsSheetProps) {
 	const { translate } = useTranslation();
+	const { theme } = useTheme();
 	const [settings, setSettings] = useState(initial);
 
 	const update = (patch: Partial<LakeSettingsValue>) => {
@@ -50,12 +52,33 @@ export default function LakeSettingsSheet({ initial, color, onChange }: LakeSett
 
 	return (
 		<View>
+			<SettingsListGroupTitle title={translate(GamesTranslationKeys.lake_settings_activity)} />
+			{renderGroup(LAKE_ACTIVITY_OPTIONS, settings.activity, (activity) => update({ activity }))}
 			<SettingsListGroupTitle title={translate(GamesTranslationKeys.lake_settings_time_of_day)} />
-			{renderGroup(LAKE_TIME_OPTIONS, settings.timeOfDay, (timeOfDay) => update({ timeOfDay }))}
-			<SettingsListGroupTitle title={translate(GamesTranslationKeys.lake_settings_vehicle)} />
-			{renderGroup(LAKE_VEHICLE_OPTIONS, settings.vehicle, (vehicle) => update({ vehicle }))}
-			<SettingsListGroupTitle title={translate(GamesTranslationKeys.lake_settings_waves)} />
-			{renderGroup(LAKE_WAVE_OPTIONS, settings.waves, (waves) => update({ waves }))}
+			{renderGroup(LAKE_LIGHT_OPTIONS, settings.light, (light) => update({ light }))}
+			<SettingsListGroupTitle title={translate(GamesTranslationKeys.lake_settings_wind)} />
+			{renderGroup(LAKE_WIND_OPTIONS, settings.wind, (wind) => update({ wind }))}
+			<SettingsListGroupTitle title={translate(GamesTranslationKeys.lake_settings_activity_actions)} />
+			<SettingsList
+				label={translate(GamesTranslationKeys.lake_restart)}
+				leftIcon={<Ionicons name="refresh" size={22} color="#ffffff" />}
+				iconBgColor={color}
+				groupPosition="single"
+				showSeparator={false}
+				handleFunction={onRestart}
+				nativeID="lake-restart"
+			/>
+			<Text style={[styles.credits, { color: theme.screen.placeholder }]}>{translate(GamesTranslationKeys.lake_credits)}</Text>
 		</View>
 	);
 }
+
+const styles = StyleSheet.create({
+	credits: {
+		fontSize: 12,
+		lineHeight: 17,
+		paddingHorizontal: horizontalScreenPadding,
+		paddingTop: 18,
+		paddingBottom: 8,
+	},
+});

@@ -27,14 +27,20 @@ Krimi Rätsel: Eine Überwachungskamera zeigt eine maskierte Person vor einer Me
 - Größen liegen nur bei ca. 170, 180 oder 190 cm (je höchstens 2 cm daneben), damit man sie an der Messlatte ablesen kann. Der Hinweis nennt nur die runde Zahl.
 - Antippen einer Person: einmal ausschließen, zweimal verdächtigen, dreimal zurücksetzen.
 
-## Spiel 2: Bergsee (`lake`)
+## Spiel 2: Bergsee (`lake`) mit Sierra Water
 
-Ein 3D See in den Bergen zum Schwimmen oder mit Kajak, Ruderboot oder Motorboot. Der Bildschirm gehört ganz der Szene (kein Header, kein Wischen für das Seitenmenü).
+Das Spiel zeigt [Sierra Water](https://patch.gg/rehan/sierra-water) von @rehan (Three.js, Code MIT, Bilder CC BY 4.0, Texturen von Poly Haven CC0). Boot oder Kajak fahren, Willow Cove, Mirror Lake, den Fluss erkunden, den See ablassen oder das Papierboot Rennen.
 
-- Ziehen über den Bildschirm: waagerecht lenken, senkrecht die Kamera neigen. Tempo mit Minus und Plus unten.
-- Ohne Berührung blenden Steuerung und Buttons nach 3,5 Sekunden aus, die nächste Berührung holt sie zurück.
-- Oben links zurück zur Sammlung, oben rechts das Modal mit Tageszeit, Fahrzeug und Wellen. Die Auswahl wird gespeichert.
-- `frontend/games/lake/LakeSceneHtml.ts` ist eine eigenständige HTML Seite mit einem WebGL Fragment Shader (Himmel nach Tageszeit, Berge mit Spiegelung, Wellen, Kielwasser, Fahrzeuge als Distanzfelder). Sie läuft nativ in einer WebView (`LakeView.tsx`) und im Web in einem iframe (`LakeView.web.tsx`) und braucht weder Assets noch Netz. Der Screen schickt nur `look` und `settings` Nachrichten.
+- Der Quellcode liegt unverändert in `apps/games/sierra-water/` (Stand v1.2.1, Commit `263fa89`). Für ein Update den Ordner durch einen neuen Stand ersetzen und neu bauen.
+- `apps/games/scripts/build-sierra.mjs` baut daraus mit Vite **eine** HTML Datei mit allem darin (Skript, Worker, Texturen, Töne): `frontend/assets/sierra/sierra.html`, rund 10 MB. Eine Datei, weil die native App sie per file:// in einer WebView lädt, wo getrennte Module, Worker und Texturdateien nicht zuverlässig laden. Bauen:
+  ```bash
+  cd apps/games/sierra-water && npm ci && cd ../../..
+  node apps/games/scripts/build-sierra.mjs
+  ```
+- Die App bettet Sierra ein wie die Patch Seite und nutzt dessen eigenes Protokoll (`patch-block.js`): `hello`, `set` für `scene`, `light` und `wind`, `trigger` für `reset`, `visible` zum Pausieren. Nativ lädt die WebView eine kleine Host Seite mit Sierra im iframe, im Web ist die App selbst der Host (`LakeView.tsx`, `LakeView.web.tsx`).
+- Der Build hängt eine kleine Brücke an (Kanal `games-host`): Berührungen gehen an die App, und die App blendet Sierras eigene Steuerung zusammen mit ihren Buttons aus.
+- Ziehen schaut sich um, gelenkt wird mit Sierras Pfeilen (oder A, D, W, S). Ohne Berührung blenden nach 3,5 Sekunden alle Bedienelemente aus, die nächste Berührung holt sie zurück. Oben links zurück zur Sammlung, oben rechts die Einstellungen (Aktivität, Tageszeit, Wind, neu starten, Lizenzhinweis).
+- Sierras eigene Beschriftungen (Brake, Paddle, Cast off) bleiben englisch, sie gehören zum übernommenen Projekt.
 
 ## Nach jeder Änderung: im Browser prüfen (Workflow für KI und Menschen)
 

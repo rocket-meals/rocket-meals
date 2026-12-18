@@ -412,40 +412,16 @@
     "en": "Mountain lake"
   },
   "lake_description": {
-    "de": "Gleite mit Kajak, Ruderboot, Motorboot oder schwimmend über einen See in den Bergen. Ziehen lenkt und neigt die Kamera.",
-    "en": "Glide across a lake in the mountains by kayak, rowing boat, motorboat or swimming. Drag to steer and tilt the camera."
+    "de": "Sierra Water: fahre Boot oder Kajak über einen Bergsee, erkunde den Fluss oder lass den See ab. Ziehen schaut sich um.",
+    "en": "Sierra Water: drive a boat or paddle a kayak across a mountain lake, explore the river or drain the lake. Drag to look around."
   },
   "lake_menu_play": {
     "de": "Auf den See",
     "en": "On the lake"
   },
-  "lake_drag_hint": {
-    "de": "Ziehen zum Lenken und Neigen",
-    "en": "Drag to steer and tilt"
-  },
-  "lake_speed": {
-    "de": "Tempo",
-    "en": "Speed"
-  },
-  "lake_faster": {
-    "de": "Schneller",
-    "en": "Faster"
-  },
-  "lake_slower": {
-    "de": "Langsamer",
-    "en": "Slower"
-  },
   "lake_settings_time_of_day": {
     "de": "Tageszeit",
     "en": "Time of day"
-  },
-  "lake_settings_vehicle": {
-    "de": "Fahrzeug",
-    "en": "Vehicle"
-  },
-  "lake_settings_waves": {
-    "de": "Wellen",
-    "en": "Waves"
   },
   "lake_time_morning": {
     "de": "Morgen",
@@ -459,36 +435,68 @@
     "de": "Sonnenuntergang",
     "en": "Sunset"
   },
-  "lake_time_night": {
-    "de": "Nacht",
-    "en": "Night"
+  "lake_settings_activity": {
+    "de": "Aktivität",
+    "en": "Activity"
   },
-  "lake_vehicle_swim": {
-    "de": "Schwimmen",
-    "en": "Swimming"
+  "lake_settings_wind": {
+    "de": "Wind",
+    "en": "Wind"
   },
-  "lake_vehicle_kayak": {
-    "de": "Kajak",
-    "en": "Kayak"
+  "lake_settings_activity_actions": {
+    "de": "Aktivität steuern",
+    "en": "Control the activity"
   },
-  "lake_vehicle_rowboat": {
-    "de": "Ruderboot",
-    "en": "Rowing boat"
+  "lake_activity_cruise": {
+    "de": "Boot fahren",
+    "en": "Drive the boat"
   },
-  "lake_vehicle_motorboat": {
-    "de": "Motorboot",
-    "en": "Motorboat"
+  "lake_activity_kayak": {
+    "de": "Kajak paddeln",
+    "en": "Paddle a kayak"
   },
-  "lake_waves_calm": {
-    "de": "Ruhig",
+  "lake_activity_cove": {
+    "de": "Am Steg in Willow Cove",
+    "en": "Moored at Willow Cove"
+  },
+  "lake_activity_lake": {
+    "de": "Mirror Lake erkunden",
+    "en": "Explore Mirror Lake"
+  },
+  "lake_activity_inlet": {
+    "de": "Den Fluss erkunden",
+    "en": "Explore the river"
+  },
+  "lake_activity_drain": {
+    "de": "Den See ablassen",
+    "en": "Drain the lake"
+  },
+  "lake_activity_race": {
+    "de": "Papierboot Rennen",
+    "en": "Paper boat race"
+  },
+  "lake_wind_calm": {
+    "de": "Windstill",
     "en": "Calm"
   },
-  "lake_waves_normal": {
-    "de": "Normal",
-    "en": "Normal"
+  "lake_wind_normal": {
+    "de": "Leichter Wind",
+    "en": "Light wind"
   },
-  "lake_waves_storm": {
-    "de": "Stürmisch",
-    "en": "Stormy"
+  "lake_wind_storm": {
+    "de": "Sturm",
+    "en": "Storm"
+  },
+  "lake_restart": {
+    "de": "Aktivität neu starten",
+    "en": "Restart activity"
+  },
+  "lake_loading": {
+    "de": "Der See wird vorbereitet",
+    "en": "Preparing the lake"
+  },
+  "lake_credits": {
+    "de": "Szene: Sierra Water von @rehan (patch.gg/rehan/sierra-water). Code unter MIT Lizenz, Bilder unter CC BY 4.0, Texturen von Poly Haven (CC0).",
+    "en": "Scene: Sierra Water by @rehan (patch.gg/rehan/sierra-water). Code under the MIT license, images under CC BY 4.0, textures from Poly Haven (CC0)."
   }
 }

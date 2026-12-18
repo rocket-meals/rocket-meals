@@ -1,58 +1,101 @@
 /**
- * LakeSettings.ts – settings of the lake game (time of day, vehicle, waves, speed) and their
- * persistence in the shared key value storage of repo-depkit-common-ui.
+ * LakeSettings.ts – settings of the lake game, how they reach the scene, and their persistence in
+ * the shared key value storage of repo-depkit-common-ui.
+ *
+ * The scene is "Sierra Water" (MIT / CC BY 4.0, @rehan, https://patch.gg/rehan/sierra-water), built
+ * into one HTML file by `apps/games/scripts/build-sierra.mjs`. The app embeds it like the Patch page
+ * does and speaks Sierra's own embedding protocol (`patch-block.js` in the Sierra source): `hello`,
+ * then `set` for the controls `scene`, `light` and `wind`, `trigger` for `reset` and `visible` to
+ * pause. The build adds a small bridge on the `games-host` channel: touches are reported to the app,
+ * and the app fades Sierra's own controls together with its buttons.
  */
 import { getStorageItem, setStorageItem } from 'repo-depkit-common-ui';
 import { GamesTranslationKeys } from '../../locales/keys';
 import type { IoniconName } from '../registry';
-import {
-	DEFAULT_LAKE_SETTINGS,
-	LAKE_MAX_SPEED_LEVEL,
-	LAKE_TIME_OF_DAY_HOURS,
-	LAKE_WAVE_STRENGTH,
-	type LakeSettingsValue,
-	type LakeTimeOfDay,
-	type LakeVehicle,
-	type LakeWaves,
-} from './LakeConstants';
 
-export * from './LakeConstants';
+/** Sierra's activities (`scene` control). */
+export type LakeActivity = 'cove' | 'cruise' | 'kayak' | 'lake' | 'inlet' | 'drain' | 'race';
+/** Sierra's light (`light` control). */
+export type LakeLight = 'morning' | 'noon' | 'dusk';
+export type LakeWind = 'calm' | 'normal' | 'storm';
+
+export type LakeSettingsValue = {
+	activity: LakeActivity;
+	light: LakeLight;
+	wind: LakeWind;
+};
+
+export const DEFAULT_LAKE_SETTINGS: LakeSettingsValue = { activity: 'cruise', light: 'dusk', wind: 'normal' };
+
+/** Wind in percent, Sierra accepts 0 to 150. */
+export const LAKE_WIND_PERCENT: Record<LakeWind, number> = { calm: 15, normal: 50, storm: 120 };
 
 export type LakeOption<T extends string> = { value: T; labelKey: GamesTranslationKeys; icon: IoniconName };
 
-export const LAKE_VEHICLE_OPTIONS: readonly LakeOption<LakeVehicle>[] = [
-	{ value: 'swim', labelKey: GamesTranslationKeys.lake_vehicle_swim, icon: 'water-outline' },
-	{ value: 'kayak', labelKey: GamesTranslationKeys.lake_vehicle_kayak, icon: 'boat-outline' },
-	{ value: 'rowboat', labelKey: GamesTranslationKeys.lake_vehicle_rowboat, icon: 'boat' },
-	{ value: 'motorboat', labelKey: GamesTranslationKeys.lake_vehicle_motorboat, icon: 'speedometer-outline' },
+export const LAKE_ACTIVITY_OPTIONS: readonly LakeOption<LakeActivity>[] = [
+	{ value: 'cruise', labelKey: GamesTranslationKeys.lake_activity_cruise, icon: 'boat' },
+	{ value: 'kayak', labelKey: GamesTranslationKeys.lake_activity_kayak, icon: 'boat-outline' },
+	{ value: 'cove', labelKey: GamesTranslationKeys.lake_activity_cove, icon: 'leaf-outline' },
+	{ value: 'lake', labelKey: GamesTranslationKeys.lake_activity_lake, icon: 'water-outline' },
+	{ value: 'inlet', labelKey: GamesTranslationKeys.lake_activity_inlet, icon: 'git-merge-outline' },
+	{ value: 'drain', labelKey: GamesTranslationKeys.lake_activity_drain, icon: 'funnel-outline' },
+	{ value: 'race', labelKey: GamesTranslationKeys.lake_activity_race, icon: 'flag-outline' },
 ];
 
-export const LAKE_TIME_OPTIONS: readonly LakeOption<LakeTimeOfDay>[] = [
+export const LAKE_LIGHT_OPTIONS: readonly LakeOption<LakeLight>[] = [
 	{ value: 'morning', labelKey: GamesTranslationKeys.lake_time_morning, icon: 'partly-sunny-outline' },
 	{ value: 'noon', labelKey: GamesTranslationKeys.lake_time_noon, icon: 'sunny-outline' },
-	{ value: 'sunset', labelKey: GamesTranslationKeys.lake_time_sunset, icon: 'cloudy-night-outline' },
-	{ value: 'night', labelKey: GamesTranslationKeys.lake_time_night, icon: 'moon-outline' },
+	{ value: 'dusk', labelKey: GamesTranslationKeys.lake_time_sunset, icon: 'cloudy-night-outline' },
 ];
 
-export const LAKE_WAVE_OPTIONS: readonly LakeOption<LakeWaves>[] = [
-	{ value: 'calm', labelKey: GamesTranslationKeys.lake_waves_calm, icon: 'remove-outline' },
-	{ value: 'normal', labelKey: GamesTranslationKeys.lake_waves_normal, icon: 'reorder-two-outline' },
-	{ value: 'storm', labelKey: GamesTranslationKeys.lake_waves_storm, icon: 'thunderstorm-outline' },
+export const LAKE_WIND_OPTIONS: readonly LakeOption<LakeWind>[] = [
+	{ value: 'calm', labelKey: GamesTranslationKeys.lake_wind_calm, icon: 'remove-outline' },
+	{ value: 'normal', labelKey: GamesTranslationKeys.lake_wind_normal, icon: 'reorder-two-outline' },
+	{ value: 'storm', labelKey: GamesTranslationKeys.lake_wind_storm, icon: 'thunderstorm-outline' },
 ];
 
-/** The message the scene understands for a settings change. */
-export function toSceneSettingsMessage(settings: LakeSettingsValue) {
-	return {
-		type: 'settings',
-		vehicle: settings.vehicle,
-		hour: LAKE_TIME_OF_DAY_HOURS[settings.timeOfDay],
-		waves: LAKE_WAVE_STRENGTH[settings.waves],
-		speedLevel: settings.speedLevel,
-	};
+export const SIERRA_CHANNEL = 'patch-block';
+export const GAMES_HOST_CHANNEL = 'games-host';
+
+export type SceneMessage = { channel: string; type: string; [field: string]: unknown };
+
+export const sierraHello = (): SceneMessage => ({ channel: SIERRA_CHANNEL, type: 'hello' });
+export const sierraRestart = (): SceneMessage => ({ channel: SIERRA_CHANNEL, type: 'trigger', id: 'reset' });
+export const sierraVisible = (visible: boolean): SceneMessage => ({ channel: SIERRA_CHANNEL, type: 'visible', visible });
+export const hostUi = (visible: boolean): SceneMessage => ({ channel: GAMES_HOST_CHANNEL, type: 'ui', visible });
+/** Top safe area inset in px, Sierra's sound button moves below the app's buttons. */
+export const hostLayout = (top: number): SceneMessage => ({ channel: GAMES_HOST_CHANNEL, type: 'layout', top });
+
+/** The `set` messages for every setting, in the order Sierra should apply them. */
+export function toSierraMessages(settings: LakeSettingsValue): SceneMessage[] {
+	return [
+		{ channel: SIERRA_CHANNEL, type: 'set', id: 'scene', value: settings.activity },
+		{ channel: SIERRA_CHANNEL, type: 'set', id: 'light', value: settings.light },
+		{ channel: SIERRA_CHANNEL, type: 'set', id: 'wind', value: LAKE_WIND_PERCENT[settings.wind] },
+	];
 }
 
-export function clampSpeedLevel(level: number): number {
-	return Math.max(0, Math.min(LAKE_MAX_SPEED_LEVEL, Math.round(level)));
+/** Only the messages for settings that changed, so a light change does not restart the activity. */
+export function toSierraChanges(previous: LakeSettingsValue, next: LakeSettingsValue): SceneMessage[] {
+	const before = toSierraMessages(previous);
+	return toSierraMessages(next).filter((message, index) => message.value !== before[index]?.value);
+}
+
+function safeParse(text: string): unknown {
+	try {
+		return JSON.parse(text);
+	} catch {
+		return null;
+	}
+}
+
+/** A message from the scene, or null for anything else (other frames, browser extensions, ...). */
+export function parseSceneMessage(data: unknown): SceneMessage | null {
+	const value = typeof data === 'string' ? safeParse(data) : data;
+	if (!value || typeof value !== 'object') return null;
+	const message = value as Partial<SceneMessage>;
+	if (message.channel !== SIERRA_CHANNEL && message.channel !== GAMES_HOST_CHANNEL) return null;
+	return typeof message.type === 'string' ? (message as SceneMessage) : null;
 }
 
 function isOneOf<T extends string>(options: readonly LakeOption<T>[], value: unknown): value is T {
@@ -63,14 +106,14 @@ function isOneOf<T extends string>(options: readonly LakeOption<T>[], value: unk
 export function sanitizeLakeSettings(raw: unknown): LakeSettingsValue {
 	const value = (raw ?? {}) as Partial<Record<keyof LakeSettingsValue, unknown>>;
 	return {
-		vehicle: isOneOf(LAKE_VEHICLE_OPTIONS, value.vehicle) ? value.vehicle : DEFAULT_LAKE_SETTINGS.vehicle,
-		timeOfDay: isOneOf(LAKE_TIME_OPTIONS, value.timeOfDay) ? value.timeOfDay : DEFAULT_LAKE_SETTINGS.timeOfDay,
-		waves: isOneOf(LAKE_WAVE_OPTIONS, value.waves) ? value.waves : DEFAULT_LAKE_SETTINGS.waves,
-		speedLevel: typeof value.speedLevel === 'number' ? clampSpeedLevel(value.speedLevel) : DEFAULT_LAKE_SETTINGS.speedLevel,
+		activity: isOneOf(LAKE_ACTIVITY_OPTIONS, value.activity) ? value.activity : DEFAULT_LAKE_SETTINGS.activity,
+		light: isOneOf(LAKE_LIGHT_OPTIONS, value.light) ? value.light : DEFAULT_LAKE_SETTINGS.light,
+		wind: isOneOf(LAKE_WIND_OPTIONS, value.wind) ? value.wind : DEFAULT_LAKE_SETTINGS.wind,
 	};
 }
 
-const SETTINGS_KEY = 'games-lake-settings.json';
+/** New key: the settings of the first version (own scene with vehicles and waves) do not fit Sierra. */
+const SETTINGS_KEY = 'games-lake-sierra-settings.json';
 
 export async function loadLakeSettings(): Promise<LakeSettingsValue> {
 	try {

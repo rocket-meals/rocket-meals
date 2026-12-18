@@ -36,7 +36,8 @@ export function getVersionPatch() {
 	// 8: camera split into single clues, suspects on top and a scrollable clue list below, clues can be checked off
 	// 9: new game „Bergsee“: 3D lake with kayak, rowing boat, motorboat or swimming, settings for time of day and waves
 	// 10: hard lineups without giveaway traits, first tap on a suspect rules them out
-	return 10;
+	// 11: Bergsee shows the original Sierra Water (@rehan) instead of the own scene
+	return 11;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates

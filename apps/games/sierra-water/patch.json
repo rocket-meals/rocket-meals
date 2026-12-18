@@ -1,0 +1,241 @@
+{
+  "project": "rehan/sierra-water",
+  "version": "1.2.1",
+  "channel": "public",
+  "files": "dist",
+  "recipe": {
+    "block": {
+      "controls": [
+        {
+          "id": "scene",
+          "label": "Activity",
+          "type": "choice",
+          "default": "cove",
+          "options": [
+            {
+              "value": "cove",
+              "label": "Moored at Willow Cove"
+            },
+            {
+              "value": "cruise",
+              "label": "Drive the boat"
+            },
+            {
+              "value": "kayak",
+              "label": "Paddle a kayak"
+            },
+            {
+              "value": "drain",
+              "label": "Drain the lake"
+            },
+            {
+              "value": "race",
+              "label": "Paper boat race"
+            },
+            {
+              "value": "lake",
+              "label": "Explore Mirror Lake"
+            },
+            {
+              "value": "inlet",
+              "label": "Explore the river"
+            }
+          ],
+          "essential": true
+        },
+        {
+          "id": "light",
+          "label": "Light",
+          "type": "choice",
+          "default": "morning",
+          "options": [
+            {
+              "value": "morning",
+              "label": "Morning"
+            },
+            {
+              "value": "noon",
+              "label": "Midday"
+            },
+            {
+              "value": "dusk",
+              "label": "Sunset"
+            }
+          ],
+          "essential": true
+        },
+        {
+          "id": "wind",
+          "label": "Wind",
+          "type": "number",
+          "min": 0,
+          "max": 150,
+          "step": 5,
+          "default": 50,
+          "unit": "%",
+          "essential": true
+        },
+        {
+          "id": "clarity",
+          "label": "Water clarity",
+          "type": "number",
+          "min": 40,
+          "max": 160,
+          "step": 5,
+          "default": 100,
+          "unit": "%",
+          "essential": true
+        },
+        {
+          "id": "flow",
+          "label": "River discharge",
+          "type": "number",
+          "min": 24,
+          "max": 120,
+          "step": 3,
+          "default": 60,
+          "unit": "m³/s",
+          "essential": false
+        },
+        {
+          "id": "polar",
+          "label": "Polarizing filter",
+          "type": "toggle",
+          "default": false
+        }
+      ],
+      "presets": [
+        {
+          "id": "drain",
+          "label": "Drain the lake",
+          "values": {
+            "scene": "drain",
+            "light": "morning",
+            "wind": 50,
+            "clarity": 80,
+            "flow": 48,
+            "polar": false
+          }
+        },
+        {
+          "id": "race",
+          "label": "Race 1,000 boats",
+          "values": {
+            "scene": "race",
+            "light": "morning",
+            "wind": 30,
+            "clarity": 115,
+            "flow": 30,
+            "polar": false
+          }
+        },
+        {
+          "id": "sunset",
+          "label": "Drive at sunset",
+          "values": {
+            "scene": "cruise",
+            "light": "dusk",
+            "wind": 85,
+            "clarity": 100,
+            "flow": 60,
+            "polar": false
+          }
+        },
+        {
+          "id": "paddle",
+          "label": "Paddle a kayak",
+          "values": {
+            "scene": "kayak",
+            "light": "morning",
+            "wind": 25,
+            "clarity": 130,
+            "flow": 45,
+            "polar": false
+          }
+        },
+        {
+          "id": "inlet",
+          "label": "River mouth",
+          "values": {
+            "scene": "inlet",
+            "light": "morning",
+            "wind": 55,
+            "clarity": 110,
+            "flow": 45,
+            "polar": false
+          }
+        },
+        {
+          "id": "shore",
+          "label": "Willow Cove",
+          "values": {
+            "scene": "cove",
+            "light": "morning",
+            "wind": 50,
+            "clarity": 100,
+            "flow": 60,
+            "polar": false
+          }
+        }
+      ],
+      "triggers": [
+        {
+          "id": "reset",
+          "label": "Restart activity"
+        }
+      ]
+    },
+    "credits": [
+      {
+        "files": "terrain/dry_river_pebbles_*.webp",
+        "author": "Amal Kumar via Poly Haven",
+        "license": "CC0-1.0"
+      },
+      {
+        "files": "terrain/aerial_grass_rock_*.webp",
+        "author": "Rob Tuytel via Poly Haven",
+        "license": "CC0-1.0"
+      },
+      {
+        "files": "terrain/rock_boulder_dry_*.webp",
+        "author": "Dimitrios Savva and Rico Cilliers via Poly Haven",
+        "license": "CC0-1.0"
+      },
+      {
+        "files": "terrain/marble_cliff_05_*.webp",
+        "author": "Amal Kumar via Poly Haven",
+        "license": "CC0-1.0"
+      },
+      {
+        "files": "terrain/gravelly_sand_*.webp",
+        "author": "Dario Barresi via Poly Haven",
+        "license": "CC0-1.0"
+      },
+      {
+        "files": "assets/forest-*.webp",
+        "license": "CC-BY-4.0",
+        "author": "Rehan"
+      },
+      {
+        "files": "terrain/contact*.webp",
+        "license": "CC-BY-4.0",
+        "author": "Rehan"
+      },
+      {
+        "files": "terrain/froth.webp",
+        "license": "CC-BY-4.0",
+        "author": "Rehan"
+      },
+      {
+        "files": "willow.webp",
+        "license": "CC-BY-4.0",
+        "author": "Rehan"
+      },
+      {
+        "files": "assets/lake-sounds-*.mp3",
+        "license": "CC0-1.0",
+        "author": "CHallSmith and SoundsLikeYukon via Freesound"
+      }
+    ]
+  }
+}
