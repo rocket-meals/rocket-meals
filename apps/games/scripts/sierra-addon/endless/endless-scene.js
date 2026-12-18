@@ -15,6 +15,7 @@ import { RiverField } from './river-field.js';
 import { EndlessWater } from './endless-water.js';
 import { EndlessForest } from './endless-forest.js';
 import { EndlessKayak, riverCurrent } from './endless-kayak.js';
+import { EndlessSpray } from './endless-spray.js';
 import { noise } from '../../../sierra-water/src/world.js';
 
 /** Grid spacing near the water, in metres. Rows run across the valley at a fixed z. */
@@ -44,6 +45,7 @@ export class EndlessScene {
 	static active = false;
 	static course = null;
 	static field = null;
+	static spray = null;
 	static group = null;
 	static material = null;
 	static chunks = new Map();
@@ -109,10 +111,13 @@ export class EndlessScene {
 		// Sierra's wake drifts with the endless current, in Sierra's coordinates.
 		EndlessWater.current = (x, z) => {
 			const { sample, slope } = EndlessScene.waterAt(x + EndlessScene.origin.x, z + EndlessScene.origin.z);
-			const speed = riverCurrent(slope);
+			const speed = riverCurrent(slope, sample.half - sample.island);
 			return { vx: Math.sin(sample.heading) * speed, vz: Math.cos(sample.heading) * speed };
 		};
 		EndlessForest.findMaterials(ctx);
+		// Sierra's spray meshes, for the rapids of the endless river.
+		EndlessScene.spray = EndlessScene.spray ?? EndlessSpray.create(ctx);
+		EndlessScene.spray.forEach((mesh) => ctx.effects.group.add(mesh));
 		EndlessScene.waterGroup = new THREE.Group();
 		EndlessScene.waterGroup.name = 'Endless river water';
 		ctx.water.group.add(EndlessScene.waterGroup);
@@ -137,6 +142,7 @@ export class EndlessScene {
 		if (EndlessScene.kayak) EndlessScene.waterGroup.remove(EndlessScene.kayak.boat);
 		EndlessWater.setWake(null, 0, 0);
 		ctx.water.group.remove(EndlessScene.waterGroup);
+		(EndlessScene.spray ?? []).forEach((mesh) => ctx.effects.group.remove(mesh));
 		ctx.landscape.group.remove(EndlessScene.group);
 		EndlessScene.hidden.forEach((child) => {
 			child.visible = true;
@@ -170,6 +176,29 @@ export class EndlessScene {
 		else EndlessScene.placeCamera();
 		EndlessScene.buildChunks(eye, all);
 		EndlessScene.buildWater(eye);
+		EndlessScene.sprayUpdate(dt);
+	}
+
+	/** Sierra's spray at the stones and rollers of the rapids near the camera. */
+	static sprayUpdate(dt) {
+		const { origin, field } = EndlessScene;
+		const camera = EndlessScene.stage.ctx.camera.position;
+		const eye = { x: camera.x + origin.x, z: camera.z + origin.z };
+		const stones = [...EndlessScene.chunks.values()]
+			.flatMap((chunk) => chunk.userData.rocks ?? [])
+			.filter((rock) => rock.rapid > 0.3 && Math.abs(rock.x - eye.x) < 60 && Math.abs(rock.z - eye.z) < 60);
+		const roller = () => {
+			const sample = EndlessScene.pointAt(EndlessScene.distance - 10 + Math.random() * 65);
+			const across = (Math.random() - 0.5) * 1.5 * sample.half;
+			const point = { x: sample.x + Math.cos(sample.heading) * across, z: sample.z - Math.sin(sample.heading) * across };
+			return field.sample(point.x, point.z).rapid > 0.35 ? point : null;
+		};
+		const waterAt = (x, z) => {
+			const found = EndlessScene.waterAt(x, z);
+			return { sample: found.sample, current: riverCurrent(found.slope, found.sample.half - found.sample.island), rapid: field.sample(x, z).rapid };
+		};
+		const surface = (x, z) => EndlessScene.waterAt(x, z).sample.level + EndlessWater.waveHeight(x - origin.x, z - origin.z);
+		EndlessSpray.update(dt, { origin, eye, stones, roller, waterAt, surface });
 	}
 
 	/** Frees the geometry of a chunk: ground, trees and boulders. */
