@@ -102,7 +102,7 @@ function pickKind(random: SeededRandom, s: number, last: PieceKind): PieceKind {
 		['straight', last === 'straight' ? 0 : 1.2],
 		['bend', 5],
 		['lbend', 1.6 + hard],
-		['chute', last === 'chute' ? 0.8 : 2.2 + hard * 1.5],
+		['chute', last === 'chute' ? 1.4 : 3.4 + hard * 1.5],
 		['fall', last === 'fall' ? 0 : 0.8 + hard],
 		['island', last === 'island' || last === 'fork' ? 0 : 0.9],
 		['fork', last === 'fork' || last === 'island' || s < 250 ? 0 : 0.8],
