@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { addDays } from 'date-fns';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { BusinessHoursDayHelper, BusinessHoursRowLike } from 'repo-depkit-common';
 import { BusinessHoursDayChipView } from '@/components/BusinessHoursDayChip';
 import { useTheme } from '@/hooks/useTheme';
@@ -27,6 +27,119 @@ const DAYS = [
 	{ date: '2026-12-20', label: 'Sonntag' },
 	{ date: '2026-12-21', label: 'Montag' },
 ];
+
+type BothTimes = { lecture: string; free: string };
+
+const BOTH_DAYS: { label: string; times: BothTimes }[] = [
+	{ label: 'Heute', times: { lecture: '11:30-14:30', free: '11:30-14:00' } },
+	{ label: 'Samstag', times: { lecture: '11:45-13:45', free: 'Geschlossen' } },
+	{ label: 'Sonntag', times: { lecture: 'Geschlossen', free: 'Geschlossen' } },
+];
+
+const VisitsStandIn = () => {
+	const { theme } = useTheme();
+	return (
+		<View style={[styles.visits, { backgroundColor: theme.screen.iconBg }]}>
+			<MaterialCommunityIcons name="account-group" size={18} color={theme.screen.text} />
+			<Text style={{ color: theme.screen.text, fontSize: 16 }}>12</Text>
+		</View>
+	);
+};
+
+const IconTime = ({ icon, text }: { icon: React.ComponentProps<typeof MaterialCommunityIcons>['name']; text: string }) => {
+	const { theme } = useTheme();
+	return (
+		<View style={styles.iconTime}>
+			<MaterialCommunityIcons name={icon} size={15} color={theme.screen.text} />
+			<Text style={[styles.chipText, { color: theme.screen.text }]}>{text}</Text>
+		</View>
+	);
+};
+
+/** Variant A: two chips, school icon for the lecture period, beach icon for the lecture free period. */
+const VariantTwoChips = ({ times }: { times: BothTimes }) => {
+	const { theme } = useTheme();
+	if (times.lecture === times.free) {
+		return (
+			<View style={[styles.chip, { backgroundColor: theme.screen.iconBg }]}>
+				<IconTime icon="clock-outline" text={times.lecture} />
+			</View>
+		);
+	}
+	return (
+		<>
+			<View style={[styles.chip, { backgroundColor: theme.screen.iconBg }]}>
+				<IconTime icon="school-outline" text={times.lecture} />
+			</View>
+			<View style={[styles.chip, { backgroundColor: theme.screen.iconBg }]}>
+				<IconTime icon="beach" text={times.free} />
+			</View>
+		</>
+	);
+};
+
+/** Variant B: one chip with the clock, both times stacked with a short label. */
+const VariantStacked = ({ times }: { times: BothTimes }) => {
+	const { theme } = useTheme();
+	return (
+		<View style={[styles.chip, { backgroundColor: theme.screen.iconBg }]}>
+			<MaterialCommunityIcons name="clock-outline" size={16} color={theme.screen.text} />
+			{times.lecture === times.free ? (
+				<Text style={[styles.chipText, { color: theme.screen.text }]}>{times.lecture}</Text>
+			) : (
+				<View>
+					<Text style={[styles.smallText, { color: theme.screen.text }]}>Semester {times.lecture}</Text>
+					<Text style={[styles.smallText, { color: theme.screen.text }]}>Semesterferien {times.free}</Text>
+				</View>
+			)}
+		</View>
+	);
+};
+
+/** Variant C: one chip, both times with icons side by side. */
+const VariantOneChip = ({ times }: { times: BothTimes }) => {
+	const { theme } = useTheme();
+	return (
+		<View style={[styles.chip, { backgroundColor: theme.screen.iconBg, gap: 10 }]}>
+			{times.lecture === times.free ? (
+				<IconTime icon="clock-outline" text={times.lecture} />
+			) : (
+				<>
+					<IconTime icon="school-outline" text={times.lecture} />
+					<IconTime icon="beach" text={times.free} />
+				</>
+			)}
+		</View>
+	);
+};
+
+const BOTH_VARIANTS = [
+	{ title: 'A: zwei Chips (Schule = Semester, Strand = Semesterferien)', Component: VariantTwoChips },
+	{ title: 'B: ein Chip, untereinander mit Text', Component: VariantStacked },
+	{ title: 'C: ein Chip, nebeneinander mit Symbolen', Component: VariantOneChip },
+];
+
+export const BusinessHoursBothTimesPlaybook = () => {
+	const { theme } = useTheme();
+	return (
+		<View style={styles.container} nativeID="business-hours-both-times-playbook">
+			{BOTH_VARIANTS.map(({ title, Component }) => (
+				<View key={title} style={styles.variant}>
+					<Text style={[styles.variantTitle, { color: theme.screen.text }]}>{title}</Text>
+					{BOTH_DAYS.map(day => (
+						<View key={day.label} style={styles.dayRow}>
+							<View style={styles.dayLeft}>
+								<Text style={[styles.dayText, { color: theme.screen.text }]}>{day.label}</Text>
+								<Component times={day.times} />
+							</View>
+							<VisitsStandIn />
+						</View>
+					))}
+				</View>
+			))}
+		</View>
+	);
+};
 
 const BusinessHoursDayChipPlaybook = () => {
 	const { theme } = useTheme();
@@ -84,6 +197,43 @@ const styles = StyleSheet.create({
 	},
 	dayText: {
 		fontSize: 18,
+	},
+	variant: {
+		gap: 12,
+		marginBottom: 12,
+	},
+	variantTitle: {
+		fontSize: 13,
+		fontWeight: '600',
+		paddingHorizontal: 10,
+		opacity: 0.8,
+	},
+	chip: {
+		flexDirection: 'row',
+		alignItems: 'center',
+		gap: 4,
+		paddingHorizontal: 8,
+		paddingVertical: 4,
+		borderRadius: 8,
+	},
+	chipText: {
+		fontSize: 14,
+	},
+	smallText: {
+		fontSize: 12,
+	},
+	iconTime: {
+		flexDirection: 'row',
+		alignItems: 'center',
+		gap: 3,
+	},
+	visits: {
+		flexDirection: 'row',
+		alignItems: 'center',
+		gap: 3,
+		paddingHorizontal: 8,
+		paddingVertical: 6,
+		borderRadius: 8,
 	},
 	noteText: {
 		fontSize: 12,

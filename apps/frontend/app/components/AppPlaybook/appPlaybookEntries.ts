@@ -6,7 +6,7 @@ import ToastDesignsPlaybook from './ToastDesignsPlaybook';
 import CollectibleEventLiveCountPlaybook from './CollectibleEventLiveCountPlaybook';
 import PopupEventSheetPlaybook from './PopupEventSheetPlaybook';
 import MapSearchResultsPlaybook from './MapSearchResultsPlaybook';
-import BusinessHoursDayChipPlaybook from './BusinessHoursDayChipPlaybook';
+import BusinessHoursDayChipPlaybook, { BusinessHoursBothTimesPlaybook } from './BusinessHoursDayChipPlaybook';
 
 /**
  * Playbook pages of the app itself, next to the common-ui components of the registry. They use app
@@ -54,6 +54,11 @@ export const appPlaybookEntries: readonly AppPlaybookEntry[] = [
 		name: 'BusinessHoursDayChip',
 		description: 'The opening hours next to the day in the food offers list: the time that holds in every group of hours, lecture period or not.',
 		component: BusinessHoursDayChipPlaybook,
+	},
+	{
+		name: 'BusinessHoursBothTimes',
+		description: 'Design variants: both times next to the day, in the lecture period and in the lecture free period.',
+		component: BusinessHoursBothTimesPlaybook,
 	},
 ];
 
