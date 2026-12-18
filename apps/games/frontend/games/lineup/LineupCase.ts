@@ -118,13 +118,24 @@ export type LineupCaseData = {
 };
 
 /**
- * The scenes show 140 to 220 cm. A head is about 22 cm tall, so nobody is smaller than this
- * or their chin would be cut off at the lower edge.
+ * People are only about 170, 180 or 190 cm tall, never in between, so a player can read the
+ * height from the chart. The scenes show 140 to 220 cm and a head is about 22 cm tall, so
+ * 160 cm would cut off the chin at the lower edge.
  */
-export const HEIGHT_MIN_CM = 163;
-export const HEIGHT_MAX_CM = 198;
-/** Two heights closer than this cannot be told apart on the height chart. */
-export const HEIGHT_MIN_DIFFERENCE_CM = 9;
+export const HEIGHT_STEPS_CM: readonly number[] = [170, 180, 190];
+/** How far a person may be off a height step: 180 cm means 178 to 182 cm. */
+export const HEIGHT_JITTER_CM = 2;
+export const HEIGHT_MIN_CM = 170 - HEIGHT_JITTER_CM;
+export const HEIGHT_MAX_CM = 190 + HEIGHT_JITTER_CM;
+
+/** The height step a person belongs to, e.g. 178 cm is about 180 cm. This is what the clue says. */
+export function getHeightStepCm(heightCm: number): number {
+	return Math.round(heightCm / 10) * 10;
+}
+
+function randomHeightAround(random: SeededRandom, stepCm: number): number {
+	return stepCm + random.int(-HEIGHT_JITTER_CM, HEIGHT_JITTER_CM);
+}
 
 const SUSPECT_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
 
@@ -143,13 +154,22 @@ type DifficultySetup = {
 	/** How many traits every innocent suspect differs in from the culprit. */
 	minDifferences: number;
 	maxDifferences: number;
+	/**
+	 * No giveaways: no trait value is worn by only one person, and the culprit is not the
+	 * person that matches the majority of the lineup best. Otherwise the culprit can be
+	 * found without reading a single clue ("the only blue shirt is innocent").
+	 */
+	avoidGiveaways: boolean;
 };
 
 export const DIFFICULTY_SETUP: Record<LineupDifficulty, DifficultySetup> = {
-	[LineupDifficulty.EASY]: { suspectCount: 4, minDifferences: 2, maxDifferences: 2 },
-	[LineupDifficulty.NORMAL]: { suspectCount: 5, minDifferences: 1, maxDifferences: 2 },
-	[LineupDifficulty.HARD]: { suspectCount: 6, minDifferences: 1, maxDifferences: 1 },
+	[LineupDifficulty.EASY]: { suspectCount: 4, minDifferences: 2, maxDifferences: 2, avoidGiveaways: false },
+	[LineupDifficulty.NORMAL]: { suspectCount: 5, minDifferences: 1, maxDifferences: 2, avoidGiveaways: true },
+	[LineupDifficulty.HARD]: { suspectCount: 6, minDifferences: 1, maxDifferences: 3, avoidGiveaways: true },
 };
+
+/** How often a lineup without giveaways is drawn before the best attempt is taken. */
+const GIVEAWAY_FREE_ATTEMPTS = 400;
 
 /** Small deterministic random number generator (mulberry32), so a case can be replayed from its seed. */
 export class SeededRandom {
@@ -194,7 +214,7 @@ function enumValues<T extends string>(enumObject: Record<string, T>): T[] {
 
 function randomTraits(random: SeededRandom): SuspectTraits {
 	return {
-		heightCm: random.int(HEIGHT_MIN_CM, HEIGHT_MAX_CM),
+		heightCm: randomHeightAround(random, random.pick(HEIGHT_STEPS_CM)),
 		// The culprit always has hair: a bald head would hide the hair color in the camera picture.
 		hairStyle: random.pick(enumValues(HairStyle).filter((style) => style !== HairStyle.BALD)),
 		hairColor: random.pick(enumValues(HairColor)),
@@ -206,13 +226,7 @@ function randomTraits(random: SeededRandom): SuspectTraits {
 }
 
 function differentHeight(random: SeededRandom, heightCm: number): number {
-	const candidates: number[] = [];
-	for (const candidate of Array.from({ length: HEIGHT_MAX_CM - HEIGHT_MIN_CM + 1 }, (_, i) => HEIGHT_MIN_CM + i)) {
-		if (Math.abs(candidate - heightCm) >= HEIGHT_MIN_DIFFERENCE_CM) {
-			candidates.push(candidate);
-		}
-	}
-	return random.pick(candidates);
+	return randomHeightAround(random, pickOther(random, HEIGHT_STEPS_CM, getHeightStepCm(heightCm)));
 }
 
 function pickOther<T>(random: SeededRandom, values: readonly T[], current: T): T {
@@ -241,12 +255,12 @@ export function changeTrait(random: SeededRandom, traits: SuspectTraits, trait: 
 
 /**
  * Whether a suspect matches the culprit in the given trait, the way a player can see it.
- * Heights count as equal when the height chart cannot tell them apart. A bald suspect shows
+ * Heights count as equal when they belong to the same height step. A bald suspect shows
  * no hair color, so a hair color clue rules a bald suspect out as well.
  */
 export function matchesTrait(suspect: SuspectTraits, culprit: SuspectTraits, trait: TraitKey): boolean {
 	if (trait === 'heightCm') {
-		return Math.abs(suspect.heightCm - culprit.heightCm) < HEIGHT_MIN_DIFFERENCE_CM;
+		return getHeightStepCm(suspect.heightCm) === getHeightStepCm(culprit.heightCm);
 	}
 	if (trait === 'hairColor' && suspect.hairStyle === HairStyle.BALD) {
 		return false;
@@ -260,7 +274,7 @@ export function getContradictions(suspect: SuspectTraits, culprit: SuspectTraits
 }
 
 function traitSignature(traits: SuspectTraits): string {
-	return ALL_TRAITS.map((trait) => String(traits[trait])).join('|');
+	return ALL_TRAITS.map((trait) => (trait === 'heightCm' ? String(getHeightStepCm(traits.heightCm)) : String(traits[trait]))).join('|');
 }
 
 /**
@@ -305,6 +319,100 @@ function createInnocentTraits(random: SeededRandom, culprit: SuspectTraits, diff
 	}, culprit);
 }
 
+/**
+ * The value of a trait as a player sees it in the lineup. A bald head shows no hair color,
+ * a height is only told apart by its step.
+ */
+function visibleValue(traits: SuspectTraits, trait: TraitKey): string {
+	if (trait === 'hairColor' && traits.hairStyle === HairStyle.BALD) {
+		return 'none';
+	}
+	if (trait === 'heightCm') {
+		return String(getHeightStepCm(traits.heightCm));
+	}
+	return String(traits[trait]);
+}
+
+/** Whether two people look the same in a trait. */
+function looksAlike(a: SuspectTraits, b: SuspectTraits, trait: TraitKey): boolean {
+	return visibleValue(a, trait) === visibleValue(b, trait);
+}
+
+/** How many other people in the lineup look the same as this person in the trait. */
+function countLookalikes(lineup: readonly SuspectTraits[], index: number, trait: TraitKey): number {
+	const person = lineup[index] as SuspectTraits;
+	return lineup.filter((other, otherIndex) => otherIndex !== index && looksAlike(person, other, trait)).length;
+}
+
+/**
+ * How easy it is to guess the culprit (index 0) without any clue. 0 means no giveaway.
+ * Counts every trait value only one person has (that person is obviously innocent) and adds
+ * a penalty when the culprit is the one person closest to the majority of the lineup.
+ */
+export function getGiveawayScore(lineup: readonly SuspectTraits[]): number {
+	const uniqueValues = lineup.reduce(
+		(sum, _person, index) => sum + ALL_TRAITS.filter((trait) => countLookalikes(lineup, index, trait) === 0).length,
+		0,
+	);
+	const commonness = lineup.map((_person, index) => ALL_TRAITS.reduce((sum, trait) => sum + countLookalikes(lineup, index, trait), 0));
+	const culpritCommonness = commonness[0] as number;
+	const culpritStandsOut = commonness.slice(1).every((value) => value < culpritCommonness);
+	return uniqueValues + (culpritStandsOut ? 1 : 0);
+}
+
+/** Whether the given traits alone already leave only the culprit (index 0). */
+function solvedBy(lineup: readonly SuspectTraits[], traits: readonly TraitKey[]): boolean {
+	const culprit = lineup[0] as SuspectTraits;
+	return lineup.slice(1).every((person) => traits.some((trait) => !matchesTrait(person, culprit, trait)));
+}
+
+/**
+ * Innocent suspects for a lineup without giveaways. Only three or four traits differ at all,
+ * and every trait gets one shared alternative value, so whoever differs from the culprit in a
+ * trait shares that look with someone else.
+ * Random plans are drawn until no trait value stands alone and the culprit does not match
+ * the majority best. If no plan fits, the one with the fewest giveaways is used.
+ */
+function createGiveawayFreeInnocents(random: SeededRandom, culprit: SuspectTraits, setup: DifficultySetup, needsBothSources: boolean): SuspectTraits[] {
+	const innocentCount = setup.suspectCount - 1;
+	const best = { innocents: [] as SuspectTraits[], score: Number.POSITIVE_INFINITY };
+	for (const _attempt of Array.from({ length: GIVEAWAY_FREE_ATTEMPTS })) {
+		const decoy = ALL_TRAITS.reduce((current, trait) => changeTrait(random, current, trait), culprit);
+		// Only a few traits tell people apart, so every alternative look is shared by several people.
+		const activeTraits = random.shuffle(ALL_TRAITS).slice(0, random.int(3, 4));
+		const innocents = Array.from({ length: innocentCount }, () => {
+			const differenceCount = random.int(setup.minDifferences, setup.maxDifferences);
+			const changed = random.shuffle(activeTraits).slice(0, differenceCount);
+			return changed.reduce<SuspectTraits>((current, trait) => ({ ...current, [trait]: decoy[trait] }), culprit);
+		});
+		const lineup = [culprit, ...innocents];
+		const signatures = new Set(lineup.map(traitSignature));
+		const valid =
+			signatures.size === lineup.length &&
+			innocents.every((innocent) => getContradictions(innocent, culprit).length > 0) &&
+			(!needsBothSources || (!solvedBy(lineup, CAMERA_TRAITS) && !solvedBy(lineup, WITNESS_TRAITS)));
+		const score = valid ? getGiveawayScore(lineup) : Number.POSITIVE_INFINITY;
+		if (score < best.score) {
+			best.innocents = innocents;
+			best.score = score;
+		}
+		if (score === 0) {
+			return innocents;
+		}
+	}
+	return best.innocents;
+}
+
+function createPlannedInnocents(random: SeededRandom, culprit: SuspectTraits, setup: DifficultySetup): SuspectTraits[] {
+	const differencePlan = planDifferences(random, setup.suspectCount - 1, setup);
+	const usedSignatures = new Set<string>([traitSignature(culprit)]);
+	return differencePlan.map((differences) => {
+		const traits = createInnocentTraits(random, culprit, differences, usedSignatures);
+		usedSignatures.add(traitSignature(traits));
+		return traits;
+	});
+}
+
 function formatCameraTime(random: SeededRandom): string {
 	const pad = (value: number) => String(value).padStart(2, '0');
 	return `${pad(random.int(0, 4))}:${pad(random.int(0, 59))}:${pad(random.int(0, 59))}`;
@@ -314,14 +422,12 @@ export function createLineupCase(params: { seed: number; difficulty: LineupDiffi
 	const random = new SeededRandom(params.seed);
 	const setup = DIFFICULTY_SETUP[params.difficulty];
 	const culpritTraits = randomTraits(random);
-	const differencePlan = planDifferences(random, setup.suspectCount - 1, setup);
-
-	const usedSignatures = new Set<string>([traitSignature(culpritTraits)]);
-	const innocentTraits = differencePlan.map((differences) => {
-		const traits = createInnocentTraits(random, culpritTraits, differences, usedSignatures);
-		usedSignatures.add(traitSignature(traits));
-		return traits;
-	});
+	const giveawayFreeInnocents = setup.avoidGiveaways
+		? createGiveawayFreeInnocents(random, culpritTraits, setup, params.difficulty === LineupDifficulty.HARD)
+		: [];
+	const plannedInnocents = giveawayFreeInnocents.length > 0 ? giveawayFreeInnocents : createPlannedInnocents(random, culpritTraits, setup);
+	// Everyone of the same height step gets their own few centimeters, so the lineup looks natural.
+	const innocentTraits = plannedInnocents.map((traits) => ({ ...traits, heightCm: randomHeightAround(random, getHeightStepCm(traits.heightCm)) }));
 
 	const names = random.shuffle(SUSPECT_NAMES);
 	const lineupTraits = random.shuffle([culpritTraits, ...innocentTraits]);

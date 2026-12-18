@@ -21,8 +21,11 @@ Eine Expo App als Spielwiese: mehrere kleine Spiele in einer App, damit neue Spi
 Krimi Rätsel: Eine Überwachungskamera zeigt eine maskierte Person vor einer Messlatte. Größe, Frisur, Haarfarbe und Brille sind zu erkennen. Zeugen haben die Person vorher ohne Maske gesehen (Bart, Kleidung, Farbe), ihre Aussagen sind sofort sichtbar, jeweils mit einem kleinen Bild. Ein gelöster Fall bringt je nach Schwierigkeit 50, 75 oder 100 Punkte. In der Gegenüberstellung passt genau eine Person zu allen Hinweisen.
 
 - Die Figuren nutzen die Avatar Library (`MyAvatar`, DiceBear avataaars) aus `repo-depkit-common-ui`, mit Körper und Messlatte darunter.
-- `frontend/games/lineup/LineupCase.ts` erzeugt jeden Fall reproduzierbar aus einem Seed. Jede unschuldige Person unterscheidet sich in ein bis zwei Merkmalen vom Täter. Die Tests (`frontend/__tests__/LineupCase.test.ts`) prüfen für hunderte Seeds, dass es immer genau eine Lösung gibt.
-- Schwierigkeit: Leicht 4 Personen, Mittel 5, Schwer 6 (jeder Unschuldige unterscheidet sich nur in einem Merkmal).
+- `frontend/games/lineup/LineupCase.ts` erzeugt jeden Fall reproduzierbar aus einem Seed. Jede unschuldige Person unterscheidet sich in mindestens einem Merkmal vom Täter. Die Tests (`frontend/__tests__/LineupCase.test.ts`) prüfen für hunderte Seeds, dass es immer genau eine Lösung gibt.
+- Schwierigkeit: Leicht 4 Personen, Mittel 5, Schwer 6.
+- Keine Verräter bei Mittel und Schwer: Kein Merkmal hat nur eine einzige Person (sonst ist sofort klar, dass sie es nicht war), und der Täter ist nie allein die „typischste“ Person der Reihe. Dafür unterscheiden sich nur drei bis vier Merkmale, jedes mit einem gemeinsamen anderen Wert. `getGiveawayScore` misst das, die Tests prüfen es für hunderte Seeds.
+- Größen liegen nur bei ca. 170, 180 oder 190 cm (je höchstens 2 cm daneben), damit man sie an der Messlatte ablesen kann. Der Hinweis nennt nur die runde Zahl.
+- Antippen einer Person: einmal ausschließen, zweimal verdächtigen, dreimal zurücksetzen.
 
 ## Spiel 2: Bergsee (`lake`)
 
@@ -41,7 +44,7 @@ Ein Spiel gilt erst als fertig, wenn es im echten Browser spielbar ist und die S
 2. `yarn workspace games export:web`
 3. `node apps/games/scripts/check-in-browser.mjs --cases 3 --out <ordner>` (nur ein Spiel: `--games lake`, vorinstalliertes Chromium: `CHROMIUM_PATH=<pfad>`) (aus dem Repo Root, nutzt Playwright aus `node_modules`). Das Skript
    - startet die Sammlung, tippt „Spielen“ und prüft, dass `/lineup` öffnet (kein „Unmatched Route“), dazu alle Menüseiten,
-   - spielt für Leicht, Mittel und Schwer je einen Fall auf Handy (390 px), kleinem Handy (320 px) und Tablet (1024 px) im Dunkelmodus: Antippen (auswählen, ausschließen, zurücksetzen), drei Zeugenaussagen sichtbar, falsch beschuldigen, denselben Fall erneut laden und den Täter richtig beschuldigen,
+   - spielt für Leicht, Mittel und Schwer je einen Fall auf Handy (390 px), kleinem Handy (320 px) und Tablet (1024 px) im Dunkelmodus: Antippen (ausschließen, auswählen, zurücksetzen), drei Zeugenaussagen sichtbar, falsch beschuldigen, denselben Fall erneut laden und den Täter richtig beschuldigen,
    - meldet Browserfehler und endet mit Exit Code 1, wenn etwas fehlschlägt,
    - legt Screenshots von Kamera, Gegenüberstellung und Ergebnis ab.
 4. **Screenshots selbst ansehen** (nicht nur den Exit Code) und gegen die Checkliste prüfen:
