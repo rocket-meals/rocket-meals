@@ -132,7 +132,7 @@
     "en": "Tap to check the clue off or to remove the tick."
   },
   "clue_heightCm": {
-    "de": "Die Person ist etwa {{height}} cm groß.",
+    "de": "Die Person ist ca. {{height}} cm groß.",
     "en": "The person is about {{height}} cm tall."
   },
   "clue_hairStyle_short": {
@@ -244,12 +244,12 @@
     "en": "Lineup"
   },
   "lineup_tap_to_select": {
-    "de": "Tippe eine Person einmal an, um sie zu verdächtigen. Beim zweiten Mal wird sie ausgeschlossen, beim dritten Mal zurückgesetzt.",
-    "en": "Tap a person once to suspect them. A second tap rules them out, a third tap resets them."
+    "de": "Tippe eine Person einmal an, um sie auszuschließen. Beim zweiten Mal wird sie verdächtigt, beim dritten Mal zurückgesetzt.",
+    "en": "Tap a person once to rule them out. A second tap suspects them, a third tap resets them."
   },
   "lineup_tap_hint": {
-    "de": "Einmal tippen: verdächtigen. Zweimal: ausschließen. Dreimal: zurücksetzen.",
-    "en": "Tap once to suspect, twice to rule out, three times to reset."
+    "de": "Einmal tippen: ausschließen. Zweimal: verdächtigen. Dreimal: zurücksetzen.",
+    "en": "Tap once to rule out, twice to suspect, three times to reset."
   },
   "lineup_excluded": {
     "de": "ausgeschlossen",
@@ -396,8 +396,8 @@
     "en": "Ruling out"
   },
   "rules_exclude_text": {
-    "de": "Tippe eine Person an, um sie zu verdächtigen. Tippst du noch einmal, wird sie ausgeschlossen: Sie wird blass und durchgestrichen. Ein drittes Tippen setzt sie zurück. Das kostet keine Punkte.",
-    "en": "Tap a person to suspect them. Tap again to rule them out: they get faded and crossed out. A third tap resets them. This costs no points."
+    "de": "Tippe eine Person an, um sie auszuschließen: Sie wird blass und durchgestrichen. Tippst du noch einmal, wird sie verdächtigt. Ein drittes Tippen setzt sie zurück. Das kostet keine Punkte.",
+    "en": "Tap a person to rule them out: they get faded and crossed out. Tap again to suspect them. A third tap resets them. This costs no points."
   },
   "rules_points_title": {
     "de": "Punkte",

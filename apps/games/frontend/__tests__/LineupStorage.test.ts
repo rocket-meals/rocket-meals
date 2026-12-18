@@ -23,35 +23,37 @@ const BASE_CASE: StoredLineupCase = {
 };
 
 describe('cycleSuspect', () => {
-	it('selects, crosses out and resets a suspect like a Minesweeper field', () => {
+	it('rules out, selects and resets a suspect like a Minesweeper field', () => {
 		const open = { ...BASE_CASE, selectedId: null };
-		const selected = cycleSuspect(open, 'suspect-2');
-		expect(selected.selectedId).toBe('suspect-2');
-		expect(selected.excludedIds).toEqual([]);
-
-		const crossedOut = cycleSuspect(selected, 'suspect-2');
+		const crossedOut = cycleSuspect(open, 'suspect-2');
 		expect(crossedOut.selectedId).toBeNull();
 		expect(crossedOut.excludedIds).toEqual(['suspect-2']);
 
-		const reset = cycleSuspect(crossedOut, 'suspect-2');
+		const selected = cycleSuspect(crossedOut, 'suspect-2');
+		expect(selected.selectedId).toBe('suspect-2');
+		expect(selected.excludedIds).toEqual([]);
+
+		const reset = cycleSuspect(selected, 'suspect-2');
 		expect(reset.selectedId).toBeNull();
 		expect(reset.excludedIds).toEqual([]);
 	});
 
 	it('keeps only one suspect selected', () => {
-		const other = cycleSuspect(BASE_CASE, 'suspect-3');
+		const crossedOut = { ...BASE_CASE, excludedIds: ['suspect-3'] };
+		const other = cycleSuspect(crossedOut, 'suspect-3');
 		expect(other.selectedId).toBe('suspect-3');
 		expect(other.excludedIds).toEqual([]);
 	});
 
-	it('keeps crossed out suspects when another one is selected', () => {
-		const crossedOut = { ...BASE_CASE, excludedIds: ['suspect-0'] };
-		expect(cycleSuspect(crossedOut, 'suspect-4').excludedIds).toEqual(['suspect-0']);
+	it('keeps the selection when another suspect is ruled out', () => {
+		const ruledOut = cycleSuspect(BASE_CASE, 'suspect-4');
+		expect(ruledOut.selectedId).toBe('suspect-1');
+		expect(ruledOut.excludedIds).toEqual(['suspect-4']);
 	});
 
 	it('works on cases saved before ruling out existed', () => {
 		const { excludedIds: _ignored, ...oldCase } = BASE_CASE;
-		expect(cycleSuspect(oldCase, 'suspect-1').excludedIds).toEqual(['suspect-1']);
+		expect(cycleSuspect(oldCase, 'suspect-2').excludedIds).toEqual(['suspect-2']);
 	});
 });
 

@@ -8,6 +8,8 @@ import {
 	createLineupCase,
 	getContradictions,
 	getCulprit,
+	getGiveawayScore,
+	getHeightStepCm,
 	getRemainingSuspects,
 	getScore,
 } from '../games/lineup/LineupCase';
@@ -111,5 +113,36 @@ describe('heights fit the cropped scenes', () => {
 				}
 			}
 		}
+	});
+
+	it('only uses heights at most 2 cm off 170, 180 or 190 cm', () => {
+		for (const seed of SEEDS) {
+			for (const difficulty of DIFFICULTIES) {
+				for (const suspect of createLineupCase({ seed, difficulty }).suspects) {
+					const step = getHeightStepCm(suspect.traits.heightCm);
+					expect([170, 180, 190]).toContain(step);
+					expect(Math.abs(suspect.traits.heightCm - step)).toBeLessThanOrEqual(2);
+				}
+			}
+		}
+	});
+});
+
+describe('no giveaways in normal and hard cases', () => {
+	const lineupOf = (lineupCase: ReturnType<typeof createLineupCase>) => [
+		getCulprit(lineupCase).traits,
+		...lineupCase.suspects.filter((suspect) => suspect.id !== lineupCase.culpritId).map((suspect) => suspect.traits),
+	];
+
+	it.each([LineupDifficulty.NORMAL, LineupDifficulty.HARD])('never shows a trait only one person has and never makes the culprit the most typical person (%s)', (difficulty) => {
+		const withGiveaways = SEEDS.filter((seed) => getGiveawayScore(lineupOf(createLineupCase({ seed, difficulty }))) > 0);
+		expect(withGiveaways).toEqual([]);
+	});
+
+	it('spots a lineup where the only blue shirt is innocent', () => {
+		const lineupCase = createLineupCase({ seed: 1, difficulty: LineupDifficulty.EASY });
+		const culprit = getCulprit(lineupCase).traits;
+		const lineup = [culprit, { ...culprit, heightCm: culprit.heightCm + 20 }, { ...culprit, heightCm: culprit.heightCm + 20, glasses: !culprit.glasses }];
+		expect(getGiveawayScore(lineup)).toBeGreaterThan(0);
 	});
 });

@@ -164,7 +164,7 @@ async function main() {
 		// Collection and play button (native bug: relative route ended on "Unmatched Route")
 		await page.goto(base);
 		await page.getByText(/^(Spielen|Play)$/).first().click();
-		await page.waitForSelector('[data-testid="lineup-camera"]', { timeout: 15000 });
+		await page.waitForSelector('[data-testid="lineup-scene"]', { timeout: 15000 });
 		check(new URL(page.url()).pathname === '/lineup', `${viewport.name}: play button opens /lineup (${page.url()})`);
 		check((await page.getByText('Unmatched Route').count()) === 0, `${viewport.name}: no unmatched route`);
 
@@ -178,29 +178,30 @@ async function main() {
 		for (const difficulty of ['Leicht', 'Mittel', 'Schwer']) {
 			for (const index of Array.from({ length: viewport.name === 'phone' ? CASES : 1 }, (_, i) => i)) {
 				await page.goto(`${base}/lineup`);
-				await page.waitForSelector('[data-testid="lineup-camera"]');
-				await page.getByText(difficulty, { exact: true }).click();
-				await page.getByText('Neuer Fall', { exact: true }).click();
+				await page.waitForSelector('[data-testid="lineup-scene"]');
+				await page.getByRole('button', { name: difficulty, exact: true }).click();
+				await page.getByText('Neuer Fall', { exact: true }).last().click();
 				await page.waitForTimeout(600);
 				const label = `${viewport.name}-${difficulty.toLowerCase()}-${index + 1}`;
-				shots.push(await screenshot(page, `${label}-camera`, '[data-testid="lineup-camera"]'));
 				shots.push(await screenshot(page, `${label}-lineup`, '[data-testid="lineup-scene"]'));
 
-				// Tap cycle: select, rule out, reset
+				// Tap cycle: rule out, select, reset
 				const first = page.locator('[data-testid="lineup-suspect-A"]');
 				await first.click();
-				check((await first.getAttribute('aria-selected')) === 'true' || (await page.getByText(/beschuldigen/i).count()) > 0, `${label}: first tap selects`);
+				check((await page.getByText(/Noch \d+ von \d+/).first().innerText()).startsWith('Noch ' + ((await page.locator('[data-testid^="lineup-suspect-"]').count()) - 1)), `${label}: first tap rules out`);
+				if (index === 0) shots.push(await screenshot(page, `${label}-ruled-out`, '[data-testid="lineup-scene"]'));
 				await first.click();
-				check((await page.getByText(/Noch \d+ von \d+/).first().innerText()).startsWith('Noch ' + ((await page.locator('[data-testid^="lineup-suspect-"]').count()) - 1)), `${label}: second tap rules out`);
+				check((await first.getAttribute('aria-selected')) === 'true' || (await page.getByText(/beschuldigen/i).count()) > 0, `${label}: second tap selects`);
 				await first.click();
 
-				// Witness statements are free and visible right away, each with a picture
-				check((await page.locator('[data-testid^="lineup-clue-"]').count()) === 3, `${label}: three witness statements visible`);
+				// Every clue (camera and witnesses) is listed right away, each with a picture
+				check((await page.locator('[data-testid^="lineup-clue-"]').count()) === 7, `${label}: all seven clues visible`);
 				if (index === 0) {
 					for (const clueIndex of [0, 1, 2]) shots.push(await screenshot(page, `${label}-clue-${clueIndex + 1}`, `[data-testid^="lineup-clue-"] >> nth=${clueIndex}`));
 				}
 
 				// Lose once with suspect A (unless A is the culprit), then replay the same case and win
+				await first.click();
 				await first.click();
 				await page.getByText(/beschuldigen/i).first().click();
 				await page.waitForSelector('[data-testid^="lineup-result-"]');
@@ -215,6 +216,7 @@ async function main() {
 				}, STORAGE_KEY);
 				await page.reload();
 				await page.waitForSelector('[data-testid="lineup-scene"]');
+				await page.locator(`[data-testid="lineup-suspect-${letter}"]`).click();
 				await page.locator(`[data-testid="lineup-suspect-${letter}"]`).click();
 				await page.getByText(/beschuldigen/i).first().click();
 				check((await page.locator('[data-testid="lineup-result-solved"]').count()) === 1, `${label}: accusing the culprit solves the case`);

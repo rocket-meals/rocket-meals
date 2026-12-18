@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AvatarStyle, MyAvatar } from 'repo-depkit-common-ui';
 import { getClueAvatarOptions, OUTFIT_COLOR_HEX, type ClueAvatarTrait } from '../LineupAvatar';
-import type { Suspect, TraitKey } from '../LineupCase';
+import { getHeightStepCm, type Suspect, type TraitKey } from '../LineupCase';
 
 const SIZE = 56;
 /** The avatar is drawn larger and cropped, so the beard, the hair or the clothing fills the picture. */
@@ -51,7 +51,7 @@ const CluePicture: React.FC<CluePictureProps> = ({ culprit, trait, backgroundCol
 				{[0.2, 0.4, 0.6, 0.8].map((position) => (
 					<View key={position} style={[styles.rulerLine, { top: SIZE * position, backgroundColor: RULER_COLOR }]} />
 				))}
-				<Text style={[styles.heightNumber, { color: textColor }]}>{traits.heightCm}</Text>
+				<Text style={[styles.heightNumber, { color: textColor }]}>{getHeightStepCm(traits.heightCm)}</Text>
 				<Text style={[styles.heightUnit, { color: textColor }]}>cm</Text>
 			</View>
 		);

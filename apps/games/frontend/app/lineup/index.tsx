@@ -10,6 +10,7 @@ import {
 	createRandomSeed,
 	getContradictions,
 	getCulprit,
+	getHeightStepCm,
 	getScore,
 	LineupDifficulty,
 	type LineupCaseData,
@@ -221,7 +222,7 @@ export default function LineupCaseScreen() {
 				</View>
 				{lineupCase.clues.map((clue) => {
 					const checked = checkedTraits.includes(clue.trait);
-					const clueText = translate(getClueKey(clue, lineupCase), { height: culprit.traits.heightCm });
+					const clueText = translate(getClueKey(clue, lineupCase), { height: getHeightStepCm(culprit.traits.heightCm) });
 					return (
 						<Pressable
 							key={clue.trait}

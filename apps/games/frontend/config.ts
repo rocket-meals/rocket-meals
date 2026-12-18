@@ -35,7 +35,8 @@ export function getVersionPatch() {
 	// 7: witness statements free and visible with a small picture, camera from 130 cm, points by difficulty
 	// 8: camera split into single clues, suspects on top and a scrollable clue list below, clues can be checked off
 	// 9: new game „Bergsee“: 3D lake with kayak, rowing boat, motorboat or swimming, settings for time of day and waves
-	return 9;
+	// 10: hard lineups without giveaway traits, first tap on a suspect rules them out
+	return 10;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates
