@@ -1,10 +1,11 @@
 /**
  * LineupCase.ts – the puzzle logic of the crime game "Wer war's?" (lineup).
  *
- * A case has one culprit and a lineup of suspects. Every innocent suspect looks like the
- * culprit except for one or two traits, so the player has to combine the camera picture
- * (height, hair, glasses) with the witness statements (beard, clothing, clothing color) to
- * find the only suspect that matches every clue.
+ * A case has one culprit, a lineup of suspects and a few clues from the camera (height, hair,
+ * glasses) and from witnesses (beard, clothing, clothing color). Every clue is needed: for each
+ * clue there is an innocent suspect that only this clue rules out, so no smaller set of clues
+ * solves the case. Traits without a clue differ freely between the suspects, so no clue is
+ * useless like "red clothing" when everybody wears red.
  *
  * Pure TypeScript without react-native, so the generator is unit tested and every case can
  * be reproduced from its seed.
@@ -151,9 +152,8 @@ const PANTS_COLORS = ['3b4a63', '2f3640', '4b3a2f', '5a6270', '263a5a'];
 
 type DifficultySetup = {
 	suspectCount: number;
-	/** How many traits every innocent suspect differs in from the culprit. */
-	minDifferences: number;
-	maxDifferences: number;
+	/** How many clues the case has. Every one of them is needed to solve it. */
+	clueCount: number;
 	/**
 	 * No giveaways: no trait value is worn by only one person, and the culprit is not the
 	 * person that matches the majority of the lineup best. Otherwise the culprit can be
@@ -163,13 +163,13 @@ type DifficultySetup = {
 };
 
 export const DIFFICULTY_SETUP: Record<LineupDifficulty, DifficultySetup> = {
-	[LineupDifficulty.EASY]: { suspectCount: 4, minDifferences: 2, maxDifferences: 2, avoidGiveaways: false },
-	[LineupDifficulty.NORMAL]: { suspectCount: 5, minDifferences: 1, maxDifferences: 2, avoidGiveaways: true },
-	[LineupDifficulty.HARD]: { suspectCount: 6, minDifferences: 1, maxDifferences: 3, avoidGiveaways: true },
+	[LineupDifficulty.EASY]: { suspectCount: 4, clueCount: 3, avoidGiveaways: false },
+	[LineupDifficulty.NORMAL]: { suspectCount: 5, clueCount: 3, avoidGiveaways: true },
+	[LineupDifficulty.HARD]: { suspectCount: 6, clueCount: 4, avoidGiveaways: true },
 };
 
-/** How often a lineup without giveaways is drawn before the best attempt is taken. */
-const GIVEAWAY_FREE_ATTEMPTS = 400;
+/** How often a lineup is drawn before the best attempt is taken. */
+const LINEUP_ATTEMPTS = 400;
 
 /** Small deterministic random number generator (mulberry32), so a case can be replayed from its seed. */
 export class SeededRandom {
@@ -278,48 +278,6 @@ function traitSignature(traits: SuspectTraits): string {
 }
 
 /**
- * The traits innocent suspects differ in. Every innocent gets its own main trait first
- * (round robin over a shuffled list), so the lineup always needs the camera picture and at
- * least one witness statement.
- */
-function planDifferences(random: SeededRandom, innocentCount: number, setup: DifficultySetup): TraitKey[][] {
-	const cameraFirst = random.shuffle(CAMERA_TRAITS);
-	const witnessFirst = random.shuffle(WITNESS_TRAITS);
-	// Alternate camera and witness traits so both kinds of clue matter.
-	const mainTraits: TraitKey[] = [];
-	for (const index of Array.from({ length: Math.max(cameraFirst.length, witnessFirst.length) }, (_, i) => i)) {
-		const witness = witnessFirst[index];
-		const camera = cameraFirst[index];
-		if (witness) mainTraits.push(witness);
-		if (camera) mainTraits.push(camera);
-	}
-	return Array.from({ length: innocentCount }, (_, index) => {
-		const main = mainTraits[index % mainTraits.length] as TraitKey;
-		const differenceCount = random.int(setup.minDifferences, setup.maxDifferences);
-		const extra = random.shuffle(ALL_TRAITS.filter((trait) => trait !== main)).slice(0, differenceCount - 1);
-		return [main, ...extra];
-	});
-}
-
-function createInnocentTraits(random: SeededRandom, culprit: SuspectTraits, differences: TraitKey[], usedSignatures: Set<string>): SuspectTraits {
-	for (const _attempt of Array.from({ length: 30 })) {
-		const traits = differences.reduce((current, trait) => changeTrait(random, current, trait), culprit);
-		const contradictions = getContradictions(traits, culprit);
-		const signature = traitSignature(traits);
-		if (contradictions.length > 0 && !usedSignatures.has(signature)) {
-			return traits;
-		}
-	}
-	// Fallback: change one more trait until the suspect is unique. Practically never reached.
-	return ALL_TRAITS.reduce((current, trait) => {
-		if (usedSignatures.has(traitSignature(current)) || getContradictions(current, culprit).length === 0) {
-			return changeTrait(random, current, trait);
-		}
-		return current;
-	}, culprit);
-}
-
-/**
  * The value of a trait as a player sees it in the lineup. A bald head shows no hair color,
  * a height is only told apart by its step.
  */
@@ -366,51 +324,95 @@ function solvedBy(lineup: readonly SuspectTraits[], traits: readonly TraitKey[])
 	return lineup.slice(1).every((person) => traits.some((trait) => !matchesTrait(person, culprit, trait)));
 }
 
-/**
- * Innocent suspects for a lineup without giveaways. Only three or four traits differ at all,
- * and every trait gets one shared alternative value, so whoever differs from the culprit in a
- * trait shares that look with someone else.
- * Random plans are drawn until no trait value stands alone and the culprit does not match
- * the majority best. If no plan fits, the one with the fewest giveaways is used.
- */
-function createGiveawayFreeInnocents(random: SeededRandom, culprit: SuspectTraits, setup: DifficultySetup, needsBothSources: boolean): SuspectTraits[] {
-	const innocentCount = setup.suspectCount - 1;
-	const best = { innocents: [] as SuspectTraits[], score: Number.POSITIVE_INFINITY };
-	for (const _attempt of Array.from({ length: GIVEAWAY_FREE_ATTEMPTS })) {
-		const decoy = ALL_TRAITS.reduce((current, trait) => changeTrait(random, current, trait), culprit);
-		// Only a few traits tell people apart, so every alternative look is shared by several people.
-		const activeTraits = random.shuffle(ALL_TRAITS).slice(0, random.int(3, 4));
-		const innocents = Array.from({ length: innocentCount }, () => {
-			const differenceCount = random.int(setup.minDifferences, setup.maxDifferences);
-			const changed = random.shuffle(activeTraits).slice(0, differenceCount);
-			return changed.reduce<SuspectTraits>((current, trait) => ({ ...current, [trait]: decoy[trait] }), culprit);
-		});
-		const lineup = [culprit, ...innocents];
-		const signatures = new Set(lineup.map(traitSignature));
-		const valid =
-			signatures.size === lineup.length &&
-			innocents.every((innocent) => getContradictions(innocent, culprit).length > 0) &&
-			(!needsBothSources || (!solvedBy(lineup, CAMERA_TRAITS) && !solvedBy(lineup, WITNESS_TRAITS)));
-		const score = valid ? getGiveawayScore(lineup) : Number.POSITIVE_INFINITY;
-		if (score < best.score) {
-			best.innocents = innocents;
-			best.score = score;
-		}
-		if (score === 0) {
-			return innocents;
-		}
-	}
-	return best.innocents;
+/** Whether the case needs every clue: without any single one of them more than one suspect is left. */
+export function needsEveryClue(lineup: readonly SuspectTraits[], clueTraits: readonly TraitKey[]): boolean {
+	return solvedBy(lineup, clueTraits) && clueTraits.every((left) => !solvedBy(lineup, clueTraits.filter((trait) => trait !== left)));
 }
 
-function createPlannedInnocents(random: SeededRandom, culprit: SuspectTraits, setup: DifficultySetup): SuspectTraits[] {
-	const differencePlan = planDifferences(random, setup.suspectCount - 1, setup);
-	const usedSignatures = new Set<string>([traitSignature(culprit)]);
-	return differencePlan.map((differences) => {
-		const traits = createInnocentTraits(random, culprit, differences, usedSignatures);
-		usedSignatures.add(traitSignature(traits));
-		return traits;
-	});
+/** Values a trait can take when it is no clue, e.g. every outfit color. Bald is left out, it would hide the hair color. */
+function freeValues(trait: TraitKey): readonly (string | number | boolean)[] {
+	switch (trait) {
+		case 'heightCm':
+			return HEIGHT_STEPS_CM;
+		case 'hairStyle':
+			return enumValues(HairStyle).filter((style) => style !== HairStyle.BALD);
+		case 'hairColor':
+			return enumValues(HairColor);
+		case 'glasses':
+			return [true, false];
+		case 'facialHair':
+			return enumValues(FacialHair);
+		case 'outfit':
+			return enumValues(Outfit);
+		case 'outfitColor':
+			return enumValues(OutfitColor);
+	}
+}
+
+/**
+ * The clue traits: at least one from the camera and one from a witness, so both kinds of clue matter.
+ */
+function pickClueTraits(random: SeededRandom, clueCount: number): TraitKey[] {
+	const camera = random.pick(CAMERA_TRAITS);
+	const witness = random.pick(WITNESS_TRAITS);
+	const rest = random.shuffle(ALL_TRAITS.filter((trait) => trait !== camera && trait !== witness));
+	return [camera, witness, ...rest].slice(0, clueCount);
+}
+
+type LineupPlan = { lineup: SuspectTraits[]; clueTraits: TraitKey[] };
+
+/**
+ * One random lineup, culprit first. For every clue trait one innocent differs from the
+ * culprit only in that trait, so that clue is needed. The other innocents differ in several
+ * clue traits. Every clue trait has one shared other value, so a look is never worn by one
+ * person alone. Traits without a clue are split into two groups that both hold at least two
+ * people, the culprit included.
+ */
+function drawLineup(random: SeededRandom, setup: DifficultySetup): LineupPlan {
+	const clueTraits = pickClueTraits(random, setup.clueCount);
+	const base = randomTraits(random);
+	const decoy = clueTraits.reduce((current, trait) => changeTrait(random, current, trait), base);
+	const innocentCount = setup.suspectCount - 1;
+	const singleDifferences = clueTraits.map((trait) => [trait]);
+	const multiDifferences = Array.from({ length: Math.max(0, innocentCount - clueTraits.length) }, () =>
+		random.shuffle(clueTraits).slice(0, random.int(2, clueTraits.length)),
+	);
+	const differences = [...singleDifferences, ...multiDifferences].slice(0, innocentCount);
+	const planned = [base, ...differences.map((changed) => changed.reduce<SuspectTraits>((current, trait) => ({ ...current, [trait]: decoy[trait] }), base))];
+
+	const freeTraits = ALL_TRAITS.filter((trait) => !clueTraits.includes(trait));
+	const lineup = freeTraits.reduce((current, trait) => {
+		const [first, second] = random.shuffle(freeValues(trait));
+		const order = random.shuffle(current.map((_person, index) => index));
+		const firstGroupSize = random.int(2, current.length - 2);
+		return current.map((person, index) => ({ ...person, [trait]: order.indexOf(index) < firstGroupSize ? first : second }));
+	}, planned);
+	return { lineup, clueTraits };
+}
+
+/** How bad a drawn lineup is, 0 is perfect. Broken rules (not every clue needed, twins) are never taken. */
+function rateLineup(plan: LineupPlan, setup: DifficultySetup): number {
+	const signatures = new Set(plan.lineup.map(traitSignature));
+	if (signatures.size !== plan.lineup.length || !needsEveryClue(plan.lineup, plan.clueTraits)) {
+		return Number.POSITIVE_INFINITY;
+	}
+	return setup.avoidGiveaways ? getGiveawayScore(plan.lineup) : 0;
+}
+
+function createLineupPlan(random: SeededRandom, setup: DifficultySetup): LineupPlan {
+	const best = { plan: null as LineupPlan | null, score: Number.POSITIVE_INFINITY };
+	for (const _attempt of Array.from({ length: LINEUP_ATTEMPTS })) {
+		const plan = drawLineup(random, setup);
+		const score = rateLineup(plan, setup);
+		if (score === 0) {
+			return plan;
+		}
+		if (score < best.score || best.plan === null) {
+			best.plan = plan;
+			best.score = score;
+		}
+	}
+	return best.plan as LineupPlan;
 }
 
 function formatCameraTime(random: SeededRandom): string {
@@ -421,13 +423,12 @@ function formatCameraTime(random: SeededRandom): string {
 export function createLineupCase(params: { seed: number; difficulty: LineupDifficulty }): LineupCaseData {
 	const random = new SeededRandom(params.seed);
 	const setup = DIFFICULTY_SETUP[params.difficulty];
-	const culpritTraits = randomTraits(random);
-	const giveawayFreeInnocents = setup.avoidGiveaways
-		? createGiveawayFreeInnocents(random, culpritTraits, setup, params.difficulty === LineupDifficulty.HARD)
-		: [];
-	const plannedInnocents = giveawayFreeInnocents.length > 0 ? giveawayFreeInnocents : createPlannedInnocents(random, culpritTraits, setup);
+	const plan = createLineupPlan(random, setup);
 	// Everyone of the same height step gets their own few centimeters, so the lineup looks natural.
-	const innocentTraits = plannedInnocents.map((traits) => ({ ...traits, heightCm: randomHeightAround(random, getHeightStepCm(traits.heightCm)) }));
+	const [culpritTraits, ...innocentTraits] = plan.lineup.map((traits) => ({ ...traits, heightCm: randomHeightAround(random, getHeightStepCm(traits.heightCm)) })) as [
+		SuspectTraits,
+		...SuspectTraits[],
+	];
 
 	const names = random.shuffle(SUSPECT_NAMES);
 	const lineupTraits = random.shuffle([culpritTraits, ...innocentTraits]);
@@ -442,7 +443,7 @@ export function createLineupCase(params: { seed: number; difficulty: LineupDiffi
 	}));
 	const culpritIndex = lineupTraits.indexOf(culpritTraits);
 	const witnesses = random.shuffle(WITNESS_NAMES);
-	const clues: WitnessClue[] = random.shuffle(ALL_TRAITS).map((trait) => {
+	const clues: WitnessClue[] = random.shuffle(plan.clueTraits).map((trait) => {
 		const source: ClueSource = CAMERA_TRAITS.includes(trait) ? 'camera' : 'witness';
 		return {
 			trait,

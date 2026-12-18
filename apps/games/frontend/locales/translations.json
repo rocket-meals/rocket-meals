@@ -372,8 +372,8 @@
     "en": "Goal"
   },
   "rules_goal_text": {
-    "de": "Eine Straftat ist passiert. In der Gegenüberstellung steht genau eine Person, die zu allen Hinweisen passt. Finde sie.",
-    "en": "A crime has happened. Exactly one person in the lineup matches every clue. Find them."
+    "de": "Eine Straftat ist passiert. In der Gegenüberstellung steht genau eine Person, die zu allen Hinweisen passt. Finde sie. Du brauchst dafür jeden Hinweis, keiner ist überflüssig.",
+    "en": "A crime has happened. Exactly one person in the lineup matches every clue. Find them. You need every clue for it, none is superfluous."
   },
   "rules_camera_title": {
     "de": "Das Kamerabild",
