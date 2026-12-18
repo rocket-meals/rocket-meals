@@ -121,6 +121,15 @@ Im Backend heißen drei verschiedene Dinge „Übersetzung". Sie unterscheiden s
 - **`Translator` ohne Präfix nicht neu einführen.** Der Name ist dreifach belegt: die DeepL-SDK-Klasse (`deepl-node`), der Typ der `translate`-Funktion aus `repo-depkit-common`, und früher die eigene Klasse — die heißt deshalb jetzt `AutoTranslator`.
 - `BackendLanguageResolver` gehört zu keiner der drei Ebenen, sondern wählt nur die Sprache und liefert beide Formen (`languageCode` für Inhalte, `translationLanguage` für den Katalog).
 
+## Inhalte im laufenden Backend übersetzen (Directus API oder MCP)
+
+Gilt, wenn ein Agent Texte direkt in einem Kunden Backend schreibt (z. B. Beschreibung einer Kennzeichnung, News, Speisename), also in `*_translations`-Zeilen.
+
+- **Bevorzugt: selbst übersetzen.** Gibt es die Übersetzungszeilen schon (eine pro Sprache aus `languages`), den Text in **allen** Sprachen selbst übersetzen und jede Zeile über ihre `id` aktualisieren. Die Schreibregel (keine Gedankenstriche, keine Semikolons) gilt in jeder Sprache.
+- **Nur wenn noch keine Übersetzung existiert:** den automatischen Übersetzer (`auto-translation-hook`) arbeiten lassen. Dafür die Quellzeile **mit Sprachcode** schicken, z. B. `{ translations: { create: [{ languages_code: 'de-DE', name, description, be_source_for_translations: true }] } }` beim Anlegen oder `update: [{ id, languages_code: 'de-DE', description, be_source_for_translations: true }]`. Ob er aktiv ist, steht in `auto_translation_settings.active`.
+- **Falle:** Ein Update nur mit `{ id, description }` ohne `languages_code` übersetzt **nichts** und meldet keinen Fehler. `be_source_for_translations` hat in der Datenbank den Default `true`, deshalb hält `CollectionAutoTranslator` die Zeile für die Quelle, findet aber keinen Sprachcode und gibt die Payload unverändert zurück. Das Directus Admin schickt den Sprachcode immer mit, dort fällt es nicht auf.
+- Danach die Zeilen einmal lesen und prüfen, dass jede Sprache einen nicht leeren Text hat.
+
 ## Tests für `packages/common` und `packages/common-ui`
 
 - Beide Pakete haben eine eigene Jest-Suite: `yarn workspace repo-depkit-common test` bzw. `yarn workspace repo-depkit-common-ui test`. Beide laufen in CI (`🧪 Package & App Tests`).
