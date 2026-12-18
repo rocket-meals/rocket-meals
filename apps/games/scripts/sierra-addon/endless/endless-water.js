@@ -15,10 +15,15 @@
  */
 import * as THREE from 'three';
 import { ZMIN, ZMAX } from '../../../sierra-water/src/world.js';
+import { makeWake } from '../../../sierra-water/src/wake.js';
 
 /** Water reaches this far under the banks, the terrain hides its edge. */
 const OVERLAP = 1.3;
-const COLUMNS = 18;
+/** Fine enough for the lake's short waves: about 35 cm across, 50 cm along. */
+const COLUMNS = 36;
+const ROWS_PER_METRE = 2;
+/** The lake's waves are plane waves: the endless river gets them as if it lay this far out on the lake. */
+const LAKE_SHIFT = 5000;
 /** The stretch of Sierra's water the endless river is shaded like: the open lake. */
 const ZONE = 200;
 
@@ -27,6 +32,8 @@ const VERTEX_EDITS = [
 	['vec4 hydro = flowAt(uv);', 'vec4 hydro = endlessFlow;\n    vEndlessRest = position.y;'],
 	['float z = mix(ends.x, ends.y, uv.y);', 'float z = ENDLESS_ZONE;'],
 	['vec2 hydraulic=flowSlope(uv,deltaGrid);', 'vec2 hydraulic=vec2(0.);'],
+	// The lake's travelling wave packets everywhere on the endless river.
+	['if(st.y>160.){\n        vec3 packet=lakePacket(st);', `if(true){\n        vec3 packet=lakePacket(st+vec2(0.,${LAKE_SHIFT}.));`],
 ];
 const FRAGMENT_EDITS = [
 	['float z = mix(ends.x, ends.y, vGrid.y);', 'float z = ENDLESS_ZONE;'],
@@ -87,7 +94,24 @@ export class EndlessWater {
 			// Wakes behind Sierra's own stones do not exist here either.
 			.split('textureGrad(wakeMask,rockUV,rockX,rockY)')
 			.join('vec4(0.)');
-		const uniforms = { ...source.uniforms, hullPose: { value: new THREE.Vector4(1e5, 0, 0, 1) } };
+		// Sierra's kayak wake: its own wave simulation around the hull and the blade, here over open
+		// water carried by the endless current.
+		const wake = makeWake(ctx.renderer, ctx.low, {
+			grid: {},
+			sample: (x, z, out) => Object.assign(out, EndlessWater.current(x, z)),
+		});
+		EndlessWater.wake = wake;
+		const uniforms = {
+			...source.uniforms,
+			hullPose: { value: new THREE.Vector4(1e5, 0, 0, 1) },
+			wakeMap: wake.map,
+			wakeRegion: wake.region,
+			wakeResidual: wake.residual,
+			wakeDrift: wake.drift,
+			wakeAdvection: wake.advection,
+			wakeSurface: { value: null },
+			wakeResolved: { value: false },
+		};
 		const material = new THREE.ShaderMaterial({
 			name: 'Endless river water',
 			uniforms,
@@ -103,9 +127,41 @@ export class EndlessWater {
 		return material;
 	}
 
-	/** Where the kayak floats, for Sierra's hull shading of the water around it. */
-	static setWake(x, z, heading) {
-		EndlessWater.material?.uniforms.hullPose.value.set(x, z, Math.sin(heading), Math.cos(heading));
+	static wake = null;
+	static elapsed = 0;
+	/** The current of the endless river at a point of Sierra's world, set by the scene. */
+	static current = () => ({ vx: 0, vz: 0 });
+
+	/**
+	 * Where the kayak floats, for Sierra's hull shading and Sierra's wake simulation. `kayak` is the
+	 * endless kayak, or null to let the wake rest.
+	 */
+	static setWake(kayak, dt, pixels) {
+		const material = EndlessWater.material;
+		const wake = EndlessWater.wake;
+		if (!material || !wake) return;
+		const pose = material.uniforms.hullPose.value;
+		if (!kayak) {
+			pose.set(1e5, 0, 0, 1);
+			wake.update(dt, null);
+			EndlessWater.elapsed = 0;
+			return;
+		}
+		const { position, rotation } = kayak.boat;
+		pose.set(position.x, position.z, Math.sin(rotation.y), Math.cos(rotation.y));
+		EndlessWater.elapsed += dt;
+		wake.update(dt, {
+			active: true,
+			boat: kayak.boat,
+			blade: kayak.kayak.blade,
+			elapsed: EndlessWater.elapsed,
+			speed: kayak.speed,
+			throttle: 0,
+			finished: false,
+			launch: false,
+		});
+		material.uniforms.wakeSurface.value = wake.surface(pixels);
+		material.uniforms.wakeResolved.value = material.uniforms.wakeSurface.value !== wake.map.value;
 	}
 
 	/**
@@ -113,7 +169,26 @@ export class EndlessWater {
 	 * (`origin` is subtracted). `foamAt(index)` gives the whitewater load of a metre, 0 to 1.
 	 * The attributes are the ones Sierra's water mesh carries, filled for the endless channel.
 	 */
-	static buildRibbon(samples, origin, foamAt, offsetY) {
+	static buildRibbon(metres, origin, foamAt, offsetY) {
+		// Half metres between the metres of the course.
+		const samples = metres.flatMap((sample, index) => {
+			const next = metres[index + 1];
+			if (!next) return [{ ...sample, foamIndex: index }];
+			const turn = Math.atan2(Math.sin(next.heading - sample.heading), Math.cos(next.heading - sample.heading));
+			return Array.from({ length: ROWS_PER_METRE }, (_, step) => {
+				const t = step / ROWS_PER_METRE;
+				const mix = (a, b) => a + (b - a) * t;
+				return {
+					s: mix(sample.s, next.s),
+					x: mix(sample.x, next.x),
+					z: mix(sample.z, next.z),
+					level: mix(sample.level, next.level),
+					half: mix(sample.half, next.half),
+					heading: sample.heading + turn * t,
+					foamIndex: index + t,
+				};
+			});
+		});
 		const rows = samples.length;
 		const stride = COLUMNS + 1;
 		const count = rows * stride;
@@ -132,7 +207,8 @@ export class EndlessWater {
 			const dirX = Math.sin(sample.heading);
 			const dirZ = Math.cos(sample.heading);
 			const half = sample.half + OVERLAP;
-			const foam = foamAt(index);
+			const low = Math.floor(sample.foamIndex);
+			const foam = foamAt(low) + (foamAt(Math.min(metres.length - 1, low + 1)) - foamAt(low)) * (sample.foamIndex - low);
 			Array.from({ length: stride }, (_, col) => col).forEach((col) => {
 				const k = index * stride + col;
 				const across = -half + (2 * half * col) / COLUMNS;

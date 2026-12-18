@@ -224,8 +224,12 @@ export class EndlessForest {
 			trees.tree(x - origin.x, ground.y - origin.y - h * 0.044, z - origin.z, w, h, spin * PI, tile, tint, (lean[0] - 0.5) * h * 0.15, (lean[1] - 0.5) * h * 0.09, 0.048);
 		});
 		// Boulders: along the banks, more of them in chutes and beside falls, some in the current.
+		// The banks over the whole chunk, then many more tries for the stones in the water, which covers
+		// only a small part of it.
 		const banks = Math.floor((z1 - z0) * 1.1);
-		Array.from({ length: banks }, (_, i) => i).forEach(() => {
+		const streamTries = Math.floor((z1 - z0) * 26);
+		Array.from({ length: banks + streamTries }, (_, i) => i).forEach((i) => {
+			const inStream = i >= banks;
 			const x = xLow + random() * (xHigh - xLow);
 			const z = z0 + random() * (z1 - z0);
 			const size = random();
@@ -233,15 +237,24 @@ export class EndlessForest {
 			const keep = random();
 			const ground = field.sample(x, z);
 			const rough = ground.rapid + Math.min(1, ground.pool);
-			const bank = ground.edge > -1.2 && ground.edge < 7 ? 0.55 : ground.edge >= 7 && ground.edge < 40 ? 0.05 : 0;
-			// In the current only near the banks, and in chutes: the middle stays open for the kayak.
-			const stream = ground.edge <= -1.2 && (ground.edge > -2.6 || ground.rapid > 0.5) ? 0.05 + 0.5 * rough : 0;
-			if (keep > bank + stream * 0.6) return;
+			if (inStream && ground.edge > -1.2) return;
+			const bank = inStream ? 0 : ground.edge > -1.2 && ground.edge < 7 ? 0.55 : ground.edge >= 7 && ground.edge < 40 ? 0.05 : 0;
+			// In the current like in Sierra's river: blocks near the banks, scattered stones in the stream,
+			// a field of them in chutes and rapids. A line through stays open for the kayak.
+			const lane = Math.abs(noise(x * 0.11 + seed, z * 0.11)) < 0.12;
+			// Stones in the water stand on the bed and break the surface, so they stay where it is shallow enough.
+			const depth = Math.max(0, ground.level - ground.y);
+			const reachable = 1 - smooth(1.1, 2.2, depth);
+			const stream = inStream && !lane ? ((ground.edge > -2.6 ? 0.12 : 0.035) + 0.55 * rough) * reachable : 0;
+			if (keep > bank + stream) return;
+			const wet = ground.edge < 0;
+			const ry = wet ? (depth + 0.18 + 0.3 * size) / 0.82 : 0;
 			// Big blocks stand back from the water, the ones at the edge stay small enough to paddle past.
-			const r = ground.edge > 0 ? (0.5 + 2.2 * size ** 1.8 * smooth(0.5, 4, ground.edge)) * (1 + 0.5 * rough) : (0.3 + 0.6 * size ** 2) * (1 + 0.3 * rough);
+			const r = ground.edge > 0 ? (0.5 + 2.2 * size ** 1.8 * smooth(0.5, 4, ground.edge)) * (1 + 0.5 * rough) : Math.max((0.45 + 0.75 * size ** 2) * (1 + 0.3 * rough), ry * 0.75);
+			const height = wet ? Math.max(r * (0.55 + 0.35 * keep), ry) : r * (0.55 + 0.35 * keep);
 			// Only boulders that reach into the water can be hit.
 			if (ground.edge < r) rocks.footprints.push({ x, z, r: r * 0.85 });
-			rocks.rock(x - origin.x, ground.y - origin.y + r * 0.18, z - origin.z, r, r * (0.55 + 0.35 * keep), r * (0.8 + 0.3 * size), angle, ground.level - origin.y, size * 13 + keep);
+			rocks.rock(x - origin.x, ground.y - origin.y + r * 0.18, z - origin.z, r, height, r * (0.8 + 0.3 * size), angle, ground.level - origin.y, size * 13 + keep);
 		});
 		return { meshes: [trees.mesh(EndlessForest.canopy), rocks.mesh(EndlessForest.granite)].filter(Boolean), rocks: rocks.footprints };
 	}
