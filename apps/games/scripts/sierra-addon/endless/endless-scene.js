@@ -1,0 +1,283 @@
+/**
+ * endless-scene.js – the endless river inside Sierra's stage. Sierra keeps doing what makes it look like
+ * Sierra: its renderer, sky, sun and shadows, fog, lens and its terrain material with the PBR textures
+ * of `public/terrain`. This module swaps Sierra's fixed valley for ground that is built piece by piece
+ * along `RiverCourse`, while the camera travels downstream.
+ *
+ * Coordinates: the course runs from z = 0 downstream to +z. In Sierra's world it is moved far up the
+ * valley (z around -4000), where none of Sierra's shaders paints anything tied to a place (the lake,
+ * the falls and the inlet all lie between z = -200 and 260). After a few kilometres everything is
+ * moved back by the same amount at once.
+ */
+import * as THREE from 'three';
+import { RiverCourse } from '../../../frontend/games/lake/endless/RiverCourse.ts';
+import { RiverField } from './river-field.js';
+import { noise } from '../../../sierra-water/src/world.js';
+
+/** Grid spacing near the water, in metres. Rows run across the valley at a fixed z. */
+const ROW = 0.7;
+const ROWS = 34;
+const CHUNK = ROW * ROWS;
+/** Fine columns reach this far beside the outermost water of a chunk. */
+const FINE_MARGIN = 42;
+/** Coarse columns further out, distances beyond the fine ones. */
+const COARSE = [2.1, 3.5, 5.6, 8.4, 11.9, 16.1, 21, 28, 37.1, 48.3, 61.6, 77, 95.9, 119, 147, 182, 224, 273, 329];
+const AHEAD = 330;
+const BEHIND = 70;
+/** The course starts this far up Sierra's valley, and moves back by STRETCH when it reaches LIMIT. */
+const START = -4300;
+const LIMIT = -500;
+/** Time per frame for building ground, in milliseconds. */
+const BUILD_BUDGET_MS = 6;
+/** Metres per second of the camera until the kayak paddles itself (stage 5). */
+const SPEED = 5.5;
+
+const range = (count) => Array.from({ length: count }, (_, index) => index);
+
+export class EndlessScene {
+	static stage = null;
+	static active = false;
+	static course = null;
+	static field = null;
+	static group = null;
+	static material = null;
+	static chunks = new Map();
+	static origin = { x: 0, y: 0, z: 0 };
+	static distance = 0;
+	static hidden = [];
+	static seed = 1;
+	static pending = null;
+	static speed = SPEED;
+	/** Channels the camera has travelled through, the river's own one first, then each chosen fork arm. */
+	static route = [0];
+
+	static setOrigin(x, y, z) {
+		EndlessScene.origin = { x, y, z };
+		// Sierra's shadow camera and mirror follow the camera, here in the endless valley.
+		globalThis.gamesShadowAt = (camera) => ({ x: camera.x, z: camera.z });
+		globalThis.gamesMirrorLevel = (camera) => EndlessScene.levelAt(camera.x, camera.z);
+	}
+
+	/** Water level of the course below a point in Sierra's coordinates. */
+	static levelAt(x, z) {
+		const { origin, course } = EndlessScene;
+		const channels = EndlessScene.route.slice(-2).map((id) => course.channels[id]);
+		const found = channels
+			.map((channel) => course.nearest(channel, x + origin.x, z + origin.z))
+			.reduce((best, candidate) => (candidate.distance < best.distance ? candidate : best));
+		return found.sample.level - origin.y;
+	}
+
+	static enable(stage, seed, options = {}) {
+		if (EndlessScene.active) return;
+		const ctx = stage.ctx;
+		const bed = ctx.landscape.group.children.find((mesh) => mesh.isMesh && mesh.name === 'Mobile channel bed and riparian terraces');
+		if (!bed) return;
+		EndlessScene.stage = stage;
+		EndlessScene.material = bed.material;
+		EndlessScene.seed = seed;
+		EndlessScene.course = new RiverCourse(seed);
+		EndlessScene.field = new RiverField(EndlessScene.course);
+		EndlessScene.distance = options.distance ?? 8;
+		EndlessScene.speed = options.speed ?? SPEED;
+		EndlessScene.route = [0];
+		EndlessScene.setOrigin(0, 0, -START);
+		// Sierra's own valley, water, trees, fish, spray and boats step aside.
+		const groups = [ctx.landscape.group, ctx.forest.group, ctx.water.group, ctx.effects.group, ctx.game.group];
+		EndlessScene.hidden = groups.flatMap((group) => group.children.filter((child) => child.visible));
+		EndlessScene.hidden.forEach((child) => {
+			child.visible = false;
+		});
+		EndlessScene.group = new THREE.Group();
+		EndlessScene.group.name = 'Endless river valley';
+		ctx.landscape.group.add(EndlessScene.group);
+		EndlessScene.active = true;
+		EndlessScene.update(0, true);
+		ctx.invalidate(true);
+	}
+
+	static disable() {
+		if (!EndlessScene.active) return;
+		const ctx = EndlessScene.stage.ctx;
+		EndlessScene.chunks.forEach((mesh) => mesh.geometry.dispose());
+		EndlessScene.chunks.clear();
+		EndlessScene.pending = null;
+		ctx.landscape.group.remove(EndlessScene.group);
+		EndlessScene.hidden.forEach((child) => {
+			child.visible = true;
+		});
+		EndlessScene.hidden = [];
+		delete globalThis.gamesShadowAt;
+		delete globalThis.gamesMirrorLevel;
+		EndlessScene.active = false;
+		ctx.invalidate(true);
+	}
+
+	/** Called every frame after Sierra moved its own camera, before it draws. */
+	static update(dt, all = false) {
+		if (!EndlessScene.active) return;
+		const { course, field } = EndlessScene;
+		EndlessScene.distance += dt * EndlessScene.speed;
+		course.extend(EndlessScene.distance + AHEAD + 120);
+		// Until the kayak can steer (a later stage), the camera keeps to the first arm of every fork.
+		const fork = course.openFork;
+		if (fork) {
+			course.choose(fork.arms[0]);
+			EndlessScene.route.push(fork.arms[0]);
+			course.extend(EndlessScene.distance + AHEAD + 120);
+		}
+		field.refresh();
+		const eye = EndlessScene.pointAt(EndlessScene.distance);
+		if (eye.z - EndlessScene.origin.z > LIMIT) EndlessScene.rebase(eye);
+		EndlessScene.placeCamera();
+		EndlessScene.buildChunks(eye, all);
+	}
+
+	/** A metre of the main channel, by distance along it. */
+	static pointAt(distance) {
+		const { course, route } = EndlessScene;
+		const id = [...route].reverse().find((channel) => course.channels[channel].samples[0].s <= distance) ?? route[0];
+		const samples = course.channels[id].samples;
+		return samples[Math.max(0, Math.min(samples.length - 1, Math.round(distance - samples[0].s)))];
+	}
+
+	/** Where the camera rides across a metre of the river: in the middle, or beside an island. */
+	static riding(sample) {
+		const aside = sample.island > 0.4 ? (sample.island + sample.half) / 2 : 0;
+		return { x: sample.x + Math.cos(sample.heading) * aside, z: sample.z - Math.sin(sample.heading) * aside, level: sample.level };
+	}
+
+	static placeCamera() {
+		const { origin, distance } = EndlessScene;
+		const camera = EndlessScene.stage.ctx.camera;
+		const eye = EndlessScene.riding(EndlessScene.pointAt(distance));
+		const target = EndlessScene.riding(EndlessScene.pointAt(distance + 16));
+		camera.position.set(eye.x - origin.x, eye.level - origin.y + 2.3, eye.z - origin.z);
+		camera.lookAt(target.x - origin.x, target.level - origin.y + 0.4, target.z - origin.z);
+		camera.updateMatrixWorld();
+	}
+
+	/** Moves the whole valley back towards the start, so the numbers stay small. */
+	static rebase(eye) {
+		EndlessScene.chunks.forEach((mesh) => {
+			EndlessScene.group.remove(mesh);
+			mesh.geometry.dispose();
+		});
+		EndlessScene.chunks.clear();
+		EndlessScene.setOrigin(EndlessScene.origin.x, eye.level, eye.z - START);
+		EndlessScene.stage.ctx.invalidate(true);
+	}
+
+	static buildChunks(eye, all) {
+		const first = Math.floor((eye.z - BEHIND) / CHUNK);
+		const last = Math.floor((eye.z + AHEAD) / CHUNK);
+		[...EndlessScene.chunks.keys()]
+			.filter((index) => index < first - 1 || index > last + 1)
+			.forEach((index) => {
+				const mesh = EndlessScene.chunks.get(index);
+				EndlessScene.group.remove(mesh);
+				mesh.geometry.dispose();
+				EndlessScene.chunks.delete(index);
+			});
+		const pending = EndlessScene.pending;
+		if (pending && (pending.index < first - 1 || pending.index > last + 1 || pending.origin !== EndlessScene.origin)) EndlessScene.pending = null;
+		const started = performance.now();
+		const budget = { left: true };
+		while (budget.left) {
+			if (!EndlessScene.pending) {
+				const next = range(last - first + 1)
+					.map((offset) => first + offset)
+					.filter((index) => !EndlessScene.chunks.has(index))
+					// The nearest chunk first.
+					.sort((a, b) => Math.abs(a * CHUNK - eye.z) - Math.abs(b * CHUNK - eye.z))[0];
+				if (next === undefined) return;
+				EndlessScene.pending = new ChunkBuilder(next);
+			}
+			const builder = EndlessScene.pending;
+			builder.addRow();
+			if (builder.done) {
+				const mesh = builder.finish();
+				EndlessScene.chunks.set(builder.index, mesh);
+				EndlessScene.group.add(mesh);
+				EndlessScene.pending = null;
+				EndlessScene.stage.ctx.invalidate(true);
+			}
+			budget.left = all || performance.now() - started < BUILD_BUDGET_MS;
+		}
+	}
+
+	/** The columns of a chunk: fine across the water and its banks, coarse towards the mountains. */
+	static columns(z0, z1) {
+		const samples = EndlessScene.course.channels.flatMap((channel) => channel.samples.filter((sample) => sample.z >= z0 - 12 && sample.z <= z1 + 12));
+		const reach = samples.reduce(
+			(span, sample) => ({ low: Math.min(span.low, sample.x - sample.half), high: Math.max(span.high, sample.x + sample.half) }),
+			{ low: Infinity, high: -Infinity },
+		);
+		const low = Number.isFinite(reach.low) ? reach.low : -20;
+		const high = Number.isFinite(reach.high) ? reach.high : 20;
+		const firstFine = Math.floor((low - FINE_MARGIN) / ROW);
+		const lastFine = Math.ceil((high + FINE_MARGIN) / ROW);
+		const fine = range(lastFine - firstFine + 1).map((offset) => (firstFine + offset) * ROW);
+		const left = COARSE.map((step) => fine[0] - step).reverse();
+		const right = COARSE.map((step) => fine[fine.length - 1] + step);
+		return [...left, ...fine, ...right];
+	}
+}
+
+/** Builds the ground of one chunk a row at a time, so a frame never waits for a whole chunk. */
+class ChunkBuilder {
+	constructor(index) {
+		this.index = index;
+		this.origin = EndlessScene.origin;
+		this.z0 = index * CHUNK;
+		this.xs = EndlessScene.columns(this.z0, this.z0 + CHUNK);
+		this.cols = this.xs.length;
+		this.rows = ROWS + 1;
+		this.row = 0;
+		this.positions = new Float32Array(this.rows * this.cols * 3);
+		this.site = new Float32Array(this.rows * this.cols * 4);
+		this.grain = new Float32Array(this.rows * this.cols * 4);
+	}
+
+	get done() {
+		return this.row >= this.rows;
+	}
+
+	addRow() {
+		const { field } = EndlessScene;
+		const { origin, row, cols } = this;
+		const z = this.z0 + row * ROW;
+		this.xs.forEach((x, col) => {
+			const k = row * cols + col;
+			const ground = field.sample(x, z);
+			this.positions.set([x - origin.x, ground.y - origin.y, z - origin.z], k * 3);
+			this.site.set([ground.y - ground.level, ground.edge, 1, noise(x * 0.11, z * 0.11) + noise(x * 0.47, z * 0.47) * 0.26], k * 4);
+			// Sand, gravel, silt and scour: Sierra's resting bed, coarser in chutes, finer in plunge pools.
+			this.grain.set([0.37 - 0.15 * ground.rapid, 0.56 + 0.3 * ground.rapid, 0.07 + 0.12 * Math.min(1, ground.pool), 0], k * 4);
+		});
+		this.row += 1;
+	}
+
+	finish() {
+		const { rows, cols } = this;
+		const indices = range(rows - 1).flatMap((row) =>
+			range(cols - 1).flatMap((col) => {
+				const k = (row + 1) * cols + col + 1;
+				return [k - cols - 1, k - 1, k - cols, k - cols, k - 1, k];
+			}),
+		);
+		const geometry = new THREE.BufferGeometry();
+		geometry.setAttribute('position', new THREE.BufferAttribute(this.positions, 3));
+		geometry.setAttribute('site', new THREE.BufferAttribute(this.site, 4));
+		geometry.setAttribute('grain', new THREE.BufferAttribute(this.grain, 4));
+		geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(indices), 1));
+		geometry.computeVertexNormals();
+		geometry.computeBoundingBox();
+		geometry.computeBoundingSphere();
+		const mesh = new THREE.Mesh(geometry, EndlessScene.material);
+		mesh.name = `Endless valley ${this.index}`;
+		mesh.receiveShadow = true;
+		mesh.castShadow = true;
+		return mesh;
+	}
+}

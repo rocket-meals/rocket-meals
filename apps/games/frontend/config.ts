@@ -41,7 +41,8 @@ export function getVersionPatch() {
 	// 13: Bergsee activity „Wildwasser Flussabfahrt“, Sierra's kayak course, starting over after the finish
 	// 14: Bergsee activity „Endloser Fluss mit Wasserfällen“, an own endless river with drops
 	// 15: own endless river replaced: Sierra's whole river from the top over the 12 m falls, endless with a fade
-	return 15;
+	// 16: groundwork for the endless river engine in Sierra style (terrain along a generated course, not shown yet)
+	return 16;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates

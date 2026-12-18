@@ -15,10 +15,12 @@
  *   { type: 'pilot', enabled }               shore ride on or off
  *   { type: 'map', visible, texts }          show or hide the map, texts come translated from the app
  *   { type: 'river', enabled }               river run on or off (the app sets Sierra's scene to kayak)
+ *   { type: 'endless', enabled, seed }       endless river preview on or off (work in progress, see endless/)
  * and hears back { type: 'map', visible: false } when the map was closed inside the scene.
  */
 import { level, ground, rocks, islets, clamp } from '../../sierra-water/src/world.js';
 import { lakeBounds, lakeStart, lakeEnd } from '../../sierra-water/src/kayak.js';
+import { EndlessScene } from './endless/endless-scene.js';
 
 const CHANNEL = 'games-host';
 
@@ -420,6 +422,31 @@ class LakeMap {
 	}
 }
 
+/** Switches the endless river on and off and runs it once per frame, after Sierra moved its camera. */
+class Endless {
+	static wanted = null;
+
+	static attach(stage) {
+		const forest = stage.ctx.forest;
+		const update = forest.update;
+		forest.update = (dt, time) => {
+			update(dt, time);
+			EndlessScene.update(dt);
+		};
+		if (Endless.wanted) EndlessScene.enable(stage, Endless.wanted.seed, Endless.wanted);
+	}
+
+	/** `options` may hold `distance` (metres to start at) and `speed` (metres per second), for checks. */
+	static set(enabled, seed, options = {}) {
+		const valid = (value) => (Number.isFinite(value) ? value : undefined);
+		Endless.wanted = enabled ? { seed: valid(seed) ?? Math.floor(Math.random() * 100000), distance: valid(options.distance), speed: valid(options.speed) } : null;
+		if (!window.sierra) return;
+		EndlessScene.disable();
+		if (enabled) EndlessScene.enable(window.sierra, Endless.wanted.seed, Endless.wanted);
+		else EndlessScene.disable();
+	}
+}
+
 const STYLE = `
 #games-river-ui{display:none}
 html.games-river #games-river-ui{display:block}
@@ -452,6 +479,7 @@ function start() {
 		if (!message || message.channel !== CHANNEL) return;
 		if (message.type === 'pilot') Pilot.enabled = message.enabled === true;
 		if (message.type === 'river') River.set(message.enabled === true);
+		if (message.type === 'endless') Endless.set(message.enabled === true, message.seed, message);
 		if (message.type === 'map') {
 			if (message.visible) LakeMap.show(message.texts ?? {});
 			else LakeMap.hide();
@@ -463,6 +491,7 @@ function start() {
 	// demo.js hands the stage over once it is ready, also after a restart with lighter graphics.
 	window.addEventListener('games-sierra-ready', () => {
 		if (window.sierra) Pilot.attach(window.sierra);
+		if (window.sierra) Endless.attach(window.sierra);
 	});
 	River.watch();
 }

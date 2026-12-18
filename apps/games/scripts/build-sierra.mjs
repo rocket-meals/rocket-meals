@@ -61,6 +61,21 @@ const EDITS = {
 		['software?195000:low?680000:full;', "software?195000:low?(globalThis.gamesQuality==='sharp'?1500000:680000):full;"],
 		// Sharp and maximal: the adaptive resolution may only drop a little instead of down to 58 %.
 		['scale=Math.max(.58,scale-.105)', "scale=Math.max(globalThis.gamesQuality==='max'?1:globalThis.gamesQuality==='sharp'?.8:.58,scale-.105)"],
+		// Endless river (sierra-addon/endless): the sun's shadow box and the mirror follow the camera through
+		// the endless valley, which lies far outside Sierra's own one.
+		[
+			'if(Math.abs(camera.position.z-shadowZ)>40) {',
+			'if(Math.abs(camera.position.z-shadowZ)>40||(globalThis.gamesShadowAt&&Math.abs(camera.position.x-(globalThis.gamesShadowX??0))>40)) {',
+		],
+		[
+			'shadowZ=clamp(Math.round(camera.position.z/45)*45-10,-160,265);',
+			'shadowZ=globalThis.gamesShadowAt?Math.round(camera.position.z/45)*45+20:clamp(Math.round(camera.position.z/45)*45-10,-160,265);globalThis.gamesShadowX=globalThis.gamesShadowAt?Math.round(camera.position.x/45)*45:0;',
+		],
+		['sun.target.position.set(0,2,shadowZ);', 'sun.target.position.set(globalThis.gamesShadowX??0,globalThis.gamesShadowAt?globalThis.gamesMirrorLevel(camera.position)+2:2,shadowZ);'],
+		[
+			'surfaceLevel(ctx.sim,camera.position.z),ctx.waterline)',
+			'(globalThis.gamesMirrorLevel?globalThis.gamesMirrorLevel(camera.position):surfaceLevel(ctx.sim,camera.position.z)),ctx.waterline)',
+		],
 	],
 };
 
@@ -142,6 +157,8 @@ async function main() {
 		logLevel: 'warn',
 		// public/ is inlined below through globalThis.sierraMaps, it must not be copied.
 		publicDir: false,
+		// The addon lives outside Sierra's folder and uses Sierra's own copy of three.
+		resolve: { alias: [{ find: /^three$/, replacement: resolve(SIERRA, 'node_modules/three/build/three.module.js') }] },
 		plugins: [
 			{
 				// Small, checked edits at build time. Each one fails the build if Sierra's code changed under it.
