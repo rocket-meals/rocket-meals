@@ -38,6 +38,7 @@ const ADDON = resolve(HERE, 'sierra-addon/lake-addon.js');
  * Edits of Sierra's code, applied while bundling (the source stays unchanged):
  * - the bed worker becomes an inline worker, a separate worker file would not load from file://
  * - `kayak.js` exports the drivable area of the lake for the shore ride and the map
+ * - `stage.js` lets the sun's shadow box and the mirror follow the endless river (sierra-addon/endless)
  * - `demo.js` loads the app's addon (`sierra-addon/lake-addon.js`) and hands it the stage
  * - `stage.js` reads the graphics quality the app picked (`#quality=` in the url, see the head script)
  */
@@ -46,9 +47,6 @@ const EDITS = {
 	'/src/kayak.js': [
 		['const lakeStart=166, lakeEnd=246;', 'export const lakeStart=166, lakeEnd=246;'],
 		['function lakeBounds(z,launch=false) {', 'export function lakeBounds(z,launch=false) {'],
-		// The river run starts at the top of the valley (head script, gamesRiverStart), rocks there count too.
-		['const obstacles=rocks.filter(r=>r.z>-10 &&', 'const obstacles=rocks.filter(r=>r.z>(globalThis.gamesRiverStart??-6)-4 &&'],
-		['const start=-6;', 'const start=globalThis.gamesRiverStart??-6;'],
 	],
 	'/demo.js': [
 		['if(import.meta.env.DEV)window.sierra=stage;', "window.sierra=stage;window.dispatchEvent(new Event('games-sierra-ready'));"],
@@ -61,6 +59,21 @@ const EDITS = {
 		['software?195000:low?680000:full;', "software?195000:low?(globalThis.gamesQuality==='sharp'?1500000:680000):full;"],
 		// Sharp and maximal: the adaptive resolution may only drop a little instead of down to 58 %.
 		['scale=Math.max(.58,scale-.105)', "scale=Math.max(globalThis.gamesQuality==='max'?1:globalThis.gamesQuality==='sharp'?.8:.58,scale-.105)"],
+		// Endless river (sierra-addon/endless): the sun's shadow box and the mirror follow the camera through
+		// the endless valley, which lies far outside Sierra's own one.
+		[
+			'if(Math.abs(camera.position.z-shadowZ)>40) {',
+			'if(Math.abs(camera.position.z-shadowZ)>40||(globalThis.gamesShadowAt&&Math.abs(camera.position.x-(globalThis.gamesShadowX??0))>40)) {',
+		],
+		[
+			'shadowZ=clamp(Math.round(camera.position.z/45)*45-10,-160,265);',
+			'shadowZ=globalThis.gamesShadowAt?Math.round(camera.position.z/45)*45+20:clamp(Math.round(camera.position.z/45)*45-10,-160,265);globalThis.gamesShadowX=globalThis.gamesShadowAt?Math.round(camera.position.x/45)*45:0;',
+		],
+		['sun.target.position.set(0,2,shadowZ);', 'sun.target.position.set(globalThis.gamesShadowX??0,globalThis.gamesShadowAt?globalThis.gamesMirrorLevel(camera.position)+2:2,shadowZ);'],
+		[
+			'surfaceLevel(ctx.sim,camera.position.z),ctx.waterline)',
+			'(globalThis.gamesMirrorLevel?globalThis.gamesMirrorLevel(camera.position):surfaceLevel(ctx.sim,camera.position.z)),ctx.waterline)',
+		],
 	],
 };
 
@@ -74,10 +87,9 @@ function applyEdits(code, file, edits) {
 }
 
 /**
- * Runs before Sierra: the graphics quality comes from the url, e.g. `sierra.html#quality=sharp`. The
- * river run starts at the top of the valley instead of below the falls (Sierra's -6).
+ * Runs before Sierra: the graphics quality comes from the url, e.g. `sierra.html#quality=sharp`.
  */
-const HEAD_SCRIPT = `<script>(function(){const match=/quality=(smooth|sharp|max)/.exec(location.hash);globalThis.gamesQuality=match?match[1]:'smooth';globalThis.gamesRiverStart=-195;})();</script>`;
+const HEAD_SCRIPT = `<script>(function(){const match=/quality=(smooth|sharp|max)/.exec(location.hash);globalThis.gamesQuality=match?match[1]:'smooth';})();</script>`;
 
 /**
  * Talks to the app: touches show the app's controls, `ui` messages fade Sierra's own controls with
@@ -142,6 +154,8 @@ async function main() {
 		logLevel: 'warn',
 		// public/ is inlined below through globalThis.sierraMaps, it must not be copied.
 		publicDir: false,
+		// The addon lives outside Sierra's folder and uses Sierra's own copy of three.
+		resolve: { alias: [{ find: /^three$/, replacement: resolve(SIERRA, 'node_modules/three/build/three.module.js') }] },
 		plugins: [
 			{
 				// Small, checked edits at build time. Each one fails the build if Sierra's code changed under it.
