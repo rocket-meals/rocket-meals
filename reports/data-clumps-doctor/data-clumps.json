@@ -1,16 +1,16 @@
 {
   "report_version": "^0.1.103",
-  "report_timestamp": "2026-12-17T19:34:33.595Z",
+  "report_timestamp": "2026-12-18T00:02:31.710Z",
   "target_language": "typescript",
   "report_summary": {
     "additional": {
       "invertedIndexSoftwareProjectStatistics": {
         "invertedFieldToClasses": {
-          "median": 1,
+          "median": 1.5,
           "maximum": 151,
-          "average": 1.5103244837758112,
-          "amountSavedValuesForKeys": 6656,
-          "amountKeys": 34
+          "average": 1.5101902173913044,
+          "amountSavedValuesForKeys": 6669,
+          "amountKeys": 33
         },
         "invertedParameterToMethods": {
           "median": 1,
@@ -20,27 +20,27 @@
           "amountKeys": 29
         },
         "invertedParameterToClasses": {
-          "median": 1.5,
+          "median": 1,
           "maximum": 151,
-          "average": 1.5245075584058634,
-          "amountSavedValuesForKeys": 6656,
-          "amountKeys": 35
+          "average": 1.5243428571428572,
+          "amountSavedValuesForKeys": 6669,
+          "amountKeys": 34
         }
       },
       "timer_information": {
-        "ast_generation_time_ms": 3682,
-        "detection_time_ms": 118,
+        "ast_generation_time_ms": 4669,
+        "detection_time_ms": 137,
         "machine_information": {
           "os": "Linux",
-          "os_release": "7.0.0-1020-azure",
+          "os_release": "7.0.0-1024-azure",
           "os_platform": "linux",
           "os_arch": "x64",
-          "os_uptime": 174.1,
-          "os_memory_free": 14509150208,
-          "os_memory_total": 16758382592,
+          "os_uptime": 316.05,
+          "os_memory_free": 14333763584,
+          "os_memory_total": 16759398400,
           "os_cpu_cores": 4,
-          "os_cpu_model": "Intel(R) Xeon(R) 6973P-C",
-          "os_cpu_speed": 4199
+          "os_cpu_model": "AMD EPYC 9V74 80-Core Processor",
+          "os_cpu_speed": 0
         }
       }
     },
@@ -55,17 +55,17 @@
   "project_info": {
     "project_url": "https://github.com/rocket-meals/rocket-meals",
     "project_name": "rocket-meals",
-    "project_version": "e2f3bba769571014ac36d2c0c7047aac1dc8d335",
-    "project_commit_hash": "e2f3bba769571014ac36d2c0c7047aac1dc8d335",
+    "project_version": "9a8f4a2954c38391966ffbdf74c3bb418cd2131e",
+    "project_commit_hash": "9a8f4a2954c38391966ffbdf74c3bb418cd2131e",
     "project_tag": null,
-    "project_commit_date": "1797535961",
+    "project_commit_date": "1797552015",
     "additional": {
       "relative_path_to_source_folder_in_project": ""
     },
-    "number_of_files": 917,
-    "number_of_classes_or_interfaces": 2177,
+    "number_of_files": 922,
+    "number_of_classes_or_interfaces": 2186,
     "number_of_methods": 2763,
-    "number_of_data_fields": 6656,
+    "number_of_data_fields": 6669,
     "number_of_method_parameters": 3325
   },
   "detector": {
