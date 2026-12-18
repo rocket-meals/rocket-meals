@@ -4,6 +4,7 @@ import {
 	parseSceneMessage,
 	sanitizeLakeSettings,
 	sceneFragment,
+	toSierraScene,
 	withShoreRide,
 	toSierraChanges,
 	toSierraMessages,
@@ -26,7 +27,17 @@ describe('LakeSettings', () => {
 			{ channel: 'patch-block', type: 'set', id: 'light', value: 'morning' },
 			{ channel: 'patch-block', type: 'set', id: 'wind', value: 120 },
 			{ channel: 'games-host', type: 'pilot', enabled: true },
+			{ channel: 'games-host', type: 'river', enabled: false },
 		]);
+	});
+
+	it('runs the river in Sierra\'s kayak scene', () => {
+		expect(toSierraChanges({ ...DEFAULT_LAKE_SETTINGS, activity: 'kayak' }, { ...DEFAULT_LAKE_SETTINGS, activity: 'river' })).toEqual([{ channel: 'games-host', type: 'river', enabled: true }]);
+		expect(toSierraChanges(DEFAULT_LAKE_SETTINGS, { ...DEFAULT_LAKE_SETTINGS, activity: 'river' })).toEqual([
+			{ channel: 'patch-block', type: 'set', id: 'scene', value: 'kayak' },
+			{ channel: 'games-host', type: 'river', enabled: true },
+		]);
+		expect(withShoreRide({ ...DEFAULT_LAKE_SETTINGS, activity: 'river' }, true).activity).toBe('cruise');
 	});
 
 	it('only sends what changed, so a new light keeps the running activity', () => {
@@ -68,6 +79,6 @@ describe('LakeSettings', () => {
 		};
 		const scene = patch.recipe.block.controls.find((control) => control.id === 'scene');
 		const known = scene?.options?.map((option) => option.value) ?? [];
-		LAKE_ACTIVITY_OPTIONS.forEach((option) => expect(known).toContain(option.value));
+		LAKE_ACTIVITY_OPTIONS.forEach((option) => expect(known).toContain(toSierraScene(option.value)));
 	});
 });

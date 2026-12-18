@@ -38,7 +38,8 @@ export function getVersionPatch() {
 	// 10: hard lineups without giveaway traits, first tap on a suspect rules them out
 	// 11: Bergsee shows the original Sierra Water (@rehan) instead of the own scene
 	// 12: Bergsee sharper on phones (graphics setting), lake map and shore ride autopilot
-	return 12;
+	// 13: Bergsee activity „Wildwasser Flussabfahrt“, Sierra's kayak course, starting over after the finish
+	return 13;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates
