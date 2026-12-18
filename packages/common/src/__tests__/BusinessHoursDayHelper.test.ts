@@ -39,16 +39,26 @@ describe('BusinessHoursDayHelper.getPeriodOfDate', () => {
     expect(BusinessHoursDayHelper.getPeriodOfDate('2026-08-20', LECTURE_PERIODS)).toBe(BusinessHoursValidIn.lectureFreePeriod);
   });
 
-  it('is unknown without periods or outside of the entered ones', () => {
-    expect(BusinessHoursDayHelper.getPeriodOfDate('2026-12-18', [])).toBeNull();
-    expect(BusinessHoursDayHelper.getPeriodOfDate('2026-12-18', undefined)).toBeNull();
-    expect(BusinessHoursDayHelper.getPeriodOfDate('2027-03-01', LECTURE_PERIODS)).toBeNull();
-    expect(BusinessHoursDayHelper.getPeriodOfDate('2026-01-05', LECTURE_PERIODS)).toBeNull();
+  it('follows the typical semester dates without periods or outside of the entered ones', () => {
+    expect(BusinessHoursDayHelper.getPeriodOfDate('2026-12-18', [])).toBe(BusinessHoursValidIn.lecturePeriod);
+    expect(BusinessHoursDayHelper.getPeriodOfDate('2026-12-18', undefined)).toBe(BusinessHoursValidIn.lecturePeriod);
+    expect(BusinessHoursDayHelper.getPeriodOfDate('2027-03-01', LECTURE_PERIODS)).toBe(BusinessHoursValidIn.lectureFreePeriod);
+    expect(BusinessHoursDayHelper.getPeriodOfDate('2026-01-05', LECTURE_PERIODS)).toBe(BusinessHoursValidIn.lecturePeriod);
+  });
+
+  it('knows the typical semester dates', () => {
+    expect(BusinessHoursDayHelper.getDefaultPeriodOfDate('2027-02-07')).toBe(BusinessHoursValidIn.lecturePeriod);
+    expect(BusinessHoursDayHelper.getDefaultPeriodOfDate('2027-02-08')).toBe(BusinessHoursValidIn.lectureFreePeriod);
+    expect(BusinessHoursDayHelper.getDefaultPeriodOfDate('2027-04-10')).toBe(BusinessHoursValidIn.lecturePeriod);
+    expect(BusinessHoursDayHelper.getDefaultPeriodOfDate('2027-07-21')).toBe(BusinessHoursValidIn.lectureFreePeriod);
+    expect(BusinessHoursDayHelper.getDefaultPeriodOfDate('2027-10-14')).toBe(BusinessHoursValidIn.lectureFreePeriod);
+    expect(BusinessHoursDayHelper.getDefaultPeriodOfDate('2027-10-15')).toBe(BusinessHoursValidIn.lecturePeriod);
   });
 
   it('ignores unpublished and incomplete periods', () => {
-    expect(BusinessHoursDayHelper.getPeriodOfDate('2026-12-18', [{ date_start: '2026-10-12', date_end: '2027-01-29', status: 'draft' }])).toBeNull();
-    expect(BusinessHoursDayHelper.getPeriodOfDate('2026-12-18', [{ date_start: '2026-10-12', date_end: null }])).toBeNull();
+    const lectureFreeDay = '2026-09-01';
+    expect(BusinessHoursDayHelper.getPeriodOfDate(lectureFreeDay, [{ date_start: '2026-08-01', date_end: '2026-09-30', status: 'draft' }])).toBe(BusinessHoursValidIn.lectureFreePeriod);
+    expect(BusinessHoursDayHelper.getPeriodOfDate(lectureFreeDay, [{ date_start: '2026-08-01', date_end: null }])).toBe(BusinessHoursValidIn.lectureFreePeriod);
   });
 });
 
@@ -104,8 +114,9 @@ describe('BusinessHoursDayHelper.getHoursOfDay', () => {
     });
   });
 
-  it('takes the first marked group when the period is unknown', () => {
-    expect(BusinessHoursDayHelper.getHoursOfDay({ date: '2026-12-18', rows: ROWS, groups: GROUPS, lecturePeriods: [] })?.groupId).toBe('free-food');
+  it('uses the typical semester dates without entered periods', () => {
+    expect(BusinessHoursDayHelper.getHoursOfDay({ date: '2026-12-18', rows: ROWS, groups: GROUPS, lecturePeriods: [] })?.groupId).toBe('lecture-food');
+    expect(BusinessHoursDayHelper.getHoursOfDay({ date: '2027-03-01', rows: ROWS, groups: GROUPS, lecturePeriods: [] })?.groupId).toBe('free-food');
   });
 
   it('takes the first group with hours on that day when no group is marked', () => {

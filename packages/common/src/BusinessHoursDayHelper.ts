@@ -44,7 +44,7 @@ const PUBLISHED = 'published';
 /**
  * Finds the opening hours of a building for one day, for the time next to the day in the food
  * offers list. Groups of business hours can be limited to the lecture period or the lecture free
- * period. The periods come from `lecture_periods`; without them every group counts, like before.
+ * period. The periods follow typical German semester dates, entered `lecture_periods` win.
  */
 export class BusinessHoursDayHelper {
   /** "2026-12-18" or "2026-12-18T10:00:00Z" → "2026-12-18". */
@@ -63,14 +63,33 @@ export class BusinessHoursDayHelper {
   }
 
   /**
-   * Whether the day is in a lecture period. `null` means unknown: no periods are entered, or the
-   * day lies before the first or after the last entered period.
+   * Typical lecture periods of German universities, as "MM-DD" (both inclusive): winter semester
+   * from mid October to the start of February, summer semester from mid April to late July. Used
+   * when no `lecture_periods` are entered for the day, so nobody has to maintain them. At the edges
+   * it can be off by about a week. Entered periods win.
    */
-  static getPeriodOfDate(date: string, lecturePeriods: LecturePeriodLike[] | null | undefined): Exclude<BusinessHoursValidIn, 'always'> | null {
+  static readonly DEFAULT_LECTURE_PERIODS: readonly { start: string; end: string }[] = [
+    { start: '10-15', end: '12-31' },
+    { start: '01-01', end: '02-07' },
+    { start: '04-10', end: '07-20' },
+  ];
+
+  static getDefaultPeriodOfDate(date: string): Exclude<BusinessHoursValidIn, 'always'> {
+    const monthAndDay = BusinessHoursDayHelper.toDateOnly(date).slice(5);
+    const isInLecturePeriod = BusinessHoursDayHelper.DEFAULT_LECTURE_PERIODS.some(period => period.start <= monthAndDay && monthAndDay <= period.end);
+    return isInLecturePeriod ? BusinessHoursValidIn.lecturePeriod : BusinessHoursValidIn.lectureFreePeriod;
+  }
+
+  /**
+   * Whether the day is in a lecture period. Entered `lecture_periods` decide for the days between
+   * the first start and the last end. Other days, or without entered periods, follow
+   * DEFAULT_LECTURE_PERIODS.
+   */
+  static getPeriodOfDate(date: string, lecturePeriods: LecturePeriodLike[] | null | undefined): Exclude<BusinessHoursValidIn, 'always'> {
     const day = BusinessHoursDayHelper.toDateOnly(date);
     const periods = (lecturePeriods ?? []).filter(period => BusinessHoursDayHelper.isPublished(period) && !!period.date_start && !!period.date_end);
     if (periods.length === 0) {
-      return null;
+      return BusinessHoursDayHelper.getDefaultPeriodOfDate(day);
     }
     const isInLecturePeriod = periods.some(period => BusinessHoursDayHelper.toDateOnly(period.date_start!) <= day && day <= BusinessHoursDayHelper.toDateOnly(period.date_end!));
     if (isInLecturePeriod) {
@@ -79,19 +98,18 @@ export class BusinessHoursDayHelper {
     const firstStart = periods.map(period => BusinessHoursDayHelper.toDateOnly(period.date_start!)).sort()[0]!;
     const lastEnd = periods.map(period => BusinessHoursDayHelper.toDateOnly(period.date_end!)).sort().at(-1)!;
     if (day < firstStart || day > lastEnd) {
-      return null;
+      return BusinessHoursDayHelper.getDefaultPeriodOfDate(day);
     }
     return BusinessHoursValidIn.lectureFreePeriod;
   }
 
-  /** Groups without `valid_in`, with "always", or on a day of unknown period always count. */
+  /** Groups without `valid_in` or with "always" always count, the others only in their period. */
   static isGroupValidOnDate(group: BusinessHoursGroupLike, date: string, lecturePeriods: LecturePeriodLike[] | null | undefined): boolean {
     const validIn = group.valid_in ?? BusinessHoursValidIn.always;
     if (validIn === BusinessHoursValidIn.always) {
       return true;
     }
-    const period = BusinessHoursDayHelper.getPeriodOfDate(date, lecturePeriods);
-    return period === null || period === validIn;
+    return BusinessHoursDayHelper.getPeriodOfDate(date, lecturePeriods) === validIn;
   }
 
   /**

@@ -8,8 +8,8 @@ import { useTheme } from '@/hooks/useTheme';
 
 /**
  * Playbook page of the opening hours next to the day in the food offers list. Sample data like the
- * Hannover backend: food serving times in the lecture period and in the lecture free period, the
- * lecture period runs until 30 days from today, the next one starts in 90 days.
+ * Hannover backend: food serving times in the lecture period and in the lecture free period. No
+ * lecture periods entered, so the typical semester dates decide (BusinessHoursDayHelper).
  * Developer page, its sample texts are not translated, like the rest of the playbook.
  */
 const weekdays = { monday: true, tuesday: true, wednesday: true, thursday: true, friday: true };
@@ -37,11 +37,8 @@ const BusinessHoursDayChipPlaybook = () => {
 
 	const days = useMemo(() => {
 		const today = new Date();
-		const lecturePeriods: LecturePeriodLike[] = [
-			{ date_start: toDateString(addDays(today, -60)), date_end: toDateString(addDays(today, 30)) },
-			{ date_start: toDateString(addDays(today, 90)), date_end: toDateString(addDays(today, 180)) },
-		];
-		return [0, 1, 2, 3, 4, 45, 46].map(offset => {
+		const lecturePeriods: LecturePeriodLike[] = [];
+		return [0, 1, 2, 3, 4, 59, 60].map(offset => {
 			const date = addDays(today, offset);
 			const dateString = toDateString(date);
 			return {

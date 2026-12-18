@@ -11,7 +11,7 @@
     "group": null,
     "hidden": false,
     "interface": "select-dropdown",
-    "note": "Wann diese Öffnungszeiten gelten. Vorlesungszeiten pflegt man in \"Vorlesungszeiten\". Sind dort keine eingetragen, zeigt die App alle Gruppen wie bisher.",
+    "note": "Wann diese Öffnungszeiten gelten. Die App nimmt übliche Semesterzeiten (Vorlesungszeit ca. 15.10. bis 07.02. und 10.04. bis 20.07.). Wer es genau braucht, trägt in \"Vorlesungszeiten\" eigene Daten ein.",
     "options": {
       "choices": [
         {

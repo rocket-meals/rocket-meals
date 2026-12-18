@@ -13,7 +13,7 @@
     "hidden": false,
     "icon": "school",
     "item_duplication_fields": null,
-    "note": "Vorlesungszeiten der Hochschule. Öffnungszeiten Gruppen mit \"Gilt in\" Vorlesungszeit oder vorlesungsfreie Zeit richten sich danach.",
+    "note": "Optional. Ohne Einträge nimmt die App übliche Semesterzeiten. Eingetragene Vorlesungszeiten gelten für die Tage zwischen dem ersten Start und dem letzten Ende.",
     "preview_url": null,
     "singleton": false,
     "sort": 4,
