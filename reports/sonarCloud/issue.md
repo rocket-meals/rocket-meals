@@ -4,15 +4,15 @@
 
 | Category | Total Issues | Shown |
 |----------|-------------|-------|
-| 🔒 Security | 12 | 12 |
-| 🐛 Reliability | 59 | 38 |
-| 🔧 Maintainability | 161 | 0 |
+| 🔒 Security | 13 | 13 |
+| 🐛 Reliability | 59 | 37 |
+| 🔧 Maintainability | 164 | 0 |
 
-**Total issues:** 232 (showing top 50 prioritized by: Security > Reliability > Maintainability)
+**Total issues:** 236 (showing top 50 prioritized by: Security > Reliability > Maintainability)
 
 ---
 
-## 🔒 Security (12/12)
+## 🔒 Security (13/13)
 
 - **"npx" can install packages on-demand and run their lifecycle scripts.**
   .github/workflows/frontend-accessibility.yml:46
@@ -46,9 +46,13 @@
   apps/frontend/cloud-simulator/run.mjs:51
   https://github.com/rocket-meals/rocket-meals/blob/master/apps/frontend/cloud-simulator/run.mjs#L51
 
+- **Verify the origin of the received message.**
+  apps/games/frontend/games/lake/components/LakeView.web.tsx:30
+  https://github.com/rocket-meals/rocket-meals/blob/master/apps/games/frontend/games/lake/components/LakeView.web.tsx#L30
+
 - **Make sure publicly writable directories are used safely here.**
-  apps/games/scripts/check-in-browser.mjs:29
-  https://github.com/rocket-meals/rocket-meals/blob/master/apps/games/scripts/check-in-browser.mjs#L29
+  apps/games/scripts/check-in-browser.mjs:31
+  https://github.com/rocket-meals/rocket-meals/blob/master/apps/games/scripts/check-in-browser.mjs#L31
 
 - **Client-Side Request Forgery via unsanitized user input**
   apps/maintenance-server/server.mjs:185
@@ -62,7 +66,7 @@
   apps/scripts/store-screenshots-load.ts:55
   https://github.com/rocket-meals/rocket-meals/blob/master/apps/scripts/store-screenshots-load.ts#L55
 
-## 🐛 Reliability (38/59)
+## 🐛 Reliability (37/59)
 
 - **Prefer `String#codePointAt()` over `String#charCodeAt()`.**
   apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/ai-connect-endpoint/index.ts:102
@@ -211,8 +215,4 @@
 - **Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.**
   apps/frontend/app/app/(app)/experimentell/store-versions/index.tsx:93
   https://github.com/rocket-meals/rocket-meals/blob/master/apps/frontend/app/app/(app)/experimentell/store-versions/index.tsx#L93
-
-- **Review this async function: it has no await expression.**
-  apps/frontend/app/components/AppPlaybook/FoodFeedbackCommentTimelinePlaybook.tsx:53
-  https://github.com/rocket-meals/rocket-meals/blob/master/apps/frontend/app/components/AppPlaybook/FoodFeedbackCommentTimelinePlaybook.tsx#L53
 
