@@ -43,6 +43,8 @@ const fragmentShader = /* glsl */ `
 	uniform vec2 clipPlanes;
 	uniform float terrainScale, clock;
 	uniform vec3 sunDir, sunColor, skyColor;
+	// The kayak: position x and z, heading, speed over the water. Speed 0 without a kayak.
+	uniform vec4 wake;
 	varying vec3 vWorld;
 	varying vec4 vClip;
 	varying vec4 vFlow;
@@ -109,6 +111,11 @@ const fragmentShader = /* glsl */ `
 		vec3 R = reflect(-V, N);
 		float glint = pow(max(0., dot(R, sunDir)), 420.) * 26. + pow(max(0., dot(R, sunDir)), 60.) * .9;
 		water += sunColor * glint * fresnel * 4.;
+		// Glitter: tiny facets of short ripples catch the sun one by one, like on Sierra's lake.
+		vec4 sparkle = carried(atlas, q * mat2(.8, -.6, .6, .8) + vec2(5.3, 1.9), speed * 1.3, 1.1, .9);
+		vec3 facet = normalize(N + vec3(sparkle.r - .5, 0., sparkle.g - .5) * 1.6);
+		float flash = pow(max(0., dot(reflect(-V, facet), sunDir)), 900.) * smoothstep(.55, .8, sparkle.b);
+		water += sunColor * flash * 60. * film;
 
 		// Whitewater: Sierra's foam cells and froth, carried with the current.
 		// Sierra's foam cells, stretched along the current into streaks, their rims make the lace.
@@ -119,6 +126,26 @@ const fragmentShader = /* glsl */ `
 		float specks = 1. - smoothstep(.0, .22, fine.a);
 		float body = foamLoad * (.38 + .55 * lace + .3 * specks + .45 * (grains.r - .35)) + .35 * (swell.b - .5);
 		float cover = smoothstep(.3, .72, body) * smoothstep(.04, .2, foamLoad);
+		// Flecks of foam drift on all of the river and show the current, denser where it runs fast.
+		vec4 drift = carried(froth, q * vec2(1., .7) + vec2(11.3, 4.1), speed, 2.2, .55);
+		float flecks = smoothstep(.66 - .08 * min(1., speed / 4.), .8, drift.r) * smoothstep(.35, .7, swell.b + .25 * lace);
+		cover = max(cover, .85 * flecks * film);
+		// The kayak's wake: a V of white water spreading behind it, and churn right at the stern.
+		if (wake.w > .05) {
+			vec2 heading = vec2(sin(wake.z), cos(wake.z));
+			vec2 rel = vWorld.xz - wake.xy;
+			float behind = -dot(rel, heading);
+			float side = abs(dot(rel, vec2(heading.y, -heading.x)));
+			float strength = smoothstep(.3, 2.5, wake.w);
+			float spread = abs(side - .28 - behind * .3);
+			float arms = (1. - smoothstep(.04, .2 + .025 * behind, spread)) * smoothstep(-.4, .6, behind) * (1. - smoothstep(1., 9., behind));
+			float churn = (1. - smoothstep(.15, .55, side)) * smoothstep(-1.2, -.6, behind) * (1. - smoothstep(.5, 3.5, behind));
+			float bow = (1. - smoothstep(.2, .5, side)) * smoothstep(-1.6, -1.3, behind) * (1. - smoothstep(-1.3, -1.0, behind));
+			// Broken up by Sierra's foam cells, so the wake reads as flecks and lace, not a painted line.
+			float broken = .25 + .9 * max(specks, lace * .7) + .35 * (grains.r - .4);
+			float wakeFoam = max(arms * broken, max(churn * (.35 + .6 * specks), bow * .5)) * strength;
+			cover = max(cover, smoothstep(.35, .85, wakeFoam));
+		}
 		// Foam is a rough white surface lit by the sun and the sky, like Sierra's whitewater.
 		float lit = max(0., dot(normalize(N + vec3(0., 1.5, 0.)), sunDir));
 		vec3 albedo = mix(vec3(.7, .75, .75), vec3(.93, .95, .94), grains.g * cover);
@@ -154,6 +181,7 @@ export class EndlessWater {
 			sunDir: { value: ctx.sunDir },
 			sunColor: { value: new THREE.Color(1, 0.94, 0.8) },
 			skyColor: { value: new THREE.Color(0.77, 0.85, 0.92) },
+			wake: { value: new THREE.Vector4(0, 0, 0, 0) },
 		});
 		EndlessWater.material = new THREE.ShaderMaterial({ uniforms, vertexShader, fragmentShader, fog: true });
 		EndlessWater.material.name = 'Endless river water';
@@ -161,6 +189,11 @@ export class EndlessWater {
 	}
 
 	/** Time for the current, and Sierra's sun and sky of the moment (morning, noon, dusk, storm). */
+	/** Where the kayak is, in Sierra's coordinates, for its wake. Speed 0 hides the wake. */
+	static setWake(x, z, heading, speed) {
+		EndlessWater.material?.uniforms.wake.value.set(x, z, heading, speed);
+	}
+
 	static update(time, scene) {
 		const material = EndlessWater.material;
 		if (!material) return;

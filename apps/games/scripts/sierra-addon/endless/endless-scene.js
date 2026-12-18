@@ -129,6 +129,7 @@ export class EndlessScene {
 		EndlessScene.pending = null;
 		EndlessScene.clearWater();
 		if (EndlessScene.kayak) EndlessScene.waterGroup.remove(EndlessScene.kayak.boat);
+		EndlessWater.setWake(0, 0, 0, 0);
 		ctx.water.group.remove(EndlessScene.waterGroup);
 		ctx.landscape.group.remove(EndlessScene.group);
 		EndlessScene.hidden.forEach((child) => {
@@ -264,6 +265,7 @@ export class EndlessScene {
 	static followKayak(dt) {
 		const { kayak, origin } = EndlessScene;
 		const camera = EndlessScene.stage.ctx.camera;
+		EndlessWater.setWake(kayak.x - origin.x, kayak.z - origin.z, kayak.yaw, kayak.speed);
 		kayak.pose(origin, dt, EndlessScene.slope ?? 0, (x, z) => EndlessScene.waterAt(x + origin.x, z + origin.z).sample.level - origin.y);
 		const back = { x: kayak.x - Math.sin(kayak.yaw) * 5.6, z: kayak.z - Math.cos(kayak.yaw) * 5.6 };
 		const ahead = { x: kayak.x + Math.sin(kayak.yaw) * 7, z: kayak.z + Math.cos(kayak.yaw) * 7 };
