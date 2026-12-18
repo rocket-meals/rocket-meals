@@ -272,8 +272,9 @@ async function main() {
 				check((await first.getAttribute('aria-selected')) === 'true' || (await page.getByText(/beschuldigen/i).count()) > 0, `${label}: second tap selects`);
 				await first.click();
 
-				// Every clue (camera and witnesses) is listed right away, each with a picture
-				check((await page.locator('[data-testid^="lineup-clue-"]').count()) === 7, `${label}: all seven clues visible`);
+				// Only the needed clues (camera and witnesses) are listed right away, each with a picture
+				const clueCount = await page.locator('[data-testid^="lineup-clue-"]').count();
+				check(clueCount === (difficulty === 'Schwer' ? 4 : 3), `${label}: only the needed clues are listed (${clueCount})`);
 				if (index === 0) {
 					for (const clueIndex of [0, 1, 2]) shots.push(await screenshot(page, `${label}-clue-${clueIndex + 1}`, `[data-testid^="lineup-clue-"] >> nth=${clueIndex}`));
 				}
