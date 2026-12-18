@@ -63,12 +63,12 @@
   https://github.com/rocket-meals/rocket-meals/blob/master/apps/games/scripts/check-in-browser.mjs#L31
 
 - **Specify a target origin for this message.**
-  apps/games/scripts/sierra-addon/lake-addon.js:296
-  https://github.com/rocket-meals/rocket-meals/blob/master/apps/games/scripts/sierra-addon/lake-addon.js#L296
+  apps/games/scripts/sierra-addon/lake-addon.js:297
+  https://github.com/rocket-meals/rocket-meals/blob/master/apps/games/scripts/sierra-addon/lake-addon.js#L297
 
 - **Verify the origin of the received message.**
-  apps/games/scripts/sierra-addon/lake-addon.js:441
-  https://github.com/rocket-meals/rocket-meals/blob/master/apps/games/scripts/sierra-addon/lake-addon.js#L441
+  apps/games/scripts/sierra-addon/lake-addon.js:442
+  https://github.com/rocket-meals/rocket-meals/blob/master/apps/games/scripts/sierra-addon/lake-addon.js#L442
 
 - **Make sure the "PATH" variable only contains fixed, unwriteable directories.**
   apps/games/sierra-water/tools/compact-maps.mjs:7

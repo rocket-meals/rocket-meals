@@ -27,8 +27,8 @@ Key,Message,Component,Line
 "AaKJHlHyXmMXcAm0qdV_","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/endless/endless-forest.js",236
 "AaKJHlHuXmMXcAm0qdVo","Remove the declaration of the unused 'lateral' variable.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/endless/endless-kayak.js",57
 "AaKJHlHuXmMXcAm0qdVp","The value assigned to ""lateral"" is never read. Use it or remove this assignment.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/endless/endless-kayak.js",57
-"AaKJHlHuXmMXcAm0qdVq","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/endless/endless-kayak.js",76
-"AaKJHlHrXmMXcAm0qdVn","Prefer `.at(…)` over `[….length - index]`.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/endless/endless-scene.js",359
+"AaKJHlHuXmMXcAm0qdVq","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/endless/endless-kayak.js",77
+"AaKJHlHrXmMXcAm0qdVn","Prefer `.at(…)` over `[….length - index]`.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/endless/endless-scene.js",361
 "AaKJHlGUXmMXcAm0qdVe","Prefer class field declaration over `this` assignment in constructor for static values.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/endless/river-field.js",34
 "AaKJHlGUXmMXcAm0qdVf","Prefer class field declaration over `this` assignment in constructor for static values.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/endless/river-field.js",36
 "AaKJHlGUXmMXcAm0qdVg","Prefer class field declaration over `this` assignment in constructor for static values.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/endless/river-field.js",38
@@ -40,7 +40,7 @@ Key,Message,Component,Line
 "AaKIdlLIguJ8K4WncsMQ","Mark the props of the component as read-only.","rocket-meals_rocket-meals:apps/games/frontend/games/lake/components/LakeSettingsSheet.tsx",28
 "AaKIdlJxguJ8K4WncsML","Prefer `.at(…)` over `[….length - index]`.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/lake-addon.js",79
 "AaKIdlJxguJ8K4WncsMM","Prefer `.at(…)` over `[….length - index]`.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/lake-addon.js",79
-"AaKIdlJxguJ8K4WncsMP","Prefer using an optional chain expression instead, as it's more concise and easier to read.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/lake-addon.js",443
+"AaKIdlJxguJ8K4WncsMP","Prefer using an optional chain expression instead, as it's more concise and easier to read.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/lake-addon.js",444
 "AaKGuvIxJIXckIa-7bXX","Prefer `String#replaceAll()` over `String#split().join()`.","rocket-meals_rocket-meals:apps/games/scripts/build-sierra.mjs",206
 "AaKGuvIxJIXckIa-7bXY","`String.raw` should be used to avoid escaping `\`.","rocket-meals_rocket-meals:apps/games/scripts/build-sierra.mjs",206
 "AaKGuvIxJIXckIa-7bXZ","Prefer `String#replaceAll()` over `String#split().join()`.","rocket-meals_rocket-meals:apps/games/scripts/build-sierra.mjs",211
