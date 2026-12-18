@@ -99,11 +99,11 @@ type Piece = {
 function pickKind(random: SeededRandom, s: number, last: PieceKind): PieceKind {
 	const hard = clamp(s / 3000, 0, 1);
 	const weights: [PieceKind, number][] = [
-		['straight', 3],
-		['bend', 4],
-		['lbend', 1.2 + hard],
-		['chute', 1.2 + hard * 1.5],
-		['fall', last === 'fall' ? 0 : 0.9 + hard],
+		['straight', last === 'straight' ? 0 : 1.2],
+		['bend', 5],
+		['lbend', 1.6 + hard],
+		['chute', last === 'chute' ? 0.8 : 2.2 + hard * 1.5],
+		['fall', last === 'fall' ? 0 : 0.8 + hard],
 		['island', last === 'island' || last === 'fork' ? 0 : 0.9],
 		['fork', last === 'fork' || last === 'island' || s < 250 ? 0 : 0.8],
 	];
@@ -128,7 +128,7 @@ function planPiece(random: SeededRandom, kind: PieceKind, last: RiverSample): Pi
 	const deg = Math.PI / 180;
 	switch (kind) {
 		case 'bend':
-			return { kind, length: random.between(40, 80), turn: turnTowardsMiddle(random, last.heading, random.between(20, 50) * deg), drop: random.between(0.2, 0.8), half: baseHalf, island: 0 };
+			return { kind, length: random.between(30, 60), turn: turnTowardsMiddle(random, last.heading, random.between(30, 65) * deg), drop: random.between(0.2, 0.8), half: baseHalf, island: 0 };
 		case 'lbend':
 			return { kind, length: random.between(24, 34), turn: turnTowardsMiddle(random, last.heading, random.between(65, 85) * deg), drop: random.between(0.3, 1), half: clamp(baseHalf - 1, 6, 9), island: 0 };
 		case 'chute':
@@ -140,8 +140,13 @@ function planPiece(random: SeededRandom, kind: PieceKind, last: RiverSample): Pi
 		case 'fork':
 			return { kind, length: 0, turn: 0, drop: 0, half: baseHalf, island: 0 };
 		default:
-			return { kind: 'straight', length: random.between(25, 60), turn: random.between(-8, 8) * deg, drop: random.between(0.1, 0.5), half: baseHalf, island: 0 };
+			return { kind: 'straight', length: random.between(20, 40), turn: random.between(-20, 20) * deg, drop: random.between(0.1, 0.5), half: baseHalf, island: 0 };
 	}
+}
+
+/** The meander's swing of the heading at a distance along the river, radians. */
+function meander(s: number): number {
+	return 0.24 * Math.sin(s / 31) + 0.11 * Math.sin(s / 13 + 1.7);
 }
 
 /** Samples of one piece, starting one metre after `last`. */
@@ -151,7 +156,9 @@ function buildPiece(piece: Piece, last: RiverSample): RiverSample[] {
 		const previous = samples[samples.length - 1] ?? last;
 		const t = (index + 1) / count;
 		const t0 = index / count;
-		const heading = clamp(last.heading + piece.turn * ease(t), -MAX_HEADING, MAX_HEADING);
+		// Like Sierra's river the water never runs dead straight: a meander swings through every piece.
+		const s = last.s + (index + 1) * STEP;
+		const heading = clamp(last.heading + piece.turn * ease(t) + meander(s) - meander(last.s), -MAX_HEADING, MAX_HEADING);
 		// A waterfall drops at once, a chute steadily, everything else gently.
 		const dropShape = piece.kind === 'fall' ? (t >= 0.5 ? 1 : 0) - (t0 >= 0.5 ? 1 : 0) : ease(t) - ease(t0);
 		// An island grows wider in the middle of its piece and the river widens around it.

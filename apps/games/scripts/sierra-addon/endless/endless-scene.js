@@ -106,6 +106,12 @@ export class EndlessScene {
 		ctx.landscape.group.add(EndlessScene.group);
 		// The water is drawn with Sierra's water, after the terrain pass it refracts.
 		if (!EndlessWater.material) EndlessWater.createMaterial(ctx);
+		// Sierra's wake drifts with the endless current, in Sierra's coordinates.
+		EndlessWater.current = (x, z) => {
+			const { sample, slope } = EndlessScene.waterAt(x + EndlessScene.origin.x, z + EndlessScene.origin.z);
+			const speed = 1.6 + Math.min(6, Math.max(0, slope) * 9);
+			return { vx: Math.sin(sample.heading) * speed, vz: Math.cos(sample.heading) * speed };
+		};
 		EndlessForest.findMaterials(ctx);
 		EndlessScene.waterGroup = new THREE.Group();
 		EndlessScene.waterGroup.name = 'Endless river water';
@@ -129,7 +135,7 @@ export class EndlessScene {
 		EndlessScene.pending = null;
 		EndlessScene.clearWater();
 		if (EndlessScene.kayak) EndlessScene.waterGroup.remove(EndlessScene.kayak.boat);
-		EndlessWater.setWake(1e5, 0, 0);
+		EndlessWater.setWake(null, 0, 0);
 		ctx.water.group.remove(EndlessScene.waterGroup);
 		ctx.landscape.group.remove(EndlessScene.group);
 		EndlessScene.hidden.forEach((child) => {
@@ -264,8 +270,9 @@ export class EndlessScene {
 	static followKayak(dt) {
 		const { kayak, origin } = EndlessScene;
 		const camera = EndlessScene.stage.ctx.camera;
-		EndlessWater.setWake(kayak.x - origin.x, kayak.z - origin.z, kayak.yaw);
 		kayak.pose(origin, dt, EndlessScene.slope ?? 0, (x, z) => EndlessScene.waterAt(x + origin.x, z + origin.z).sample.level - origin.y);
+		const screen = EndlessScene.stage.ctx.renderer.domElement;
+		EndlessWater.setWake(kayak, dt, screen ? screen.width * screen.height : 0);
 		const back = { x: kayak.x - Math.sin(kayak.yaw) * 5.6, z: kayak.z - Math.cos(kayak.yaw) * 5.6 };
 		const ahead = { x: kayak.x + Math.sin(kayak.yaw) * 7, z: kayak.z + Math.cos(kayak.yaw) * 7 };
 		const target = { x: back.x, y: Math.max(kayak.y, EndlessScene.waterAt(back.x, back.z).sample.level) + 2.4, z: back.z };
