@@ -22,7 +22,8 @@ concurrency:
 jobs:
   endless-river:
     name: "🛶 Endless river in the browser"
-    runs-on: ubuntu-latest
+    # Playwright 1.59 has no Chromium build for Ubuntu 26.04 (ubuntu-latest) yet.
+    runs-on: ubuntu-24.04
     # Pull requests from forks have no secrets for the shared setup.
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     timeout-minutes: 30
