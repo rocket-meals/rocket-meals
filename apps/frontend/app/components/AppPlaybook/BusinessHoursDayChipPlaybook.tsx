@@ -1,25 +1,17 @@
 import React, { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { addDays, format } from 'date-fns';
-import { BusinessHoursDayHelper, BusinessHoursGroupLike, BusinessHoursRowLike, BusinessHoursValidIn, LecturePeriodLike } from 'repo-depkit-common';
+import { addDays } from 'date-fns';
+import { BusinessHoursDayHelper, BusinessHoursRowLike } from 'repo-depkit-common';
 import { BusinessHoursDayChipView } from '@/components/BusinessHoursDayChip';
-import { useSmartReadableDateMethod } from '@/helper/DateHelper';
 import { useTheme } from '@/hooks/useTheme';
 
 /**
  * Playbook page of the opening hours next to the day in the food offers list. Sample data like the
- * Hannover backend: food serving times in the lecture period and in the lecture free period. No
- * lecture periods entered, so the typical semester dates decide (BusinessHoursDayHelper).
+ * Hannover backend: opening hours and food serving times, each for the lecture period and the
+ * lecture free period. The day shows the time that holds in every group.
  * Developer page, its sample texts are not translated, like the rest of the playbook.
  */
 const weekdays = { monday: true, tuesday: true, wednesday: true, thursday: true, friday: true };
-
-const GROUPS: BusinessHoursGroupLike[] = [
-	{ id: 'free-opening', sort: 1, valid_in: BusinessHoursValidIn.lectureFreePeriod },
-	{ id: 'free-food', sort: 2, valid_in: BusinessHoursValidIn.lectureFreePeriod, show_on_foodoffers_day: true },
-	{ id: 'lecture-opening', sort: 4, valid_in: BusinessHoursValidIn.lecturePeriod },
-	{ id: 'lecture-food', sort: 5, valid_in: BusinessHoursValidIn.lecturePeriod, show_on_foodoffers_day: true },
-];
 
 const ROWS: BusinessHoursRowLike[] = [
 	{ group: 'free-opening', time_start: '09:00:00', time_end: '15:00:00', ...weekdays },
@@ -29,36 +21,31 @@ const ROWS: BusinessHoursRowLike[] = [
 	{ group: 'lecture-food', time_start: '11:45:00', time_end: '13:45:00', saturday: true },
 ];
 
-const toDateString = (date: Date) => format(date, 'yyyy-MM-dd');
+const DAYS = [
+	{ date: '2026-12-18', label: 'Heute' },
+	{ date: '2026-12-19', label: 'Samstag', note: 'nur in der Vorlesungszeit offen' },
+	{ date: '2026-12-20', label: 'Sonntag' },
+	{ date: '2026-12-21', label: 'Montag' },
+];
 
 const BusinessHoursDayChipPlaybook = () => {
 	const { theme } = useTheme();
-	const smartReadableDate = useSmartReadableDateMethod();
-
-	const days = useMemo(() => {
-		const today = new Date();
-		const lecturePeriods: LecturePeriodLike[] = [];
-		return [0, 1, 2, 3, 4, 59, 60].map(offset => {
-			const date = addDays(today, offset);
-			const dateString = toDateString(date);
-			return {
-				date,
-				dateString,
-				period: BusinessHoursDayHelper.getPeriodOfDate(dateString, lecturePeriods),
-				hours: BusinessHoursDayHelper.getHoursOfDay({ date: dateString, rows: ROWS, groups: GROUPS, lecturePeriods }),
-			};
-		});
-	}, []);
+	const days = useMemo(() => DAYS.map(day => ({ ...day, hours: BusinessHoursDayHelper.getHoursOfDay({ date: day.date, rows: ROWS }) })), []);
 
 	return (
 		<View style={styles.container} nativeID="business-hours-day-chip-playbook">
+			<View style={[styles.legend, { borderColor: theme.screen.iconBg }]}>
+				<Text style={[styles.legendText, { color: theme.screen.text }]}>Vorlesungszeit: Essensausgabe Mo bis Fr 11:30-14:30, Sa 11:45-13:45</Text>
+				<Text style={[styles.legendText, { color: theme.screen.text }]}>Vorlesungsfreie Zeit: Essensausgabe Mo bis Fr 11:30-14:00</Text>
+				<Text style={[styles.legendText, { color: theme.screen.text }]}>Dazu Öffnungszeiten 08:00-16:00 bzw. 09:00-15:00</Text>
+			</View>
 			{days.map(day => (
-				<View key={day.dateString} style={styles.dayRow}>
+				<View key={day.date} style={styles.dayRow}>
 					<View style={styles.dayLeft}>
-						<Text style={[styles.dayText, { color: theme.screen.text }]}>{smartReadableDate(day.date)}</Text>
+						<Text style={[styles.dayText, { color: theme.screen.text }]}>{day.label}</Text>
 						{day.hours && <BusinessHoursDayChipView hours={day.hours} />}
 					</View>
-					<Text style={[styles.periodText, { color: theme.screen.text }]}>{day.period === BusinessHoursValidIn.lecturePeriod ? 'Vorlesungszeit' : 'Vorlesungsfrei'}</Text>
+					{day.note && <Text style={[styles.noteText, { color: theme.screen.text }]}>{day.note}</Text>}
 				</View>
 			))}
 		</View>
@@ -70,6 +57,17 @@ const styles = StyleSheet.create({
 		width: '100%',
 		paddingVertical: 8,
 		gap: 16,
+	},
+	legend: {
+		borderWidth: 1,
+		borderRadius: 8,
+		padding: 10,
+		marginHorizontal: 10,
+		gap: 4,
+	},
+	legendText: {
+		fontSize: 12,
+		opacity: 0.8,
 	},
 	dayRow: {
 		flexDirection: 'row',
@@ -87,7 +85,7 @@ const styles = StyleSheet.create({
 	dayText: {
 		fontSize: 18,
 	},
-	periodText: {
+	noteText: {
 		fontSize: 12,
 		opacity: 0.6,
 	},

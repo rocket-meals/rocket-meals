@@ -1,6 +1,6 @@
 import type { DirectusFieldChoice } from '@/helper/DirectusFieldChoiceHelper';
 import { ConfigCustomerEnum } from '@/config';
-import { ApartmentSortOption, BusinessHoursGroupLike, CampusSortOption, DatabaseTypes, FoodSortOption, LecturePeriodLike } from 'repo-depkit-common';
+import { ApartmentSortOption, CampusSortOption, DatabaseTypes, FoodSortOption } from 'repo-depkit-common';
 import { FoodOfferDetailTab } from '@/constants/TabEnums';
 
 export type AuthState = {
@@ -38,9 +38,7 @@ export type CanteensState = {
 	organisations: DatabaseTypes.Organizations[];
 	selectedCanteen: CanteenWithImage | null;
 	businessHours: DatabaseTypes.Businesshours[];
-	businessHoursGroups: (DatabaseTypes.BusinesshoursGroups & BusinessHoursGroupLike)[];
-	/** Rows of lecture_periods, see BusinessHoursDayHelper. */
-	lecturePeriods: LecturePeriodLike[];
+	businessHoursGroups: DatabaseTypes.BusinesshoursGroups[];
 	canteenFeedbackLabels: DatabaseTypes.CanteensFeedbacksLabels[];
 	ownCanteenFeedBackLabelEntries: DatabaseTypes.CanteensFeedbacksLabelsEntries[];
 }

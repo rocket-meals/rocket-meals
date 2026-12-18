@@ -9,7 +9,7 @@ import { Redirect, useGlobalSearchParams } from 'expo-router';
 import useKioskMode from '@/hooks/useKioskMode';
 import { ProfileHelper } from '@/redux/actions/Profile/Profile';
 import {AppScreens, DatabaseTypes, filterNewsShownOutsideNewsList, isNewsVisibleAtTime, sortBySortField, sortMarkingsByGroup} from 'repo-depkit-common';
-import { SET_APP_ELEMENTS, SET_APP_SETTINGS, SET_BUILDINGS_DICT, SET_BUILDINGS_ORGANIZATIONS, SET_BUSINESS_HOURS, SET_BUSINESS_HOURS_GROUPS, SET_LECTURE_PERIODS, SET_CAMPUSES, SET_CAMPUSES_DICT, SET_CANTEENS, SET_CHATS, SET_CHAT_READ_STATUS, SET_COLLECTION_DATES_LAST_UPDATED, SET_FOOD_ATTRIBUTE_GROUPS, SET_FOOD_ATTRIBUTES_DICT, SET_FOOD_CATEGORIES, SET_FOOD_COLLECTION, SET_FOOD_OFFERS_CATEGORIES, SET_FOODOFFERS_INFO_ITEMS, SET_FRIENDSHIPS, SET_COLLECTIBLE_EVENTS, SET_ORGANISATIONS, SET_OWN_CANTEEN_FEEDBACK_LABEL_ENTRIES, SET_POPUP_EVENTS, SET_POPUP_EVENTS_HASH, SET_SELECTED_CANTEEN, SET_SELECTED_DATE, SET_WIKIS, UPDATE_FOOD_FEEDBACK_LABELS, UPDATE_MARKING_GROUPS, UPDATE_MARKINGS, UPDATE_OWN_FOOD_FEEDBACK, UPDATE_OWN_FOOD_FEEDBACK_LABEL_ENTRIES, UPDATE_PRIVACY_POLICY_DATE, UPDATE_PROFILE, CLEAR_PROFILE_BEFORE_SESSION_EXPIRED } from '@/redux/Types/types';
+import { SET_APP_ELEMENTS, SET_APP_SETTINGS, SET_BUILDINGS_DICT, SET_BUILDINGS_ORGANIZATIONS, SET_BUSINESS_HOURS, SET_BUSINESS_HOURS_GROUPS, SET_CAMPUSES, SET_CAMPUSES_DICT, SET_CANTEENS, SET_CHATS, SET_CHAT_READ_STATUS, SET_COLLECTION_DATES_LAST_UPDATED, SET_FOOD_ATTRIBUTE_GROUPS, SET_FOOD_ATTRIBUTES_DICT, SET_FOOD_CATEGORIES, SET_FOOD_COLLECTION, SET_FOOD_OFFERS_CATEGORIES, SET_FOODOFFERS_INFO_ITEMS, SET_FRIENDSHIPS, SET_COLLECTIBLE_EVENTS, SET_ORGANISATIONS, SET_OWN_CANTEEN_FEEDBACK_LABEL_ENTRIES, SET_POPUP_EVENTS, SET_POPUP_EVENTS_HASH, SET_SELECTED_CANTEEN, SET_SELECTED_DATE, SET_WIKIS, UPDATE_FOOD_FEEDBACK_LABELS, UPDATE_MARKING_GROUPS, UPDATE_MARKINGS, UPDATE_OWN_FOOD_FEEDBACK, UPDATE_OWN_FOOD_FEEDBACK_LABEL_ENTRIES, UPDATE_PRIVACY_POLICY_DATE, UPDATE_PROFILE, CLEAR_PROFILE_BEFORE_SESSION_EXPIRED } from '@/redux/Types/types';
 import { FoodFeedbackLabelHelper } from '@/redux/actions/FoodFeedbacksLabel/FoodFeedbacksLabel';
 import { FoodFeedbackHelper } from '@/redux/actions/FoodFeedbacks/FoodFeedbacks';
 import { FoodFeedbackLabelEntryHelper } from '@/redux/actions/FoodFeeedbackLabelEntries/FoodFeedbackLabelEntries';
@@ -35,7 +35,6 @@ import DeviceMock from '@/components/DeviceMock/DeviceMock';
 import { isWeb } from '@/constants/Constants';
 import { fetchSpecificField } from '@/redux/actions/Fields/Fields';
 import { BusinessHoursGroupsHelper } from '@/redux/actions/BusinessHours/BusinessHoursGroups';
-import { LecturePeriodsHelper } from '@/redux/actions/BusinessHours/LecturePeriods';
 import { NewsHelper } from '@/redux/actions/News/News';
 import { AppState, Platform } from 'react-native';
 import { AppElementsHelper } from '@/redux/actions/AppElements/AppElements';
@@ -117,7 +116,6 @@ export default function Layout() {
 	const foodfeedbackLabelHelper = useMemo(() => new FoodFeedbackLabelHelper(), []);
 	const foodAttributeGroupHelper = useMemo(() => new FoodAttributeGroupHelper(), []);
 	const businessHoursGroupsHelper = useMemo(() => new BusinessHoursGroupsHelper(), []);
-	const lecturePeriodsHelper = useMemo(() => new LecturePeriodsHelper(), []);
 	const foodOffersCategoriesHelper = useMemo(() => new FoodOffersCategoriesHelper(), []);
 	const foodOffersInfoItemsHelper = useMemo(() => new FoodOffersInfoItemsHelper(), []);
 	const collectibleEventsHelper = useMemo(() => new CollectibleEventsHelper(), []);
@@ -480,17 +478,6 @@ export default function Layout() {
 		}
 	};
 
-	// Lecture periods decide which business hours groups apply (BusinessHoursDayHelper). A server
-	// without the collection yet answers with an error: then every group applies, like before.
-	const getLecturePeriods = async () => {
-		try {
-			const result = await lecturePeriodsHelper.fetchLecturePeriods({});
-			dispatch({ type: SET_LECTURE_PERIODS, payload: result ?? [] });
-		} catch (error) {
-			console.error('Error fetching lecture periods:', error);
-		}
-	};
-
 	const getBusinessHours = async () => {
 		try {
 			const businessHours = (await businessHoursHelper.fetchBusinessHours({})) as DatabaseTypes.Businesshours[];
@@ -652,7 +639,6 @@ export default function Layout() {
 			key: CollectionKeys.BUSINESSHOURS_GROUPS,
 			action: getAllBusinessHoursGroups,
 		},
-		{ key: CollectionKeys.LECTURE_PERIODS, action: getLecturePeriods },
 		{ key: CollectionKeys.WIKIS, action: getWikis },
 		{ key: CollectionKeys.APP_SETTINGS, action: getAppSettings },
 		// Colors and icons of the feature wish states, reloaded when the Directus schema changes.

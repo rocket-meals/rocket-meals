@@ -7,7 +7,7 @@ import styles from './styles';
 import { useTheme } from '@/hooks/useTheme';
 import { useLanguage } from '@/hooks/useLanguage';
 import { BuildingsHelper } from '@/redux/actions/Buildings/Buildings';
-import { BusinessHoursDayHelper, DatabaseTypes } from 'repo-depkit-common';
+import { DatabaseTypes } from 'repo-depkit-common';
 import { BusinessHoursHelper } from '@/redux/actions/BusinessHours/BusinessHours';
 import { BusinessHour, HourSheetProps } from './types';
 import { getTextFromTranslation } from '@/helper/resourceHelper';
@@ -267,7 +267,7 @@ export const HoursSheetContent: React.FC = () => {
 	const [hours, setHours] = useState<GroupedHours | null>(null);
 	const [loading, setLoading] = useState(false);
 	const { language, firstDayOfTheWeek } = useAppSelector((state) => state.settings);
-	const { businessHoursGroups, lecturePeriods } = useAppSelector((state) => state.canteenReducer);
+	const { businessHoursGroups } = useAppSelector((state) => state.canteenReducer);
 	const selectedCanteen = useSelectedCanteen();
 	const buildingsHelper = new BuildingsHelper();
 	const businessHoursHelper = new BusinessHoursHelper();
@@ -320,9 +320,6 @@ export const HoursSheetContent: React.FC = () => {
 
 			getSortedBusinessHoursGroups(businessHoursGroups).forEach((group: any) => {
 				const groupName = group.translations ? getTextFromTranslation(group.translations, language) : '';
-
-				// Groups of the lecture period or of the lecture free period only when that period is now
-				if (!BusinessHoursDayHelper.isGroupValidOnDate(group, currentDate, lecturePeriods)) return;
 
 				// First filter for the group
 				const groupHours = matchedHours.filter((hour: any) => hour.group === group.id);

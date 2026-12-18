@@ -52,7 +52,7 @@ export const appPlaybookEntries: readonly AppPlaybookEntry[] = [
 	},
 	{
 		name: 'BusinessHoursDayChip',
-		description: 'The opening hours next to the day in the food offers list, in the lecture period and in the lecture free period.',
+		description: 'The opening hours next to the day in the food offers list: the time that holds in every group of hours, lecture period or not.',
 		component: BusinessHoursDayChipPlaybook,
 	},
 ];

@@ -1,4 +1,4 @@
-import { CLEAR_CANTEENS, DELETE_OWN_CANTEEN_FEEDBACK_LABEL_ENTRIES, SET_BUILDINGS, SET_BUILDINGS_DICT, SET_BUILDINGS_ORGANIZATIONS, SET_BUSINESS_HOURS, SET_BUSINESS_HOURS_GROUPS, SET_CANTEEN_FEEDBACK_LABELS, SET_LECTURE_PERIODS, SET_CANTEENS, SET_OWN_CANTEEN_FEEDBACK_LABEL_ENTRIES, SET_ORGANISATIONS, SET_SELECTED_CANTEEN, UPDATE_OWN_CANTEEN_FEEDBACK_LABEL_ENTRIES } from '@/redux/Types/types';
+import { CLEAR_CANTEENS, DELETE_OWN_CANTEEN_FEEDBACK_LABEL_ENTRIES, SET_BUILDINGS, SET_BUILDINGS_DICT, SET_BUILDINGS_ORGANIZATIONS, SET_BUSINESS_HOURS, SET_BUSINESS_HOURS_GROUPS, SET_CANTEEN_FEEDBACK_LABELS, SET_CANTEENS, SET_OWN_CANTEEN_FEEDBACK_LABEL_ENTRIES, SET_ORGANISATIONS, SET_SELECTED_CANTEEN, UPDATE_OWN_CANTEEN_FEEDBACK_LABEL_ENTRIES } from '@/redux/Types/types';
 
 const initialState = {
 	canteens: [],
@@ -8,7 +8,6 @@ const initialState = {
 	selectedCanteen: null,
 	businessHours: [],
 	businessHoursGroups: [],
-	lecturePeriods: [],
 	canteenFeedbackLabels: [],
 	ownCanteenFeedBackLabelEntries: [],
 };
@@ -72,12 +71,6 @@ const canteensReducer = (state, actions: any) => {
 			return {
 				...state,
 				businessHoursGroups: actions.payload,
-			};
-		}
-		case SET_LECTURE_PERIODS: {
-			return {
-				...state,
-				lecturePeriods: actions.payload,
 			};
 		}
 		case SET_CANTEEN_FEEDBACK_LABELS: {

@@ -52,21 +52,16 @@ export const useBusinessHoursRowsOfSelectedCanteen = (): BusinessHoursRowLike[] 
 /** Hours of the selected canteen on one day ("YYYY-MM-DD"), `null` when it has none at all. */
 export const useBusinessHoursOfDay = (date: string): BusinessHoursOfDay | null => {
 	const rows = useBusinessHoursRowsOfSelectedCanteen();
-	const { businessHoursGroups, lecturePeriods } = useAppSelector(
-		state => ({
-			businessHoursGroups: state.canteenReducer.businessHoursGroups,
-			lecturePeriods: state.canteenReducer.lecturePeriods,
-		}),
-		shallowEqual
-	);
-
-	return useMemo(() => BusinessHoursDayHelper.getHoursOfDay({ date, rows, groups: businessHoursGroups ?? [], lecturePeriods: lecturePeriods ?? [] }), [date, rows, businessHoursGroups, lecturePeriods]);
+	return useMemo(() => BusinessHoursDayHelper.getHoursOfDay({ date, rows }), [date, rows]);
 };
 
-/** "11:30-14:15", several ranges separated by a comma. */
-export const formatBusinessHoursOfDay = (hours: BusinessHoursOfDay, closedText: string): string => {
+/** "11:30-14:15", several ranges separated by a comma. `null` when the groups differ that day. */
+export const formatBusinessHoursOfDay = (hours: BusinessHoursOfDay, closedText: string): string | null => {
 	if (hours.state === 'closed') {
 		return closedText;
+	}
+	if (hours.state === 'varies') {
+		return null;
 	}
 	return hours.ranges.map(range => `${range.start}-${range.end}`).join(', ');
 };
@@ -83,19 +78,23 @@ export const BusinessHoursDayChipView: React.FC<{ hours: BusinessHoursOfDay; onP
 			disabled={!onPress}
 			activeOpacity={0.7}
 			accessibilityRole="button"
-			accessibilityLabel={`${translate(TranslationKeys.businesshours)}: ${text}`}
+			accessibilityLabel={text ? `${translate(TranslationKeys.businesshours)}: ${text}` : translate(TranslationKeys.businesshours)}
 		>
 			<MaterialCommunityIcons name="clock-outline" size={16} color={theme.screen.text} />
-			<Text style={[chipStyles.text, { color: theme.screen.text }]} numberOfLines={1}>
-				{text}
-			</Text>
+			{text && (
+				<Text style={[chipStyles.text, { color: theme.screen.text }]} numberOfLines={1}>
+					{text}
+				</Text>
+			)}
 		</TouchableOpacity>
 	);
 };
 
 /**
- * Small chip next to the day in the food offers list: clock icon and the hours of the selected
- * canteen on that day (e.g. the food serving times). Tapping it opens the business hours modal.
+ * Small chip next to the day in the food offers list: clock icon and the time the selected canteen
+ * is open on that day in every group of its hours (lecture period or not, see
+ * BusinessHoursDayHelper). When the groups differ too much only the clock shows. Tapping it opens
+ * the business hours modal with all groups.
  */
 const BusinessHoursDayChip: React.FC<{ date: string }> = ({ date }) => {
 	const { openBusinessHoursModal } = useMyScrollviewModalBusinessHours();
