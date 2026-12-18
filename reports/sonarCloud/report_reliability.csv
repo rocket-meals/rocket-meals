@@ -1,9 +1,9 @@
 Key,Message,Component,Line
-"AaKJf-cYKEsU7_AKvcAg","Do not pass function `edit` directly to `.reduce(…)`.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/endless/endless-water.js",70
-"AaKJf-cYKEsU7_AKvcAi","Do not pass function `edit` directly to `.reduce(…)`.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/endless/endless-water.js",74
-"AaKJf-cYKEsU7_AKvcAk","Prefer `String#replaceAll()` over `String#split().join()`.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/endless/endless-water.js",78
+"AaKJf-cYKEsU7_AKvcAg","Do not pass function `edit` directly to `.reduce(…)`.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/endless/endless-water.js",77
+"AaKJf-cYKEsU7_AKvcAi","Do not pass function `edit` directly to `.reduce(…)`.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/endless/endless-water.js",81
+"AaKJf-cYKEsU7_AKvcAk","Prefer `String#replaceAll()` over `String#split().join()`.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/endless/endless-water.js",85
 "AaKJHlHrXmMXcAm0qdVl","Add an initial value to this ""reduce()"" call.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/endless/endless-scene.js",78
-"AaKJHlHrXmMXcAm0qdVm","Add an initial value to this ""reduce()"" call.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/endless/endless-scene.js",239
+"AaKJHlHrXmMXcAm0qdVm","Add an initial value to this ""reduce()"" call.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/endless/endless-scene.js",245
 "AaKGuvI4JIXckIa-7bXc","<iframe> elements must have a unique title property.","rocket-meals_rocket-meals:apps/games/frontend/games/lake/components/LakeView.web.tsx",31
 "AaKGuvIxJIXckIa-7bXX","Prefer `String#replaceAll()` over `String#split().join()`.","rocket-meals_rocket-meals:apps/games/scripts/build-sierra.mjs",206
 "AaKGuvIxJIXckIa-7bXZ","Prefer `String#replaceAll()` over `String#split().join()`.","rocket-meals_rocket-meals:apps/games/scripts/build-sierra.mjs",211
