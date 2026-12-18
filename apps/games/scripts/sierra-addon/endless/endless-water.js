@@ -16,6 +16,8 @@
 import * as THREE from 'three';
 import { ZMIN, ZMAX } from '../../../sierra-water/src/world.js';
 import { makeWake } from '../../../sierra-water/src/wake.js';
+import { lakeModes } from '../../../sierra-water/src/lake-swell.js';
+import { riverCurrent } from './endless-kayak.js';
 
 /** Water reaches this far under the banks, the terrain hides its edge. */
 const OVERLAP = 1.3;
@@ -124,10 +126,33 @@ export class EndlessWater {
 		});
 		material.extensions = { ...source.extensions };
 		EndlessWater.material = material;
+		EndlessWater.shoal = ctx.water.shoal ?? null;
 		return material;
 	}
 
 	static wake = null;
+	static shoal = null;
+	static probe = new Float64Array(4);
+	static delays = new Float64Array(8);
+
+	/**
+	 * Height of the lake's waves on the endless river at a point of Sierra's world, the same sum the
+	 * shader draws (`lakePacket`), with Sierra's phases, weights, wind and the shoal's delays.
+	 */
+	static waveHeight(x, z) {
+		const uniforms = EndlessWater.material?.uniforms;
+		const phase = uniforms?.lakePhase?.value;
+		const weight = uniforms?.lakeWeight?.value;
+		if (!phase || !weight) return 0;
+		const lakeZ = z + LAKE_SHIFT;
+		const delays = EndlessWater.delays;
+		EndlessWater.shoal?.sample?.(x, lakeZ, EndlessWater.probe, 0.5, delays);
+		const height = lakeModes.reduce((sum, wave, i) => {
+			const angle = wave.x * x + wave.z * lakeZ;
+			return sum + weight[0] * wave.a * Math.cos(angle + wave.f - phase[i] + delays[i]) + weight[1] * wave.a * Math.cos(angle + wave.r + phase[i] + delays[i + 4]);
+		}, 0);
+		return height * (uniforms.windForce?.value ?? 1);
+	}
 	static elapsed = 0;
 	/** The current of the endless river at a point of Sierra's world, set by the scene. */
 	static current = () => ({ vx: 0, vz: 0 });
@@ -203,7 +228,7 @@ export class EndlessWater {
 			const previous = samples[Math.max(0, index - 1)];
 			const slope = (previous.level - next.level) / Math.max(1, next.s - previous.s);
 			// Faster where the water drops, a waterfall is fastest.
-			const speed = 1.6 + Math.min(6, slope * 9);
+			const speed = riverCurrent(slope);
 			const dirX = Math.sin(sample.heading);
 			const dirZ = Math.cos(sample.heading);
 			const half = sample.half + OVERLAP;

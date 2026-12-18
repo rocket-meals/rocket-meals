@@ -14,7 +14,7 @@ import { RiverCourse } from '../../../frontend/games/lake/endless/RiverCourse.ts
 import { RiverField } from './river-field.js';
 import { EndlessWater } from './endless-water.js';
 import { EndlessForest } from './endless-forest.js';
-import { EndlessKayak } from './endless-kayak.js';
+import { EndlessKayak, riverCurrent } from './endless-kayak.js';
 import { noise } from '../../../sierra-water/src/world.js';
 
 /** Grid spacing near the water, in metres. Rows run across the valley at a fixed z. */
@@ -109,7 +109,7 @@ export class EndlessScene {
 		// Sierra's wake drifts with the endless current, in Sierra's coordinates.
 		EndlessWater.current = (x, z) => {
 			const { sample, slope } = EndlessScene.waterAt(x + EndlessScene.origin.x, z + EndlessScene.origin.z);
-			const speed = 1.6 + Math.min(6, Math.max(0, slope) * 9);
+			const speed = riverCurrent(slope);
 			return { vx: Math.sin(sample.heading) * speed, vz: Math.cos(sample.heading) * speed };
 		};
 		EndlessForest.findMaterials(ctx);
@@ -270,7 +270,7 @@ export class EndlessScene {
 	static followKayak(dt) {
 		const { kayak, origin } = EndlessScene;
 		const camera = EndlessScene.stage.ctx.camera;
-		kayak.pose(origin, dt, EndlessScene.slope ?? 0, (x, z) => EndlessScene.waterAt(x + origin.x, z + origin.z).sample.level - origin.y);
+		kayak.pose(origin, dt, EndlessScene.slope ?? 0, (x, z) => EndlessScene.waterAt(x + origin.x, z + origin.z).sample.level - origin.y + EndlessWater.waveHeight(x, z));
 		const screen = EndlessScene.stage.ctx.renderer.domElement;
 		EndlessWater.setWake(kayak, dt, screen ? screen.width * screen.height : 0);
 		const back = { x: kayak.x - Math.sin(kayak.yaw) * 5.6, z: kayak.z - Math.cos(kayak.yaw) * 5.6 };

@@ -216,10 +216,10 @@ export class RiverField {
 			const u = lateral / Math.max(1, sample.half);
 			const outside = sample.island > 0.4 ? 0 : -0.45 * clamp(curvature(info, entry.index) * 18, -1, 1);
 			const thalweg = 0.3 * Math.sin(sample.s * 0.072) + outside;
-			// Deep like Sierra's pools: about 1.6 m at the edge of the core, up to 3.4 m along the thalweg.
-			const core = 1.6 + 1.8 * bell((u - thalweg) * 1.55) + pool;
+			// Deep: about 4.8 m at the edge of the core, up to 10 m along the thalweg, rapids nearly as deep.
+			const core = 4.8 + 5.4 * bell((u - thalweg) * 1.55) + pool;
 			const shelf = smooth(0, 1, -edge);
-			const cut = (core * (1 - 0.49 * rapid) + (0.28 + 0.12 * rapid) * n + 0.15 * d + 0.07 * noise(x * 1.2, z * 1.2)) * (1 - 0.3 * rapid);
+			const cut = (core * (1 - 0.12 * rapid) + (0.28 + 0.12 * rapid) * n + 0.15 * d + 0.07 * noise(x * 1.2, z * 1.2)) * (1 - 0.08 * rapid);
 			const y = sample.level - Math.max(0.02, cut) * (1 - Math.exp(edge * 0.62)) - 0.09 * shelf;
 			return { y, level: sample.level, edge, rapid, pool };
 		}

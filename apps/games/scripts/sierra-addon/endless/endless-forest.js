@@ -242,19 +242,27 @@ export class EndlessForest {
 			// In the current like in Sierra's river: blocks near the banks, scattered stones in the stream,
 			// a field of them in chutes and rapids. A line through stays open for the kayak.
 			const lane = Math.abs(noise(x * 0.11 + seed, z * 0.11)) < 0.12;
-			// Stones in the water stand on the bed and break the surface, so they stay where it is shallow enough.
-			const depth = Math.max(0, ground.level - ground.y);
-			const reachable = 1 - smooth(1.1, 2.2, depth);
-			const stream = inStream && !lane ? ((ground.edge > -2.6 ? 0.12 : 0.035) + 0.55 * rough) * reachable : 0;
+			const stream = inStream && !lane ? (ground.edge > -2.6 ? 0.1 : 0.03) + 0.5 * rough : 0;
 			if (keep > bank + stream) return;
-			const wet = ground.edge < 0;
-			const ry = wet ? (depth + 0.18 + 0.3 * size) / 0.82 : 0;
-			// Big blocks stand back from the water, the ones at the edge stay small enough to paddle past.
-			const r = ground.edge > 0 ? (0.5 + 2.2 * size ** 1.8 * smooth(0.5, 4, ground.edge)) * (1 + 0.5 * rough) : Math.max((0.45 + 0.75 * size ** 2) * (1 + 0.3 * rough), ry * 0.75);
-			const height = wet ? Math.max(r * (0.55 + 0.35 * keep), ry) : r * (0.55 + 0.35 * keep);
-			// Only boulders that reach into the water can be hit.
-			if (ground.edge < r) rocks.footprints.push({ x, z, r: r * 0.85 });
-			rocks.rock(x - origin.x, ground.y - origin.y + r * 0.18, z - origin.z, r, height, r * (0.8 + 0.3 * size), angle, ground.level - origin.y, size * 13 + keep);
+			if (ground.edge >= 0) {
+				// Big blocks stand back from the water, the ones at the edge stay small enough to paddle past.
+				const r = (0.5 + 2.2 * size ** 1.8 * smooth(0.5, 4, ground.edge)) * (1 + 0.5 * rough);
+				if (ground.edge < r) rocks.footprints.push({ x, z, r: r * 0.85 });
+				rocks.rock(x - origin.x, ground.y - origin.y + r * 0.18, z - origin.z, r, r * (0.55 + 0.35 * keep), r * (0.8 + 0.3 * size), angle, ground.level - origin.y, size * 13 + keep);
+				return;
+			}
+			// In the water: a small stone breaking the surface, on a boulder that reaches down into the deep.
+			const r = (0.28 + 0.4 * size ** 2) * (1 + 0.2 * rough);
+			const ry = r * (0.55 + 0.25 * keep);
+			const top = 0.12 + 0.25 * size;
+			const level = ground.level - origin.y;
+			rocks.footprints.push({ x, z, r: r * 0.85 });
+			rocks.rock(x - origin.x, level + top - ry, z - origin.z, r, ry, r * (0.8 + 0.3 * size), angle, level, size * 13 + keep);
+			const depth = Math.max(0, ground.level - ground.y);
+			if (depth > 2 * ry - top) {
+				const base = r * 1.7;
+				rocks.rock(x - origin.x, ground.y - origin.y, z - origin.z, base, (depth - 2 * ry + top) + 0.3, base * 0.9, angle + 1.3, level, size * 7 + keep);
+			}
 		});
 		return { meshes: [trees.mesh(EndlessForest.canopy), rocks.mesh(EndlessForest.granite)].filter(Boolean), rocks: rocks.footprints };
 	}
