@@ -133,6 +133,8 @@ async function main() {
 		logLevel: 'warn',
 		// public/ is inlined below through globalThis.sierraMaps, it must not be copied.
 		publicDir: false,
+		// The addon lives outside Sierra's folder: it must use Sierra's copy of three, not look for its own.
+		resolve: { alias: [{ find: /^three$/, replacement: join(SIERRA, 'node_modules/three/build/three.module.js') }] },
 		plugins: [
 			{
 				// Small, checked edits at build time. Each one fails the build if Sierra's code changed under it.

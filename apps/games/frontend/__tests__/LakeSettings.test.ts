@@ -1,6 +1,7 @@
 import {
 	DEFAULT_LAKE_SETTINGS,
 	LAKE_ACTIVITY_OPTIONS,
+	isSierraVisible,
 	parseSceneMessage,
 	sanitizeLakeSettings,
 	sceneFragment,
@@ -28,7 +29,24 @@ describe('LakeSettings', () => {
 			{ channel: 'patch-block', type: 'set', id: 'wind', value: 120 },
 			{ channel: 'games-host', type: 'pilot', enabled: true },
 			{ channel: 'games-host', type: 'river', enabled: false },
+			{ channel: 'games-host', type: 'endless', enabled: false, light: 'morning', quality: 'max' },
+			{ channel: 'patch-block', type: 'visible', visible: true },
 		]);
+	});
+
+	it('pauses Sierra behind the endless river and hands the river its texts', () => {
+		const texts = { brake: 'Bremsen', faster: 'Paddeln', left: 'Links', right: 'Rechts' };
+		expect(toSierraChanges({ ...DEFAULT_LAKE_SETTINGS, activity: 'kayak' }, { ...DEFAULT_LAKE_SETTINGS, activity: 'endless' }, texts)).toEqual([
+			{ channel: 'games-host', type: 'endless', enabled: true, light: 'dusk', quality: 'sharp', texts },
+			{ channel: 'patch-block', type: 'visible', visible: false },
+		]);
+		expect(toSierraChanges({ ...DEFAULT_LAKE_SETTINGS, activity: 'endless' }, { ...DEFAULT_LAKE_SETTINGS, activity: 'endless', light: 'noon' }, texts)).toEqual([
+			{ channel: 'patch-block', type: 'set', id: 'light', value: 'noon' },
+			{ channel: 'games-host', type: 'endless', enabled: true, light: 'noon', quality: 'sharp', texts },
+		]);
+		expect(isSierraVisible(true, { ...DEFAULT_LAKE_SETTINGS, activity: 'endless' })).toBe(false);
+		expect(isSierraVisible(true, DEFAULT_LAKE_SETTINGS)).toBe(true);
+		expect(isSierraVisible(false, DEFAULT_LAKE_SETTINGS)).toBe(false);
 	});
 
 	it('runs the river in Sierra\'s kayak scene', () => {
@@ -42,7 +60,10 @@ describe('LakeSettings', () => {
 
 	it('only sends what changed, so a new light keeps the running activity', () => {
 		const changes = toSierraChanges(DEFAULT_LAKE_SETTINGS, { ...DEFAULT_LAKE_SETTINGS, light: 'noon' });
-		expect(changes).toEqual([{ channel: 'patch-block', type: 'set', id: 'light', value: 'noon' }]);
+		expect(changes).toEqual([
+			{ channel: 'patch-block', type: 'set', id: 'light', value: 'noon' },
+			{ channel: 'games-host', type: 'endless', enabled: false, light: 'noon', quality: 'sharp' },
+		]);
 	});
 
 	it('switches the shore ride on and off without restarting the activity', () => {
