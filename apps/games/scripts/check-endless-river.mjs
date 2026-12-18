@@ -101,6 +101,10 @@ async function paddle(page) {
 		probes.some((probe) => probe.falling),
 		'paddle: the run goes over a waterfall',
 	);
+	check(
+		probes.some((probe) => probe.falls > 0),
+		"paddle: Sierra's falling jets stand at the waterfalls",
+	);
 	const worst = (name, value) =>
 		probes.reduce((most, probe, index) => {
 			const current = value(probe, index);

@@ -16,6 +16,7 @@ import { EndlessWater, curtainRun } from './endless-water.js';
 import { EndlessForest } from './endless-forest.js';
 import { EndlessKayak, riverCurrent } from './endless-kayak.js';
 import { EndlessSpray } from './endless-spray.js';
+import { EndlessFalls } from './endless-falls.js';
 import { noise } from '../../../sierra-water/src/world.js';
 
 /** Grid spacing near the water, in metres. Rows run across the valley at a fixed z. */
@@ -71,6 +72,8 @@ export class EndlessScene {
 	static chase = null;
 	static pending = null;
 	static water = new Map();
+	/** Sierra's falls at the waterfalls near the camera, by channel and metre of the lip. */
+	static falls = new Map();
 	static time = 0;
 	static speed = SPEED;
 	/** Channels the camera has travelled through, the river's own one first, then each chosen fork arm. */
@@ -200,6 +203,7 @@ export class EndlessScene {
 			camera: camera.y + origin.y,
 			cameraTop: EndlessScene.waterAt(camera.x + origin.x, camera.z + origin.z).top,
 			chunks: EndlessScene.chunks.size,
+			falls: EndlessScene.falls.size,
 		};
 	}
 
@@ -247,7 +251,10 @@ export class EndlessScene {
 			return { sample: found.sample, current: riverCurrent(found.slope, found.sample.half - found.sample.island), rapid: field.sample(x, z).rapid };
 		};
 		const surface = (x, z) => EndlessScene.waterAt(x, z).level + EndlessWater.waveHeight(x - origin.x, z - origin.z);
-		EndlessSpray.update(dt, { origin, eye, stones, roller, waterAt, surface });
+		// Where the water of each waterfall near the camera strikes its pool.
+		const toes = [...EndlessScene.falls.values()].map((falls) => falls.userData.toe);
+		const wind = EndlessScene.stage.ctx.params?.wind ?? 1;
+		EndlessSpray.update(dt, { origin, eye, stones, roller, waterAt, surface, toes, wind });
 	}
 
 	/** Frees the geometry of a chunk: ground, trees and boulders. */
@@ -261,6 +268,8 @@ export class EndlessScene {
 			mesh.geometry.dispose();
 		});
 		EndlessScene.water.clear();
+		EndlessScene.falls.forEach((falls) => EndlessScene.waterGroup.remove(falls));
+		EndlessScene.falls.clear();
 	}
 
 	/** Pieces of water for every channel near the camera, dropped again behind it. */
@@ -303,6 +312,37 @@ export class EndlessScene {
 				const mesh = EndlessWater.buildRibbon(samples, origin, (row) => info?.foam[from + row] ?? 0, offsetY, depthAt);
 				EndlessScene.water.set(id, mesh);
 				EndlessScene.waterGroup.add(mesh);
+			});
+		// Sierra's falls at every waterfall of the pieces in reach.
+		const lips = [...wanted].flatMap((id) => {
+			const [channelId, piece] = id.split(':').map(Number);
+			const samples = course.channels[channelId].samples;
+			const from = piece * WATER_PIECE;
+			return samples
+				.slice(from, from + WATER_PIECE)
+				.flatMap((sample, offset) => {
+					const next = samples[from + offset + 1];
+					return next && sample.level - next.level > FALL_STEP ? [{ key: `${channelId}:${from + offset}`, sample, drop: sample.level - next.level }] : [];
+				});
+		});
+		const keys = new Set(lips.map((lip) => lip.key));
+		[...EndlessScene.falls.keys()]
+			.filter((key) => !keys.has(key))
+			.forEach((key) => {
+				EndlessScene.waterGroup.remove(EndlessScene.falls.get(key));
+				EndlessScene.falls.delete(key);
+			});
+		lips
+			.filter((lip) => !EndlessScene.falls.has(lip.key))
+			.forEach((lip) => {
+				const falls = EndlessFalls.create(EndlessScene.stage.ctx, lip.sample, lip.drop, origin);
+				if (!falls) return;
+				// Where the falling water strikes the pool, a little past the lip.
+				const run = curtainRun(lip.drop);
+				const { sample } = lip;
+				falls.userData.toe = { x: sample.x + Math.sin(sample.heading) * run, z: sample.z + Math.cos(sample.heading) * run, y: sample.level - lip.drop, half: sample.half, heading: sample.heading, strength: Math.min(1, lip.drop / 6) };
+				EndlessScene.falls.set(lip.key, falls);
+				EndlessScene.waterGroup.add(falls);
 			});
 	}
 

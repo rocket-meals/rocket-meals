@@ -28,11 +28,12 @@ const ROWS_PER_METRE = 2;
 const DEPTH_STEP = 4;
 /** A drop of more than this between two metres is a waterfall: the water falls as a curtain. */
 const FALL_DROP = 1;
-/** Speed of the water over the lip, it sets how far the curtain reaches out. */
+/** The surface above a waterfall reaches this far past the last metre before the drop. */
+const LIP_REACH = 0.45;
+/** Speed of the water over the lip, it sets how far the falling water reaches out (for the camera). */
 const FALL_SPEED = 3.4;
 /** How far the curtain of a waterfall of `drop` metres reaches out from the lip, in metres. */
 export const curtainRun = (drop) => FALL_SPEED * Math.sqrt((2 * drop) / 9.81);
-const FALL_ROWS = 10;
 /** Sierra's rapids: standing waves up to about 20 cm, a few metres apart. */
 const WAVE_HEIGHT = 0.2;
 const WAVE_LENGTH = 2.7;
@@ -214,30 +215,16 @@ export class EndlessWater {
 	 * The attributes are the ones Sierra's water mesh carries, filled for the endless channel.
 	 */
 	static buildRibbon(metres, origin, foamAt, offsetY, depthAt = () => 6) {
-		const skip = { until: -Infinity };
-		// Half metres between the metres of the course, a falling curtain over a waterfall.
+		// Half metres between the metres of the course. Over a waterfall the surface stops at the lip and
+		// starts again in the pool: like on Sierra's own falls, the falling water is drawn by its jets
+		// (endless-falls.js), not by the river surface.
 		const samples = metres.flatMap((sample, index) => {
-			if (sample.s < skip.until) return [];
 			const next = metres[index + 1];
 			if (!next) return [{ ...sample, foamIndex: index }];
-			const drop = sample.level - next.level;
-			if (drop > FALL_DROP) {
-				// Like Sierra's curtain the water leaves the lip on a ballistic arc, clear of the cliff.
-				const run = curtainRun(drop);
-				skip.until = sample.s + run;
-				return Array.from({ length: FALL_ROWS + 1 }, (_, step) => {
-					const u = step / FALL_ROWS;
-					return {
-						s: sample.s + run * u,
-						x: sample.x + Math.sin(sample.heading) * run * u,
-						z: sample.z + Math.cos(sample.heading) * run * u,
-						level: sample.level - drop * u * u,
-						half: sample.half,
-						island: sample.island,
-						heading: sample.heading,
-						foamIndex: index + Math.min(1, u * 2),
-					};
-				});
+			if (sample.level - next.level > FALL_DROP) {
+				const lip = { ...sample, foamIndex: index };
+				const edge = { ...sample, x: sample.x + Math.sin(sample.heading) * LIP_REACH, z: sample.z + Math.cos(sample.heading) * LIP_REACH, s: sample.s + LIP_REACH, foamIndex: index + LIP_REACH, gapAfter: true };
+				return [lip, edge];
 			}
 			const turn = Math.atan2(Math.sin(next.heading - sample.heading), Math.cos(next.heading - sample.heading));
 			return Array.from({ length: ROWS_PER_METRE }, (_, step) => {
@@ -303,7 +290,7 @@ export class EndlessWater {
 			});
 		});
 		const indices = Array.from({ length: rows - 1 }, (_, index) => index).flatMap((index) =>
-			Array.from({ length: COLUMNS }, (_, col) => col).flatMap((col) => {
+			samples[index].gapAfter ? [] : Array.from({ length: COLUMNS }, (_, col) => col).flatMap((col) => {
 				const a = index * stride + col;
 				const b = a + stride;
 				return [a, b, a + 1, a + 1, b, b + 1];

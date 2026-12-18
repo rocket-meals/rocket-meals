@@ -17,6 +17,8 @@ const smooth = (a, b, x) => {
 };
 
 const FANS = 320;
+/** Sierra's veil of mist over the plunge pool of a waterfall (`plumes` in effects.js). */
+const BILLOWS = 110;
 const BEADS = 9;
 const STRIDE = 10;
 /** Sierra's spray is drawn within this range of the camera. */
@@ -75,6 +77,8 @@ class SprayBatch {
 export class EndlessSpray {
 	static batches = null;
 	static fans = [];
+	static vapor = [];
+	static time = 0;
 
 	/** Sierra's spray meshes, found in Sierra's effects. Returns the meshes to add to the scene. */
 	static create(ctx) {
@@ -87,7 +91,9 @@ export class EndlessSpray {
 			sheets: new SprayBatch(sheet, FANS),
 			drops: new SprayBatch(drop, FANS * BEADS),
 			mist: new SprayBatch(plume, FANS),
+			billows: new SprayBatch(plume, BILLOWS),
 		};
+		EndlessSpray.vapor = Array.from({ length: BILLOWS }, () => ({ age: 1, life: 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, alpha: 0, size: 0, seed: 0, phase: 0, spin: 0, curl: 0 }));
 		EndlessSpray.fans = Array.from({ length: FANS }, () => ({ age: 1, life: 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, alpha: 0, size: 0, seed: random(), phase: 0, rock: false, skim: 0 }));
 		return Object.values(EndlessSpray.batches).map((batch) => batch.mesh);
 	}
@@ -96,9 +102,11 @@ export class EndlessSpray {
 	 * One frame. `sites()` gives the stones in the rapids near the camera, `roller()` a point on a
 	 * rapid's roller or null, `waterAt(x, z)` the river there, all in course coordinates.
 	 */
-	static update(dt, { origin, eye, stones, roller, waterAt, surface }) {
+	static update(dt, { origin, eye, stones, roller, waterAt, surface, toes = [], wind = 1 }) {
 		const batches = EndlessSpray.batches;
 		if (!batches) return;
+		EndlessSpray.time += dt;
+		EndlessSpray.plumes(dt, toes, origin, eye, wind);
 		EndlessSpray.fans.forEach((p) => {
 			p.age += dt;
 			if (p.age >= p.life) EndlessSpray.launch(p, dt, stones, roller, waterAt, surface);
@@ -106,6 +114,71 @@ export class EndlessSpray {
 			EndlessSpray.draw(p, origin);
 		});
 		Object.values(batches).forEach((batch) => batch.upload());
+	}
+
+	/**
+	 * Sierra's `plumes` at the foot of the waterfalls: a short ballistic burst feeds a veil of small
+	 * drops, drag takes their momentum and the wind carries them. `toes`: where the falling water
+	 * strikes the pool (x, y, z, half width, heading), in course coordinates.
+	 */
+	static plumes(dt, toes, origin, eye, wind) {
+		const { billows } = EndlessSpray.batches;
+		const near = toes.filter((toe) => hypot(toe.x - eye.x, toe.z - eye.z) < RANGE * 2);
+		const time = EndlessSpray.time;
+		EndlessSpray.vapor.forEach((p, i) => {
+			const spray = i < BILLOWS * 0.56;
+			const skim = i > BILLOWS * 0.84;
+			p.age += dt;
+			if (p.age >= p.life) {
+				p.alpha = 0;
+				p.life = 0.5 + random();
+				p.age = random() * dt;
+				if (!near.length) return;
+				const hit = near[Math.floor(random() * near.length)];
+				const scale = 0.52 + 0.48 * hit.strength;
+				p.life = spray ? 0.68 + random() * 0.62 : skim ? 1.5 + random() * 1.7 : 1.94 + random() * 2.42;
+				p.age = random() * dt;
+				const dx = random() * 2 - 1;
+				const across = dx * hit.half * 0.8;
+				const along = 1.6 * ((0.17 + random() * 0.86) * Math.sqrt(1 - dx * dx));
+				const sideX = cos(hit.heading);
+				const sideZ = -sin(hit.heading);
+				const downX = sin(hit.heading);
+				const downZ = cos(hit.heading);
+				p.x = hit.x + sideX * across + downX * along;
+				p.z = hit.z + sideZ * across + downZ * along;
+				p.y = hit.y + 0.055;
+				const vSide = (dx * 2.55 + (random() - 0.5) * 1.92) * scale;
+				const vDown = (skim ? 6.76 : 3.45) * (0.46 + 0.96 * random()) * scale;
+				p.vx = sideX * vSide + downX * vDown;
+				p.vz = sideZ * vSide + downZ * vDown;
+				p.vy = (skim ? 0.63 : spray ? 4.22 : 2.47) * (0.56 + random()) * scale;
+				p.seed = random();
+				p.phase = random() * 2 * Math.PI;
+				p.spin = (random() - 0.5) * 1.6;
+				p.size = (spray ? 1.63 : skim ? 3.7 : 3.48) * (0.53 + 0.96 * random()) * scale;
+				p.alpha = (spray ? 0.48 : skim ? 0.07 : 0.164) * (0.69 + random() * 0.48) * 1.5;
+				p.curl = skim ? 0.085 + 0.23 * p.seed : 0;
+			}
+			if (p.alpha <= 0) return;
+			const t = p.age / p.life;
+			const airTime = p.age / (1 + p.age * (spray ? 0.97 : 0.65));
+			const gust = sin(p.x * 0.16 - 0.26 * time) * cos(0.47 * time - 0.13 * p.z);
+			const shear = (wind + 0.76 * gust) * (p.age - airTime);
+			const angle = (skim ? 4.4 + 1.7 * p.spin : 3.92) * t + 0.41 * p.seed;
+			const x = p.x + p.vx * airTime + shear - p.curl * sin(angle);
+			const y = p.y + p.vy * airTime - (spray ? 0.84 : skim ? 0.086 : 0.26) * p.age + (0.065 + 0.14 * t) * sin(p.phase + p.spin * p.age) + 0.57 * p.curl * (1 - cos(angle));
+			const z = p.z + p.vz * airTime + 0.51 * shear;
+			const w = p.size * (0.65 + t * (skim ? 1.12 : 1.41));
+			const h = w * (skim ? 0.28 : spray ? 0.98 : 0.53);
+			const tilt = h * (p.spin * 0.32 + 0.17 * wind + 0.41 * gust - 0.71 * p.curl * cos(angle));
+			const dissolve = smooth(0.02, 0.18, t) * (1 - smooth(0.21, 1, t));
+			const alpha = p.alpha * dissolve * (0.97 + 0.37 * gust);
+			if (alpha <= 0.006) return;
+			const a = p.age * p.age;
+			const coarse = spray ? 1 : 1 - smooth(0.5 * h, h, (4.905 * a) / (1 + 0.35 * a));
+			billows.put([x - origin.x, y - origin.y, z - origin.z, tilt, 0, coarse, w, h, alpha, p.seed]);
+		});
 	}
 
 	/** Sierra's `launch` at a stone of a rapid, or Sierra's `spill` from a pitching roller. */
