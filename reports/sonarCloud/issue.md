@@ -5,10 +5,10 @@
 | Category | Total Issues | Shown |
 |----------|-------------|-------|
 | 🔒 Security | 21 | 21 |
-| 🐛 Reliability | 186 | 29 |
-| 🔧 Maintainability | 961 | 0 |
+| 🐛 Reliability | 185 | 29 |
+| 🔧 Maintainability | 959 | 0 |
 
-**Total issues:** 1168 (showing top 50 prioritized by: Security > Reliability > Maintainability)
+**Total issues:** 1165 (showing top 50 prioritized by: Security > Reliability > Maintainability)
 
 ---
 
@@ -63,12 +63,12 @@
   https://github.com/rocket-meals/rocket-meals/blob/master/apps/games/scripts/check-in-browser.mjs#L31
 
 - **Specify a target origin for this message.**
-  apps/games/scripts/sierra-addon/lake-addon.js:377
-  https://github.com/rocket-meals/rocket-meals/blob/master/apps/games/scripts/sierra-addon/lake-addon.js#L377
+  apps/games/scripts/sierra-addon/lake-addon.js:334
+  https://github.com/rocket-meals/rocket-meals/blob/master/apps/games/scripts/sierra-addon/lake-addon.js#L334
 
 - **Verify the origin of the received message.**
-  apps/games/scripts/sierra-addon/lake-addon.js:500
-  https://github.com/rocket-meals/rocket-meals/blob/master/apps/games/scripts/sierra-addon/lake-addon.js#L500
+  apps/games/scripts/sierra-addon/lake-addon.js:450
+  https://github.com/rocket-meals/rocket-meals/blob/master/apps/games/scripts/sierra-addon/lake-addon.js#L450
 
 - **Make sure the "PATH" variable only contains fixed, unwriteable directories.**
   apps/games/sierra-water/tools/compact-maps.mjs:7
@@ -98,7 +98,7 @@
   apps/scripts/store-screenshots-load.ts:55
   https://github.com/rocket-meals/rocket-meals/blob/master/apps/scripts/store-screenshots-load.ts#L55
 
-## 🐛 Reliability (29/186)
+## 🐛 Reliability (29/185)
 
 - **Prefer `String#codePointAt()` over `String#charCodeAt()`.**
   apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/ai-connect-endpoint/index.ts:102
