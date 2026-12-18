@@ -1,42 +1,42 @@
 {
   "report_version": "^0.1.103",
-  "report_timestamp": "2026-12-18T11:04:39.611Z",
+  "report_timestamp": "2026-12-18T12:23:58.515Z",
   "target_language": "typescript",
   "report_summary": {
     "additional": {
       "invertedIndexSoftwareProjectStatistics": {
         "invertedFieldToClasses": {
-          "median": 1.5,
+          "median": 1,
           "maximum": 151,
-          "average": 1.5101717902350813,
-          "amountSavedValuesForKeys": 6681,
-          "amountKeys": 33
+          "average": 1.5102454402161676,
+          "amountSavedValuesForKeys": 6707,
+          "amountKeys": 32
         },
         "invertedParameterToMethods": {
           "median": 1,
           "maximum": 89,
-          "average": 2.275838466803559,
-          "amountSavedValuesForKeys": 3325,
+          "average": 2.2668024439918533,
+          "amountSavedValuesForKeys": 3339,
           "amountKeys": 29
         },
         "invertedParameterToClasses": {
-          "median": 1,
+          "median": 1.5,
           "maximum": 151,
-          "average": 1.5242984257357974,
-          "amountSavedValuesForKeys": 6681,
-          "amountKeys": 34
+          "average": 1.524318181818182,
+          "amountSavedValuesForKeys": 6707,
+          "amountKeys": 33
         }
       },
       "timer_information": {
-        "ast_generation_time_ms": 6020,
-        "detection_time_ms": 154,
+        "ast_generation_time_ms": 5981,
+        "detection_time_ms": 156,
         "machine_information": {
           "os": "Linux",
           "os_release": "7.0.0-1024-azure",
           "os_platform": "linux",
           "os_arch": "x64",
-          "os_uptime": 160.17,
-          "os_memory_free": 14354665472,
+          "os_uptime": 401.14,
+          "os_memory_free": 14363459584,
           "os_memory_total": 16759398400,
           "os_cpu_cores": 4,
           "os_cpu_model": "AMD EPYC 7763 64-Core Processor",
@@ -44,29 +44,29 @@
         }
       }
     },
-    "amount_classes_or_interfaces_with_data_clumps": 28,
-    "amount_files_with_data_clumps": 25,
+    "amount_classes_or_interfaces_with_data_clumps": 30,
+    "amount_files_with_data_clumps": 26,
     "amount_methods_with_data_clumps": 10,
-    "fields_to_fields_data_clump": 28,
+    "fields_to_fields_data_clump": 30,
     "parameters_to_fields_data_clump": 0,
     "parameters_to_parameters_data_clump": 18,
-    "amount_data_clumps": 46
+    "amount_data_clumps": 48
   },
   "project_info": {
     "project_url": "https://github.com/rocket-meals/rocket-meals",
     "project_name": "rocket-meals",
-    "project_version": "56b8384576f3700ffee0f90f13c6cb5b396dca00",
-    "project_commit_hash": "56b8384576f3700ffee0f90f13c6cb5b396dca00",
+    "project_version": "5194b4fe39fcc41792b8806b0071c9a6daac26fc",
+    "project_commit_hash": "5194b4fe39fcc41792b8806b0071c9a6daac26fc",
     "project_tag": null,
-    "project_commit_date": "1797591716",
+    "project_commit_date": "1797596484",
     "additional": {
       "relative_path_to_source_folder_in_project": ""
     },
-    "number_of_files": 920,
-    "number_of_classes_or_interfaces": 2189,
-    "number_of_methods": 2763,
-    "number_of_data_fields": 6681,
-    "number_of_method_parameters": 3325
+    "number_of_files": 921,
+    "number_of_classes_or_interfaces": 2196,
+    "number_of_methods": 2775,
+    "number_of_data_fields": 6707,
+    "number_of_method_parameters": 3339
   },
   "detector": {
     "name": "data-clumps-doctor",
@@ -2688,6 +2688,200 @@
         "cluster_type": 3
       }
     },
+    "fields_to_fields_data_clump-apps/games/frontend/games/lake/endless/RiverCourse.ts-apps/games/frontend/games/lake/endless/RiverCourse.ts/interface/Piece-apps/games/frontend/games/lake/endless/RiverCourse.ts/interface/RiverSample-kindhalfisland": {
+      "type": "data_clump",
+      "key": "fields_to_fields_data_clump-apps/games/frontend/games/lake/endless/RiverCourse.ts-apps/games/frontend/games/lake/endless/RiverCourse.ts/interface/Piece-apps/games/frontend/games/lake/endless/RiverCourse.ts/interface/RiverSample-kindhalfisland",
+      "probability": 1,
+      "from_file_path": "apps/games/frontend/games/lake/endless/RiverCourse.ts",
+      "from_class_or_interface_key": "apps/games/frontend/games/lake/endless/RiverCourse.ts/interface/Piece",
+      "from_class_or_interface_name": "Piece",
+      "from_method_name": null,
+      "from_method_key": null,
+      "to_file_path": "apps/games/frontend/games/lake/endless/RiverCourse.ts",
+      "to_class_or_interface_key": "apps/games/frontend/games/lake/endless/RiverCourse.ts/interface/RiverSample",
+      "to_class_or_interface_name": "RiverSample",
+      "to_method_key": null,
+      "to_method_name": null,
+      "data_clump_type": "fields_to_fields_data_clump",
+      "data_clump_data": {
+        "apps/games/frontend/games/lake/endless/RiverCourse.ts/interface/Piece/memberField/kind": {
+          "key": "apps/games/frontend/games/lake/endless/RiverCourse.ts/interface/Piece/memberField/kind",
+          "name": "kind",
+          "type": "PieceKind",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "apps/games/frontend/games/lake/endless/RiverCourse.ts/interface/RiverSample/memberField/kind",
+            "name": "kind",
+            "type": "PieceKind",
+            "modifiers": [],
+            "position": {
+              "startLine": 36,
+              "startColumn": 2,
+              "endLine": 36,
+              "endColumn": 18
+            }
+          },
+          "position": {
+            "startLine": 89,
+            "startColumn": 2,
+            "endLine": 89,
+            "endColumn": 18
+          }
+        },
+        "apps/games/frontend/games/lake/endless/RiverCourse.ts/interface/Piece/memberField/half": {
+          "key": "apps/games/frontend/games/lake/endless/RiverCourse.ts/interface/Piece/memberField/half",
+          "name": "half",
+          "type": "number",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "apps/games/frontend/games/lake/endless/RiverCourse.ts/interface/RiverSample/memberField/half",
+            "name": "half",
+            "type": "number",
+            "modifiers": [],
+            "position": {
+              "startLine": 31,
+              "startColumn": 2,
+              "endLine": 31,
+              "endColumn": 15
+            }
+          },
+          "position": {
+            "startLine": 94,
+            "startColumn": 2,
+            "endLine": 94,
+            "endColumn": 15
+          }
+        },
+        "apps/games/frontend/games/lake/endless/RiverCourse.ts/interface/Piece/memberField/island": {
+          "key": "apps/games/frontend/games/lake/endless/RiverCourse.ts/interface/Piece/memberField/island",
+          "name": "island",
+          "type": "number",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "apps/games/frontend/games/lake/endless/RiverCourse.ts/interface/RiverSample/memberField/island",
+            "name": "island",
+            "type": "number",
+            "modifiers": [],
+            "position": {
+              "startLine": 35,
+              "startColumn": 2,
+              "endLine": 35,
+              "endColumn": 17
+            }
+          },
+          "position": {
+            "startLine": 95,
+            "startColumn": 2,
+            "endLine": 95,
+            "endColumn": 17
+          }
+        }
+      },
+      "data_clump_type_additional": {
+        "cluster_id": 8,
+        "cluster_type": 2
+      }
+    },
+    "fields_to_fields_data_clump-apps/games/frontend/games/lake/endless/RiverCourse.ts-apps/games/frontend/games/lake/endless/RiverCourse.ts/interface/RiverSample-apps/games/frontend/games/lake/endless/RiverCourse.ts/interface/Piece-halfislandkind": {
+      "type": "data_clump",
+      "key": "fields_to_fields_data_clump-apps/games/frontend/games/lake/endless/RiverCourse.ts-apps/games/frontend/games/lake/endless/RiverCourse.ts/interface/RiverSample-apps/games/frontend/games/lake/endless/RiverCourse.ts/interface/Piece-halfislandkind",
+      "probability": 1,
+      "from_file_path": "apps/games/frontend/games/lake/endless/RiverCourse.ts",
+      "from_class_or_interface_key": "apps/games/frontend/games/lake/endless/RiverCourse.ts/interface/RiverSample",
+      "from_class_or_interface_name": "RiverSample",
+      "from_method_name": null,
+      "from_method_key": null,
+      "to_file_path": "apps/games/frontend/games/lake/endless/RiverCourse.ts",
+      "to_class_or_interface_key": "apps/games/frontend/games/lake/endless/RiverCourse.ts/interface/Piece",
+      "to_class_or_interface_name": "Piece",
+      "to_method_key": null,
+      "to_method_name": null,
+      "data_clump_type": "fields_to_fields_data_clump",
+      "data_clump_data": {
+        "apps/games/frontend/games/lake/endless/RiverCourse.ts/interface/RiverSample/memberField/half": {
+          "key": "apps/games/frontend/games/lake/endless/RiverCourse.ts/interface/RiverSample/memberField/half",
+          "name": "half",
+          "type": "number",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "apps/games/frontend/games/lake/endless/RiverCourse.ts/interface/Piece/memberField/half",
+            "name": "half",
+            "type": "number",
+            "modifiers": [],
+            "position": {
+              "startLine": 94,
+              "startColumn": 2,
+              "endLine": 94,
+              "endColumn": 15
+            }
+          },
+          "position": {
+            "startLine": 31,
+            "startColumn": 2,
+            "endLine": 31,
+            "endColumn": 15
+          }
+        },
+        "apps/games/frontend/games/lake/endless/RiverCourse.ts/interface/RiverSample/memberField/island": {
+          "key": "apps/games/frontend/games/lake/endless/RiverCourse.ts/interface/RiverSample/memberField/island",
+          "name": "island",
+          "type": "number",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "apps/games/frontend/games/lake/endless/RiverCourse.ts/interface/Piece/memberField/island",
+            "name": "island",
+            "type": "number",
+            "modifiers": [],
+            "position": {
+              "startLine": 95,
+              "startColumn": 2,
+              "endLine": 95,
+              "endColumn": 17
+            }
+          },
+          "position": {
+            "startLine": 35,
+            "startColumn": 2,
+            "endLine": 35,
+            "endColumn": 17
+          }
+        },
+        "apps/games/frontend/games/lake/endless/RiverCourse.ts/interface/RiverSample/memberField/kind": {
+          "key": "apps/games/frontend/games/lake/endless/RiverCourse.ts/interface/RiverSample/memberField/kind",
+          "name": "kind",
+          "type": "PieceKind",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "apps/games/frontend/games/lake/endless/RiverCourse.ts/interface/Piece/memberField/kind",
+            "name": "kind",
+            "type": "PieceKind",
+            "modifiers": [],
+            "position": {
+              "startLine": 89,
+              "startColumn": 2,
+              "endLine": 89,
+              "endColumn": 18
+            }
+          },
+          "position": {
+            "startLine": 36,
+            "startColumn": 2,
+            "endLine": 36,
+            "endColumn": 18
+          }
+        }
+      },
+      "data_clump_type_additional": {
+        "cluster_id": 8,
+        "cluster_type": 2
+      }
+    },
     "fields_to_fields_data_clump-apps/geonexia/frontend/components/ActivityAggregateStatsSection/index.tsx-apps/geonexia/frontend/components/ActivityAggregateStatsSection/index.tsx/interface/KpiTileProps-apps/geonexia/frontend/components/DetailHeroCard/index.tsx/interface/DetailHeroStat-labelvalueunitcolor": {
       "type": "data_clump",
       "key": "fields_to_fields_data_clump-apps/geonexia/frontend/components/ActivityAggregateStatsSection/index.tsx-apps/geonexia/frontend/components/ActivityAggregateStatsSection/index.tsx/interface/KpiTileProps-apps/geonexia/frontend/components/DetailHeroCard/index.tsx/interface/DetailHeroStat-labelvalueunitcolor",
@@ -2806,7 +3000,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 8,
+        "cluster_id": 9,
         "cluster_type": 3
       }
     },
@@ -2903,7 +3097,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 8,
+        "cluster_id": 9,
         "cluster_type": 3
       }
     },
@@ -3025,7 +3219,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 8,
+        "cluster_id": 9,
         "cluster_type": 3
       }
     },
@@ -3122,7 +3316,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 9,
+        "cluster_id": 10,
         "cluster_type": 2
       }
     },
@@ -3219,7 +3413,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 9,
+        "cluster_id": 10,
         "cluster_type": 2
       }
     },
@@ -3341,7 +3535,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 10,
+        "cluster_id": 11,
         "cluster_type": 2
       }
     },
@@ -3463,7 +3657,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 10,
+        "cluster_id": 11,
         "cluster_type": 2
       }
     },
@@ -3754,7 +3948,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 11,
+        "cluster_id": 12,
         "cluster_type": 2
       }
     },
@@ -4070,7 +4264,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 11,
+        "cluster_id": 12,
         "cluster_type": 2
       }
     },
@@ -4167,7 +4361,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 12,
+        "cluster_id": 13,
         "cluster_type": 2
       }
     },
@@ -4264,7 +4458,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 12,
+        "cluster_id": 13,
         "cluster_type": 2
       }
     },
@@ -4361,7 +4555,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 8,
+        "cluster_id": 9,
         "cluster_type": 3
       }
     },
@@ -4702,7 +4896,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 13,
+        "cluster_id": 14,
         "cluster_type": 2
       }
     },
@@ -4799,7 +4993,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 13,
+        "cluster_id": 14,
         "cluster_type": 2
       }
     }
