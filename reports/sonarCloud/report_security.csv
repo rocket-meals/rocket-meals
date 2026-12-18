@@ -1,5 +1,11 @@
 Key,Message,Component,Line
-"AaKGd51I2_q8poADhcbD","Verify the origin of the received message.","rocket-meals_rocket-meals:apps/games/frontend/games/lake/components/LakeView.web.tsx",30
+"AaKGuvI4JIXckIa-7bXb","Specify a target origin for this message.","rocket-meals_rocket-meals:apps/games/frontend/games/lake/components/LakeView.web.tsx",15
+"AaKGuvI4JIXckIa-7bXd","Specify a target origin for this message.","rocket-meals_rocket-meals:apps/games/frontend/games/lake/components/LakeView.web.tsx",37
+"AaKGuvIZJIXckIa-7bW1","Make sure the ""PATH"" variable only contains fixed, unwriteable directories.","rocket-meals_rocket-meals:apps/games/sierra-water/tools/compact-maps.mjs",7
+"AaKGuvIWJIXckIa-7bW0","Command Argument Injection via command-line argument","rocket-meals_rocket-meals:apps/games/sierra-water/tools/prepare-audio.py",57
+"AaKGuvILJIXckIa-7bWs","Make sure the ""PATH"" variable only contains fixed, unwriteable directories.","rocket-meals_rocket-meals:apps/games/sierra-water/tools/rock-shade.mjs",162
+"AaKGuvIHJIXckIa-7bWl","Command Argument Injection via faulty LLM-supplied CLI arguments","rocket-meals_rocket-meals:apps/games/sierra-water/tools/spray-optics.py",121
+"AaKGd51I2_q8poADhcbD","Verify the origin of the received message.","rocket-meals_rocket-meals:apps/games/frontend/games/lake/components/LakeView.web.tsx",25
 "AaKE00hmYBkuiwyllfKk","Make sure publicly writable directories are used safely here.","rocket-meals_rocket-meals:apps/games/scripts/check-in-browser.mjs",31
 "AaIr1tkwp6pEdBDy-7Ez","Make sure the ""PATH"" variable only contains fixed, unwriteable directories.","rocket-meals_rocket-meals:apps/frontend/app/scripts/export-web-tenants.js",68
 "AaHuzw6JSu2tYJWuiFyI","Make sure the ""PATH"" variable only contains fixed, unwriteable directories.","rocket-meals_rocket-meals:apps/frontend/cloud-simulator/run.mjs",51

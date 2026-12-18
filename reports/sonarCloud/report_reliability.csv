@@ -1,4 +1,131 @@
 Key,Message,Component,Line
+"AaKGuvI4JIXckIa-7bXc","<iframe> elements must have a unique title property.","rocket-meals_rocket-meals:apps/games/frontend/games/lake/components/LakeView.web.tsx",31
+"AaKGuvIxJIXckIa-7bXW","Prefer `String#replaceAll()` over `String#split().join()`.","rocket-meals_rocket-meals:apps/games/scripts/build-sierra.mjs",103
+"AaKGuvIxJIXckIa-7bXX","Prefer `String#replaceAll()` over `String#split().join()`.","rocket-meals_rocket-meals:apps/games/scripts/build-sierra.mjs",142
+"AaKGuvIxJIXckIa-7bXZ","Prefer `String#replaceAll()` over `String#split().join()`.","rocket-meals_rocket-meals:apps/games/scripts/build-sierra.mjs",147
+"AaKGuvIqJIXckIa-7bXE","Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.","rocket-meals_rocket-meals:apps/games/sierra-water/demo.js",78
+"AaKGuvIqJIXckIa-7bXR","Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.","rocket-meals_rocket-meals:apps/games/sierra-water/demo.js",388
+"AaKGuvIqJIXckIa-7bXS","Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.","rocket-meals_rocket-meals:apps/games/sierra-water/demo.js",427
+"AaKGuvIqJIXckIa-7bXT","Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.","rocket-meals_rocket-meals:apps/games/sierra-water/demo.js",435
+"AaKGuvIqJIXckIa-7bXU","Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.","rocket-meals_rocket-meals:apps/games/sierra-water/demo.js",448
+"AaKGuvBTJIXckIa-7bKw","Prefer `Number.NaN` over `NaN`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/audio.js",239
+"AaKGuvBTJIXckIa-7bK1","Prefer `Number.NaN` over `NaN`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/audio.js",446
+"AaKGuvHDJIXckIa-7bVn","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/bank-route.js",86
+"AaKGuvEjJIXckIa-7bQo","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/bed-tracks.js",74
+"AaKGuvEjJIXckIa-7bQp","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/bed-tracks.js",74
+"AaKGuvC3JIXckIa-7bMk","Remove this ""!=="" check; it will always be true. Did you mean to use ""!=""?","rocket-meals_rocket-meals:apps/games/sierra-water/src/bedload.js",44
+"AaKGuvEnJIXckIa-7bQq","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/bend-load.js",37
+"AaKGuvFeJIXckIa-7bSi","'eye' is not modified in this loop.","rocket-meals_rocket-meals:apps/games/sierra-water/src/cull.js",182
+"AaKGuvBIJIXckIa-7bKl","Was ""+="" meant instead?","rocket-meals_rocket-meals:apps/games/sierra-water/src/cutbank.js",13
+"AaKGuvGlJIXckIa-7bU5","Do not check floating point equality or inequality with exact values, use a range instead.","rocket-meals_rocket-meals:apps/games/sierra-water/src/drowned-forest.js",266
+"AaKGuvGlJIXckIa-7bVA","Correct one of the identical sub-expressions on both sides of operator ""-""","rocket-meals_rocket-meals:apps/games/sierra-water/src/drowned-forest.js",587
+"AaKGuvGlJIXckIa-7bVB","Correct one of the identical sub-expressions on both sides of operator ""-""","rocket-meals_rocket-meals:apps/games/sierra-water/src/drowned-forest.js",587
+"AaKGuvEXJIXckIa-7bP0","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/effects.js",768
+"AaKGuvEXJIXckIa-7bQB","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/effects.js",876
+"AaKGuvEXJIXckIa-7bQD","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/effects.js",891
+"AaKGuvEXJIXckIa-7bQE","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/effects.js",893
+"AaKGuvEXJIXckIa-7bQF","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/effects.js",916
+"AaKGuvEXJIXckIa-7bQK","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/effects.js",1047
+"AaKGuvEXJIXckIa-7bQL","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/effects.js",1083
+"AaKGuvEXJIXckIa-7bQZ","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/effects.js",1330
+"AaKGuvEXJIXckIa-7bQa","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/effects.js",1335
+"AaKGuvEXJIXckIa-7bQb","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/effects.js",1342
+"AaKGuvHrJIXckIa-7bWF","Was ""+="" meant instead?","rocket-meals_rocket-meals:apps/games/sierra-water/src/finite-volume.js",53
+"AaKGuvHrJIXckIa-7bWG","Was ""+="" meant instead?","rocket-meals_rocket-meals:apps/games/sierra-water/src/finite-volume.js",53
+"AaKGuvDUJIXckIa-7bNW","Use `new Error()` instead of `Error()`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/flood-front.js",175
+"AaKGuvEzJIXckIa-7bQw","Remove this ""==="" check; it will always be false. Did you mean to use ""==""?","rocket-meals_rocket-meals:apps/games/sierra-water/src/flood.js",75
+"AaKGuvFNJIXckIa-7bR2","Do not check floating point equality or inequality with exact values, use a range instead.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",323
+"AaKGuvE_JIXckIa-7bQ3","Remove this ""==="" check; it will always be false. Did you mean to use ""==""?","rocket-meals_rocket-meals:apps/games/sierra-water/src/hydro.js",39
+"AaKGuvE_JIXckIa-7bQ4","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/hydro.js",50
+"AaKGuvE_JIXckIa-7bQ5","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/hydro.js",63
+"AaKGuvE_JIXckIa-7bRA","Prefer `Number.NaN` over `NaN`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/hydro.js",339
+"AaKGuvE_JIXckIa-7bRB","Prefer `Number.NaN` over `NaN`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/hydro.js",339
+"AaKGuvE_JIXckIa-7bRD","Prefer `Number.NaN` over `NaN`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/hydro.js",341
+"AaKGuvE_JIXckIa-7bRI","Prefer `Number.NaN` over `NaN`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/hydro.js",510
+"AaKGuvE_JIXckIa-7bRK","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/hydro.js",603
+"AaKGuvE_JIXckIa-7bRL","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/hydro.js",603
+"AaKGuvE_JIXckIa-7bRM","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/hydro.js",603
+"AaKGuvE_JIXckIa-7bRN","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/hydro.js",603
+"AaKGuvE_JIXckIa-7bRR","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/hydro.js",995
+"AaKGuvE_JIXckIa-7bRS","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/hydro.js",995
+"AaKGuvE_JIXckIa-7bRT","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/hydro.js",1017
+"AaKGuvE_JIXckIa-7bRU","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/hydro.js",1017
+"AaKGuvDHJIXckIa-7bMw","Was ""-="" meant instead?","rocket-meals_rocket-meals:apps/games/sierra-water/src/kayak.js",123
+"AaKGuvDHJIXckIa-7bM7","Do not check floating point equality or inequality with exact values, use a range instead.","rocket-meals_rocket-meals:apps/games/sierra-water/src/kayak.js",376
+"AaKGuvDHJIXckIa-7bM8","Do not check floating point equality or inequality with exact values, use a range instead.","rocket-meals_rocket-meals:apps/games/sierra-water/src/kayak.js",376
+"AaKGuvHmJIXckIa-7bV-","Prefer `Number.NaN` over `NaN`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/lake-swell.js",31
+"AaKGuvHmJIXckIa-7bV_","Prefer `Number.NaN` over `NaN`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/lake-swell.js",31
+"AaKGuvDhJIXckIa-7bNX","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",32
+"AaKGuvDhJIXckIa-7bNi","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1075
+"AaKGuvDhJIXckIa-7bNj","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1075
+"AaKGuvDhJIXckIa-7bNk","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1076
+"AaKGuvDhJIXckIa-7bNl","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1076
+"AaKGuvDhJIXckIa-7bNu","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1349
+"AaKGuvDhJIXckIa-7bNv","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1349
+"AaKGuvDhJIXckIa-7bOV","Do not check floating point equality or inequality with exact values, use a range instead.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1594
+"AaKGuvDhJIXckIa-7bOl","Do not check floating point equality or inequality with exact values, use a range instead.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1921
+"AaKGuvDhJIXckIa-7bOu","Remove this ""==="" check; it will always be false. Did you mean to use ""==""?","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",2143
+"AaKGuvDhJIXckIa-7bOv","Remove this ""==="" check; it will always be false. Did you mean to use ""==""?","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",2143
+"AaKGuvDhJIXckIa-7bOw","Remove this ""==="" check; it will always be false. Did you mean to use ""==""?","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",2143
+"AaKGuvB1JIXckIa-7bLn","Do not check floating point equality or inequality with exact values, use a range instead.","rocket-meals_rocket-meals:apps/games/sierra-water/src/launch.js",448
+"AaKGuvEcJIXckIa-7bQf","Prefer `String#codePointAt()` over `String#charCodeAt()`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/narrows-response.js",13
+"AaKGuvEcJIXckIa-7bQg","Use `new Error()` instead of `Error()`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/narrows-response.js",14
+"AaKGuvG2JIXckIa-7bVM","Prefer `String#codePointAt()` over `String#charCodeAt()`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/narrows.js",67
+"AaKGuvG2JIXckIa-7bVN","Prefer `String#codePointAt()` over `String#charCodeAt()`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/narrows.js",69
+"AaKGuvG2JIXckIa-7bVO","Prefer `String#codePointAt()` over `String#charCodeAt()`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/narrows.js",69
+"AaKGuvG2JIXckIa-7bVP","Prefer `String#codePointAt()` over `String#charCodeAt()`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/narrows.js",69
+"AaKGuvG2JIXckIa-7bVQ","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/narrows.js",96
+"AaKGuvG2JIXckIa-7bVR","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/narrows.js",96
+"AaKGuvG2JIXckIa-7bVS","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/narrows.js",97
+"AaKGuvG2JIXckIa-7bVT","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/narrows.js",98
+"AaKGuvG2JIXckIa-7bVU","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/narrows.js",118
+"AaKGuvG2JIXckIa-7bVV","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/narrows.js",119
+"AaKGuvD8JIXckIa-7bPA","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/plant-flow.js",18
+"AaKGuvD8JIXckIa-7bPB","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/plant-flow.js",18
+"AaKGuvD8JIXckIa-7bPC","Use `new Error()` instead of `Error()`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/plant-flow.js",35
+"AaKGuvD8JIXckIa-7bPD","Prefer `Number.NaN` over `NaN`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/plant-flow.js",37
+"AaKGuvD8JIXckIa-7bPE","Prefer `Number.NaN` over `NaN`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/plant-flow.js",37
+"AaKGuvD8JIXckIa-7bPF","Prefer `Number.NaN` over `NaN`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/plant-flow.js",41
+"AaKGuvD8JIXckIa-7bPI","Prefer `Number.NaN` over `NaN`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/plant-flow.js",178
+"AaKGuvBpJIXckIa-7bLS","Prefer `String#codePointAt()` over `String#charCodeAt()`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/plunge.js",286
+"AaKGuvBpJIXckIa-7bLf","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/plunge.js",767
+"AaKGuvBpJIXckIa-7bLg","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/plunge.js",767
+"AaKGuvBpJIXckIa-7bLh","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/plunge.js",767
+"AaKGuvCpJIXckIa-7bMS","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/pool-reach.js",35
+"AaKGuvCpJIXckIa-7bMT","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/pool-reach.js",35
+"AaKGuvH3JIXckIa-7bWf","TypeError can be thrown as ""o"" might be null or undefined here.","rocket-meals_rocket-meals:apps/games/sierra-water/src/regatta-flow.js",129
+"AaKGuvC7JIXckIa-7bMp","Use `new Error()` instead of `Error()`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/reservoir.js",91
+"AaKGuvC_JIXckIa-7bMt","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/rock-current.js",90
+"AaKGuvCLJIXckIa-7bL7","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/rollers.js",18
+"AaKGuvCLJIXckIa-7bL8","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/rollers.js",23
+"AaKGuvF8JIXckIa-7bTn","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/rolling.js",38
+"AaKGuvF8JIXckIa-7bTp","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/rolling.js",204
+"AaKGuvF8JIXckIa-7bTq","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/rolling.js",208
+"AaKGuvGYJIXckIa-7bUl","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/shoal.js",188
+"AaKGuvGYJIXckIa-7bUm","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/shoal.js",188
+"AaKGuvDMJIXckIa-7bNL","'lost' is not modified in this loop.","rocket-meals_rocket-meals:apps/games/sierra-water/src/sierra.js",38
+"AaKGuvDMJIXckIa-7bNN","Use `new Error()` instead of `Error()`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/sierra.js",119
+"AaKGuvDMJIXckIa-7bNO","Use `new Error()` instead of `Error()`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/sierra.js",195
+"AaKGuvDMJIXckIa-7bNP","Use `new Error()` instead of `Error()`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/sierra.js",247
+"AaKGuvHzJIXckIa-7bWW","Prefer `Number.NaN` over `NaN`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/spectrum.js",172
+"AaKGuvG7JIXckIa-7bVe","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/spindrift.js",287
+"AaKGuvFoJIXckIa-7bS_","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/suspension.js",85
+"AaKGuvFoJIXckIa-7bTA","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/suspension.js",90
+"AaKGuvFoJIXckIa-7bTB","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/suspension.js",109
+"AaKGuvFoJIXckIa-7bTD","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/suspension.js",144
+"AaKGuvEJJIXckIa-7bPe","Remove this ""==="" check; it will always be false. Did you mean to use ""==""?","rocket-meals_rocket-meals:apps/games/sierra-water/src/views.js",143
+"AaKGuvEJJIXckIa-7bPf","Remove this ""==="" check; it will always be false. Did you mean to use ""==""?","rocket-meals_rocket-meals:apps/games/sierra-water/src/views.js",144
+"AaKGuvCmJIXckIa-7bMP","Prefer `Number.NaN` over `NaN`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/wake-bed.js",12
+"AaKGuvCmJIXckIa-7bMR","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/wake-bed.js",89
+"AaKGuvD4JIXckIa-7bO8","Use `new Error()` instead of `Error()`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/wake-detail.js",26
+"AaKGuvB6JIXckIa-7bLz","Use `new Error()` instead of `Error()`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/wake.js",371
+"AaKGuvFEJIXckIa-7bRV","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/world.js",10
+"AaKGuvFEJIXckIa-7bRW","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/world.js",12
+"AaKGuvILJIXckIa-7bWn","Use `new Error()` instead of `Error()`.","rocket-meals_rocket-meals:apps/games/sierra-water/tools/rock-shade.mjs",41
+"AaKGuvILJIXckIa-7bWp","Use `new Error()` instead of `Error()`.","rocket-meals_rocket-meals:apps/games/sierra-water/tools/rock-shade.mjs",63
+"AaKGuvILJIXckIa-7bWr","Use `new Error()` instead of `Error()`.","rocket-meals_rocket-meals:apps/games/sierra-water/tools/rock-shade.mjs",155
+"AaKGuvIOJIXckIa-7bWt","Use `new Error()` instead of `Error()`.","rocket-meals_rocket-meals:apps/games/sierra-water/tools/sheet-roughness.mjs",49
+"AaKGuvIOJIXckIa-7bWu","Do not check floating point equality or inequality with exact values, use a range instead.","rocket-meals_rocket-meals:apps/games/sierra-water/tools/sheet-roughness.mjs",81
 "AaJ0GRE58YPbS7QfM1sB","Do not perform equality checks with floating point values.","rocket-meals_rocket-meals:apps/geonexia/frontend/scripts/voice-lines/generate.py",186
 "AaJ0GRE58YPbS7QfM1sC","Do not perform equality checks with floating point values.","rocket-meals_rocket-meals:apps/geonexia/frontend/scripts/voice-lines/generate.py",195
 "AaJsJ1IK4g4v9mwIu6qA","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/geonexia/frontend/components/RouteMapSnapshotRenderer/index.tsx",108

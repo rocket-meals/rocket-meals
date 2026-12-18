@@ -1,10 +1,803 @@
 Key,Message,Component,Line
-"AaKGd51K2_q8poADhcbE","Mark the props of the component as read-only.","rocket-meals_rocket-meals:apps/games/frontend/games/lake/components/LakeSettingsSheet.tsx",26
+"AaKGuvI8JIXckIa-7bXe","Mark the props of the component as read-only.","rocket-meals_rocket-meals:apps/games/frontend/games/lake/components/LakeSettingsSheet.tsx",27
+"AaKGuvIxJIXckIa-7bXW","Prefer `String#replaceAll()` over `String#split().join()`.","rocket-meals_rocket-meals:apps/games/scripts/build-sierra.mjs",103
+"AaKGuvIxJIXckIa-7bXX","Prefer `String#replaceAll()` over `String#split().join()`.","rocket-meals_rocket-meals:apps/games/scripts/build-sierra.mjs",142
+"AaKGuvIxJIXckIa-7bXY","`String.raw` should be used to avoid escaping `\`.","rocket-meals_rocket-meals:apps/games/scripts/build-sierra.mjs",142
+"AaKGuvIxJIXckIa-7bXZ","Prefer `String#replaceAll()` over `String#split().join()`.","rocket-meals_rocket-meals:apps/games/scripts/build-sierra.mjs",147
+"AaKGuvIxJIXckIa-7bXa","Prefer top-level await over using a promise chain.","rocket-meals_rocket-meals:apps/games/scripts/build-sierra.mjs",161
+"AaKGuvIqJIXckIa-7bXD","Refactor this function to reduce its Cognitive Complexity from 20 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/demo.js",47
+"AaKGuvIqJIXckIa-7bXF","Refactor this function to reduce its Cognitive Complexity from 19 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/demo.js",80
+"AaKGuvIqJIXckIa-7bXG","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/demo.js",84
+"AaKGuvIqJIXckIa-7bXH","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/demo.js",93
+"AaKGuvIqJIXckIa-7bXI","Refactor this function to reduce its Cognitive Complexity from 20 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/demo.js",100
+"AaKGuvIqJIXckIa-7bXJ","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/demo.js",104
+"AaKGuvIqJIXckIa-7bXK","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/demo.js",104
+"AaKGuvIqJIXckIa-7bXL","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/demo.js",105
+"AaKGuvIqJIXckIa-7bXM","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/demo.js",110
+"AaKGuvIqJIXckIa-7bXN","This statement will not be executed conditionally; only the first statement will be. The rest will execute unconditionally.","rocket-meals_rocket-meals:apps/games/sierra-water/demo.js",154
+"AaKGuvIqJIXckIa-7bXO","This statement will not be executed conditionally; only the first statement will be. The rest will execute unconditionally.","rocket-meals_rocket-meals:apps/games/sierra-water/demo.js",222
+"AaKGuvIqJIXckIa-7bXP","This statement will not be executed conditionally; only the first statement will be. The rest will execute unconditionally.","rocket-meals_rocket-meals:apps/games/sierra-water/demo.js",222
+"AaKGuvIqJIXckIa-7bXQ","Refactor this function to reduce its Cognitive Complexity from 21 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/demo.js",225
+"AaKGuvIqJIXckIa-7bXV","Prefer top-level await over an async function `start` call.","rocket-meals_rocket-meals:apps/games/sierra-water/demo.js",448
+"AaKGuvImJIXckIa-7bW_","Refactor this function to reduce its Cognitive Complexity from 16 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/patch-block.js",45
+"AaKGuvImJIXckIa-7bXA","Use the opposite operator (>=) instead.","rocket-meals_rocket-meals:apps/games/sierra-water/patch-block.js",54
+"AaKGuvImJIXckIa-7bXB","Use the opposite operator (<=) instead.","rocket-meals_rocket-meals:apps/games/sierra-water/patch-block.js",54
+"AaKGuvImJIXckIa-7bXC","Refactor this function to reduce its Cognitive Complexity from 35 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/patch-block.js",120
+"AaKGuvFzJIXckIa-7bTN","Refactor this function to reduce its Cognitive Complexity from 20 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/aquatic.js",42
+"AaKGuvFzJIXckIa-7bTO","Function 'stock' has too many parameters (8). Maximum allowed is 7.","rocket-meals_rocket-meals:apps/games/sierra-water/src/aquatic.js",215
+"AaKGuvFzJIXckIa-7bTP","Refactor this function to reduce its Cognitive Complexity from 60 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/aquatic.js",242
+"AaKGuvFzJIXckIa-7bTQ","Prefer `Math.hypot(…)` over `Math.sqrt(…)`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/aquatic.js",331
+"AaKGuvFzJIXckIa-7bTR","Function 'meadow' has too many parameters (10). Maximum allowed is 7.","rocket-meals_rocket-meals:apps/games/sierra-water/src/aquatic.js",620
+"AaKGuvFzJIXckIa-7bTS","Refactor this function to reduce its Cognitive Complexity from 50 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/aquatic.js",620
+"AaKGuvFzJIXckIa-7bTT","Function 'point' has too many parameters (8). Maximum allowed is 7.","rocket-meals_rocket-meals:apps/games/sierra-water/src/aquatic.js",636
+"AaKGuvFzJIXckIa-7bTU","Refactor this function to reduce its Cognitive Complexity from 54 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/aquatic.js",648
+"AaKGuvFzJIXckIa-7bTV","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/aquatic.js",650
+"AaKGuvFzJIXckIa-7bTW","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/aquatic.js",658
+"AaKGuvFzJIXckIa-7bTX","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/aquatic.js",671
+"AaKGuvFzJIXckIa-7bTY","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/aquatic.js",671
+"AaKGuvFzJIXckIa-7bTZ","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/aquatic.js",671
+"AaKGuvFzJIXckIa-7bTa","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/aquatic.js",671
+"AaKGuvFzJIXckIa-7bTb","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/aquatic.js",681
+"AaKGuvFzJIXckIa-7bTc","Function 'ribbon' has too many parameters (10). Maximum allowed is 7.","rocket-meals_rocket-meals:apps/games/sierra-water/src/aquatic.js",697
+"AaKGuvFzJIXckIa-7bTd","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/aquatic.js",704
+"AaKGuvFzJIXckIa-7bTe","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/aquatic.js",704
+"AaKGuvFzJIXckIa-7bTf","Refactor this function to reduce its Cognitive Complexity from 20 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/aquatic.js",722
+"AaKGuvFzJIXckIa-7bTg","Refactor this function to reduce its Cognitive Complexity from 18 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/aquatic.js",753
+"AaKGuvFzJIXckIa-7bTh","Refactor this function to reduce its Cognitive Complexity from 26 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/aquatic.js",822
+"AaKGuvFzJIXckIa-7bTi","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/aquatic.js",832
+"AaKGuvFzJIXckIa-7bTj","Refactor this function to reduce its Cognitive Complexity from 21 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/aquatic.js",954
+"AaKGuvBTJIXckIa-7bKr","Use a ""for...of"" loop, since the index is only used to read array elements.","rocket-meals_rocket-meals:apps/games/sierra-water/src/audio.js",18
+"AaKGuvBTJIXckIa-7bKs","Use a ""for...of"" loop, since the index is only used to read array elements.","rocket-meals_rocket-meals:apps/games/sierra-water/src/audio.js",96
+"AaKGuvBTJIXckIa-7bKt","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/audio.js",107
+"AaKGuvBTJIXckIa-7bKu","Refactor this function to reduce its Cognitive Complexity from 17 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/audio.js",108
+"AaKGuvBTJIXckIa-7bKv","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/audio.js",121
+"AaKGuvBTJIXckIa-7bKw","Prefer `Number.NaN` over `NaN`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/audio.js",239
+"AaKGuvBTJIXckIa-7bKx","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/audio.js",248
+"AaKGuvBTJIXckIa-7bKy","Refactor this function to reduce its Cognitive Complexity from 16 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/audio.js",321
+"AaKGuvBTJIXckIa-7bK0","Move this default parameter last, so callers can omit it instead of passing ""undefined"".","rocket-meals_rocket-meals:apps/games/sierra-water/src/audio.js",396
+"AaKGuvBTJIXckIa-7bKz","Function 'emitter' has too many parameters (8). Maximum allowed is 7.","rocket-meals_rocket-meals:apps/games/sierra-water/src/audio.js",396
+"AaKGuvBTJIXckIa-7bK1","Prefer `Number.NaN` over `NaN`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/audio.js",446
+"AaKGuvBTJIXckIa-7bK2","Refactor this function to reduce its Cognitive Complexity from 64 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/audio.js",479
+"AaKGuvBTJIXckIa-7bK3","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/audio.js",506
+"AaKGuvBTJIXckIa-7bK4","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/audio.js",509
+"AaKGuvBTJIXckIa-7bK5","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/audio.js",512
+"AaKGuvBTJIXckIa-7bK6","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/audio.js",513
+"AaKGuvBTJIXckIa-7bK7","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/audio.js",554
+"AaKGuvBTJIXckIa-7bK8","Refactor this function to reduce its Cognitive Complexity from 24 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/audio.js",573
+"AaKGuvBTJIXckIa-7bK9","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/audio.js",599
+"AaKGuvBTJIXckIa-7bK-","Refactor this function to reduce its Cognitive Complexity from 58 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/audio.js",628
+"AaKGuvBTJIXckIa-7bK_","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/audio.js",677
+"AaKGuvBTJIXckIa-7bLA","Refactor this function to reduce its Cognitive Complexity from 19 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/audio.js",751
+"AaKGuvGyJIXckIa-7bVL","Function 'fallPath' has too many parameters (8). Maximum allowed is 7.","rocket-meals_rocket-meals:apps/games/sierra-water/src/bank-debris.js",48
+"AaKGuvHDJIXckIa-7bVl","Refactor this function to reduce its Cognitive Complexity from 23 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/bank-route.js",9
+"AaKGuvHDJIXckIa-7bVm","Refactor this function to reduce its Cognitive Complexity from 39 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/bank-route.js",51
+"AaKGuvHDJIXckIa-7bVn","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/bank-route.js",86
+"AaKGuvGTJIXckIa-7bUb","Refactor this function to reduce its Cognitive Complexity from 18 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/bed-grid.js",22
+"AaKGuvGTJIXckIa-7bUc","Use the opposite operator (<=) instead.","rocket-meals_rocket-meals:apps/games/sierra-water/src/bed-grid.js",61
+"AaKGuvEjJIXckIa-7bQj","Use the opposite operator (<=) instead.","rocket-meals_rocket-meals:apps/games/sierra-water/src/bed-tracks.js",27
+"AaKGuvEjJIXckIa-7bQk","Function 'recordGravel' has too many parameters (8). Maximum allowed is 7.","rocket-meals_rocket-meals:apps/games/sierra-water/src/bed-tracks.js",62
+"AaKGuvEjJIXckIa-7bQl","Refactor this function to reduce its Cognitive Complexity from 20 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/bed-tracks.js",62
+"AaKGuvEjJIXckIa-7bQm","Use the opposite operator (<=) instead.","rocket-meals_rocket-meals:apps/games/sierra-water/src/bed-tracks.js",63
+"AaKGuvEjJIXckIa-7bQn","Use the opposite operator (<=) instead.","rocket-meals_rocket-meals:apps/games/sierra-water/src/bed-tracks.js",72
+"AaKGuvEjJIXckIa-7bQo","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/bed-tracks.js",74
+"AaKGuvEjJIXckIa-7bQp","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/bed-tracks.js",74
+"AaKGuvC3JIXckIa-7bMl","Function 'reserve' has too many parameters (8). Maximum allowed is 7.","rocket-meals_rocket-meals:apps/games/sierra-water/src/bedload.js",50
+"AaKGuvC3JIXckIa-7bMm","Move function 'limited' to the outer scope.","rocket-meals_rocket-meals:apps/games/sierra-water/src/bedload.js",80
+"AaKGuvC3JIXckIa-7bMn","Refactor this function to reduce its Cognitive Complexity from 59 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/bedload.js",89
+"AaKGuvC3JIXckIa-7bMo","Use the opposite operator (<=) instead.","rocket-meals_rocket-meals:apps/games/sierra-water/src/bedload.js",132
+"AaKGuvEnJIXckIa-7bQq","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/bend-load.js",37
+"AaKGuvEnJIXckIa-7bQr","Use the opposite operator (<=) instead.","rocket-meals_rocket-meals:apps/games/sierra-water/src/bend-load.js",72
+"AaKGuvE4JIXckIa-7bQy","Prefer `Math.hypot(…)` over `Math.sqrt(…)`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/chine.js",16
+"AaKGuvE4JIXckIa-7bQz","Refactor this function to reduce its Cognitive Complexity from 18 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/chine.js",220
+"AaKGuvE4JIXckIa-7bQ0","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/chine.js",296
+"AaKGuvE4JIXckIa-7bQ1","Refactor this function to reduce its Cognitive Complexity from 36 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/chine.js",299
+"AaKGuvE4JIXckIa-7bQ2","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/chine.js",319
+"AaKGuvGCJIXckIa-7bTs","Refactor this function to reduce its Cognitive Complexity from 34 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/crowns.js",551
+"AaKGuvFeJIXckIa-7bSd","Refactor this function to reduce its Cognitive Complexity from 23 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/cull.js",14
+"AaKGuvFeJIXckIa-7bSe","Refactor this function to reduce its Cognitive Complexity from 26 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/cull.js",56
+"AaKGuvFeJIXckIa-7bSf","Prefer `Math.hypot(…)` over `Math.sqrt(…)`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/cull.js",78
+"AaKGuvFeJIXckIa-7bSg","Refactor this function to reduce its Cognitive Complexity from 32 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/cull.js",146
+"AaKGuvFeJIXckIa-7bSh","Prefer using an optional chain expression instead, as it's more concise and easier to read.","rocket-meals_rocket-meals:apps/games/sierra-water/src/cull.js",169
+"AaKGuvBIJIXckIa-7bKm","Refactor this function to reduce its Cognitive Complexity from 22 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/cutbank.js",22
+"AaKGuvBIJIXckIa-7bKn","Refactor this function to reduce its Cognitive Complexity from 19 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/cutbank.js",93
+"AaKGuvBMJIXckIa-7bKo","Refactor this function to reduce its Cognitive Complexity from 18 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/deck.js",58
+"AaKGuvBMJIXckIa-7bKp","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/deck.js",77
+"AaKGuvBMJIXckIa-7bKq","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/deck.js",78
+"AaKGuvBiJIXckIa-7bLH","Refactor this function to reduce its Cognitive Complexity from 18 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/dive.js",379
+"AaKGuvBiJIXckIa-7bLI","Prefer `Math.hypot(…)` over `Math.sqrt(…)`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/dive.js",427
+"AaKGuvB-JIXckIa-7bL2","Refactor this function to reduce its Cognitive Complexity from 16 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/drawdown.js",83
+"AaKGuvB-JIXckIa-7bL3","Refactor this function to reduce its Cognitive Complexity from 17 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/drawdown.js",127
+"AaKGuvGlJIXckIa-7bUz","Refactor this function to reduce its Cognitive Complexity from 67 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/drowned-forest.js",171
+"AaKGuvGlJIXckIa-7bU0","Refactor this function to reduce its Cognitive Complexity from 23 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/drowned-forest.js",175
+"AaKGuvGlJIXckIa-7bU1","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/drowned-forest.js",218
+"AaKGuvGlJIXckIa-7bU2","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/drowned-forest.js",218
+"AaKGuvGlJIXckIa-7bU3","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/drowned-forest.js",218
+"AaKGuvGlJIXckIa-7bU4","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/drowned-forest.js",236
+"AaKGuvGlJIXckIa-7bU6","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/drowned-forest.js",422
+"AaKGuvGlJIXckIa-7bU7","Refactor this function to reduce its Cognitive Complexity from 30 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/drowned-forest.js",431
+"AaKGuvGlJIXckIa-7bU8","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/drowned-forest.js",462
+"AaKGuvGlJIXckIa-7bU9","Refactor this function to reduce its Cognitive Complexity from 18 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/drowned-forest.js",491
+"AaKGuvGlJIXckIa-7bU-","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/drowned-forest.js",499
+"AaKGuvGlJIXckIa-7bU_","Refactor this function to reduce its Cognitive Complexity from 32 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/drowned-forest.js",569
+"AaKGuvEXJIXckIa-7bPs","Refactor this function to reduce its Cognitive Complexity from 25 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/effects.js",487
+"AaKGuvEXJIXckIa-7bPt","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/effects.js",490
+"AaKGuvEXJIXckIa-7bPu","Method 'put' has too many parameters (13). Maximum allowed is 7.","rocket-meals_rocket-meals:apps/games/sierra-water/src/effects.js",561
+"AaKGuvEXJIXckIa-7bPv","Refactor this function to reduce its Cognitive Complexity from 75 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/effects.js",612
+"AaKGuvEXJIXckIa-7bPw","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/effects.js",750
+"AaKGuvEXJIXckIa-7bPx","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/effects.js",750
+"AaKGuvEXJIXckIa-7bPy","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/effects.js",750
+"AaKGuvEXJIXckIa-7bPz","Refactor this function to reduce its Cognitive Complexity from 123 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/effects.js",761
+"AaKGuvEXJIXckIa-7bP0","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/effects.js",768
+"AaKGuvEXJIXckIa-7bP1","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/effects.js",770
+"AaKGuvEXJIXckIa-7bP2","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/effects.js",771
+"AaKGuvEXJIXckIa-7bP3","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/effects.js",779
+"AaKGuvEXJIXckIa-7bP4","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/effects.js",780
+"AaKGuvEXJIXckIa-7bP5","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/effects.js",780
+"AaKGuvEXJIXckIa-7bP6","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/effects.js",784
+"AaKGuvEXJIXckIa-7bP7","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/effects.js",784
+"AaKGuvEXJIXckIa-7bP8","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/effects.js",785
+"AaKGuvEXJIXckIa-7bP9","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/effects.js",785
+"AaKGuvEXJIXckIa-7bP-","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/effects.js",820
+"AaKGuvEXJIXckIa-7bP_","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/effects.js",826
+"AaKGuvEXJIXckIa-7bQA","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/effects.js",826
+"AaKGuvEXJIXckIa-7bQB","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/effects.js",876
+"AaKGuvEXJIXckIa-7bQC","Refactor this function to reduce its Cognitive Complexity from 38 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/effects.js",889
+"AaKGuvEXJIXckIa-7bQD","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/effects.js",891
+"AaKGuvEXJIXckIa-7bQE","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/effects.js",893
+"AaKGuvEXJIXckIa-7bQF","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/effects.js",916
+"AaKGuvEXJIXckIa-7bQG","Move function 'chine' to the outer scope.","rocket-meals_rocket-meals:apps/games/sierra-water/src/effects.js",968
+"AaKGuvEXJIXckIa-7bQH","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/effects.js",1001
+"AaKGuvEXJIXckIa-7bQI","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/effects.js",1002
+"AaKGuvEXJIXckIa-7bQJ","Refactor this function to reduce its Cognitive Complexity from 21 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/effects.js",1024
+"AaKGuvEXJIXckIa-7bQK","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/effects.js",1047
+"AaKGuvEXJIXckIa-7bQL","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/effects.js",1083
+"AaKGuvEXJIXckIa-7bQM","Refactor this function to reduce its Cognitive Complexity from 155 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/effects.js",1090
+"AaKGuvEXJIXckIa-7bQN","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/effects.js",1097
+"AaKGuvEXJIXckIa-7bQO","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/effects.js",1112
+"AaKGuvEXJIXckIa-7bQP","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/effects.js",1112
+"AaKGuvEXJIXckIa-7bQQ","Prefer `Math.hypot(…)` over `Math.sqrt(…)`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/effects.js",1134
+"AaKGuvEXJIXckIa-7bQR","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/effects.js",1139
+"AaKGuvEXJIXckIa-7bQS","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/effects.js",1202
+"AaKGuvEXJIXckIa-7bQT","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/effects.js",1202
+"AaKGuvEXJIXckIa-7bQU","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/effects.js",1205
+"AaKGuvEXJIXckIa-7bQV","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/effects.js",1205
+"AaKGuvEXJIXckIa-7bQW","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/effects.js",1225
+"AaKGuvEXJIXckIa-7bQX","Refactor this function to reduce its Cognitive Complexity from 22 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/effects.js",1238
+"AaKGuvEXJIXckIa-7bQY","Refactor this function to reduce its Cognitive Complexity from 16 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/effects.js",1295
+"AaKGuvEXJIXckIa-7bQZ","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/effects.js",1330
+"AaKGuvEXJIXckIa-7bQa","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/effects.js",1335
+"AaKGuvEXJIXckIa-7bQb","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/effects.js",1342
+"AaKGuvEXJIXckIa-7bQc","Refactor this function to reduce its Cognitive Complexity from 74 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/effects.js",1356
+"AaKGuvEXJIXckIa-7bQd","Refactor this function to reduce its Cognitive Complexity from 50 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/effects.js",1450
+"AaKGuvHfJIXckIa-7bV8","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/embed-input.js",10
+"AaKGuvFSJIXckIa-7bSW","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/entrained.js",139
+"AaKGuvFSJIXckIa-7bSX","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/entrained.js",139
+"AaKGuvFSJIXckIa-7bSY","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/entrained.js",141
+"AaKGuvFSJIXckIa-7bSZ","Refactor this function to reduce its Cognitive Complexity from 29 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/entrained.js",155
+"AaKGuvCSJIXckIa-7bMB","Function 'thinExchange' has too many parameters (8). Maximum allowed is 7.","rocket-meals_rocket-meals:apps/games/sierra-water/src/entrainment.js",16
+"AaKGuvHJJIXckIa-7bVo","Remove this unused import of 'westShelf'.","rocket-meals_rocket-meals:apps/games/sierra-water/src/falls.js",5
+"AaKGuvHJJIXckIa-7bVp","Refactor this function to reduce its Cognitive Complexity from 164 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/falls.js",106
+"AaKGuvHJJIXckIa-7bVq","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/falls.js",124
+"AaKGuvHJJIXckIa-7bVr","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/falls.js",125
+"AaKGuvHJJIXckIa-7bVs","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/falls.js",147
+"AaKGuvHJJIXckIa-7bVt","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/falls.js",148
+"AaKGuvHJJIXckIa-7bVu","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/falls.js",148
+"AaKGuvHJJIXckIa-7bVv","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/falls.js",160
+"AaKGuvHJJIXckIa-7bVw","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/falls.js",204
+"AaKGuvHJJIXckIa-7bVx","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/falls.js",244
+"AaKGuvHJJIXckIa-7bVy","Refactor this function to reduce its Cognitive Complexity from 16 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/falls.js",675
+"AaKGuvHNJIXckIa-7bVz","Use a ""for...of"" loop, since the index is only used to read array elements.","rocket-meals_rocket-meals:apps/games/sierra-water/src/fetch.js",41
+"AaKGuvHNJIXckIa-7bV0","Replace '!==' operator with one of '<=', '>=', '<', or '>' comparison operators.","rocket-meals_rocket-meals:apps/games/sierra-water/src/fetch.js",51
+"AaKGuvHrJIXckIa-7bWD","Function 'faces' has too many parameters (8). Maximum allowed is 7.","rocket-meals_rocket-meals:apps/games/sierra-water/src/finite-volume.js",32
+"AaKGuvHrJIXckIa-7bWE","Refactor this function to reduce its Cognitive Complexity from 23 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/finite-volume.js",32
+"AaKGuvHrJIXckIa-7bWH","Verify that argument is of correct type: expected 'number' instead of 'number | undefined'.","rocket-meals_rocket-meals:apps/games/sierra-water/src/finite-volume.js",74
+"AaKGuvHrJIXckIa-7bWI","Verify that argument is of correct type: expected 'number' instead of 'number | undefined'.","rocket-meals_rocket-meals:apps/games/sierra-water/src/finite-volume.js",75
+"AaKGuvHrJIXckIa-7bWJ","Verify that argument is of correct type: expected 'number' instead of 'number | undefined'.","rocket-meals_rocket-meals:apps/games/sierra-water/src/finite-volume.js",81
+"AaKGuvHrJIXckIa-7bWK","Verify that argument is of correct type: expected 'number' instead of 'number | undefined'.","rocket-meals_rocket-meals:apps/games/sierra-water/src/finite-volume.js",82
+"AaKGuvHrJIXckIa-7bWL","Refactor this function to reduce its Cognitive Complexity from 17 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/finite-volume.js",100
+"AaKGuvHrJIXckIa-7bWM","Verify that argument is of correct type: expected 'number' instead of 'number | undefined'.","rocket-meals_rocket-meals:apps/games/sierra-water/src/finite-volume.js",106
+"AaKGuvHrJIXckIa-7bWN","Verify that argument is of correct type: expected 'number' instead of 'number | undefined'.","rocket-meals_rocket-meals:apps/games/sierra-water/src/finite-volume.js",106
+"AaKGuvHrJIXckIa-7bWO","Prefer `Math.hypot(…)` over `Math.sqrt(…)`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/finite-volume.js",126
+"AaKGuvHrJIXckIa-7bWP","Refactor this function to reduce its Cognitive Complexity from 20 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/finite-volume.js",144
+"AaKGuvHrJIXckIa-7bWQ","Extract the assignment of ""seed"" from this expression.","rocket-meals_rocket-meals:apps/games/sierra-water/src/finite-volume.js",146
+"AaKGuvHrJIXckIa-7bWR","Verify that argument is of correct type: expected 'number' instead of 'number | undefined'.","rocket-meals_rocket-meals:apps/games/sierra-water/src/finite-volume.js",146
+"AaKGuvDnJIXckIa-7bOz","Refactor this function to reduce its Cognitive Complexity from 38 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/flood-bank.js",76
+"AaKGuvDnJIXckIa-7bO0","Verify that argument is of correct type: expected 'number' instead of 'number | undefined'.","rocket-meals_rocket-meals:apps/games/sierra-water/src/flood-bank.js",100
+"AaKGuvDUJIXckIa-7bNU","Refactor this function to reduce its Cognitive Complexity from 36 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/flood-front.js",27
+"AaKGuvDUJIXckIa-7bNV","Refactor this function to reduce its Cognitive Complexity from 26 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/flood-front.js",82
+"AaKGuvDUJIXckIa-7bNW","Use `new Error()` instead of `Error()`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/flood-front.js",175
+"AaKGuvGcJIXckIa-7bUn","Refactor this function to reduce its Cognitive Complexity from 111 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/flood-plain.js",60
+"AaKGuvGcJIXckIa-7bUo","Verify that argument is of correct type: expected 'number' instead of 'number | undefined'.","rocket-meals_rocket-meals:apps/games/sierra-water/src/flood-plain.js",125
+"AaKGuvGcJIXckIa-7bUp","Verify that argument is of correct type: expected 'number' instead of 'number | undefined'.","rocket-meals_rocket-meals:apps/games/sierra-water/src/flood-plain.js",126
+"AaKGuvGcJIXckIa-7bUq","Verify that argument is of correct type: expected 'number' instead of 'number | undefined'.","rocket-meals_rocket-meals:apps/games/sierra-water/src/flood-plain.js",129
+"AaKGuvGcJIXckIa-7bUr","Verify that argument is of correct type: expected 'number' instead of 'number | undefined'.","rocket-meals_rocket-meals:apps/games/sierra-water/src/flood-plain.js",129
+"AaKGuvGcJIXckIa-7bUs","Verify that argument is of correct type: expected 'number' instead of 'number | undefined'.","rocket-meals_rocket-meals:apps/games/sierra-water/src/flood-plain.js",141
+"AaKGuvGcJIXckIa-7bUt","Verify that argument is of correct type: expected 'number' instead of 'number | undefined'.","rocket-meals_rocket-meals:apps/games/sierra-water/src/flood-plain.js",142
+"AaKGuvGcJIXckIa-7bUu","Prefer `Math.hypot(…)` over `Math.sqrt(…)`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/flood-plain.js",154
+"AaKGuvGcJIXckIa-7bUv","Prefer `Math.hypot(…)` over `Math.sqrt(…)`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/flood-plain.js",158
+"AaKGuvEzJIXckIa-7bQv","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/flood.js",75
+"AaKGuvEzJIXckIa-7bQx","Refactor this function to reduce its Cognitive Complexity from 18 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/flood.js",109
+"AaKGuvEEJIXckIa-7bPb","Refactor this function to reduce its Cognitive Complexity from 24 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/flow-map.js",111
+"AaKGuvGqJIXckIa-7bVC","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/foam.js",60
+"AaKGuvGqJIXckIa-7bVD","Use the opposite operator (<=) instead.","rocket-meals_rocket-meals:apps/games/sierra-water/src/foam.js",324
+"AaKGuvGqJIXckIa-7bVE","Use the opposite operator (<=) instead.","rocket-meals_rocket-meals:apps/games/sierra-water/src/foam.js",330
+"AaKGuvGqJIXckIa-7bVF","Refactor this function to reduce its Cognitive Complexity from 16 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/foam.js",346
+"AaKGuvGqJIXckIa-7bVG","Refactor this function to reduce its Cognitive Complexity from 29 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/foam.js",395
+"AaKGuvGqJIXckIa-7bVH","Verify that argument is of correct type: expected 'number' instead of 'number | undefined'.","rocket-meals_rocket-meals:apps/games/sierra-water/src/foam.js",458
+"AaKGuvGqJIXckIa-7bVI","Verify that argument is of correct type: expected 'number' instead of 'number | undefined'.","rocket-meals_rocket-meals:apps/games/sierra-water/src/foam.js",461
+"AaKGuvGqJIXckIa-7bVJ","Verify that argument is of correct type: expected 'number' instead of 'number | undefined'.","rocket-meals_rocket-meals:apps/games/sierra-water/src/foam.js",461
+"AaKGuvFNJIXckIa-7bRX","Refactor this function to reduce its Cognitive Complexity from 19 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",24
+"AaKGuvFNJIXckIa-7bRY","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",25
+"AaKGuvFNJIXckIa-7bRZ","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",25
+"AaKGuvFNJIXckIa-7bRa","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",26
+"AaKGuvFNJIXckIa-7bRb","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",26
+"AaKGuvFNJIXckIa-7bRc","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",27
+"AaKGuvFNJIXckIa-7bRd","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",27
+"AaKGuvFNJIXckIa-7bRe","Method 'point' has too many parameters (13). Maximum allowed is 7.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",54
+"AaKGuvFNJIXckIa-7bRf","Method 'foliage' has too many parameters (13). Maximum allowed is 7.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",92
+"AaKGuvFNJIXckIa-7bRg","Refactor this function to reduce its Cognitive Complexity from 37 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",92
+"AaKGuvFNJIXckIa-7bRh","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",118
+"AaKGuvFNJIXckIa-7bRi","Method 'tuft' has too many parameters (12). Maximum allowed is 7.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",126
+"AaKGuvFNJIXckIa-7bRj","Refactor this function to reduce its Cognitive Complexity from 37 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",126
+"AaKGuvFNJIXckIa-7bRk","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",129
+"AaKGuvFNJIXckIa-7bRl","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",140
+"AaKGuvFNJIXckIa-7bRm","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",141
+"AaKGuvFNJIXckIa-7bRn","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",141
+"AaKGuvFNJIXckIa-7bRo","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",144
+"AaKGuvFNJIXckIa-7bRp","Method 'spray' has too many parameters (12). Maximum allowed is 7.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",178
+"AaKGuvFNJIXckIa-7bRq","Refactor this function to reduce its Cognitive Complexity from 25 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",178
+"AaKGuvFNJIXckIa-7bRr","Method 'broadleaf' has too many parameters (11). Maximum allowed is 7.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",207
+"AaKGuvFNJIXckIa-7bRs","Method 'willow' has too many parameters (11). Maximum allowed is 7.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",242
+"AaKGuvFNJIXckIa-7bRt","Refactor this function to reduce its Cognitive Complexity from 60 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",242
+"AaKGuvFNJIXckIa-7bRu","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",284
+"AaKGuvFNJIXckIa-7bRv","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",284
+"AaKGuvFNJIXckIa-7bRw","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",285
+"AaKGuvFNJIXckIa-7bRx","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",285
+"AaKGuvFNJIXckIa-7bRy","Method 'pine' has too many parameters (10). Maximum allowed is 7.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",304
+"AaKGuvFNJIXckIa-7bRz","Refactor this function to reduce its Cognitive Complexity from 114 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",304
+"AaKGuvFNJIXckIa-7bR0","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",310
+"AaKGuvFNJIXckIa-7bR1","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",316
+"AaKGuvFNJIXckIa-7bR3","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",359
+"AaKGuvFNJIXckIa-7bR4","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",368
+"AaKGuvFNJIXckIa-7bR5","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",369
+"AaKGuvFNJIXckIa-7bR6","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",406
+"AaKGuvFNJIXckIa-7bR7","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",409
+"AaKGuvFNJIXckIa-7bR8","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",409
+"AaKGuvFNJIXckIa-7bR9","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",420
+"AaKGuvFNJIXckIa-7bR-","Move this default parameter last, so callers can omit it instead of passing ""undefined"".","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",455
+"AaKGuvFNJIXckIa-7bR_","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",456
+"AaKGuvFNJIXckIa-7bSA","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",465
+"AaKGuvFNJIXckIa-7bSB","Move function 'weight' to the outer scope.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",551
+"AaKGuvFNJIXckIa-7bSC","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",552
+"AaKGuvFNJIXckIa-7bSD","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",553
+"AaKGuvFNJIXckIa-7bSE","Refactor this function to reduce its Cognitive Complexity from 38 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",615
+"AaKGuvFNJIXckIa-7bSF","Refactor this function to reduce its Cognitive Complexity from 357 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",663
+"AaKGuvFNJIXckIa-7bSG","Refactor this function to reduce its Cognitive Complexity from 72 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",675
+"AaKGuvFNJIXckIa-7bSH","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",690
+"AaKGuvFNJIXckIa-7bSI","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",700
+"AaKGuvFNJIXckIa-7bSJ","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",701
+"AaKGuvFNJIXckIa-7bSK","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",702
+"AaKGuvFNJIXckIa-7bSL","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",707
+"AaKGuvFNJIXckIa-7bSM","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",711
+"AaKGuvFNJIXckIa-7bSN","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",713
+"AaKGuvFNJIXckIa-7bSO","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",715
+"AaKGuvFNJIXckIa-7bSP","Function 'tuftPair' has too many parameters (10). Maximum allowed is 7.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",723
+"AaKGuvFNJIXckIa-7bSQ","Refactor this function to reduce its Cognitive Complexity from 31 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",723
+"AaKGuvFNJIXckIa-7bSR","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",887
+"AaKGuvFNJIXckIa-7bSS","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",887
+"AaKGuvFNJIXckIa-7bST","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",1006
+"AaKGuvFNJIXckIa-7bSU","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",1021
+"AaKGuvFNJIXckIa-7bSV","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/forest.js",1022
+"AaKGuvCDJIXckIa-7bL4","Refactor this function to reduce its Cognitive Complexity from 72 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/gates.js",65
+"AaKGuvCDJIXckIa-7bL5","Refactor this function to reduce its Cognitive Complexity from 31 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/gates.js",196
+"AaKGuvCXJIXckIa-7bMC","Refactor this function to reduce its Cognitive Complexity from 46 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/glass.js",173
+"AaKGuvE_JIXckIa-7bQ4","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/hydro.js",50
+"AaKGuvE_JIXckIa-7bQ5","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/hydro.js",63
+"AaKGuvE_JIXckIa-7bQ6","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/hydro.js",71
+"AaKGuvE_JIXckIa-7bQ7","Extract the assignment of ""tracks"" from this expression.","rocket-meals_rocket-meals:apps/games/sierra-water/src/hydro.js",150
+"AaKGuvE_JIXckIa-7bQ8","Refactor this function to reduce its Cognitive Complexity from 17 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/hydro.js",226
+"AaKGuvE_JIXckIa-7bQ9","Refactor this function to reduce its Cognitive Complexity from 26 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/hydro.js",288
+"AaKGuvE_JIXckIa-7bQ-","Prefer `Math.min()` to simplify ternary expressions.","rocket-meals_rocket-meals:apps/games/sierra-water/src/hydro.js",323
+"AaKGuvE_JIXckIa-7bQ_","Prefer `Math.max()` to simplify ternary expressions.","rocket-meals_rocket-meals:apps/games/sierra-water/src/hydro.js",324
+"AaKGuvE_JIXckIa-7bRA","Prefer `Number.NaN` over `NaN`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/hydro.js",339
+"AaKGuvE_JIXckIa-7bRB","Prefer `Number.NaN` over `NaN`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/hydro.js",339
+"AaKGuvE_JIXckIa-7bRC","Refactor this function to reduce its Cognitive Complexity from 16 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/hydro.js",340
+"AaKGuvE_JIXckIa-7bRD","Prefer `Number.NaN` over `NaN`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/hydro.js",341
+"AaKGuvE_JIXckIa-7bRE","Refactor this function to reduce its Cognitive Complexity from 71 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/hydro.js",413
+"AaKGuvE_JIXckIa-7bRF","Move this default parameter last, so callers can omit it instead of passing ""undefined"".","rocket-meals_rocket-meals:apps/games/sierra-water/src/hydro.js",413
+"AaKGuvE_JIXckIa-7bRG","Move this default parameter last, so callers can omit it instead of passing ""undefined"".","rocket-meals_rocket-meals:apps/games/sierra-water/src/hydro.js",413
+"AaKGuvE_JIXckIa-7bRH","Verify that argument is of correct type: expected 'number' instead of 'number | undefined'.","rocket-meals_rocket-meals:apps/games/sierra-water/src/hydro.js",477
+"AaKGuvE_JIXckIa-7bRI","Prefer `Number.NaN` over `NaN`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/hydro.js",510
+"AaKGuvE_JIXckIa-7bRJ","Refactor this function to reduce its Cognitive Complexity from 51 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/hydro.js",569
+"AaKGuvE_JIXckIa-7bRK","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/hydro.js",603
+"AaKGuvE_JIXckIa-7bRL","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/hydro.js",603
+"AaKGuvE_JIXckIa-7bRM","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/hydro.js",603
+"AaKGuvE_JIXckIa-7bRN","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/hydro.js",603
+"AaKGuvE_JIXckIa-7bRO","Refactor this function to reduce its Cognitive Complexity from 16 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/hydro.js",707
+"AaKGuvE_JIXckIa-7bRP","Refactor this function to reduce its Cognitive Complexity from 21 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/hydro.js",806
+"AaKGuvE_JIXckIa-7bRQ","Refactor this function to reduce its Cognitive Complexity from 36 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/hydro.js",929
+"AaKGuvE_JIXckIa-7bRR","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/hydro.js",995
+"AaKGuvE_JIXckIa-7bRS","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/hydro.js",995
+"AaKGuvE_JIXckIa-7bRT","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/hydro.js",1017
+"AaKGuvE_JIXckIa-7bRU","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/hydro.js",1017
+"AaKGuvFsJIXckIa-7bTF","Refactor this function to reduce its Cognitive Complexity from 75 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/instruments.js",46
+"AaKGuvFsJIXckIa-7bTG","Prefer `Math.hypot(…)` over `Math.sqrt(…)`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/instruments.js",53
+"AaKGuvFsJIXckIa-7bTH","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/instruments.js",55
+"AaKGuvFsJIXckIa-7bTI","Prefer `Math.hypot(…)` over `Math.sqrt(…)`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/instruments.js",68
+"AaKGuvFsJIXckIa-7bTJ","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/instruments.js",100
+"AaKGuvFsJIXckIa-7bTK","Refactor this function to reduce its Cognitive Complexity from 19 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/instruments.js",121
+"AaKGuvFsJIXckIa-7bTL","Prefer `.findLast(…)` over `.filter(…).at(-1)`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/instruments.js",122
+"AaKGuvFsJIXckIa-7bTM","Move function 'disc' to the outer scope.","rocket-meals_rocket-meals:apps/games/sierra-water/src/instruments.js",137
+"AaKGuvHiJIXckIa-7bV9","Use the opposite operator (<=) instead.","rocket-meals_rocket-meals:apps/games/sierra-water/src/jet-stress.js",41
+"AaKGuvDHJIXckIa-7bMu","Function 'diveBoom' has too many parameters (8). Maximum allowed is 7.","rocket-meals_rocket-meals:apps/games/sierra-water/src/kayak.js",117
+"AaKGuvDHJIXckIa-7bMv","Refactor this function to reduce its Cognitive Complexity from 16 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/kayak.js",117
+"AaKGuvDHJIXckIa-7bMx","Extract the assignment of ""tipRows[i]"" from this expression.","rocket-meals_rocket-meals:apps/games/sierra-water/src/kayak.js",147
+"AaKGuvDHJIXckIa-7bMy","Prefer `Math.hypot(…)` over `Math.sqrt(…)`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/kayak.js",167
+"AaKGuvDHJIXckIa-7bMz","Prefer `Math.hypot(…)` over `Math.sqrt(…)`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/kayak.js",170
+"AaKGuvDHJIXckIa-7bM0","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/kayak.js",232
+"AaKGuvDHJIXckIa-7bM1","Refactor this function to reduce its Cognitive Complexity from 17 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/kayak.js",251
+"AaKGuvDHJIXckIa-7bM2","Move this default parameter last, so callers can omit it instead of passing ""undefined"".","rocket-meals_rocket-meals:apps/games/sierra-water/src/kayak.js",251
+"AaKGuvDHJIXckIa-7bM3","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/kayak.js",259
+"AaKGuvDHJIXckIa-7bM4","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/kayak.js",260
+"AaKGuvDHJIXckIa-7bM5","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/kayak.js",261
+"AaKGuvDHJIXckIa-7bM6","Move function 'overshoots' to the outer scope.","rocket-meals_rocket-meals:apps/games/sierra-water/src/kayak.js",303
+"AaKGuvDHJIXckIa-7bM9","Refactor this function to reduce its Cognitive Complexity from 16 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/kayak.js",394
+"AaKGuvDHJIXckIa-7bM-","Refactor this function to reduce its Cognitive Complexity from 180 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/kayak.js",415
+"AaKGuvDHJIXckIa-7bM_","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/kayak.js",497
+"AaKGuvDHJIXckIa-7bNA","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/kayak.js",508
+"AaKGuvDHJIXckIa-7bNB","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/kayak.js",521
+"AaKGuvDHJIXckIa-7bNC","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/kayak.js",615
+"AaKGuvDHJIXckIa-7bND","Refactor this function to reduce its Cognitive Complexity from 39 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/kayak.js",658
+"AaKGuvDHJIXckIa-7bNE","Refactor this function to reduce its Cognitive Complexity from 82 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/kayak.js",752
+"AaKGuvDHJIXckIa-7bNF","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/kayak.js",789
+"AaKGuvDHJIXckIa-7bNG","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/kayak.js",810
+"AaKGuvDHJIXckIa-7bNH","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/kayak.js",829
+"AaKGuvDHJIXckIa-7bNI","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/kayak.js",831
+"AaKGuvDHJIXckIa-7bNJ","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/kayak.js",891
+"AaKGuvDHJIXckIa-7bNK","Prefer `.at(…)` over `[….length - index]`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/kayak.js",899
+"AaKGuvHUJIXckIa-7bV4","Extract the assignment of ""last"" from this expression.","rocket-meals_rocket-meals:apps/games/sierra-water/src/lake-audio.js",19
+"AaKGuvEvJIXckIa-7bQu","Prefer `Array#flat()` over `[].concat()` to flatten an array.","rocket-meals_rocket-meals:apps/games/sierra-water/src/lake-reveal.js",15
+"AaKGuvHmJIXckIa-7bV-","Prefer `Number.NaN` over `NaN`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/lake-swell.js",31
+"AaKGuvHmJIXckIa-7bV_","Prefer `Number.NaN` over `NaN`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/lake-swell.js",31
+"AaKGuvHmJIXckIa-7bWA","Move function 'spacing' to the outer scope.","rocket-meals_rocket-meals:apps/games/sierra-water/src/lake-swell.js",69
+"AaKGuvHmJIXckIa-7bWB","Refactor this function to reduce its Cognitive Complexity from 30 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/lake-swell.js",80
+"AaKGuvHmJIXckIa-7bWC","Move this default parameter last, so callers can omit it instead of passing ""undefined"".","rocket-meals_rocket-meals:apps/games/sierra-water/src/lake-swell.js",80
+"AaKGuvH_JIXckIa-7bWj","Function 'sheet' has too many parameters (8). Maximum allowed is 7.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landings.js",21
+"AaKGuvDhJIXckIa-7bNX","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",32
+"AaKGuvDhJIXckIa-7bNY","Refactor this function to reduce its Cognitive Complexity from 20 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",54
+"AaKGuvDhJIXckIa-7bNZ","Refactor this function to reduce its Cognitive Complexity from 25 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",720
+"AaKGuvDhJIXckIa-7bNa","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",756
+"AaKGuvDhJIXckIa-7bNb","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",756
+"AaKGuvDhJIXckIa-7bNc","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",756
+"AaKGuvDhJIXckIa-7bNd","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",759
+"AaKGuvDhJIXckIa-7bNe","Function 'drawTiles' has too many parameters (8). Maximum allowed is 7.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",881
+"AaKGuvDhJIXckIa-7bNf","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",912
+"AaKGuvDhJIXckIa-7bNg","Refactor this function to reduce its Cognitive Complexity from 97 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1028
+"AaKGuvDhJIXckIa-7bNh","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1060
+"AaKGuvDhJIXckIa-7bNi","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1075
+"AaKGuvDhJIXckIa-7bNj","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1075
+"AaKGuvDhJIXckIa-7bNk","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1076
+"AaKGuvDhJIXckIa-7bNl","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1076
+"AaKGuvDhJIXckIa-7bNm","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1088
+"AaKGuvDhJIXckIa-7bNn","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1097
+"AaKGuvDhJIXckIa-7bNo","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1098
+"AaKGuvDhJIXckIa-7bNp","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1098
+"AaKGuvDhJIXckIa-7bNq","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1098
+"AaKGuvDhJIXckIa-7bNr","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1099
+"AaKGuvDhJIXckIa-7bNs","Refactor this function to reduce its Cognitive Complexity from 37 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1216
+"AaKGuvDhJIXckIa-7bNt","Refactor this function to reduce its Cognitive Complexity from 24 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1325
+"AaKGuvDhJIXckIa-7bNu","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1349
+"AaKGuvDhJIXckIa-7bNv","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1349
+"AaKGuvDhJIXckIa-7bNw","Function 'makeBoulders' has too many parameters (8). Maximum allowed is 7.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1355
+"AaKGuvDhJIXckIa-7bNx","Refactor this function to reduce its Cognitive Complexity from 146 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1355
+"AaKGuvDhJIXckIa-7bNy","Refactor this function to reduce its Cognitive Complexity from 279 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1360
+"AaKGuvDhJIXckIa-7bNz","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1361
+"AaKGuvDhJIXckIa-7bN0","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1366
+"AaKGuvDhJIXckIa-7bN1","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1367
+"AaKGuvDhJIXckIa-7bN2","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1367
+"AaKGuvDhJIXckIa-7bN3","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1367
+"AaKGuvDhJIXckIa-7bN4","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1367
+"AaKGuvDhJIXckIa-7bN5","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1367
+"AaKGuvDhJIXckIa-7bN6","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1372
+"AaKGuvDhJIXckIa-7bN7","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1372
+"AaKGuvDhJIXckIa-7bN8","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1372
+"AaKGuvDhJIXckIa-7bN9","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1372
+"AaKGuvDhJIXckIa-7bN-","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1379
+"AaKGuvDhJIXckIa-7bN_","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1379
+"AaKGuvDhJIXckIa-7bOA","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1379
+"AaKGuvDhJIXckIa-7bOB","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1380
+"AaKGuvDhJIXckIa-7bOC","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1380
+"AaKGuvDhJIXckIa-7bOD","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1380
+"AaKGuvDhJIXckIa-7bOE","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1392
+"AaKGuvDhJIXckIa-7bOF","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1412
+"AaKGuvDhJIXckIa-7bOG","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1412
+"AaKGuvDhJIXckIa-7bOH","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1412
+"AaKGuvDhJIXckIa-7bOI","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1412
+"AaKGuvDhJIXckIa-7bOJ","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1412
+"AaKGuvDhJIXckIa-7bOK","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1417
+"AaKGuvDhJIXckIa-7bOL","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1417
+"AaKGuvDhJIXckIa-7bOM","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1450
+"AaKGuvDhJIXckIa-7bON","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1455
+"AaKGuvDhJIXckIa-7bOO","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1456
+"AaKGuvDhJIXckIa-7bOP","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1457
+"AaKGuvDhJIXckIa-7bOQ","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1474
+"AaKGuvDhJIXckIa-7bOR","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1520
+"AaKGuvDhJIXckIa-7bOS","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1548
+"AaKGuvDhJIXckIa-7bOT","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1548
+"AaKGuvDhJIXckIa-7bOU","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1553
+"AaKGuvDhJIXckIa-7bOW","Verify that argument is of correct type: expected 'number' instead of 'number | undefined'.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1722
+"AaKGuvDhJIXckIa-7bOX","Verify that argument is of correct type: expected 'number' instead of 'number | undefined'.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1729
+"AaKGuvDhJIXckIa-7bOY","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1765
+"AaKGuvDhJIXckIa-7bOZ","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1766
+"AaKGuvDhJIXckIa-7bOa","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1768
+"AaKGuvDhJIXckIa-7bOb","Refactor this function to reduce its Cognitive Complexity from 57 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1848
+"AaKGuvDhJIXckIa-7bOc","Refactor this function to reduce its Cognitive Complexity from 62 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1855
+"AaKGuvDhJIXckIa-7bOd","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1870
+"AaKGuvDhJIXckIa-7bOe","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1870
+"AaKGuvDhJIXckIa-7bOf","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1871
+"AaKGuvDhJIXckIa-7bOg","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1871
+"AaKGuvDhJIXckIa-7bOh","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1873
+"AaKGuvDhJIXckIa-7bOi","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1873
+"AaKGuvDhJIXckIa-7bOj","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1879
+"AaKGuvDhJIXckIa-7bOk","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",1884
+"AaKGuvDhJIXckIa-7bOm","Move function 'headwall' to the outer scope.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",2019
+"AaKGuvDhJIXckIa-7bOn","Move function 'westRim' to the outer scope.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",2026
+"AaKGuvDhJIXckIa-7bOo","Move function 'eastRim' to the outer scope.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",2033
+"AaKGuvDhJIXckIa-7bOp","Move function 'valleyShoulder' to the outer scope.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",2039
+"AaKGuvDhJIXckIa-7bOq","Move function 'easternSpur' to the outer scope.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",2044
+"AaKGuvDhJIXckIa-7bOr","Refactor this function to reduce its Cognitive Complexity from 18 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",2052
+"AaKGuvDhJIXckIa-7bOs","Function 'massif' has too many parameters (13). Maximum allowed is 7.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",2081
+"AaKGuvDhJIXckIa-7bOt","Refactor this function to reduce its Cognitive Complexity from 24 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",2081
+"AaKGuvDhJIXckIa-7bOx","Refactor this function to reduce its Cognitive Complexity from 20 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",2282
+"AaKGuvDhJIXckIa-7bOy","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/landscape.js",2286
+"AaKGuvB1JIXckIa-7bLl","Refactor this function to reduce its Cognitive Complexity from 19 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/launch.js",400
+"AaKGuvB1JIXckIa-7bLm","Move function 'profile' to the outer scope.","rocket-meals_rocket-meals:apps/games/sierra-water/src/launch.js",403
+"AaKGuvB1JIXckIa-7bLo","Refactor this function to reduce its Cognitive Complexity from 23 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/launch.js",536
+"AaKGuvB1JIXckIa-7bLp","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/launch.js",842
+"AaKGuvB1JIXckIa-7bLq","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/launch.js",842
+"AaKGuvB1JIXckIa-7bLr","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/launch.js",892
+"AaKGuvB1JIXckIa-7bLs","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/launch.js",892
+"AaKGuvB1JIXckIa-7bLt","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/launch.js",981
+"AaKGuvB1JIXckIa-7bLu","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/launch.js",984
+"AaKGuvB1JIXckIa-7bLv","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/launch.js",984
+"AaKGuvGfJIXckIa-7bUw","Function 'drawLiteVortex' has too many parameters (8). Maximum allowed is 7.","rocket-meals_rocket-meals:apps/games/sierra-water/src/lite-vortex.js",6
+"AaKGuvGfJIXckIa-7bUx","Function 'drawFlow' has too many parameters (9). Maximum allowed is 7.","rocket-meals_rocket-meals:apps/games/sierra-water/src/lite-vortex.js",47
+"AaKGuvGfJIXckIa-7bUy","Refactor this function to reduce its Cognitive Complexity from 26 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/lite-vortex.js",47
+"AaKGuvCzJIXckIa-7bMY","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/lite.js",51
+"AaKGuvCzJIXckIa-7bMZ","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/lite.js",52
+"AaKGuvCzJIXckIa-7bMa","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/lite.js",53
+"AaKGuvCzJIXckIa-7bMb","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/lite.js",58
+"AaKGuvCzJIXckIa-7bMc","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/lite.js",186
+"AaKGuvCzJIXckIa-7bMd","Refactor this function to reduce its Cognitive Complexity from 68 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/lite.js",237
+"AaKGuvCzJIXckIa-7bMe","Prefer `.at(…)` over `[….length - index]`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/lite.js",334
+"AaKGuvCzJIXckIa-7bMf","Prefer `.at(…)` over `[….length - index]`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/lite.js",341
+"AaKGuvCzJIXckIa-7bMg","Prefer `.at(…)` over `[….length - index]`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/lite.js",423
+"AaKGuvCzJIXckIa-7bMh","Refactor this function to reduce its Cognitive Complexity from 19 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/lite.js",442
+"AaKGuvCzJIXckIa-7bMi","Refactor this function to reduce its Cognitive Complexity from 36 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/lite.js",478
+"AaKGuvCzJIXckIa-7bMj","Refactor this function to reduce its Cognitive Complexity from 18 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/lite.js",560
+"AaKGuvEcJIXckIa-7bQe","Refactor this function to reduce its Cognitive Complexity from 17 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/narrows-response.js",11
+"AaKGuvEcJIXckIa-7bQf","Prefer `String#codePointAt()` over `String#charCodeAt()`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/narrows-response.js",13
+"AaKGuvEcJIXckIa-7bQg","Use `new Error()` instead of `Error()`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/narrows-response.js",14
+"AaKGuvEcJIXckIa-7bQh","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/narrows-response.js",26
+"AaKGuvG2JIXckIa-7bVM","Prefer `String#codePointAt()` over `String#charCodeAt()`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/narrows.js",67
+"AaKGuvG2JIXckIa-7bVN","Prefer `String#codePointAt()` over `String#charCodeAt()`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/narrows.js",69
+"AaKGuvG2JIXckIa-7bVO","Prefer `String#codePointAt()` over `String#charCodeAt()`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/narrows.js",69
+"AaKGuvG2JIXckIa-7bVP","Prefer `String#codePointAt()` over `String#charCodeAt()`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/narrows.js",69
+"AaKGuvG2JIXckIa-7bVQ","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/narrows.js",96
+"AaKGuvG2JIXckIa-7bVR","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/narrows.js",96
+"AaKGuvG2JIXckIa-7bVS","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/narrows.js",97
+"AaKGuvG2JIXckIa-7bVT","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/narrows.js",98
+"AaKGuvG2JIXckIa-7bVU","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/narrows.js",118
+"AaKGuvG2JIXckIa-7bVV","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/narrows.js",119
+"AaKGuvG2JIXckIa-7bVW","Refactor this function to reduce its Cognitive Complexity from 18 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/narrows.js",164
+"AaKGuvF4JIXckIa-7bTk","Function 'cluster' has too many parameters (8). Maximum allowed is 7.","rocket-meals_rocket-meals:apps/games/sierra-water/src/paddle-sound.js",31
+"AaKGuvF4JIXckIa-7bTl","Function 'lobe' has too many parameters (8). Maximum allowed is 7.","rocket-meals_rocket-meals:apps/games/sierra-water/src/paddle-sound.js",43
+"AaKGuvF4JIXckIa-7bTm","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/paddle-sound.js",81
+"AaKGuvGIJIXckIa-7bTt","Prefer class field declaration over `this` assignment in constructor for static values.","rocket-meals_rocket-meals:apps/games/sierra-water/src/paddler.js",114
+"AaKGuvGIJIXckIa-7bTu","Prefer class field declaration over `this` assignment in constructor for static values.","rocket-meals_rocket-meals:apps/games/sierra-water/src/paddler.js",114
+"AaKGuvGIJIXckIa-7bTv","Prefer class field declaration over `this` assignment in constructor for static values.","rocket-meals_rocket-meals:apps/games/sierra-water/src/paddler.js",114
+"AaKGuvGIJIXckIa-7bTw","Prefer class field declaration over `this` assignment in constructor for static values.","rocket-meals_rocket-meals:apps/games/sierra-water/src/paddler.js",114
+"AaKGuvGIJIXckIa-7bTx","Move this default parameter last, so callers can omit it instead of passing ""undefined"".","rocket-meals_rocket-meals:apps/games/sierra-water/src/paddler.js",135
+"AaKGuvGIJIXckIa-7bTy","Move this default parameter last, so callers can omit it instead of passing ""undefined"".","rocket-meals_rocket-meals:apps/games/sierra-water/src/paddler.js",135
+"AaKGuvGIJIXckIa-7bTz","Move this default parameter last, so callers can omit it instead of passing ""undefined"".","rocket-meals_rocket-meals:apps/games/sierra-water/src/paddler.js",135
+"AaKGuvGIJIXckIa-7bT0","Method 'oval' has too many parameters (9). Maximum allowed is 7.","rocket-meals_rocket-meals:apps/games/sierra-water/src/paddler.js",143
+"AaKGuvGIJIXckIa-7bT1","Method 'pad' has too many parameters (9). Maximum allowed is 7.","rocket-meals_rocket-meals:apps/games/sierra-water/src/paddler.js",150
+"AaKGuvGIJIXckIa-7bT2","Refactor this function to reduce its Cognitive Complexity from 28 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/paddler.js",191
+"AaKGuvGIJIXckIa-7bT3","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/paddler.js",206
+"AaKGuvGIJIXckIa-7bT4","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/paddler.js",206
+"AaKGuvGIJIXckIa-7bT5","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/paddler.js",398
+"AaKGuvGIJIXckIa-7bT6","Move function 'hardShell' to the outer scope.","rocket-meals_rocket-meals:apps/games/sierra-water/src/paddler.js",411
+"AaKGuvGIJIXckIa-7bT7","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/paddler.js",461
+"AaKGuvGIJIXckIa-7bT8","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/paddler.js",492
+"AaKGuvGIJIXckIa-7bT-","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/paddler.js",523
+"AaKGuvGIJIXckIa-7bT9","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/paddler.js",523
+"AaKGuvGIJIXckIa-7bT_","Refactor this function to reduce its Cognitive Complexity from 25 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/paddler.js",581
+"AaKGuvGIJIXckIa-7bUA","Move this default parameter last, so callers can omit it instead of passing ""undefined"".","rocket-meals_rocket-meals:apps/games/sierra-water/src/paddler.js",581
+"AaKGuvGIJIXckIa-7bUB","Use a ""for...of"" loop, since the index is only used to read array elements.","rocket-meals_rocket-meals:apps/games/sierra-water/src/paddler.js",607
+"AaKGuvBXJIXckIa-7bLB","Refactor this function to reduce its Cognitive Complexity from 33 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/pick-bed.js",6
+"AaKGuvBXJIXckIa-7bLC","This statement will not be executed conditionally; only the first statement will be. The rest will execute unconditionally.","rocket-meals_rocket-meals:apps/games/sierra-water/src/pick-bed.js",22
+"AaKGuvBXJIXckIa-7bLD","This statement will not be executed conditionally; only the first statement will be. The rest will execute unconditionally.","rocket-meals_rocket-meals:apps/games/sierra-water/src/pick-bed.js",23
+"AaKGuvBXJIXckIa-7bLE","This statement will not be executed conditionally; only the first statement will be. The rest will execute unconditionally.","rocket-meals_rocket-meals:apps/games/sierra-water/src/pick-bed.js",24
+"AaKGuvBXJIXckIa-7bLF","Refactor this function to reduce its Cognitive Complexity from 20 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/pick-bed.js",44
+"AaKGuvD8JIXckIa-7bPA","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/plant-flow.js",18
+"AaKGuvD8JIXckIa-7bPB","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/plant-flow.js",18
+"AaKGuvD8JIXckIa-7bPC","Use `new Error()` instead of `Error()`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/plant-flow.js",35
+"AaKGuvD8JIXckIa-7bPD","Prefer `Number.NaN` over `NaN`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/plant-flow.js",37
+"AaKGuvD8JIXckIa-7bPE","Prefer `Number.NaN` over `NaN`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/plant-flow.js",37
+"AaKGuvD8JIXckIa-7bPF","Prefer `Number.NaN` over `NaN`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/plant-flow.js",41
+"AaKGuvD8JIXckIa-7bPG","Prefer `Math.hypot(…)` over `Math.sqrt(…)`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/plant-flow.js",53
+"AaKGuvD8JIXckIa-7bPH","Refactor this function to reduce its Cognitive Complexity from 41 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/plant-flow.js",81
+"AaKGuvD8JIXckIa-7bPI","Prefer `Number.NaN` over `NaN`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/plant-flow.js",178
+"AaKGuvHRJIXckIa-7bV1","Move function 'toBytes' to the outer scope.","rocket-meals_rocket-meals:apps/games/sierra-water/src/plume-noise.js",37
+"AaKGuvHRJIXckIa-7bV2","Refactor this function to reduce its Cognitive Complexity from 24 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/plume-noise.js",45
+"AaKGuvHRJIXckIa-7bV3","Refactor this function to reduce its Cognitive Complexity from 21 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/plume-noise.js",78
+"AaKGuvHYJIXckIa-7bV5","Move this default parameter last, so callers can omit it instead of passing ""undefined"".","rocket-meals_rocket-meals:apps/games/sierra-water/src/plume-optics.js",12
+"AaKGuvBpJIXckIa-7bLJ","Refactor this function to reduce its Cognitive Complexity from 21 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/plunge.js",44
+"AaKGuvBpJIXckIa-7bLK","Use a ""for...of"" loop, since the index is only used to read array elements.","rocket-meals_rocket-meals:apps/games/sierra-water/src/plunge.js",66
+"AaKGuvBpJIXckIa-7bLL","Refactor this function to reduce its Cognitive Complexity from 34 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/plunge.js",81
+"AaKGuvBpJIXckIa-7bLM","Refactor this function to reduce its Cognitive Complexity from 28 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/plunge.js",156
+"AaKGuvBpJIXckIa-7bLN","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/plunge.js",171
+"AaKGuvBpJIXckIa-7bLO","Refactor this function to reduce its Cognitive Complexity from 20 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/plunge.js",205
+"AaKGuvBpJIXckIa-7bLP","Refactor this function to reduce its Cognitive Complexity from 19 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/plunge.js",237
+"AaKGuvBpJIXckIa-7bLQ","Use a ""for...of"" loop, since the index is only used to read array elements.","rocket-meals_rocket-meals:apps/games/sierra-water/src/plunge.js",243
+"AaKGuvBpJIXckIa-7bLR","Use a ""for...of"" loop, since the index is only used to read array elements.","rocket-meals_rocket-meals:apps/games/sierra-water/src/plunge.js",263
+"AaKGuvBpJIXckIa-7bLS","Prefer `String#codePointAt()` over `String#charCodeAt()`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/plunge.js",286
+"AaKGuvBpJIXckIa-7bLT","Refactor this function to reduce its Cognitive Complexity from 23 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/plunge.js",293
+"AaKGuvBpJIXckIa-7bLU","Use a ""for...of"" loop, since the index is only used to read array elements.","rocket-meals_rocket-meals:apps/games/sierra-water/src/plunge.js",346
+"AaKGuvBpJIXckIa-7bLV","Use a ""for...of"" loop, since the index is only used to read array elements.","rocket-meals_rocket-meals:apps/games/sierra-water/src/plunge.js",349
+"AaKGuvBpJIXckIa-7bLW","Use a ""for...of"" loop, since the index is only used to read array elements.","rocket-meals_rocket-meals:apps/games/sierra-water/src/plunge.js",354
+"AaKGuvBpJIXckIa-7bLX","Use the opposite operator (<=) instead.","rocket-meals_rocket-meals:apps/games/sierra-water/src/plunge.js",369
+"AaKGuvBpJIXckIa-7bLY","Use the opposite operator (<=) instead.","rocket-meals_rocket-meals:apps/games/sierra-water/src/plunge.js",455
+"AaKGuvBpJIXckIa-7bLZ","Refactor this function to reduce its Cognitive Complexity from 18 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/plunge.js",468
+"AaKGuvBpJIXckIa-7bLa","Refactor this function to reduce its Cognitive Complexity from 76 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/plunge.js",517
+"AaKGuvBpJIXckIa-7bLb","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/plunge.js",562
+"AaKGuvBpJIXckIa-7bLc","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/plunge.js",563
+"AaKGuvBpJIXckIa-7bLd","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/plunge.js",613
+"AaKGuvBpJIXckIa-7bLe","Verify that argument is of correct type: expected 'number' instead of 'number | undefined'.","rocket-meals_rocket-meals:apps/games/sierra-water/src/plunge.js",707
+"AaKGuvBpJIXckIa-7bLf","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/plunge.js",767
+"AaKGuvBpJIXckIa-7bLg","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/plunge.js",767
+"AaKGuvBpJIXckIa-7bLh","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/plunge.js",767
+"AaKGuvDvJIXckIa-7bO3","Function 'stamp' has too many parameters (9). Maximum allowed is 7.","rocket-meals_rocket-meals:apps/games/sierra-water/src/pool-bed.js",32
+"AaKGuvDvJIXckIa-7bO4","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/pool-bed.js",88
+"AaKGuvDvJIXckIa-7bO5","Refactor this function to reduce its Cognitive Complexity from 18 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/pool-bed.js",110
+"AaKGuvDvJIXckIa-7bO6","Refactor this function to reduce its Cognitive Complexity from 62 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/pool-bed.js",173
+"AaKGuvCpJIXckIa-7bMS","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/pool-reach.js",35
+"AaKGuvCpJIXckIa-7bMT","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/pool-reach.js",35
+"AaKGuvCpJIXckIa-7bMU","Use a ""for...of"" loop, since the index is only used to read array elements.","rocket-meals_rocket-meals:apps/games/sierra-water/src/pool-reach.js",49
+"AaKGuu_zJIXckIa-7bKg","Refactor this function to reduce its Cognitive Complexity from 18 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/portable-spectrum.js",49
+"AaKGuu_zJIXckIa-7bKh","Extract the assignment of ""layers[r]"" from this expression.","rocket-meals_rocket-meals:apps/games/sierra-water/src/portable-spectrum.js",56
+"AaKGuu_zJIXckIa-7bKi","Use a ""for...of"" loop, since the index is only used to read array elements.","rocket-meals_rocket-meals:apps/games/sierra-water/src/portable-spectrum.js",81
+"AaKGuu_zJIXckIa-7bKj","This loop's stop condition tests ""index, end"" but the incrementer updates ""p"".","rocket-meals_rocket-meals:apps/games/sierra-water/src/portable-spectrum.js",85
+"AaKGuu_zJIXckIa-7bKk","Refactor this function to reduce its Cognitive Complexity from 19 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/portable-spectrum.js",135
+"AaKGuvDzJIXckIa-7bO7","Refactor this function to reduce its Cognitive Complexity from 27 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/reach-culling.js",51
+"AaKGuvHuJIXckIa-7bWS","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/reeds.js",32
+"AaKGuvHuJIXckIa-7bWT","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/reeds.js",32
+"AaKGuvHuJIXckIa-7bWU","Refactor this function to reduce its Cognitive Complexity from 35 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/reeds.js",42
+"AaKGuvHuJIXckIa-7bWV","Prefer `Math.hypot(…)` over `Math.sqrt(…)`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/reeds.js",52
+"AaKGuvCPJIXckIa-7bL-","Move function 'face' to the outer scope.","rocket-meals_rocket-meals:apps/games/sierra-water/src/regatta-boats.js",17
+"AaKGuvCPJIXckIa-7bL_","Refactor this function to reduce its Cognitive Complexity from 44 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/regatta-boats.js",55
+"AaKGuvCPJIXckIa-7bMA","Function 'place' has too many parameters (8). Maximum allowed is 7.","rocket-meals_rocket-meals:apps/games/sierra-water/src/regatta-boats.js",195
+"AaKGuvH3JIXckIa-7bWc","This loop's stop condition tests ""boats.length, boats, count"" but the incrementer updates ""row"".","rocket-meals_rocket-meals:apps/games/sierra-water/src/regatta-flow.js",40
+"AaKGuvH3JIXckIa-7bWd","Refactor this function to reduce its Cognitive Complexity from 22 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/regatta-flow.js",115
+"AaKGuvH3JIXckIa-7bWe","Use a ""for...of"" loop, since the index is only used to read array elements.","rocket-meals_rocket-meals:apps/games/sierra-water/src/regatta-flow.js",128
+"AaKGuvH3JIXckIa-7bWg","Refactor this function to reduce its Cognitive Complexity from 26 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/regatta-flow.js",153
+"AaKGuvH3JIXckIa-7bWh","Use the opposite operator (<=) instead.","rocket-meals_rocket-meals:apps/games/sierra-water/src/regatta-flow.js",273
+"AaKGuvFWJIXckIa-7bSa","Refactor this function to reduce its Cognitive Complexity from 17 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/regatta.js",54
+"AaKGuvC7JIXckIa-7bMp","Use `new Error()` instead of `Error()`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/reservoir.js",91
+"AaKGuvC7JIXckIa-7bMq","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/reservoir.js",125
+"AaKGuvC_JIXckIa-7bMr","Refactor this function to reduce its Cognitive Complexity from 37 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/rock-current.js",16
+"AaKGuvC_JIXckIa-7bMs","Refactor this function to reduce its Cognitive Complexity from 22 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/rock-current.js",87
+"AaKGuvC_JIXckIa-7bMt","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/rock-current.js",90
+"AaKGuvCHJIXckIa-7bL6","Refactor this function to reduce its Cognitive Complexity from 18 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/rock-film.js",9
+"AaKGuvCLJIXckIa-7bL7","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/rollers.js",18
+"AaKGuvCLJIXckIa-7bL8","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/rollers.js",23
+"AaKGuvCLJIXckIa-7bL9","Extract the assignment of ""leadTime"" from this expression.","rocket-meals_rocket-meals:apps/games/sierra-water/src/rollers.js",73
+"AaKGuvF8JIXckIa-7bTn","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/rolling.js",38
+"AaKGuvF8JIXckIa-7bTo","Refactor this function to reduce its Cognitive Complexity from 31 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/rolling.js",183
+"AaKGuvF8JIXckIa-7bTp","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/rolling.js",204
+"AaKGuvF8JIXckIa-7bTq","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/rolling.js",208
+"AaKGuvF8JIXckIa-7bTr","Refactor this function to reduce its Cognitive Complexity from 46 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/rolling.js",232
+"AaKGuvBtJIXckIa-7bLi","Refactor this function to reduce its Cognitive Complexity from 23 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/shedding.js",14
+"AaKGuvBtJIXckIa-7bLj","Prefer `Math.hypot(…)` over `Math.sqrt(…)`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/shedding.js",19
+"AaKGuvBtJIXckIa-7bLk","Function 'makeOscillators' has too many parameters (8). Maximum allowed is 7.","rocket-meals_rocket-meals:apps/games/sierra-water/src/shedding.js",69
+"AaKGuvHAJIXckIa-7bVg","Function 'stamp' has too many parameters (8). Maximum allowed is 7.","rocket-meals_rocket-meals:apps/games/sierra-water/src/shingle.js",39
+"AaKGuvHAJIXckIa-7bVh","Function 'place' has too many parameters (11). Maximum allowed is 7.","rocket-meals_rocket-meals:apps/games/sierra-water/src/shingle.js",82
+"AaKGuvHAJIXckIa-7bVi","Refactor this function to reduce its Cognitive Complexity from 16 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/shingle.js",82
+"AaKGuvHAJIXckIa-7bVj","Refactor this function to reduce its Cognitive Complexity from 19 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/shingle.js",127
+"AaKGuvHAJIXckIa-7bVk","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/shingle.js",184
+"AaKGuvGXJIXckIa-7bUd","Use the opposite operator (<=) instead.","rocket-meals_rocket-meals:apps/games/sierra-water/src/shoal.js",21
+"AaKGuvGXJIXckIa-7bUe","Refactor this function to reduce its Cognitive Complexity from 20 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/shoal.js",41
+"AaKGuvGXJIXckIa-7bUf","Refactor this function to reduce its Cognitive Complexity from 21 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/shoal.js",90
+"AaKGuvGXJIXckIa-7bUg","Refactor this function to reduce its Cognitive Complexity from 21 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/shoal.js",109
+"AaKGuvGYJIXckIa-7bUh","Refactor this function to reduce its Cognitive Complexity from 26 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/shoal.js",134
+"AaKGuvGYJIXckIa-7bUi","Refactor this function to reduce its Cognitive Complexity from 16 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/shoal.js",185
+"AaKGuvGYJIXckIa-7bUj","Move this default parameter last, so callers can omit it instead of passing ""undefined"".","rocket-meals_rocket-meals:apps/games/sierra-water/src/shoal.js",185
+"AaKGuvGYJIXckIa-7bUk","This statement will not be executed conditionally; only the first statement will be. The rest will execute unconditionally.","rocket-meals_rocket-meals:apps/games/sierra-water/src/shoal.js",186
+"AaKGuvGYJIXckIa-7bUl","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/shoal.js",188
+"AaKGuvGYJIXckIa-7bUm","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/shoal.js",188
+"AaKGuvDMJIXckIa-7bNM","Refactor this function to reduce its Cognitive Complexity from 23 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/sierra.js",50
+"AaKGuvDMJIXckIa-7bNN","Use `new Error()` instead of `Error()`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/sierra.js",119
+"AaKGuvDMJIXckIa-7bNO","Use `new Error()` instead of `Error()`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/sierra.js",195
+"AaKGuvDMJIXckIa-7bNP","Use `new Error()` instead of `Error()`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/sierra.js",247
+"AaKGuvDMJIXckIa-7bNQ","This statement will not be executed conditionally; only the first statement will be. The rest will execute unconditionally.","rocket-meals_rocket-meals:apps/games/sierra-water/src/sierra.js",293
+"AaKGuvDMJIXckIa-7bNR","This statement will not be executed conditionally; only the first statement will be. The rest will execute unconditionally.","rocket-meals_rocket-meals:apps/games/sierra-water/src/sierra.js",293
+"AaKGuvEOJIXckIa-7bPr","Use the opposite operator (<=) instead.","rocket-meals_rocket-meals:apps/games/sierra-water/src/silt.js",49
+"AaKGuvGuJIXckIa-7bVK","Refactor this function to reduce its Cognitive Complexity from 46 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/slump.js",25
+"AaKGuvFaJIXckIa-7bSb","Move this default parameter last, so callers can omit it instead of passing ""undefined"".","rocket-meals_rocket-meals:apps/games/sierra-water/src/snell.js",8
+"AaKGuvFaJIXckIa-7bSc","Refactor this function to reduce its Cognitive Complexity from 19 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/snell.js",12
+"AaKGuvEAJIXckIa-7bPJ","Refactor this function to reduce its Cognitive Complexity from 98 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/solar.js",22
+"AaKGuvEAJIXckIa-7bPK","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/solar.js",35
+"AaKGuvEAJIXckIa-7bPL","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/solar.js",35
+"AaKGuvEAJIXckIa-7bPM","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/solar.js",36
+"AaKGuvEAJIXckIa-7bPN","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/solar.js",36
+"AaKGuvEAJIXckIa-7bPO","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/solar.js",36
+"AaKGuvEAJIXckIa-7bPP","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/solar.js",37
+"AaKGuvEAJIXckIa-7bPQ","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/solar.js",37
+"AaKGuvEAJIXckIa-7bPR","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/solar.js",37
+"AaKGuvEAJIXckIa-7bPS","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/solar.js",37
+"AaKGuvEAJIXckIa-7bPT","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/solar.js",37
+"AaKGuvEAJIXckIa-7bPU","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/solar.js",38
+"AaKGuvEAJIXckIa-7bPV","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/solar.js",38
+"AaKGuvEAJIXckIa-7bPW","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/solar.js",39
+"AaKGuvEAJIXckIa-7bPX","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/solar.js",39
+"AaKGuvEAJIXckIa-7bPY","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/solar.js",39
+"AaKGuvEAJIXckIa-7bPZ","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/solar.js",39
+"AaKGuvEAJIXckIa-7bPa","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/solar.js",39
+"AaKGuvHzJIXckIa-7bWW","Prefer `Number.NaN` over `NaN`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/spectrum.js",172
+"AaKGuvHzJIXckIa-7bWX","Refactor this function to reduce its Cognitive Complexity from 17 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/spectrum.js",327
+"AaKGuvHzJIXckIa-7bWY","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/spectrum.js",344
+"AaKGuvHzJIXckIa-7bWZ","Move this default parameter last, so callers can omit it instead of passing ""undefined"".","rocket-meals_rocket-meals:apps/games/sierra-water/src/spectrum.js",397
+"AaKGuvHzJIXckIa-7bWa","Move this default parameter last, so callers can omit it instead of passing ""undefined"".","rocket-meals_rocket-meals:apps/games/sierra-water/src/spectrum.js",397
+"AaKGuvHzJIXckIa-7bWb","Move this default parameter last, so callers can omit it instead of passing ""undefined"".","rocket-meals_rocket-meals:apps/games/sierra-water/src/spectrum.js",397
+"AaKGuvG7JIXckIa-7bVX","Refactor this function to reduce its Cognitive Complexity from 90 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/spindrift.js",267
+"AaKGuvG7JIXckIa-7bVY","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/spindrift.js",279
+"AaKGuvG7JIXckIa-7bVZ","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/spindrift.js",280
+"AaKGuvG7JIXckIa-7bVa","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/spindrift.js",280
+"AaKGuvG7JIXckIa-7bVb","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/spindrift.js",280
+"AaKGuvG7JIXckIa-7bVc","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/spindrift.js",282
+"AaKGuvG7JIXckIa-7bVd","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/spindrift.js",282
+"AaKGuvG7JIXckIa-7bVe","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/spindrift.js",287
+"AaKGuvG7JIXckIa-7bVf","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/spindrift.js",327
+"AaKGuvFjJIXckIa-7bSj","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/stage.js",84
+"AaKGuvFjJIXckIa-7bSk","Refactor this function to reduce its Cognitive Complexity from 16 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/stage.js",146
+"AaKGuvFjJIXckIa-7bSl","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/stage.js",149
+"AaKGuvFjJIXckIa-7bSm","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/stage.js",149
+"AaKGuvFjJIXckIa-7bSn","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/stage.js",150
+"AaKGuvFjJIXckIa-7bSo","Refactor this function to reduce its Cognitive Complexity from 115 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/stage.js",186
+"AaKGuvFjJIXckIa-7bSp","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/stage.js",213
+"AaKGuvFjJIXckIa-7bSq","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/stage.js",213
+"AaKGuvFjJIXckIa-7bSr","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/stage.js",214
+"AaKGuvFjJIXckIa-7bSs","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/stage.js",214
+"AaKGuvFjJIXckIa-7bSt","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/stage.js",215
+"AaKGuvFjJIXckIa-7bSu","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/stage.js",216
+"AaKGuvFjJIXckIa-7bSv","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/stage.js",217
+"AaKGuvFjJIXckIa-7bSw","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/stage.js",218
+"AaKGuvFjJIXckIa-7bSx","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/stage.js",218
+"AaKGuvFjJIXckIa-7bSy","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/stage.js",219
+"AaKGuvFjJIXckIa-7bSz","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/stage.js",219
+"AaKGuvFjJIXckIa-7bS0","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/stage.js",263
+"AaKGuvFjJIXckIa-7bS1","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/stage.js",264
+"AaKGuvFjJIXckIa-7bS2","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/stage.js",264
+"AaKGuvFjJIXckIa-7bS3","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/stage.js",264
+"AaKGuvFjJIXckIa-7bS4","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/stage.js",264
+"AaKGuvFjJIXckIa-7bS5","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/stage.js",264
+"AaKGuvFjJIXckIa-7bS6","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/stage.js",282
+"AaKGuvFjJIXckIa-7bS7","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/stage.js",283
+"AaKGuvFjJIXckIa-7bS8","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/stage.js",283
+"AaKGuvFjJIXckIa-7bS9","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/stage.js",283
+"AaKGuvH7JIXckIa-7bWi","Refactor this function to reduce its Cognitive Complexity from 26 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/stand-grid.js",16
+"AaKGuvBcJIXckIa-7bLG","Refactor this function to reduce its Cognitive Complexity from 22 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/stones.js",356
+"AaKGuvErJIXckIa-7bQs","Function 'transport' has too many parameters (12). Maximum allowed is 7.","rocket-meals_rocket-meals:apps/games/sierra-water/src/strata.js",82
+"AaKGuvErJIXckIa-7bQt","Refactor this function to reduce its Cognitive Complexity from 28 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/strata.js",82
+"AaKGuvGPJIXckIa-7bUC","Arguments 'q' and 'p' have the same names but not the same order as the function parameters.","rocket-meals_rocket-meals:apps/games/sierra-water/src/sunken-town.js",18
+"AaKGuvGPJIXckIa-7bUD","Refactor this function to reduce its Cognitive Complexity from 40 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/sunken-town.js",25
+"AaKGuvGPJIXckIa-7bUE","Function 'face' has too many parameters (8). Maximum allowed is 7.","rocket-meals_rocket-meals:apps/games/sierra-water/src/sunken-town.js",96
+"AaKGuvGPJIXckIa-7bUF","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/sunken-town.js",100
+"AaKGuvGPJIXckIa-7bUG","Function 'box' has too many parameters (9). Maximum allowed is 7.","rocket-meals_rocket-meals:apps/games/sierra-water/src/sunken-town.js",135
+"AaKGuvGPJIXckIa-7bUH","Function 'panel' has too many parameters (10). Maximum allowed is 7.","rocket-meals_rocket-meals:apps/games/sierra-water/src/sunken-town.js",174
+"AaKGuvGPJIXckIa-7bUI","Function 'siding' has too many parameters (8). Maximum allowed is 7.","rocket-meals_rocket-meals:apps/games/sierra-water/src/sunken-town.js",177
+"AaKGuvGPJIXckIa-7bUJ","Refactor this function to reduce its Cognitive Complexity from 18 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/sunken-town.js",177
+"AaKGuvGPJIXckIa-7bUK","Move function 'stain' to the outer scope.","rocket-meals_rocket-meals:apps/games/sierra-water/src/sunken-town.js",196
+"AaKGuvGPJIXckIa-7bUL","Refactor this function to reduce its Cognitive Complexity from 17 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/sunken-town.js",229
+"AaKGuvGPJIXckIa-7bUM","Refactor this function to reduce its Cognitive Complexity from 16 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/sunken-town.js",251
+"AaKGuvGPJIXckIa-7bUN","Function 'roof' has too many parameters (8). Maximum allowed is 7.","rocket-meals_rocket-meals:apps/games/sierra-water/src/sunken-town.js",282
+"AaKGuvGPJIXckIa-7bUO","Refactor this function to reduce its Cognitive Complexity from 27 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/sunken-town.js",282
+"AaKGuvGPJIXckIa-7bUP","Move function 'course' to the outer scope.","rocket-meals_rocket-meals:apps/games/sierra-water/src/sunken-town.js",299
+"AaKGuvGPJIXckIa-7bUQ","Refactor this function to reduce its Cognitive Complexity from 31 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/sunken-town.js",351
+"AaKGuvGPJIXckIa-7bUR","Remove the declaration of the unused 'front' variable.","rocket-meals_rocket-meals:apps/games/sierra-water/src/sunken-town.js",353
+"AaKGuvGPJIXckIa-7bUS","The value assigned to ""front"" is never read. Use it or remove this assignment.","rocket-meals_rocket-meals:apps/games/sierra-water/src/sunken-town.js",353
+"AaKGuvGPJIXckIa-7bUT","Function 'masonry' has too many parameters (8). Maximum allowed is 7.","rocket-meals_rocket-meals:apps/games/sierra-water/src/sunken-town.js",479
+"AaKGuvGPJIXckIa-7bUU","Function 'cabin' has too many parameters (10). Maximum allowed is 7.","rocket-meals_rocket-meals:apps/games/sierra-water/src/sunken-town.js",492
+"AaKGuvGPJIXckIa-7bUV","Refactor this function to reduce its Cognitive Complexity from 17 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/sunken-town.js",492
+"AaKGuvGPJIXckIa-7bUW","Refactor this function to reduce its Cognitive Complexity from 23 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/sunken-town.js",527
+"AaKGuvGPJIXckIa-7bUX","Move function 'wheel' to the outer scope.","rocket-meals_rocket-meals:apps/games/sierra-water/src/sunken-town.js",550
+"AaKGuvGPJIXckIa-7bUY","Refactor this function to reduce its Cognitive Complexity from 17 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/sunken-town.js",576
+"AaKGuvGPJIXckIa-7bUZ","Function 'lane' has too many parameters (8). Maximum allowed is 7.","rocket-meals_rocket-meals:apps/games/sierra-water/src/sunken-town.js",700
+"AaKGuvGPJIXckIa-7bUa","Refactor this function to reduce its Cognitive Complexity from 18 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/sunken-town.js",700
+"AaKGuvFoJIXckIa-7bS-","Use the opposite operator (<=) instead.","rocket-meals_rocket-meals:apps/games/sierra-water/src/suspension.js",64
+"AaKGuvFoJIXckIa-7bS_","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/suspension.js",85
+"AaKGuvFoJIXckIa-7bTA","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/suspension.js",90
+"AaKGuvFoJIXckIa-7bTB","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/suspension.js",109
+"AaKGuvFoJIXckIa-7bTC","Refactor this function to reduce its Cognitive Complexity from 19 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/suspension.js",126
+"AaKGuvFoJIXckIa-7bTD","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/suspension.js",144
+"AaKGuvFoJIXckIa-7bTE","Refactor this function to reduce its Cognitive Complexity from 22 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/suspension.js",208
+"AaKGuvEJJIXckIa-7bPc","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/views.js",124
+"AaKGuvEJJIXckIa-7bPd","Refactor this function to reduce its Cognitive Complexity from 27 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/views.js",142
+"AaKGuvEJJIXckIa-7bPg","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/views.js",147
+"AaKGuvEJJIXckIa-7bPh","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/views.js",150
+"AaKGuvEJJIXckIa-7bPi","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/views.js",152
+"AaKGuvEJJIXckIa-7bPj","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/views.js",152
+"AaKGuvEJJIXckIa-7bPk","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/views.js",152
+"AaKGuvEJJIXckIa-7bPl","Refactor this function to reduce its Cognitive Complexity from 34 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/views.js",250
+"AaKGuvEJJIXckIa-7bPm","Refactor this function to reduce its Cognitive Complexity from 21 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/views.js",337
+"AaKGuvEJJIXckIa-7bPn","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/views.js",343
+"AaKGuvEJJIXckIa-7bPo","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/views.js",343
+"AaKGuvEJJIXckIa-7bPp","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/views.js",352
+"AaKGuvEJJIXckIa-7bPq","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/views.js",378
+"AaKGuvHcJIXckIa-7bV6","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/vortex-audio.js",25
+"AaKGuvHcJIXckIa-7bV7","Use the opposite operator (<=) instead.","rocket-meals_rocket-meals:apps/games/sierra-water/src/vortex-audio.js",47
+"AaKGuvDrJIXckIa-7bO1","Remove this unused import of 'CORE'.","rocket-meals_rocket-meals:apps/games/sierra-water/src/vortex-drift.js",3
+"AaKGuvDrJIXckIa-7bO2","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/vortex-drift.js",144
+"AaKGuvEgJIXckIa-7bQi","Use the opposite operator (<=) instead.","rocket-meals_rocket-meals:apps/games/sierra-water/src/vortex-flow.js",43
+"AaKGuvDQJIXckIa-7bNS","Verify that argument is of correct type: expected 'number' instead of 'number | undefined'.","rocket-meals_rocket-meals:apps/games/sierra-water/src/vortex-mesh.js",42
+"AaKGuvDQJIXckIa-7bNT","Verify that argument is of correct type: expected 'number' instead of 'number | undefined'.","rocket-meals_rocket-meals:apps/games/sierra-water/src/vortex-mesh.js",42
+"AaKGuvCmJIXckIa-7bMP","Prefer `Number.NaN` over `NaN`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/wake-bed.js",12
+"AaKGuvCmJIXckIa-7bMQ","Refactor this function to reduce its Cognitive Complexity from 20 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/wake-bed.js",38
+"AaKGuvCmJIXckIa-7bMR","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/wake-bed.js",89
+"AaKGuvD4JIXckIa-7bO8","Use `new Error()` instead of `Error()`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/wake-detail.js",26
+"AaKGuvD4JIXckIa-7bO9","Refactor this function to reduce its Cognitive Complexity from 29 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/wake-detail.js",36
+"AaKGuvD4JIXckIa-7bO-","Refactor this function to reduce its Cognitive Complexity from 117 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/wake-detail.js",108
+"AaKGuvD4JIXckIa-7bO_","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/wake-detail.js",174
+"AaKGuvB6JIXckIa-7bLw","Refactor this function to reduce its Cognitive Complexity from 58 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/wake.js",347
+"AaKGuvB6JIXckIa-7bLx","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/wake.js",368
+"AaKGuvB6JIXckIa-7bLy","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/wake.js",368
+"AaKGuvB6JIXckIa-7bLz","Use `new Error()` instead of `Error()`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/wake.js",371
+"AaKGuvB6JIXckIa-7bL0","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/wake.js",460
+"AaKGuvB6JIXckIa-7bL1","Verify that argument is of correct type: expected 'number' instead of 'number | undefined'.","rocket-meals_rocket-meals:apps/games/sierra-water/src/wake.js",523
+"AaKGuvCiJIXckIa-7bMD","Remove this unused import of 'rand'.","rocket-meals_rocket-meals:apps/games/sierra-water/src/water.js",36
+"AaKGuvCiJIXckIa-7bME","Refactor this function to reduce its Cognitive Complexity from 20 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/water.js",115
+"AaKGuvCiJIXckIa-7bMF","Function 'reach' has too many parameters (8). Maximum allowed is 7.","rocket-meals_rocket-meals:apps/games/sierra-water/src/water.js",198
+"AaKGuvCiJIXckIa-7bMG","Refactor this function to reduce its Cognitive Complexity from 24 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/water.js",198
+"AaKGuvCiJIXckIa-7bMH","Refactor this function to reduce its Cognitive Complexity from 18 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/water.js",1648
+"AaKGuvCiJIXckIa-7bMI","Refactor this function to reduce its Cognitive Complexity from 16 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/water.js",1714
+"AaKGuvCiJIXckIa-7bMJ","Refactor this function to reduce its Cognitive Complexity from 33 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/water.js",1757
+"AaKGuvCiJIXckIa-7bMK","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/water.js",1822
+"AaKGuvCiJIXckIa-7bML","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/water.js",1856
+"AaKGuvCiJIXckIa-7bMM","Move this default parameter last, so callers can omit it instead of passing ""undefined"".","rocket-meals_rocket-meals:apps/games/sierra-water/src/water.js",1861
+"AaKGuvCiJIXckIa-7bMN","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/water.js",1885
+"AaKGuvCiJIXckIa-7bMO","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/water.js",1885
+"AaKGuvCtJIXckIa-7bMV","Refactor this function to reduce its Cognitive Complexity from 19 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/src/waterline.js",53
+"AaKGuvCtJIXckIa-7bMW","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/waterline.js",72
+"AaKGuvCtJIXckIa-7bMX","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/src/waterline.js",116
+"AaKGuvFEJIXckIa-7bRV","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/world.js",10
+"AaKGuvFEJIXckIa-7bRW","Use `Math.trunc` instead of `| 0`.","rocket-meals_rocket-meals:apps/games/sierra-water/src/world.js",12
+"AaKGuvIeJIXckIa-7bW2","Extract the assignment of ""seed"" from this expression.","rocket-meals_rocket-meals:apps/games/sierra-water/tools/forest-atlas.cjs",8
+"AaKGuvIeJIXckIa-7bW3","Function 'blade' has too many parameters (8). Maximum allowed is 7.","rocket-meals_rocket-meals:apps/games/sierra-water/tools/forest-atlas.cjs",32
+"AaKGuvIeJIXckIa-7bW4","Refactor this function to reduce its Cognitive Complexity from 22 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/tools/forest-atlas.cjs",59
+"AaKGuvIeJIXckIa-7bW5","Refactor this function to reduce its Cognitive Complexity from 24 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/tools/forest-atlas.cjs",125
+"AaKGuvIeJIXckIa-7bW6","Refactor this function to reduce its Cognitive Complexity from 18 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/tools/forest-atlas.cjs",227
+"AaKGuvIeJIXckIa-7bW7","Refactor this function to reduce its Cognitive Complexity from 44 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/tools/forest-atlas.cjs",264
+"AaKGuvIeJIXckIa-7bW8","Refactor this function to reduce its Cognitive Complexity from 29 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/tools/forest-atlas.cjs",308
+"AaKGuvIeJIXckIa-7bW9","Refactor this function to reduce its Cognitive Complexity from 21 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/tools/forest-atlas.cjs",344
+"AaKGuvIiJIXckIa-7bW-","Verify that argument is of correct type: expected 'number' instead of 'number | undefined'.","rocket-meals_rocket-meals:apps/games/sierra-water/tools/narrows-response.mjs",30
+"AaKGuvITJIXckIa-7bWv","Refactor this function to reduce its Cognitive Complexity from 17 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/tools/return-bench.mjs",37
+"AaKGuvITJIXckIa-7bWw","Function 'occluded' has too many parameters (9). Maximum allowed is 7.","rocket-meals_rocket-meals:apps/games/sierra-water/tools/return-bench.mjs",105
+"AaKGuvITJIXckIa-7bWx","Refactor this function to reduce its Cognitive Complexity from 21 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/tools/return-bench.mjs",115
+"AaKGuvITJIXckIa-7bWy","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/sierra-water/tools/return-bench.mjs",118
+"AaKGuvITJIXckIa-7bWz","Function 'patch' has too many parameters (8). Maximum allowed is 7.","rocket-meals_rocket-meals:apps/games/sierra-water/tools/return-bench.mjs",177
+"AaKGuvILJIXckIa-7bWm","Refactor this function to reduce its Cognitive Complexity from 17 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/tools/rock-shade.mjs",26
+"AaKGuvILJIXckIa-7bWn","Use `new Error()` instead of `Error()`.","rocket-meals_rocket-meals:apps/games/sierra-water/tools/rock-shade.mjs",41
+"AaKGuvILJIXckIa-7bWo","Refactor this function to reduce its Cognitive Complexity from 56 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/sierra-water/tools/rock-shade.mjs",53
+"AaKGuvILJIXckIa-7bWp","Use `new Error()` instead of `Error()`.","rocket-meals_rocket-meals:apps/games/sierra-water/tools/rock-shade.mjs",63
+"AaKGuvILJIXckIa-7bWq","Use the opposite operator (<=) instead.","rocket-meals_rocket-meals:apps/games/sierra-water/tools/rock-shade.mjs",144
+"AaKGuvILJIXckIa-7bWr","Use `new Error()` instead of `Error()`.","rocket-meals_rocket-meals:apps/games/sierra-water/tools/rock-shade.mjs",155
+"AaKGuvIOJIXckIa-7bWt","Use `new Error()` instead of `Error()`.","rocket-meals_rocket-meals:apps/games/sierra-water/tools/sheet-roughness.mjs",49
+"AaKGuvIHJIXckIa-7bWk","Use concise character class syntax '\d' instead of '[0-9]'.","rocket-meals_rocket-meals:apps/games/sierra-water/tools/spray-optics.py",86
 "AaKGd5z12_q8poADhcbB","`GAMES` should be a `Set`, and use `GAMES.has()` to check existence or non-existence.","rocket-meals_rocket-meals:apps/games/scripts/check-in-browser.mjs",30
-"AaKGd5z12_q8poADhcbC","Refactor this code to not use nested template literals.","rocket-meals_rocket-meals:apps/games/scripts/check-in-browser.mjs",140
-"AaKE00hmYBkuiwyllfKl","Refactor this function to reduce its Cognitive Complexity from 34 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/scripts/check-in-browser.mjs",145
-"AaKE00hmYBkuiwyllfKo","Refactor this code to not use nested template literals.","rocket-meals_rocket-meals:apps/games/scripts/check-in-browser.mjs",225
-"AaKE00hmYBkuiwyllfKp","Prefer top-level await over using a promise chain.","rocket-meals_rocket-meals:apps/games/scripts/check-in-browser.mjs",241
+"AaKGd5z12_q8poADhcbC","Refactor this code to not use nested template literals.","rocket-meals_rocket-meals:apps/games/scripts/check-in-browser.mjs",150
+"AaKE00hmYBkuiwyllfKl","Refactor this function to reduce its Cognitive Complexity from 34 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/scripts/check-in-browser.mjs",155
+"AaKE00hmYBkuiwyllfKo","Refactor this code to not use nested template literals.","rocket-meals_rocket-meals:apps/games/scripts/check-in-browser.mjs",235
+"AaKE00hmYBkuiwyllfKp","Prefer top-level await over using a promise chain.","rocket-meals_rocket-meals:apps/games/scripts/check-in-browser.mjs",251
 "AaJ_nW8M8hSTXaJbKiW2","Refactor this function to reduce its Cognitive Complexity from 22 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/frontend/app/lineup/index.tsx",60
 "AaJ_nW638hSTXaJbKiW1","Use a stable ID as key, because the index changes when the list changes.","rocket-meals_rocket-meals:apps/games/frontend/games/lineup/components/LineupScene.tsx",102
 "AaJ_SfwNWCEgIEtknYVS","Redirect this error message to stderr (>&2).","rocket-meals_rocket-meals:.github/actions/games-expo-update/action.yml",128

@@ -4,15 +4,15 @@
 
 | Category | Total Issues | Shown |
 |----------|-------------|-------|
-| 🔒 Security | 13 | 13 |
-| 🐛 Reliability | 59 | 37 |
-| 🔧 Maintainability | 163 | 0 |
+| 🔒 Security | 19 | 19 |
+| 🐛 Reliability | 186 | 31 |
+| 🔧 Maintainability | 956 | 0 |
 
-**Total issues:** 235 (showing top 50 prioritized by: Security > Reliability > Maintainability)
+**Total issues:** 1161 (showing top 50 prioritized by: Security > Reliability > Maintainability)
 
 ---
 
-## 🔒 Security (13/13)
+## 🔒 Security (19/19)
 
 - **"npx" can install packages on-demand and run their lifecycle scripts.**
   .github/workflows/frontend-accessibility.yml:46
@@ -46,13 +46,37 @@
   apps/frontend/cloud-simulator/run.mjs:51
   https://github.com/rocket-meals/rocket-meals/blob/master/apps/frontend/cloud-simulator/run.mjs#L51
 
+- **Specify a target origin for this message.**
+  apps/games/frontend/games/lake/components/LakeView.web.tsx:15
+  https://github.com/rocket-meals/rocket-meals/blob/master/apps/games/frontend/games/lake/components/LakeView.web.tsx#L15
+
+- **Specify a target origin for this message.**
+  apps/games/frontend/games/lake/components/LakeView.web.tsx:37
+  https://github.com/rocket-meals/rocket-meals/blob/master/apps/games/frontend/games/lake/components/LakeView.web.tsx#L37
+
 - **Verify the origin of the received message.**
-  apps/games/frontend/games/lake/components/LakeView.web.tsx:30
-  https://github.com/rocket-meals/rocket-meals/blob/master/apps/games/frontend/games/lake/components/LakeView.web.tsx#L30
+  apps/games/frontend/games/lake/components/LakeView.web.tsx:25
+  https://github.com/rocket-meals/rocket-meals/blob/master/apps/games/frontend/games/lake/components/LakeView.web.tsx#L25
 
 - **Make sure publicly writable directories are used safely here.**
   apps/games/scripts/check-in-browser.mjs:31
   https://github.com/rocket-meals/rocket-meals/blob/master/apps/games/scripts/check-in-browser.mjs#L31
+
+- **Make sure the "PATH" variable only contains fixed, unwriteable directories.**
+  apps/games/sierra-water/tools/compact-maps.mjs:7
+  https://github.com/rocket-meals/rocket-meals/blob/master/apps/games/sierra-water/tools/compact-maps.mjs#L7
+
+- **Command Argument Injection via command-line argument**
+  apps/games/sierra-water/tools/prepare-audio.py:57
+  https://github.com/rocket-meals/rocket-meals/blob/master/apps/games/sierra-water/tools/prepare-audio.py#L57
+
+- **Make sure the "PATH" variable only contains fixed, unwriteable directories.**
+  apps/games/sierra-water/tools/rock-shade.mjs:162
+  https://github.com/rocket-meals/rocket-meals/blob/master/apps/games/sierra-water/tools/rock-shade.mjs#L162
+
+- **Command Argument Injection via faulty LLM-supplied CLI arguments**
+  apps/games/sierra-water/tools/spray-optics.py:121
+  https://github.com/rocket-meals/rocket-meals/blob/master/apps/games/sierra-water/tools/spray-optics.py#L121
 
 - **Client-Side Request Forgery via unsanitized user input**
   apps/maintenance-server/server.mjs:185
@@ -66,7 +90,7 @@
   apps/scripts/store-screenshots-load.ts:55
   https://github.com/rocket-meals/rocket-meals/blob/master/apps/scripts/store-screenshots-load.ts#L55
 
-## 🐛 Reliability (37/59)
+## 🐛 Reliability (31/186)
 
 - **Prefer `String#codePointAt()` over `String#charCodeAt()`.**
   apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/ai-connect-endpoint/index.ts:102
@@ -191,28 +215,4 @@
 - **Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.**
   apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/rocket-meals-module/workflows/workflow-detail-page.vue:138
   https://github.com/rocket-meals/rocket-meals/blob/master/apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/rocket-meals-module/workflows/workflow-detail-page.vue#L138
-
-- **Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.**
-  apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/rocket-meals-module/workflows/workflow-detail-page.vue:153
-  https://github.com/rocket-meals/rocket-meals/blob/master/apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/rocket-meals-module/workflows/workflow-detail-page.vue#L153
-
-- **Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.**
-  apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/rocket-meals-module/workflows/workflow-run-drawer.vue:86
-  https://github.com/rocket-meals/rocket-meals/blob/master/apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/rocket-meals-module/workflows/workflow-run-drawer.vue#L86
-
-- **Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.**
-  apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/rocket-meals-module/workflows/workflows-page.vue:146
-  https://github.com/rocket-meals/rocket-meals/blob/master/apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/rocket-meals-module/workflows/workflows-page.vue#L146
-
-- **Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.**
-  apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/rocket-meals-module/workflows/workflows-page.vue:167
-  https://github.com/rocket-meals/rocket-meals/blob/master/apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/rocket-meals-module/workflows/workflows-page.vue#L167
-
-- **Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.**
-  apps/frontend/app/app/(app)/experimentell/store-versions/index.tsx:92
-  https://github.com/rocket-meals/rocket-meals/blob/master/apps/frontend/app/app/(app)/experimentell/store-versions/index.tsx#L92
-
-- **Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.**
-  apps/frontend/app/app/(app)/experimentell/store-versions/index.tsx:93
-  https://github.com/rocket-meals/rocket-meals/blob/master/apps/frontend/app/app/(app)/experimentell/store-versions/index.tsx#L93
 
