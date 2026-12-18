@@ -24,13 +24,22 @@ Krimi Rätsel: Eine Überwachungskamera zeigt eine maskierte Person vor einer Me
 - `frontend/games/lineup/LineupCase.ts` erzeugt jeden Fall reproduzierbar aus einem Seed. Jede unschuldige Person unterscheidet sich in ein bis zwei Merkmalen vom Täter. Die Tests (`frontend/__tests__/LineupCase.test.ts`) prüfen für hunderte Seeds, dass es immer genau eine Lösung gibt.
 - Schwierigkeit: Leicht 4 Personen, Mittel 5, Schwer 6 (jeder Unschuldige unterscheidet sich nur in einem Merkmal).
 
+## Spiel 2: Bergsee (`lake`)
+
+Ein 3D See in den Bergen zum Schwimmen oder mit Kajak, Ruderboot oder Motorboot. Der Bildschirm gehört ganz der Szene (kein Header, kein Wischen für das Seitenmenü).
+
+- Ziehen über den Bildschirm: waagerecht lenken, senkrecht die Kamera neigen. Tempo mit Minus und Plus unten.
+- Ohne Berührung blenden Steuerung und Buttons nach 3,5 Sekunden aus, die nächste Berührung holt sie zurück.
+- Oben links zurück zur Sammlung, oben rechts das Modal mit Tageszeit, Fahrzeug und Wellen. Die Auswahl wird gespeichert.
+- `frontend/games/lake/LakeSceneHtml.ts` ist eine eigenständige HTML Seite mit einem WebGL Fragment Shader (Himmel nach Tageszeit, Berge mit Spiegelung, Wellen, Kielwasser, Fahrzeuge als Distanzfelder). Sie läuft nativ in einer WebView (`LakeView.tsx`) und im Web in einem iframe (`LakeView.web.tsx`) und braucht weder Assets noch Netz. Der Screen schickt nur `look` und `settings` Nachrichten.
+
 ## Nach jeder Änderung: im Browser prüfen (Workflow für KI und Menschen)
 
 Ein Spiel gilt erst als fertig, wenn es im echten Browser spielbar ist und die Screenshots angesehen wurden. Tests allein reichen nicht, weil sie nicht zeigen, ob man etwas **erkennen** kann.
 
 1. `yarn workspace games test` und `npx tsc --noEmit -p apps/games/frontend` (Logik: jeder Fall hat genau eine Lösung).
 2. `yarn workspace games export:web`
-3. `node apps/games/scripts/check-in-browser.mjs --cases 3 --out <ordner>` (aus dem Repo Root, nutzt Playwright aus `node_modules`). Das Skript
+3. `node apps/games/scripts/check-in-browser.mjs --cases 3 --out <ordner>` (nur ein Spiel: `--games lake`, vorinstalliertes Chromium: `CHROMIUM_PATH=<pfad>`) (aus dem Repo Root, nutzt Playwright aus `node_modules`). Das Skript
    - startet die Sammlung, tippt „Spielen“ und prüft, dass `/lineup` öffnet (kein „Unmatched Route“), dazu alle Menüseiten,
    - spielt für Leicht, Mittel und Schwer je einen Fall auf Handy (390 px), kleinem Handy (320 px) und Tablet (1024 px) im Dunkelmodus: Antippen (auswählen, ausschließen, zurücksetzen), drei Zeugenaussagen sichtbar, falsch beschuldigen, denselben Fall erneut laden und den Täter richtig beschuldigen,
    - meldet Browserfehler und endet mit Exit Code 1, wenn etwas fehlschlägt,

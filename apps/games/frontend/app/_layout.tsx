@@ -75,7 +75,7 @@ function ThemedDrawerNavigator() {
 	const { theme } = useTheme();
 	const { translate } = useTranslation();
 	// Screen titles of the games: the drawer entry decides what the header shows.
-	const gameScreens = GAMES.flatMap((game) => game.menu.map((entry) => ({ route: entry.route, title: translate(entry.labelKey) })));
+	const gameScreens = GAMES.flatMap((game) => game.menu.map((entry) => ({ route: entry.route, title: translate(entry.labelKey), fullscreen: entry.fullscreen === true })));
 
 	return (
 		<>
@@ -93,7 +93,7 @@ function ThemedDrawerNavigator() {
 			>
 				<Drawer.Screen name={COLLECTION_ROUTE} options={{ title: translate(GamesTranslationKeys.collection_title) }} />
 				{gameScreens.map((screen) => (
-					<Drawer.Screen key={screen.route} name={screen.route} options={{ title: screen.title }} />
+					<Drawer.Screen key={screen.route} name={screen.route} options={{ title: screen.title, headerShown: !screen.fullscreen, swipeEnabled: !screen.fullscreen }} />
 				))}
 			</Drawer>
 		</>
