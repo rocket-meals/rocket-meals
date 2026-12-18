@@ -498,5 +498,57 @@
   "lake_credits": {
     "de": "Szene: Sierra Water von @rehan (patch.gg/rehan/sierra-water). Code unter MIT Lizenz, Bilder unter CC BY 4.0, Texturen von Poly Haven (CC0).",
     "en": "Scene: Sierra Water by @rehan (patch.gg/rehan/sierra-water). Code under the MIT license, images under CC BY 4.0, textures from Poly Haven (CC0)."
+  },
+  "lake_settings_graphics": {
+    "de": "Grafik",
+    "en": "Graphics"
+  },
+  "lake_quality_smooth": {
+    "de": "Flüssig (wie bisher)",
+    "en": "Smooth (as before)"
+  },
+  "lake_quality_sharp": {
+    "de": "Scharf",
+    "en": "Sharp"
+  },
+  "lake_quality_max": {
+    "de": "Maximal (braucht ein schnelles Gerät)",
+    "en": "Maximum (needs a fast device)"
+  },
+  "lake_settings_ride": {
+    "de": "Fahrt",
+    "en": "Ride"
+  },
+  "lake_shore_ride": {
+    "de": "Am Ufer entlang fahren",
+    "en": "Ride along the shore"
+  },
+  "lake_shore_ride_hint": {
+    "de": "Boot oder Kajak fahren von selbst um den See. Mit den Pfeilen lenkst du jederzeit selbst.",
+    "en": "The boat or kayak goes round the lake by itself. The arrows still let you steer at any time."
+  },
+  "lake_show_map": {
+    "de": "Karte anzeigen",
+    "en": "Show map"
+  },
+  "lake_map_drivable": {
+    "de": "Befahrbarer Bereich",
+    "en": "Drivable area"
+  },
+  "lake_map_route": {
+    "de": "Uferroute",
+    "en": "Shore route"
+  },
+  "lake_map_you": {
+    "de": "Dein Boot",
+    "en": "Your boat"
+  },
+  "lake_map_close": {
+    "de": "Karte schließen",
+    "en": "Close map"
+  },
+  "lake_map_title": {
+    "de": "Karte vom See",
+    "en": "Lake map"
   }
 }

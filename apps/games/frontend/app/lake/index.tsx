@@ -13,6 +13,7 @@ import LakeSettingsSheet from '../../games/lake/components/LakeSettingsSheet';
 import {
 	DEFAULT_LAKE_SETTINGS,
 	hostLayout,
+	hostMap,
 	hostUi,
 	loadLakeSettings,
 	saveLakeSettings,
@@ -20,6 +21,7 @@ import {
 	sierraVisible,
 	toSierraChanges,
 	toSierraMessages,
+	type LakeQuality,
 	type LakeSettingsValue,
 	type SceneMessage,
 } from '../../games/lake/LakeSettings';
@@ -33,19 +35,21 @@ const OVERLAY_BACKGROUND = 'rgba(8, 16, 30, 0.55)';
 /**
  * Lake: "Sierra Water" (MIT / CC BY 4.0, @rehan) full screen. Sierra handles dragging (look around),
  * steering and its own helm. The app adds the back button on the top left and the settings on the
- * top right (activity, time of day, wind). Without touches the buttons and Sierra's controls fade
- * out together, the next touch brings them back.
+ * top right (activity, shore ride, map, time of day, wind, graphics). Without touches the buttons and
+ * Sierra's controls fade out together, the next touch brings them back.
  */
 export default function LakeScreen() {
 	const router = useRouter();
 	const insets = useSafeAreaInsets();
 	const { translate } = useTranslation();
-	const { show: showModal } = useMyScrollViewModal();
+	const { show: showModal, close: closeModal } = useMyScrollViewModal();
 	const lakeRef = useRef<LakeViewHandle>(null);
 	const settingsRef = useRef<LakeSettingsValue>(DEFAULT_LAKE_SETTINGS);
 	const sceneReady = useRef(false);
 	const [progress, setProgress] = useState<{ value: number } | null>({ value: 0 });
 	const [uiVisible, setUiVisible] = useState(true);
+	const [quality, setQuality] = useState<LakeQuality | null>(null);
+	const mapVisible = useRef(false);
 	const opacity = useRef(new Animated.Value(1)).current;
 	const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -57,7 +61,14 @@ export default function LakeScreen() {
 		(next: LakeSettingsValue, persist: boolean) => {
 			const previous = settingsRef.current;
 			settingsRef.current = next;
-			if (sceneReady.current) send(toSierraChanges(previous, next));
+			if (next.quality !== previous.quality || !persist) {
+				// The scene reads the quality when it loads: the stored settings mount it, a new quality loads it again.
+				sceneReady.current = false;
+				setProgress({ value: 0 });
+				setQuality(next.quality);
+			} else if (sceneReady.current) {
+				send(toSierraChanges(previous, next));
+			}
 			if (persist) void saveLakeSettings(next);
 		},
 		[send],
@@ -74,6 +85,8 @@ export default function LakeScreen() {
 
 	const scheduleHide = useCallback(() => {
 		clearHideTimer();
+		// The map stays open with the buttons until it is closed.
+		if (mapVisible.current) return;
 		hideTimer.current = setTimeout(() => {
 			lakeRef.current?.send(hostUi(false));
 			Animated.timing(opacity, { toValue: 0, duration: UI_FADE_MS, useNativeDriver: true }).start(({ finished }) => {
@@ -115,10 +128,28 @@ export default function LakeScreen() {
 				setProgress(null);
 			} else if (message.type === 'interaction') {
 				showUi();
+			} else if (message.type === 'map' && message.visible === false) {
+				mapVisible.current = false;
+				showUi();
 			}
 		},
 		[insets.top, scheduleHide, send, showUi],
 	);
+
+	const showMap = () => {
+		closeModal();
+		clearHideTimer();
+		mapVisible.current = true;
+		send([
+			hostMap(true, {
+				title: translate(GamesTranslationKeys.lake_map_title),
+				drivable: translate(GamesTranslationKeys.lake_map_drivable),
+				route: translate(GamesTranslationKeys.lake_map_route),
+				you: translate(GamesTranslationKeys.lake_map_you),
+				close: translate(GamesTranslationKeys.lake_map_close),
+			}),
+		]);
+	};
 
 	const openSettings = () => {
 		clearHideTimer();
@@ -131,6 +162,7 @@ export default function LakeScreen() {
 						color={LAKE_COLOR}
 						onChange={(next) => applySettings(next, true)}
 						onRestart={() => send([sierraRestart()])}
+						onShowMap={showMap}
 					/>
 				),
 			},
@@ -146,7 +178,7 @@ export default function LakeScreen() {
 	return (
 		<View style={styles.root} testID="lake-screen">
 			<StatusBar hidden={!uiVisible} style="light" />
-			<LakeView ref={lakeRef} onMessage={handleSceneMessage} />
+			{quality ? <LakeView ref={lakeRef} quality={quality} onMessage={handleSceneMessage} /> : null}
 			{progress ? (
 				<View style={styles.loading} pointerEvents="none" testID="lake-loading">
 					<Text style={styles.loadingTitle}>{translate(GamesTranslationKeys.lake_loading)}</Text>

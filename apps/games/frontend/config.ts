@@ -37,7 +37,8 @@ export function getVersionPatch() {
 	// 9: new game „Bergsee“: 3D lake with kayak, rowing boat, motorboat or swimming, settings for time of day and waves
 	// 10: hard lineups without giveaway traits, first tap on a suspect rules them out
 	// 11: Bergsee shows the original Sierra Water (@rehan) instead of the own scene
-	return 11;
+	// 12: Bergsee sharper on phones (graphics setting), lake map and shore ride autopilot
+	return 12;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates

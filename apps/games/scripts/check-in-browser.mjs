@@ -78,7 +78,7 @@ async function visibleOpacity(page, selector) {
 	});
 }
 
-/** Lake: Sierra Water loads, controls fade out and come back with a touch, settings change the scene, back returns. */
+/** Lake: Sierra Water loads, controls fade out and come back with a touch, settings change the scene, shore ride and map, graphics reload, back returns. */
 async function checkLake(browser, base, shots) {
 	const LAKE_VIEWPORTS = [
 		{ name: 'phone', width: 390, height: 844 },
@@ -142,6 +142,33 @@ async function checkLake(browser, base, shots) {
 		await page.mouse.click(center.x, center.y);
 		await page.waitForTimeout(500);
 		shots.push(await screenshot(page, `${label}-4-kayak-noon`));
+
+		// Shore ride and map: the switch turns the autopilot on, the map opens in the scene and keeps the buttons.
+		check((await scene.locator('html').evaluate(() => document.location.hash)) === '#quality=sharp', `${label}: scene loads with sharp graphics by default`);
+		await page.mouse.click(center.x, center.y);
+		await page.locator('[data-testid="lake-settings"]').click({ timeout: 5000 });
+		await page.getByText('Am Ufer entlang fahren', { exact: true }).click();
+		await page.getByText('Grafik', { exact: true }).first().waitFor({ timeout: 5000 });
+		shots.push(await screenshot(page, `${label}-5-settings-ride`));
+		await page.getByText('Karte anzeigen', { exact: true }).click();
+		await scene.locator('#games-map.open').waitFor({ timeout: 10000 });
+		await page.waitForTimeout(4500);
+		check((await visibleOpacity(page, '[data-testid="lake-back"]')) > 0.9, `${label}: buttons stay while the map is open`);
+		shots.push(await screenshot(page, `${label}-6-map`));
+		await scene.locator('.games-map-close').click();
+		await scene.locator('#games-map.open').waitFor({ state: 'detached', timeout: 5000 }).catch(() => undefined);
+		check((await scene.locator('#games-map.open').count()) === 0, `${label}: the map closes`);
+
+		if (viewport.name === 'phone') {
+			// A new graphics quality loads the scene again with the quality in its url.
+			await page.mouse.click(center.x, center.y);
+			await page.locator('[data-testid="lake-settings"]').click({ timeout: 5000 });
+			await page.getByText('Flüssig (wie bisher)', { exact: true }).click();
+			await page.locator('#modal-close-button').first().click();
+			await page.waitForSelector('[data-testid="lake-loading"]', { state: 'detached', timeout: 120000 });
+			const hash = await page.frameLocator('[data-testid="lake-scene"]').locator('html').evaluate(() => document.location.hash);
+			check(hash === '#quality=smooth', `${label}: new graphics quality reloads the scene (${hash})`);
+		}
 
 		await page.mouse.click(center.x, center.y);
 		await page.locator('[data-testid="lake-back"]').click({ timeout: 5000 });
