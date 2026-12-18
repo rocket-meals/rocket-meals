@@ -31,6 +31,7 @@ import FoodFeedbackResponsesHint from '@/components/FoodFeedbackResponsesHint';
 import NewsFoodoffersHint from '@/components/NewsFoodoffersHint';
 import CardDimensionHelper from '@/helper/CardDimensionHelper';
 import { CanteenVisitsDateRow } from '@/components/CanteenVisitsDateRow';
+import BusinessHoursDayChip from '@/components/BusinessHoursDayChip';
 import FoodOffersLoadingBar from '@/components/FoodOffersLoadingBar';
 import { cacheFoodOffers, getCachedFoodOffers, computeFoodOffersHash, foodOffersMemoryCache, FoodOffersDay } from '@/helper/FoodOffersCacheHelper';
 import { subscribeFoodOffersInvalidation } from '@/helper/foodOffersInvalidation';
@@ -526,7 +527,10 @@ const FoodOffersScrollList: React.FC<FoodOffersScrollListProps> = ({ canteenId, 
 		return (
 			<View style={styles.dayContainer}>
 				<View style={styles.dateHeaderRow}>
-					<Text style={[styles.dateHeader, { color: theme.screen.text }]}>{smartReadableDate(parseDateOnly(item.date))}</Text>
+					<View style={styles.dateHeaderLeft}>
+						<Text style={[styles.dateHeader, { color: theme.screen.text }]}>{smartReadableDate(parseDateOnly(item.date))}</Text>
+						<BusinessHoursDayChip date={item.date} />
+					</View>
 					{item.offers.length > 0 && <CanteenVisitsDateRow canteenId={canteenId} date={item.date} />}
 				</View>
 				{beforeElement && (

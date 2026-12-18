@@ -80,6 +80,7 @@ export const CollectionKeys = {
 	FORM_CATEGORIES: 'form_categories',
 	WASHINGMACHINES_JOBS: 'washingmachines_jobs',
 	BUSINESSHOURS_GROUPS: 'businesshours_groups',
+	LECTURE_PERIODS: 'lecture_periods',
 	COLLECTIBLE_EVENT_PARTICIPANTS: 'collectible_event_participants',
 	FORM_FIELDS: 'form_fields',
 	FORM_FIELD_GROUPS: 'form_field_groups',
