@@ -160,6 +160,26 @@ async function checkLake(browser, base, shots) {
 		check((await scene.locator('#games-map.open').count()) === 0, `${label}: the map closes`);
 
 		if (viewport.name === 'phone') {
+			// River run: Sierra's kayak course on the river instead of the lake.
+			await page.mouse.click(center.x, center.y);
+			await page.locator('[data-testid="lake-settings"]').click({ timeout: 5000 });
+			await page.getByText('Wildwasser Flussabfahrt', { exact: true }).click();
+			await page.locator('#modal-close-button').first().click();
+			const river = { on: false };
+			for (const attempt of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) {
+				river.on = await scene.locator('html').evaluate(() => {
+					const game = window.sierra?.ctx?.game;
+					return Boolean(game?.active && !game.lake && !game.launch);
+				});
+				if (river.on || attempt === 10) break;
+				await page.waitForTimeout(500);
+			}
+			check(river.on, `${label}: the river run puts the kayak on the river`);
+			await page.waitForTimeout(5000);
+			await page.mouse.click(center.x, center.y);
+			await page.waitForTimeout(500);
+			shots.push(await screenshot(page, `${label}-7-river`));
+
 			// A new graphics quality loads the scene again with the quality in its url.
 			await page.mouse.click(center.x, center.y);
 			await page.locator('[data-testid="lake-settings"]').click({ timeout: 5000 });

@@ -550,5 +550,9 @@
   "lake_map_title": {
     "de": "Karte vom See",
     "en": "Lake map"
+  },
+  "lake_activity_river": {
+    "de": "Wildwasser Flussabfahrt",
+    "en": "Whitewater river run"
   }
 }

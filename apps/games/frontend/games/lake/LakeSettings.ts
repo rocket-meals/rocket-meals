@@ -14,8 +14,12 @@ import { getStorageItem, setStorageItem } from 'repo-depkit-common-ui';
 import { GamesTranslationKeys } from '../../locales/keys';
 import type { IoniconName } from '../registry';
 
-/** Sierra's activities (`scene` control). */
-export type LakeActivity = 'cove' | 'cruise' | 'kayak' | 'lake' | 'inlet' | 'drain' | 'race';
+/** Sierra's activities (`scene` control), plus `river`: Sierra's whitewater run for the kayak, started by the addon. */
+export type LakeActivity = 'cove' | 'cruise' | 'kayak' | 'river' | 'lake' | 'inlet' | 'drain' | 'race';
+export type SierraScene = Exclude<LakeActivity, 'river'>;
+
+/** The scene Sierra shows for an activity: the river run is the kayak scene. */
+export const toSierraScene = (activity: LakeActivity): SierraScene => (activity === 'river' ? 'kayak' : activity);
 /** Sierra's light (`light` control). */
 export type LakeLight = 'morning' | 'noon' | 'dusk';
 export type LakeWind = 'calm' | 'normal' | 'storm';
@@ -48,6 +52,7 @@ export type LakeOption<T extends string> = { value: T; labelKey: GamesTranslatio
 export const LAKE_ACTIVITY_OPTIONS: readonly LakeOption<LakeActivity>[] = [
 	{ value: 'cruise', labelKey: GamesTranslationKeys.lake_activity_cruise, icon: 'boat' },
 	{ value: 'kayak', labelKey: GamesTranslationKeys.lake_activity_kayak, icon: 'boat-outline' },
+	{ value: 'river', labelKey: GamesTranslationKeys.lake_activity_river, icon: 'trending-down-outline' },
 	{ value: 'cove', labelKey: GamesTranslationKeys.lake_activity_cove, icon: 'leaf-outline' },
 	{ value: 'lake', labelKey: GamesTranslationKeys.lake_activity_lake, icon: 'water-outline' },
 	{ value: 'inlet', labelKey: GamesTranslationKeys.lake_activity_inlet, icon: 'git-merge-outline' },
@@ -97,6 +102,7 @@ export const hostUi = (visible: boolean): SceneMessage => ({ channel: GAMES_HOST
 /** Top safe area inset in px, Sierra's sound button moves below the app's buttons. */
 export const hostLayout = (top: number): SceneMessage => ({ channel: GAMES_HOST_CHANNEL, type: 'layout', top });
 export const hostPilot = (enabled: boolean): SceneMessage => ({ channel: GAMES_HOST_CHANNEL, type: 'pilot', enabled });
+export const hostRiver = (enabled: boolean): SceneMessage => ({ channel: GAMES_HOST_CHANNEL, type: 'river', enabled });
 
 /** Texts of the map, translated by the app. */
 export type LakeMapTexts = { title: string; drivable: string; route: string; you: string; close: string };
@@ -105,10 +111,11 @@ export const hostMap = (visible: boolean, texts?: LakeMapTexts): SceneMessage =>
 /** The `set` messages for every setting, in the order Sierra should apply them. */
 export function toSierraMessages(settings: LakeSettingsValue): SceneMessage[] {
 	return [
-		{ channel: SIERRA_CHANNEL, type: 'set', id: 'scene', value: settings.activity },
+		{ channel: SIERRA_CHANNEL, type: 'set', id: 'scene', value: toSierraScene(settings.activity) },
 		{ channel: SIERRA_CHANNEL, type: 'set', id: 'light', value: settings.light },
 		{ channel: SIERRA_CHANNEL, type: 'set', id: 'wind', value: LAKE_WIND_PERCENT[settings.wind] },
 		hostPilot(settings.shoreRide),
+		hostRiver(settings.activity === 'river'),
 	];
 }
 

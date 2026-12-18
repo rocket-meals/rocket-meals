@@ -7,10 +7,14 @@
  *   Mirror Lake and only takes the helm while nobody holds a steering arrow.
  * - Map: a top down map of the lake with the water, the area a boat may drive in, the shore route
  *   and the own boat.
+ * - River run: Sierra's whitewater course for the kayak (below the falls, through the gates, down to
+ *   the lake). Sierra has it built in (`game.start()`), but no activity of its own starts it. In the
+ *   app it starts over again a few seconds after the last gate.
  *
  * The app switches both through the `games-host` channel:
  *   { type: 'pilot', enabled }               shore ride on or off
  *   { type: 'map', visible, texts }          show or hide the map, texts come translated from the app
+ *   { type: 'river', enabled }               river run on or off (the app sets Sierra's scene to kayak)
  * and hears back { type: 'map', visible: false } when the map was closed inside the scene.
  */
 import { level, ground, rocks, islets, clamp } from '../../sierra-water/src/world.js';
@@ -131,6 +135,47 @@ class Pilot {
 			const lookAhead = game.launch ? LOOK_AHEAD.launch : LOOK_AHEAD.kayak;
 			return pilotAxis(Pilot.route(game.launch), Pilot.state, game.boat.position.x, game.boat.position.z, game.boat.rotation.y, lookAhead);
 		};
+	}
+}
+
+/** How long the finished run stays on screen before the next one starts, in ms. */
+const RIVER_RESTART_MS = 4000;
+
+class River {
+	static enabled = false;
+	static finishedAt = null;
+	static timer = 0;
+
+	static set(enabled) {
+		River.enabled = enabled;
+		River.finishedAt = null;
+		const stage = window.sierra;
+		const game = stage?.ctx?.game;
+		// Back to paddling on the lake, if the kayak is still on the river.
+		if (!enabled && stage?.scene === 'kayak' && game?.active && !game.lake) stage.recenter();
+	}
+
+	/** Keeps the kayak on the river: starts the run, and starts it again after the finish or a reset. */
+	static watch() {
+		const stage = window.sierra;
+		const game = stage?.ctx?.game;
+		if (River.enabled && stage?.scene === 'kayak' && game?.active) {
+			if (game.lake) {
+				River.finishedAt = null;
+				game.fitChase(false);
+				game.start();
+				stage.ctx.invalidate(true);
+			} else if (game.finished) {
+				const now = Date.now();
+				if (River.finishedAt === null) River.finishedAt = now;
+				else if (now - River.finishedAt > RIVER_RESTART_MS) {
+					River.finishedAt = null;
+					game.start();
+					stage.ctx.invalidate(true);
+				}
+			}
+		}
+		River.timer = window.setTimeout(River.watch, 250);
 	}
 }
 
@@ -365,6 +410,7 @@ function start() {
 		const message = event.data;
 		if (!message || message.channel !== CHANNEL) return;
 		if (message.type === 'pilot') Pilot.enabled = message.enabled === true;
+		if (message.type === 'river') River.set(message.enabled === true);
 		if (message.type === 'map') {
 			if (message.visible) LakeMap.show(message.texts ?? {});
 			else LakeMap.hide();
@@ -377,6 +423,7 @@ function start() {
 	window.addEventListener('games-sierra-ready', () => {
 		if (window.sierra) Pilot.attach(window.sierra);
 	});
+	River.watch();
 }
 
 start();
