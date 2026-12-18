@@ -1,0 +1,33 @@
+{
+  "collection": "semester_break_votes",
+  "meta": {
+    "accountability": "all",
+    "archive_app_filter": true,
+    "archive_field": null,
+    "archive_value": null,
+    "collapse": "open",
+    "collection": "semester_break_votes",
+    "color": null,
+    "display_template": null,
+    "group": "folder_food",
+    "hidden": false,
+    "icon": "beach_access",
+    "item_duplication_fields": null,
+    "note": "Wahl der Nutzer: Semesterferien ja oder nein. Ergibt app_settings.semester_break_automatic.",
+    "preview_url": null,
+    "singleton": false,
+    "sort": 20,
+    "sort_field": null,
+    "translations": [
+      {
+        "language": "de-DE",
+        "translation": "Semesterferien Abstimmung"
+      }
+    ],
+    "unarchive_value": null,
+    "versioning": false
+  },
+  "schema": {
+    "name": "semester_break_votes"
+  }
+}

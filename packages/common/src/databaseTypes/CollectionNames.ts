@@ -72,6 +72,7 @@ export enum CollectionNames {
   CANTEEN_FOOD_FEEDBACK_REPORT_SCHEDULES = 'canteen_food_feedback_report_schedules',
   CANTEEN_FOOD_FEEDBACK_REPORT_SCHEDULES_REPORT_RECIPIENTS = 'canteen_food_feedback_report_schedules_report_recipients',
   CANTEEN_FOOD_FEEDBACK_REPORT_SCHEDULES_CANTEENS = 'canteen_food_feedback_report_schedules_canteens',
+  SEMESTER_BREAK_VOTES = 'semester_break_votes',
   REPORT_RECIPIENTS = 'report_recipients',
   USERS = 'directus_users',
   ROLES = 'directus_roles',

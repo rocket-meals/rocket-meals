@@ -9,6 +9,7 @@ import SettingsGroupTitle from '@/components/SettingsGroupTitle';
 import { Icon } from '@/helper/iconHelper';
 import { useTheme } from '@/hooks/useTheme';
 import { useAppSelector } from '@/redux/hooks';
+import { useSemesterBreakActive } from '@/hooks/useSemesterBreakActive';
 
 /**
  * Playbook page of the opening hours next to the day in the food offers list and of the business
@@ -136,7 +137,7 @@ const ModalMock = ({ semesterBreakActive }: { semesterBreakActive: boolean }) =>
 };
 
 const BusinessHoursDayChipPlaybook = () => {
-	const semesterBreakActive = useAppSelector(state => state.settings.semesterBreakActive ?? false);
+	const semesterBreakActive = useSemesterBreakActive();
 	return (
 		<View style={styles.container} nativeID="business-hours-day-chip-playbook">
 			<FoodOffersDays semesterBreakActive={semesterBreakActive} />

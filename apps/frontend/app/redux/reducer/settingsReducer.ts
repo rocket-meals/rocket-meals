@@ -73,7 +73,7 @@ const initialState = {
         funLanguageMode: null as string | null,
         foodoffersShowSeparatedMarkingsBreakdown: null as boolean | null,
         foodoffersShowAverageRatingOnCard: null as boolean | null,
-        semesterBreakActive: false,
+        semesterBreakActive: null as boolean | null,
         canteenVisits: {
                 visibility: 'all' as 'all' | 'friends_only' | 'off',
         },

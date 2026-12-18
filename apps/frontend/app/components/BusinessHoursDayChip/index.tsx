@@ -6,6 +6,7 @@ import { BusinessHoursDayHelper, BusinessHoursGroupLike, BusinessHoursGroupPerio
 import { useTheme } from '@/hooks/useTheme';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useAppSelector } from '@/redux/hooks';
+import { useSemesterBreakActive } from '@/hooks/useSemesterBreakActive';
 import useSelectedCanteen from '@/hooks/useSelectedCanteen';
 import useMyScrollviewModalBusinessHours from '@/hooks/useMyScrollviewModalBusinessHours';
 import { TranslationKeys } from '@/locales/keys';
@@ -97,7 +98,7 @@ export const useBusinessHoursRowsOfSelectedCanteen = (): BusinessHoursRowLike[] 
 export const useBusinessHoursOfDay = (date: string): BusinessHoursOfDay | null => {
 	const rows = useBusinessHoursRowsOfSelectedCanteen();
 	const groups = useBusinessHoursGroups();
-	const semesterBreakActive = useAppSelector(state => state.settings.semesterBreakActive ?? false);
+	const semesterBreakActive = useSemesterBreakActive();
 	return useMemo(() => BusinessHoursDayHelper.getHoursOfDay({ date, rows, groups, semesterBreakActive }), [date, rows, groups, semesterBreakActive]);
 };
 

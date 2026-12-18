@@ -1,0 +1,51 @@
+{
+  "collection": "app_settings",
+  "field": "semester_break_automatic",
+  "type": "boolean",
+  "meta": {
+    "collection": "app_settings",
+    "conditions": null,
+    "display": null,
+    "display_options": null,
+    "field": "semester_break_automatic",
+    "group": null,
+    "hidden": false,
+    "interface": "boolean",
+    "note": "Ergebnis der Abstimmung der Nutzer (Semesterferien Abstimmung): letzte 7 Tage, mind. 5 Personen, 2/3 Mehrheit. Gilt für Nutzer mit Einstellung \"Automatisch\". Leer: Vorlesungszeit.",
+    "options": null,
+    "readonly": false,
+    "required": false,
+    "searchable": true,
+    "sort": 906,
+    "special": [
+      "cast-boolean"
+    ],
+    "translations": [
+      {
+        "language": "de-DE",
+        "translation": "Semesterferien (automatisch)"
+      }
+    ],
+    "validation": null,
+    "validation_message": null,
+    "width": "half"
+  },
+  "schema": {
+    "name": "semester_break_automatic",
+    "table": "app_settings",
+    "data_type": "boolean",
+    "default_value": null,
+    "max_length": null,
+    "numeric_precision": null,
+    "numeric_scale": null,
+    "is_nullable": true,
+    "is_unique": false,
+    "is_indexed": false,
+    "is_primary_key": false,
+    "is_generated": false,
+    "generation_expression": null,
+    "has_auto_increment": false,
+    "foreign_key_table": null,
+    "foreign_key_column": null
+  }
+}

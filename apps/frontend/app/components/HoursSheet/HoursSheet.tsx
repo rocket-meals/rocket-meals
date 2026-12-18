@@ -15,6 +15,7 @@ import { TranslationKeys } from '@/locales/keys';
 import SettingsList from '@/components/SettingsList/SettingsList';
 import SettingsGroupTitle from '@/components/SettingsGroupTitle';
 import { useAppSelector } from '@/redux/hooks';
+import { useSemesterBreakActive } from '@/hooks/useSemesterBreakActive';
 import { BusinessHoursDayHelper } from 'repo-depkit-common';
 import SemesterBreakToggle from '@/components/SemesterBreakToggle';
 import { Icon } from '@/helper/iconHelper';
@@ -272,7 +273,7 @@ export const HoursSheetContent: React.FC = () => {
 	const [loading, setLoading] = useState(false);
 	const { language, firstDayOfTheWeek, primaryColor } = useAppSelector((state) => state.settings);
 	const { businessHoursGroups } = useAppSelector((state) => state.canteenReducer);
-	const semesterBreakActive = useAppSelector((state) => state.settings.semesterBreakActive ?? false);
+	const semesterBreakActive = useSemesterBreakActive();
 	const groupsWithNames = useBusinessHoursGroups();
 	const hasSemesterDependentHours = useHasSemesterDependentBusinessHours();
 	const selectedCanteen = useSelectedCanteen();
