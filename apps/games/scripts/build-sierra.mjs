@@ -9,7 +9,9 @@
  * JavaScript (as one module), the bed worker (as an inline worker), the CSS, the textures of
  * `public/terrain` (through the `globalThis.sierraMaps` hook Sierra already offers) and the sounds.
  *
- * The source in `apps/games/sierra-water` stays unchanged. A small bridge script is added on top:
+ * The source in `apps/games/sierra-water` stays unchanged, a few checked edits are applied while bundling
+ * (see EDITS) and the app's addon `sierra-addon/lake-addon.js` (shore ride, map) is bundled with it.
+ * A small bridge script is added on top:
  * it reports touches to the app (so the app can show its controls) and fades Sierra's own controls
  * when the app hides its controls. The app talks to Sierra through Sierra's own embedding protocol
  * (`patch-block.js`: hello, set, trigger).
@@ -29,6 +31,44 @@ const TMP = resolve(SIERRA, 'node_modules/.games-build');
 const MIME = { '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg' };
 
 const dataUrl = (path) => `data:${MIME[extname(path)] ?? 'application/octet-stream'};base64,${readFileSync(path).toString('base64')}`;
+
+const ADDON = resolve(HERE, 'sierra-addon/lake-addon.js');
+
+/**
+ * Edits of Sierra's code, applied while bundling (the source stays unchanged):
+ * - the bed worker becomes an inline worker, a separate worker file would not load from file://
+ * - `kayak.js` exports the drivable area of the lake for the shore ride and the map
+ * - `demo.js` loads the app's addon (`sierra-addon/lake-addon.js`) and hands it the stage
+ * - `stage.js` reads the graphics quality the app picked (`#quality=` in the url, see the head script)
+ */
+const EDITS = {
+	'/src/sierra.js': [["'./bed.worker.js?worker'", "'./bed.worker.js?worker&inline'"]],
+	'/src/kayak.js': [['const lakeStart=166, lakeEnd=246;', 'export const lakeStart=166, lakeEnd=246;'], ['function lakeBounds(z,launch=false) {', 'export function lakeBounds(z,launch=false) {']],
+	'/demo.js': [
+		['if(import.meta.env.DEV)window.sierra=stage;', "window.sierra=stage;window.dispatchEvent(new Event('games-sierra-ready'));"],
+		['if(import.meta.env.DEV)delete window.sierra;', 'delete window.sierra;'],
+	],
+	'/src/stage.js': [
+		// Maximal: the full renderer also on phones and tablets, which Sierra otherwise treats as constrained.
+		['const low=conserve || (window.patch', "const low=globalThis.gamesQuality==='max'?conserve:conserve || (window.patch"],
+		// Sharp: the light renderer, but with twice the pixels (Sierra's own limit is 680000).
+		['software?195000:low?680000:full;', "software?195000:low?(globalThis.gamesQuality==='sharp'?1500000:680000):full;"],
+		// Sharp and maximal: the adaptive resolution may only drop a little instead of down to 58 %.
+		['scale=Math.max(.58,scale-.105)', "scale=Math.max(globalThis.gamesQuality==='max'?1:globalThis.gamesQuality==='sharp'?.8:.58,scale-.105)"],
+	],
+};
+
+function applyEdits(code, file, edits) {
+	const edited = edits.reduce((current, [find, replace]) => {
+		const parts = current.split(find);
+		if (parts.length !== 2) throw new Error(`build-sierra: expected "${find}" once in ${file}, found it ${parts.length - 1} times`);
+		return parts.join(replace);
+	}, code);
+	return file.endsWith('/demo.js') ? `import ${JSON.stringify(ADDON)};\n${edited}` : edited;
+}
+
+/** Runs before Sierra: the graphics quality comes from the url, e.g. `sierra.html#quality=sharp`. */
+const HEAD_SCRIPT = `<script>(function(){const match=/quality=(smooth|sharp|max)/.exec(location.hash);globalThis.gamesQuality=match?match[1]:'smooth';})();</script>`;
 
 /**
  * Talks to the app: touches show the app's controls, `ui` messages fade Sierra's own controls with
@@ -95,12 +135,13 @@ async function main() {
 		publicDir: false,
 		plugins: [
 			{
-				// The bed worker becomes an inline worker, a separate worker file would not load from file://.
-				name: 'games-inline-worker',
+				// Small, checked edits at build time. Each one fails the build if Sierra's code changed under it.
+				name: 'games-sierra-edits',
 				enforce: 'pre',
 				transform(code, id) {
-					if (!id.endsWith('/src/sierra.js')) return null;
-					return code.split("'./bed.worker.js?worker'").join("'./bed.worker.js?worker&inline'");
+					const file = id.split('?')[0];
+					const edits = Object.entries(EDITS).find(([suffix]) => file.endsWith(suffix))?.[1];
+					return edits ? applyEdits(code, file, edits) : null;
 				},
 			},
 		],
@@ -148,7 +189,7 @@ async function main() {
 	const page = html
 		.replace(/<link rel="stylesheet"[^>]*>/g, () => `<style>${styles}</style>`)
 		.replace(/<script type="module"[^>]*src="[^"]*"[^>]*><\/script>/, () => `<script type="module">${script}</script>`)
-		.replace('<head>', () => `<head>\n<!--\nSierra Water, built for the Games app by apps/games/scripts/build-sierra.mjs\n\n${credits}\n-->\n<script>globalThis.sierraMaps=${JSON.stringify(terrain)};</script>`)
+		.replace('<head>', () => `<head>\n<!--\nSierra Water, built for the Games app by apps/games/scripts/build-sierra.mjs\n\n${credits}\n-->\n<script>globalThis.sierraMaps=${JSON.stringify(terrain)};</script>\n${HEAD_SCRIPT}`)
 		.replace('</body>', () => `${BRIDGE}</body>`);
 	if (/src="\.\/assets|href="\.\/assets/.test(page)) throw new Error('A reference to a separate asset is left in the page');
 

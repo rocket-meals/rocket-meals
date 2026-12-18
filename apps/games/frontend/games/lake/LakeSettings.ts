@@ -7,7 +7,8 @@
  * does and speaks Sierra's own embedding protocol (`patch-block.js` in the Sierra source): `hello`,
  * then `set` for the controls `scene`, `light` and `wind`, `trigger` for `reset` and `visible` to
  * pause. The build adds a small bridge on the `games-host` channel: touches are reported to the app,
- * and the app fades Sierra's own controls together with its buttons.
+ * and the app fades Sierra's own controls together with its buttons. The app's addon
+ * (`apps/games/scripts/sierra-addon/lake-addon.js`) adds the shore ride (`pilot`) and the map (`map`).
  */
 import { getStorageItem, setStorageItem } from 'repo-depkit-common-ui';
 import { GamesTranslationKeys } from '../../locales/keys';
@@ -18,14 +19,26 @@ export type LakeActivity = 'cove' | 'cruise' | 'kayak' | 'lake' | 'inlet' | 'dra
 /** Sierra's light (`light` control). */
 export type LakeLight = 'morning' | 'noon' | 'dusk';
 export type LakeWind = 'calm' | 'normal' | 'storm';
+/**
+ * Graphics quality, read by the scene when it loads (`#quality=` in its url, see build-sierra.mjs).
+ * smooth: Sierra's own choice (on phones the light renderer with few pixels), sharp: the light
+ * renderer with twice the pixels, max: the full renderer.
+ */
+export type LakeQuality = 'smooth' | 'sharp' | 'max';
 
 export type LakeSettingsValue = {
 	activity: LakeActivity;
 	light: LakeLight;
 	wind: LakeWind;
+	quality: LakeQuality;
+	/** Autopilot: the boat or kayak goes round the lake along the shore. */
+	shoreRide: boolean;
 };
 
-export const DEFAULT_LAKE_SETTINGS: LakeSettingsValue = { activity: 'cruise', light: 'dusk', wind: 'normal' };
+export const DEFAULT_LAKE_SETTINGS: LakeSettingsValue = { activity: 'cruise', light: 'dusk', wind: 'normal', quality: 'sharp', shoreRide: false };
+
+/** The activities the shore ride works in, the others have no boat on the lake. */
+export const SHORE_RIDE_ACTIVITIES: readonly LakeActivity[] = ['cruise', 'kayak'];
 
 /** Wind in percent, Sierra accepts 0 to 150. */
 export const LAKE_WIND_PERCENT: Record<LakeWind, number> = { calm: 15, normal: 50, storm: 120 };
@@ -54,6 +67,24 @@ export const LAKE_WIND_OPTIONS: readonly LakeOption<LakeWind>[] = [
 	{ value: 'storm', labelKey: GamesTranslationKeys.lake_wind_storm, icon: 'thunderstorm-outline' },
 ];
 
+export const LAKE_QUALITY_OPTIONS: readonly LakeOption<LakeQuality>[] = [
+	{ value: 'smooth', labelKey: GamesTranslationKeys.lake_quality_smooth, icon: 'speedometer-outline' },
+	{ value: 'sharp', labelKey: GamesTranslationKeys.lake_quality_sharp, icon: 'eye-outline' },
+	{ value: 'max', labelKey: GamesTranslationKeys.lake_quality_max, icon: 'diamond-outline' },
+];
+
+/** The fragment of the scene url that carries the graphics quality. */
+export const sceneFragment = (quality: LakeQuality): string => `#quality=${quality}`;
+
+/**
+ * Turning the shore ride on outside the boat activities switches to the boat, so the switch
+ * always shows an effect.
+ */
+export function withShoreRide(settings: LakeSettingsValue, shoreRide: boolean): LakeSettingsValue {
+	const activity = shoreRide && !SHORE_RIDE_ACTIVITIES.includes(settings.activity) ? 'cruise' : settings.activity;
+	return { ...settings, shoreRide, activity };
+}
+
 export const SIERRA_CHANNEL = 'patch-block';
 export const GAMES_HOST_CHANNEL = 'games-host';
 
@@ -65,6 +96,11 @@ export const sierraVisible = (visible: boolean): SceneMessage => ({ channel: SIE
 export const hostUi = (visible: boolean): SceneMessage => ({ channel: GAMES_HOST_CHANNEL, type: 'ui', visible });
 /** Top safe area inset in px, Sierra's sound button moves below the app's buttons. */
 export const hostLayout = (top: number): SceneMessage => ({ channel: GAMES_HOST_CHANNEL, type: 'layout', top });
+export const hostPilot = (enabled: boolean): SceneMessage => ({ channel: GAMES_HOST_CHANNEL, type: 'pilot', enabled });
+
+/** Texts of the map, translated by the app. */
+export type LakeMapTexts = { title: string; drivable: string; route: string; you: string; close: string };
+export const hostMap = (visible: boolean, texts?: LakeMapTexts): SceneMessage => ({ channel: GAMES_HOST_CHANNEL, type: 'map', visible, texts });
 
 /** The `set` messages for every setting, in the order Sierra should apply them. */
 export function toSierraMessages(settings: LakeSettingsValue): SceneMessage[] {
@@ -72,13 +108,14 @@ export function toSierraMessages(settings: LakeSettingsValue): SceneMessage[] {
 		{ channel: SIERRA_CHANNEL, type: 'set', id: 'scene', value: settings.activity },
 		{ channel: SIERRA_CHANNEL, type: 'set', id: 'light', value: settings.light },
 		{ channel: SIERRA_CHANNEL, type: 'set', id: 'wind', value: LAKE_WIND_PERCENT[settings.wind] },
+		hostPilot(settings.shoreRide),
 	];
 }
 
 /** Only the messages for settings that changed, so a light change does not restart the activity. */
 export function toSierraChanges(previous: LakeSettingsValue, next: LakeSettingsValue): SceneMessage[] {
 	const before = toSierraMessages(previous);
-	return toSierraMessages(next).filter((message, index) => message.value !== before[index]?.value);
+	return toSierraMessages(next).filter((message, index) => message.value !== before[index]?.value || message.enabled !== before[index]?.enabled);
 }
 
 function safeParse(text: string): unknown {
@@ -109,6 +146,8 @@ export function sanitizeLakeSettings(raw: unknown): LakeSettingsValue {
 		activity: isOneOf(LAKE_ACTIVITY_OPTIONS, value.activity) ? value.activity : DEFAULT_LAKE_SETTINGS.activity,
 		light: isOneOf(LAKE_LIGHT_OPTIONS, value.light) ? value.light : DEFAULT_LAKE_SETTINGS.light,
 		wind: isOneOf(LAKE_WIND_OPTIONS, value.wind) ? value.wind : DEFAULT_LAKE_SETTINGS.wind,
+		quality: isOneOf(LAKE_QUALITY_OPTIONS, value.quality) ? value.quality : DEFAULT_LAKE_SETTINGS.quality,
+		shoreRide: typeof value.shoreRide === 'boolean' ? value.shoreRide : DEFAULT_LAKE_SETTINGS.shoreRide,
 	};
 }
 

@@ -3,6 +3,8 @@ import {
 	LAKE_ACTIVITY_OPTIONS,
 	parseSceneMessage,
 	sanitizeLakeSettings,
+	sceneFragment,
+	withShoreRide,
 	toSierraChanges,
 	toSierraMessages,
 } from '../games/lake/LakeSettings';
@@ -19,16 +21,38 @@ describe('LakeSettings', () => {
 	});
 
 	it('sends every setting through Sierra\'s own controls', () => {
-		expect(toSierraMessages({ activity: 'kayak', light: 'morning', wind: 'storm' })).toEqual([
+		expect(toSierraMessages({ activity: 'kayak', light: 'morning', wind: 'storm', quality: 'max', shoreRide: true })).toEqual([
 			{ channel: 'patch-block', type: 'set', id: 'scene', value: 'kayak' },
 			{ channel: 'patch-block', type: 'set', id: 'light', value: 'morning' },
 			{ channel: 'patch-block', type: 'set', id: 'wind', value: 120 },
+			{ channel: 'games-host', type: 'pilot', enabled: true },
 		]);
 	});
 
 	it('only sends what changed, so a new light keeps the running activity', () => {
 		const changes = toSierraChanges(DEFAULT_LAKE_SETTINGS, { ...DEFAULT_LAKE_SETTINGS, light: 'noon' });
 		expect(changes).toEqual([{ channel: 'patch-block', type: 'set', id: 'light', value: 'noon' }]);
+	});
+
+	it('switches the shore ride on and off without restarting the activity', () => {
+		expect(toSierraChanges(DEFAULT_LAKE_SETTINGS, { ...DEFAULT_LAKE_SETTINGS, shoreRide: true })).toEqual([{ channel: 'games-host', type: 'pilot', enabled: true }]);
+	});
+
+	it('turns to the boat when the shore ride starts in an activity without one', () => {
+		expect(withShoreRide({ ...DEFAULT_LAKE_SETTINGS, activity: 'drain' }, true)).toEqual({ ...DEFAULT_LAKE_SETTINGS, activity: 'cruise', shoreRide: true });
+		expect(withShoreRide({ ...DEFAULT_LAKE_SETTINGS, activity: 'kayak' }, true).activity).toBe('kayak');
+		expect(withShoreRide({ ...DEFAULT_LAKE_SETTINGS, activity: 'drain', shoreRide: true }, false).activity).toBe('drain');
+	});
+
+	it('keeps stored graphics and shore ride, and passes the graphics to the scene url', () => {
+		expect(sanitizeLakeSettings({ quality: 'max', shoreRide: true })).toEqual({ ...DEFAULT_LAKE_SETTINGS, quality: 'max', shoreRide: true });
+		expect(sanitizeLakeSettings({ quality: 'ultra', shoreRide: 'yes' })).toEqual(DEFAULT_LAKE_SETTINGS);
+		expect(sceneFragment('sharp')).toBe('#quality=sharp');
+	});
+
+	it('reads the graphics quality the scene build expects', () => {
+		const build = readFileSync(join(__dirname, '../../scripts/build-sierra.mjs'), 'utf8');
+		expect(build).toContain('quality=(smooth|sharp|max)');
 	});
 
 	it('accepts only messages of the scene', () => {

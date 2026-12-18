@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 import { Asset } from 'expo-asset';
 import * as FileSystem from 'expo-file-system/legacy';
-import { parseSceneMessage, sierraHello, type SceneMessage } from '../LakeSettings';
+import { parseSceneMessage, sceneFragment, sierraHello, type LakeQuality, type SceneMessage } from '../LakeSettings';
 
 export type LakeViewHandle = {
 	/** Sends a message to the scene (Sierra's `patch-block` or the bridge's `games-host` channel). */
@@ -12,20 +12,24 @@ export type LakeViewHandle = {
 
 export type LakeViewProps = {
 	onMessage: (message: SceneMessage) => void;
+	/** Read by the scene when it loads, a change reloads the scene. */
+	quality: LakeQuality;
 };
 
 /**
  * Sierra only talks to a parent page, so the WebView loads a tiny host page with Sierra in an
  * iframe. The host forwards messages in both directions. Both files sit next to each other in the
  * cache folder and are loaded via file://, so the 10 MB scene is not passed through the bridge.
+ * The host passes its own url fragment (the graphics quality) on to the scene.
  */
 const HOST_HTML = `<!DOCTYPE html>
 <html><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
 <style>html,body{margin:0;height:100%;overflow:hidden;background:#132824}iframe{border:0;width:100%;height:100%;display:block}</style></head>
-<body><iframe id="scene" src="sierra.html" allow="autoplay; fullscreen"></iframe>
+<body><iframe id="scene" allow="autoplay; fullscreen"></iframe>
 <script>
 (function () {
 	const frame = document.getElementById('scene');
+	frame.src = 'sierra.html' + location.hash;
 	window.hostSend = function (message) { if (frame.contentWindow) frame.contentWindow.postMessage(message, '*'); };
 	frame.addEventListener('load', function () { window.hostSend(${JSON.stringify(sierraHello())}); });
 	window.addEventListener('message', function (event) {
@@ -52,7 +56,7 @@ async function prepareScene(): Promise<string> {
 }
 
 /** Native: Sierra Water in a WebView. Dragging, steering and the helm are handled by Sierra itself. */
-const LakeView = forwardRef<LakeViewHandle, LakeViewProps>(({ onMessage }, ref) => {
+const LakeView = forwardRef<LakeViewHandle, LakeViewProps>(({ onMessage, quality }, ref) => {
 	const webViewRef = useRef<WebView<{}>>(null);
 	const [hostUri, setHostUri] = useState<string | null>(null);
 	const [folderUri, setFolderUri] = useState<string | null>(null);
@@ -86,8 +90,9 @@ const LakeView = forwardRef<LakeViewHandle, LakeViewProps>(({ onMessage }, ref) 
 
 	return (
 		<WebView<{}>
+			key={quality}
 			ref={webViewRef}
-			source={{ uri: hostUri }}
+			source={{ uri: `${hostUri}${sceneFragment(quality)}` }}
 			originWhitelist={['*']}
 			allowingReadAccessToURL={folderUri}
 			allowFileAccess

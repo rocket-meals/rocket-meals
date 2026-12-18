@@ -139,6 +139,19 @@ export const GamesTranslationKeys = {
 	lake_restart: 'lake_restart',
 	lake_loading: 'lake_loading',
 	lake_credits: 'lake_credits',
+	lake_settings_graphics: 'lake_settings_graphics',
+	lake_quality_smooth: 'lake_quality_smooth',
+	lake_quality_sharp: 'lake_quality_sharp',
+	lake_quality_max: 'lake_quality_max',
+	lake_settings_ride: 'lake_settings_ride',
+	lake_shore_ride: 'lake_shore_ride',
+	lake_shore_ride_hint: 'lake_shore_ride_hint',
+	lake_show_map: 'lake_show_map',
+	lake_map_drivable: 'lake_map_drivable',
+	lake_map_route: 'lake_map_route',
+	lake_map_you: 'lake_map_you',
+	lake_map_close: 'lake_map_close',
+	lake_map_title: 'lake_map_title',
 } as const;
 
 export type GamesTranslationKeys = (typeof GamesTranslationKeys)[keyof typeof GamesTranslationKeys];

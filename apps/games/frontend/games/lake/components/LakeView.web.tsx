@@ -1,13 +1,13 @@
 import React, { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { parseSceneMessage, sierraHello, type SceneMessage } from '../LakeSettings';
+import { parseSceneMessage, sceneFragment, sierraHello, type SceneMessage } from '../LakeSettings';
 import type { LakeViewHandle, LakeViewProps } from './LakeView';
 
 /** On web Metro serves the asset as a file and `require` returns its url. */
 const SCENE_URL = require('../../../assets/sierra/sierra.html') as string;
 
 /** Web: Sierra Water in an iframe, the app is its host page. */
-const LakeView = forwardRef<LakeViewHandle, LakeViewProps>(({ onMessage }, ref) => {
+const LakeView = forwardRef<LakeViewHandle, LakeViewProps>(({ onMessage, quality }, ref) => {
 	const iframeRef = useRef<HTMLIFrameElement>(null);
 
 	useImperativeHandle(ref, () => ({
@@ -29,8 +29,9 @@ const LakeView = forwardRef<LakeViewHandle, LakeViewProps>(({ onMessage }, ref) 
 	return (
 		<View style={styles.container}>
 			<iframe
+				key={quality}
 				ref={iframeRef}
-				src={SCENE_URL}
+				src={`${SCENE_URL}${sceneFragment(quality)}`}
 				style={iframeStyle}
 				allow="autoplay; fullscreen"
 				data-testid="lake-scene"
