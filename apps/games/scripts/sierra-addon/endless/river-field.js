@@ -36,6 +36,8 @@ class ChannelInfo {
 		this.pool = [];
 		/** 0 calm, 1 inside a chute. */
 		this.rapid = [];
+		/** Whitewater on the surface, 0 to 1: chutes, waterfalls and the boil below them. */
+		this.foam = [];
 		this.done = 0;
 	}
 
@@ -61,6 +63,8 @@ class ChannelInfo {
 			this.shoulder[index] = near.reduce((sum, { distance, drop }) => sum + drop * 0.9 * bell(distance / 11), 0) + 2.2 * chute;
 			this.pool[index] = near.reduce((sum, { distance, drop }) => sum + Math.min(2.6, drop * 0.32) * bell((distance - 5) / 5), 0);
 			this.rapid[index] = chute;
+			const falling = near.reduce((most, { distance, drop }) => Math.max(most, Math.min(1, drop / 3.5) * (distance >= -1 && distance <= 1 ? 1 : bell((distance - 3) / 7))), 0);
+			this.foam[index] = Math.min(1, 0.62 * chute + falling);
 		});
 		this.done = samples.length;
 	}

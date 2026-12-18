@@ -12,6 +12,7 @@
 import * as THREE from 'three';
 import { RiverCourse } from '../../../frontend/games/lake/endless/RiverCourse.ts';
 import { RiverField } from './river-field.js';
+import { EndlessWater } from './endless-water.js';
 import { noise } from '../../../sierra-water/src/world.js';
 
 /** Grid spacing near the water, in metres. Rows run across the valley at a fixed z. */
@@ -31,6 +32,8 @@ const LIMIT = -500;
 const BUILD_BUDGET_MS = 6;
 /** Metres per second of the camera until the kayak paddles itself (stage 5). */
 const SPEED = 5.5;
+/** Water is built in pieces of this many metres of a channel. */
+const WATER_PIECE = 48;
 
 const range = (count) => Array.from({ length: count }, (_, index) => index);
 
@@ -47,6 +50,8 @@ export class EndlessScene {
 	static hidden = [];
 	static seed = 1;
 	static pending = null;
+	static water = new Map();
+	static time = 0;
 	static speed = SPEED;
 	/** Channels the camera has travelled through, the river's own one first, then each chosen fork arm. */
 	static route = [0];
@@ -91,6 +96,11 @@ export class EndlessScene {
 		EndlessScene.group = new THREE.Group();
 		EndlessScene.group.name = 'Endless river valley';
 		ctx.landscape.group.add(EndlessScene.group);
+		// The water is drawn with Sierra's water, after the terrain pass it refracts.
+		if (!EndlessWater.material) EndlessWater.createMaterial(ctx);
+		EndlessScene.waterGroup = new THREE.Group();
+		EndlessScene.waterGroup.name = 'Endless river water';
+		ctx.water.group.add(EndlessScene.waterGroup);
 		EndlessScene.active = true;
 		EndlessScene.update(0, true);
 		ctx.invalidate(true);
@@ -102,6 +112,8 @@ export class EndlessScene {
 		EndlessScene.chunks.forEach((mesh) => mesh.geometry.dispose());
 		EndlessScene.chunks.clear();
 		EndlessScene.pending = null;
+		EndlessScene.clearWater();
+		ctx.water.group.remove(EndlessScene.waterGroup);
 		ctx.landscape.group.remove(EndlessScene.group);
 		EndlessScene.hidden.forEach((child) => {
 			child.visible = true;
@@ -118,6 +130,8 @@ export class EndlessScene {
 		if (!EndlessScene.active) return;
 		const { course, field } = EndlessScene;
 		EndlessScene.distance += dt * EndlessScene.speed;
+		EndlessScene.time += dt;
+		EndlessWater.update(EndlessScene.time, EndlessScene.stage.ctx.scene);
 		course.extend(EndlessScene.distance + AHEAD + 120);
 		// Until the kayak can steer (a later stage), the camera keeps to the first arm of every fork.
 		const fork = course.openFork;
@@ -131,6 +145,57 @@ export class EndlessScene {
 		if (eye.z - EndlessScene.origin.z > LIMIT) EndlessScene.rebase(eye);
 		EndlessScene.placeCamera();
 		EndlessScene.buildChunks(eye, all);
+		EndlessScene.buildWater(eye);
+	}
+
+	static clearWater() {
+		EndlessScene.water.forEach((mesh) => {
+			EndlessScene.waterGroup.remove(mesh);
+			mesh.geometry.dispose();
+		});
+		EndlessScene.water.clear();
+	}
+
+	/** Pieces of water for every channel near the camera, dropped again behind it. */
+	static buildWater(eye) {
+		const { course, field, origin } = EndlessScene;
+		const low = eye.z - BEHIND;
+		const high = eye.z + AHEAD;
+		const wanted = new Set(
+			course.channels.flatMap((channel) =>
+				Array.from({ length: Math.ceil(channel.samples.length / WATER_PIECE) }, (_, piece) => piece)
+					.filter((piece) => {
+						const first = channel.samples[piece * WATER_PIECE];
+						const last = channel.samples[Math.min(channel.samples.length - 1, (piece + 1) * WATER_PIECE)];
+						return last.z >= low && first.z <= high;
+					})
+					.map((piece) => `${channel.id}:${piece}`),
+			),
+		);
+		[...EndlessScene.water.keys()]
+			.filter((id) => !wanted.has(id))
+			.forEach((id) => {
+				const mesh = EndlessScene.water.get(id);
+				EndlessScene.waterGroup.remove(mesh);
+				mesh.geometry.dispose();
+				EndlessScene.water.delete(id);
+			});
+		[...wanted]
+			.filter((id) => !EndlessScene.water.has(id))
+			.forEach((id) => {
+				const [channelId, piece] = id.split(':').map(Number);
+				const channel = course.channels[channelId];
+				const from = piece * WATER_PIECE;
+				// One metre of overlap with the next piece, so no gap opens between them.
+				const samples = channel.samples.slice(from, from + WATER_PIECE + 1);
+				if (samples.length < 2) return;
+				const info = field.infos.get(channelId);
+				// Arms of a fork lie on top of each other where they part: the river's own arm stays on top.
+				const offsetY = EndlessScene.route.includes(channelId) ? 0 : -0.03;
+				const mesh = EndlessWater.buildRibbon(samples, origin, (row) => info?.foam[from + row] ?? 0, offsetY);
+				EndlessScene.water.set(id, mesh);
+				EndlessScene.waterGroup.add(mesh);
+			});
 	}
 
 	/** A metre of the main channel, by distance along it. */
@@ -164,6 +229,7 @@ export class EndlessScene {
 			mesh.geometry.dispose();
 		});
 		EndlessScene.chunks.clear();
+		EndlessScene.clearWater();
 		EndlessScene.setOrigin(EndlessScene.origin.x, eye.level, eye.z - START);
 		EndlessScene.stage.ctx.invalidate(true);
 	}
