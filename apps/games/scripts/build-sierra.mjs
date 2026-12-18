@@ -43,7 +43,13 @@ const ADDON = resolve(HERE, 'sierra-addon/lake-addon.js');
  */
 const EDITS = {
 	'/src/sierra.js': [["'./bed.worker.js?worker'", "'./bed.worker.js?worker&inline'"]],
-	'/src/kayak.js': [['const lakeStart=166, lakeEnd=246;', 'export const lakeStart=166, lakeEnd=246;'], ['function lakeBounds(z,launch=false) {', 'export function lakeBounds(z,launch=false) {']],
+	'/src/kayak.js': [
+		['const lakeStart=166, lakeEnd=246;', 'export const lakeStart=166, lakeEnd=246;'],
+		['function lakeBounds(z,launch=false) {', 'export function lakeBounds(z,launch=false) {'],
+		// The river run starts at the top of the valley (head script, gamesRiverStart), rocks there count too.
+		['const obstacles=rocks.filter(r=>r.z>-10 &&', 'const obstacles=rocks.filter(r=>r.z>(globalThis.gamesRiverStart??-6)-4 &&'],
+		['const start=-6;', 'const start=globalThis.gamesRiverStart??-6;'],
+	],
 	'/demo.js': [
 		['if(import.meta.env.DEV)window.sierra=stage;', "window.sierra=stage;window.dispatchEvent(new Event('games-sierra-ready'));"],
 		['if(import.meta.env.DEV)delete window.sierra;', 'delete window.sierra;'],
@@ -67,8 +73,11 @@ function applyEdits(code, file, edits) {
 	return file.endsWith('/demo.js') ? `import ${JSON.stringify(ADDON)};\n${edited}` : edited;
 }
 
-/** Runs before Sierra: the graphics quality comes from the url, e.g. `sierra.html#quality=sharp`. */
-const HEAD_SCRIPT = `<script>(function(){const match=/quality=(smooth|sharp|max)/.exec(location.hash);globalThis.gamesQuality=match?match[1]:'smooth';})();</script>`;
+/**
+ * Runs before Sierra: the graphics quality comes from the url, e.g. `sierra.html#quality=sharp`. The
+ * river run starts at the top of the valley instead of below the falls (Sierra's -6).
+ */
+const HEAD_SCRIPT = `<script>(function(){const match=/quality=(smooth|sharp|max)/.exec(location.hash);globalThis.gamesQuality=match?match[1]:'smooth';globalThis.gamesRiverStart=-195;})();</script>`;
 
 /**
  * Talks to the app: touches show the app's controls, `ui` messages fade Sierra's own controls with
@@ -133,8 +142,6 @@ async function main() {
 		logLevel: 'warn',
 		// public/ is inlined below through globalThis.sierraMaps, it must not be copied.
 		publicDir: false,
-		// The addon lives outside Sierra's folder: it must use Sierra's copy of three, not look for its own.
-		resolve: { alias: [{ find: /^three$/, replacement: join(SIERRA, 'node_modules/three/build/three.module.js') }] },
 		plugins: [
 			{
 				// Small, checked edits at build time. Each one fails the build if Sierra's code changed under it.

@@ -7,23 +7,18 @@
  *   Mirror Lake and only takes the helm while nobody holds a steering arrow.
  * - Map: a top down map of the lake with the water, the area a boat may drive in, the shore route
  *   and the own boat.
- * - Endless river: an own, endless river with drops and waterfalls (`endless-river.js`), drawn on its
- *   own canvas over Sierra while the app pauses Sierra.
- * - River run: Sierra's whitewater course for the kayak (below the falls, through the gates, down to
- *   the lake). Sierra has it built in (`game.start()`), but no activity of its own starts it. In the
- *   app it starts over again a few seconds after the last gate.
+ * - Endless river run: Sierra's whitewater course for the kayak (`game.start()`, which no activity of
+ *   Sierra's own starts), here from the top of the valley over the 12 m falls down to the lake, and
+ *   with a short fade back to the top, again and again.
  *
  * The app switches both through the `games-host` channel:
  *   { type: 'pilot', enabled }               shore ride on or off
  *   { type: 'map', visible, texts }          show or hide the map, texts come translated from the app
  *   { type: 'river', enabled }               river run on or off (the app sets Sierra's scene to kayak)
- *   { type: 'endless', enabled, light, quality, texts }   endless river on or off
- *   { type: 'focus', visible }               the app's screen is shown or not (pauses the endless river)
  * and hears back { type: 'map', visible: false } when the map was closed inside the scene.
  */
 import { level, ground, rocks, islets, clamp } from '../../sierra-water/src/world.js';
 import { lakeBounds, lakeStart, lakeEnd } from '../../sierra-water/src/kayak.js';
-import { createEndlessRiver } from './endless-river.js';
 
 const CHANNEL = 'games-host';
 
@@ -143,117 +138,79 @@ class Pilot {
 	}
 }
 
-/** How long the finished run stays on screen before the next one starts, in ms. */
-const RIVER_RESTART_MS = 4000;
+/** The endless run cuts back to the top a little before the river opens into the lake. */
+const RIVER_END = 150;
+const RIVER_FADE_MS = 450;
 
+/**
+ * Endless river run: Sierra's whole river, from the top of the valley (`gamesRiverStart`, set by the
+ * head script) down the upper rapids, over the 12 m falls and through the lower rapids. Just before
+ * the lake a short fade takes the kayak back to the top, so the run never ends. A counter shows the
+ * metres paddled over all laps.
+ */
 class River {
 	static enabled = false;
-	static finishedAt = null;
-	static timer = 0;
+	static fading = false;
+	static laps = 0;
+	static ui = null;
+
+	static top() {
+		return globalThis.gamesRiverStart ?? -6;
+	}
 
 	static set(enabled) {
 		River.enabled = enabled;
-		River.finishedAt = null;
+		River.laps = 0;
+		document.documentElement.classList.toggle('games-river', enabled);
 		const stage = window.sierra;
 		const game = stage?.ctx?.game;
 		// Back to paddling on the lake, if the kayak is still on the river.
 		if (!enabled && stage?.scene === 'kayak' && game?.active && !game.lake) stage.recenter();
 	}
 
-	/** Keeps the kayak on the river: starts the run, and starts it again after the finish or a reset. */
+	static build() {
+		const ui = document.createElement('div');
+		ui.id = 'games-river-ui';
+		ui.innerHTML = '<div class="games-river-distance"><span class="games-river-metres">0</span> m</div><div class="games-river-fade"></div>';
+		document.body.appendChild(ui);
+		return ui;
+	}
+
+	static begin(game, stage) {
+		game.fitChase(false);
+		game.start();
+		stage.ctx.invalidate(true);
+	}
+
+	/** Keeps the kayak on the river: starts the run, and takes it back to the top before the lake. */
 	static watch() {
 		const stage = window.sierra;
 		const game = stage?.ctx?.game;
-		if (River.enabled && stage?.scene === 'kayak' && game?.active) {
+		if (River.enabled && !River.fading && stage?.scene === 'kayak' && game?.active) {
 			if (game.lake) {
-				River.finishedAt = null;
-				game.fitChase(false);
-				game.start();
-				stage.ctx.invalidate(true);
-			} else if (game.finished) {
-				const now = Date.now();
-				if (River.finishedAt === null) River.finishedAt = now;
-				else if (now - River.finishedAt > RIVER_RESTART_MS) {
-					River.finishedAt = null;
-					game.start();
-					stage.ctx.invalidate(true);
-				}
+				River.laps = 0;
+				River.begin(game, stage);
+			} else if (game.boat.position.z > RIVER_END || game.finished) {
+				// Fade out, back to the top, fade in. The fade hides the cut.
+				River.fading = true;
+				River.ui?.classList.add('fading');
+				window.setTimeout(() => {
+					River.laps += 1;
+					River.begin(game, stage);
+					window.setTimeout(() => {
+						River.ui?.classList.remove('fading');
+						River.fading = false;
+					}, 150);
+				}, RIVER_FADE_MS);
 			}
 		}
-		River.timer = window.setTimeout(River.watch, 250);
-	}
-}
-
-/** The endless river on its own canvas, with its own helm in the style of Sierra's. */
-class Endless {
-	static river = null;
-	static root = null;
-	static focused = true;
-	static settings = { light: 'dusk', quality: 'sharp' };
-
-	static build(texts) {
-		const root = document.createElement('div');
-		root.id = 'games-endless';
-		root.innerHTML = `
-			<canvas class="games-endless-scene"></canvas>
-			<div id="games-endless-ui">
-				<div class="games-endless-distance"><span class="games-endless-metres">0</span> m</div>
-				<div class="games-endless-helm">
-					<div><button data-hold="left" class="games-endless-arrow"><svg viewBox="0 0 24 24"><path d="M20 12H4m7 7-7-7 7-7"/></svg></button><button data-hold="right" class="games-endless-arrow"><svg viewBox="0 0 24 24"><path d="M4 12h16m-7 7 7-7-7-7"/></svg></button></div>
-					<div><button data-hold="brake" class="games-endless-brake"></button><button data-hold="faster" class="games-endless-faster"></button></div>
-				</div>
-			</div>`;
-		document.body.appendChild(root);
-		root.querySelector('.games-endless-brake').textContent = texts.brake ?? 'Brake';
-		root.querySelector('.games-endless-faster').textContent = texts.faster ?? 'Paddle';
-		root.querySelector('[data-hold="left"]').setAttribute('aria-label', texts.left ?? 'Left');
-		root.querySelector('[data-hold="right"]').setAttribute('aria-label', texts.right ?? 'Right');
-		root.querySelectorAll('[data-hold]').forEach((button) => {
-			const name = button.dataset.hold;
-			const press = (down) => (event) => {
-				event.preventDefault();
-				if (Endless.river) Endless.river.input[name] = down;
-				button.classList.toggle('held', down);
-			};
-			button.addEventListener('pointerdown', press(true));
-			['pointerup', 'pointercancel', 'pointerleave'].forEach((type) => button.addEventListener(type, press(false)));
-		});
-		return root;
-	}
-
-	static set(message) {
-		const enabled = message.enabled === true;
-		Endless.settings = { light: message.light ?? Endless.settings.light, quality: message.quality ?? Endless.settings.quality };
-		document.documentElement.classList.toggle('games-endless', enabled);
-		if (!enabled) {
-			Endless.river?.dispose();
-			Endless.river = null;
-			Endless.root?.remove();
-			Endless.root = null;
-			return;
+		if (River.enabled && game?.active && !game.lake) {
+			if (!River.ui) River.ui = River.build();
+			const metres = Math.max(0, Math.floor(River.laps * (RIVER_END - River.top()) + game.boat.position.z - River.top()));
+			const label = River.ui.querySelector('.games-river-metres');
+			if (label.textContent !== String(metres)) label.textContent = String(metres);
 		}
-		if (Endless.river) {
-			Endless.river.setLight(Endless.settings.light);
-			return;
-		}
-		Endless.root = Endless.build(message.texts ?? {});
-		const metres = Endless.root.querySelector('.games-endless-metres');
-		Endless.river = createEndlessRiver(Endless.root.querySelector('canvas'), {
-			light: Endless.settings.light,
-			quality: Endless.settings.quality,
-			onFrame: ({ distance }) => {
-				const text = String(Math.floor(distance));
-				if (metres.textContent !== text) metres.textContent = text;
-			},
-		});
-		Endless.river.setVisible(Endless.focused);
-		// For the browser checks, like window.sierra.
-		window.gamesEndless = Endless.river;
-	}
-
-	static focus(visible) {
-		Endless.focused = visible;
-		Endless.river?.setVisible(visible);
+		window.setTimeout(River.watch, 100);
 	}
 }
 
@@ -464,19 +421,12 @@ class LakeMap {
 }
 
 const STYLE = `
-#games-endless{position:fixed;inset:0;z-index:20;background:#132824;touch-action:none}
-#games-endless canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-html.games-endless :is(#gameplay,#simple,#restore,#loading,#recovery){display:none!important}
-#games-endless-ui{transition:opacity .35s ease;font:600 15px/1 system-ui,-apple-system,sans-serif;color:#fff}
-html.games-ui-hidden #games-endless-ui{opacity:0}
-html.games-ui-hidden #games-endless-ui *{pointer-events:none}
-.games-endless-distance{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--games-top, 0px) + 18px);padding:8px 14px;border-radius:18px;background:rgba(8,16,30,.55)}
-.games-endless-helm{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom, 0px) + 18px);display:flex;justify-content:space-between;pointer-events:none}
-.games-endless-helm>div{display:flex;gap:10px;pointer-events:auto}
-.games-endless-helm button{min-width:52px;height:52px;border-radius:26px;border:0;padding:0 18px;background:rgba(8,16,30,.6);color:#fff;font:inherit;touch-action:none;-webkit-user-select:none;user-select:none}
-.games-endless-helm button.held{background:rgba(255,255,255,.35)}
-.games-endless-helm .games-endless-faster{background:#ffd38a;color:#1d2a33}
-.games-endless-arrow svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#games-river-ui{display:none}
+html.games-river #games-river-ui{display:block}
+.games-river-distance{position:fixed;z-index:30;left:50%;transform:translateX(-50%);top:calc(var(--games-top, 0px) + 18px);padding:8px 14px;border-radius:18px;background:rgba(8,16,30,.55);color:#fff;font:600 15px/1 system-ui,-apple-system,sans-serif;transition:opacity .35s ease}
+html.games-ui-hidden .games-river-distance{opacity:0}
+.games-river-fade{position:fixed;inset:0;z-index:40;background:#0d1d22;opacity:0;pointer-events:none;transition:opacity .4s ease}
+#games-river-ui.fading .games-river-fade{opacity:1}
 #games-map{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(6,12,22,.62);font:14px/1.3 system-ui,-apple-system,sans-serif;color:#fff}
 #games-map.open{display:flex}
 .games-map-card{background:rgba(14,24,38,.94);border-radius:18px;padding:12px;max-width:calc(100vw - 20px);box-shadow:0 10px 40px rgba(0,0,0,.4)}
@@ -499,13 +449,9 @@ function start() {
 	document.head.appendChild(style);
 	window.addEventListener('message', (event) => {
 		const message = event.data;
-		// The app's restart (Sierra's own reset trigger) also starts the endless river over.
-		if (message?.channel === 'patch-block' && message.type === 'trigger' && message.id === 'reset') Endless.river?.restart();
 		if (!message || message.channel !== CHANNEL) return;
 		if (message.type === 'pilot') Pilot.enabled = message.enabled === true;
 		if (message.type === 'river') River.set(message.enabled === true);
-		if (message.type === 'endless') Endless.set(message);
-		if (message.type === 'focus') Endless.focus(message.visible === true);
 		if (message.type === 'map') {
 			if (message.visible) LakeMap.show(message.texts ?? {});
 			else LakeMap.hide();

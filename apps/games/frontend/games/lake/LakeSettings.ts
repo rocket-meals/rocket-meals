@@ -14,15 +14,12 @@ import { getStorageItem, setStorageItem } from 'repo-depkit-common-ui';
 import { GamesTranslationKeys } from '../../locales/keys';
 import type { IoniconName } from '../registry';
 
-/**
- * Sierra's activities (`scene` control), plus two of the app's addon: `river`, Sierra's whitewater run
- * for the kayak, and `endless`, the addon's own endless river with drops (Sierra pauses meanwhile).
- */
-export type LakeActivity = 'cove' | 'cruise' | 'kayak' | 'river' | 'endless' | 'lake' | 'inlet' | 'drain' | 'race';
-export type SierraScene = Exclude<LakeActivity, 'river' | 'endless'>;
+/** Sierra's activities (`scene` control), plus `river`: Sierra's whitewater run for the kayak from the top of the valley, endless, started by the addon. */
+export type LakeActivity = 'cove' | 'cruise' | 'kayak' | 'river' | 'lake' | 'inlet' | 'drain' | 'race';
+export type SierraScene = Exclude<LakeActivity, 'river'>;
 
-/** The scene Sierra shows for an activity: the river run is the kayak scene, behind the endless river Sierra waits in it. */
-export const toSierraScene = (activity: LakeActivity): SierraScene => (activity === 'river' || activity === 'endless' ? 'kayak' : activity);
+/** The scene Sierra shows for an activity: the river run is the kayak scene. */
+export const toSierraScene = (activity: LakeActivity): SierraScene => (activity === 'river' ? 'kayak' : activity);
 /** Sierra's light (`light` control). */
 export type LakeLight = 'morning' | 'noon' | 'dusk';
 export type LakeWind = 'calm' | 'normal' | 'storm';
@@ -54,9 +51,8 @@ export type LakeOption<T extends string> = { value: T; labelKey: GamesTranslatio
 
 export const LAKE_ACTIVITY_OPTIONS: readonly LakeOption<LakeActivity>[] = [
 	{ value: 'cruise', labelKey: GamesTranslationKeys.lake_activity_cruise, icon: 'boat' },
-	{ value: 'kayak', labelKey: GamesTranslationKeys.lake_activity_kayak, icon: 'boat-outline' },
 	{ value: 'river', labelKey: GamesTranslationKeys.lake_activity_river, icon: 'trending-down-outline' },
-	{ value: 'endless', labelKey: GamesTranslationKeys.lake_activity_endless, icon: 'infinite-outline' },
+	{ value: 'kayak', labelKey: GamesTranslationKeys.lake_activity_kayak, icon: 'boat-outline' },
 	{ value: 'cove', labelKey: GamesTranslationKeys.lake_activity_cove, icon: 'leaf-outline' },
 	{ value: 'lake', labelKey: GamesTranslationKeys.lake_activity_lake, icon: 'water-outline' },
 	{ value: 'inlet', labelKey: GamesTranslationKeys.lake_activity_inlet, icon: 'git-merge-outline' },
@@ -107,37 +103,26 @@ export const hostUi = (visible: boolean): SceneMessage => ({ channel: GAMES_HOST
 export const hostLayout = (top: number): SceneMessage => ({ channel: GAMES_HOST_CHANNEL, type: 'layout', top });
 export const hostPilot = (enabled: boolean): SceneMessage => ({ channel: GAMES_HOST_CHANNEL, type: 'pilot', enabled });
 export const hostRiver = (enabled: boolean): SceneMessage => ({ channel: GAMES_HOST_CHANNEL, type: 'river', enabled });
-/** The app's screen is shown or not, pauses the endless river. */
-export const hostFocus = (visible: boolean): SceneMessage => ({ channel: GAMES_HOST_CHANNEL, type: 'focus', visible });
-
-/** Texts of the endless river's helm, translated by the app. */
-export type EndlessTexts = { brake: string; faster: string; left: string; right: string };
-
-/** Sierra draws only while the screen is shown and the endless river does not cover it. */
-export const isSierraVisible = (focused: boolean, settings: LakeSettingsValue): boolean => focused && settings.activity !== 'endless';
 
 /** Texts of the map, translated by the app. */
 export type LakeMapTexts = { title: string; drivable: string; route: string; you: string; close: string };
 export const hostMap = (visible: boolean, texts?: LakeMapTexts): SceneMessage => ({ channel: GAMES_HOST_CHANNEL, type: 'map', visible, texts });
 
 /** The `set` messages for every setting, in the order Sierra should apply them. */
-export function toSierraMessages(settings: LakeSettingsValue, texts?: EndlessTexts): SceneMessage[] {
-	const endless = settings.activity === 'endless';
+export function toSierraMessages(settings: LakeSettingsValue): SceneMessage[] {
 	return [
 		{ channel: SIERRA_CHANNEL, type: 'set', id: 'scene', value: toSierraScene(settings.activity) },
 		{ channel: SIERRA_CHANNEL, type: 'set', id: 'light', value: settings.light },
 		{ channel: SIERRA_CHANNEL, type: 'set', id: 'wind', value: LAKE_WIND_PERCENT[settings.wind] },
 		hostPilot(settings.shoreRide),
 		hostRiver(settings.activity === 'river'),
-		{ channel: GAMES_HOST_CHANNEL, type: 'endless', enabled: endless, light: settings.light, quality: settings.quality, ...(endless && texts ? { texts } : {}) },
-		sierraVisible(!endless),
 	];
 }
 
 /** Only the messages for settings that changed, so a light change does not restart the activity. */
-export function toSierraChanges(previous: LakeSettingsValue, next: LakeSettingsValue, texts?: EndlessTexts): SceneMessage[] {
-	const before = toSierraMessages(previous, texts).map((message) => JSON.stringify(message));
-	return toSierraMessages(next, texts).filter((message, index) => JSON.stringify(message) !== before[index]);
+export function toSierraChanges(previous: LakeSettingsValue, next: LakeSettingsValue): SceneMessage[] {
+	const before = toSierraMessages(previous);
+	return toSierraMessages(next).filter((message, index) => message.value !== before[index]?.value || message.enabled !== before[index]?.enabled);
 }
 
 function safeParse(text: string): unknown {

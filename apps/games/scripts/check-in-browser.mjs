@@ -163,7 +163,7 @@ async function checkLake(browser, base, shots) {
 			// River run: Sierra's kayak course on the river instead of the lake.
 			await page.mouse.click(center.x, center.y);
 			await page.locator('[data-testid="lake-settings"]').click({ timeout: 5000 });
-			await page.getByText('Wildwasser Flussabfahrt', { exact: true }).click();
+			await page.getByText('Endlose Flussabfahrt', { exact: true }).click();
 			await page.locator('#modal-close-button').first().click();
 			const river = { on: false };
 			for (const attempt of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) {
@@ -175,25 +175,12 @@ async function checkLake(browser, base, shots) {
 				await page.waitForTimeout(500);
 			}
 			check(river.on, `${label}: the river run puts the kayak on the river`);
+			const riverStart = await scene.locator('html').evaluate(() => window.sierra.ctx.game.boat.position.z);
+			check(riverStart < -150, `${label}: the river run starts at the top of the valley (z ${riverStart.toFixed(0)})`);
 			await page.waitForTimeout(5000);
 			await page.mouse.click(center.x, center.y);
 			await page.waitForTimeout(500);
 			shots.push(await screenshot(page, `${label}-7-river`));
-
-			// Endless river: the addon's own river covers Sierra, which pauses.
-			await page.mouse.click(center.x, center.y);
-			await page.locator('[data-testid="lake-settings"]').click({ timeout: 5000 });
-			await page.getByText('Endloser Fluss mit Wasserfällen', { exact: true }).click();
-			await page.locator('#modal-close-button').first().click();
-			await scene.locator('#games-endless canvas').waitFor({ timeout: 10000 });
-			check(await scene.locator('html').evaluate((html) => html.classList.contains('games-endless')), `${label}: the endless river covers Sierra`);
-			const startZ = await scene.locator('html').evaluate(() => window.gamesEndless.state.z);
-			await page.waitForTimeout(6000);
-			const endZ = await scene.locator('html').evaluate(() => window.gamesEndless.state.z);
-			check(endZ > startZ + 2, `${label}: the kayak paddles down the endless river (${startZ.toFixed(1)} to ${endZ.toFixed(1)} m)`);
-			await page.mouse.click(center.x, center.y);
-			await page.waitForTimeout(500);
-			shots.push(await screenshot(page, `${label}-8-endless`));
 
 			// A new graphics quality loads the scene again with the quality in its url.
 			await page.mouse.click(center.x, center.y);
