@@ -1,6 +1,6 @@
 Key,Message,Component,Line
-"AaKIdlJxguJ8K4WncsMN","Specify a target origin for this message.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/lake-addon.js",299
-"AaKIdlJxguJ8K4WncsMO","Verify the origin of the received message.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/lake-addon.js",409
+"AaKIdlJxguJ8K4WncsMN","Specify a target origin for this message.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/lake-addon.js",377
+"AaKIdlJxguJ8K4WncsMO","Verify the origin of the received message.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/lake-addon.js",500
 "AaKGuvI4JIXckIa-7bXb","Specify a target origin for this message.","rocket-meals_rocket-meals:apps/games/frontend/games/lake/components/LakeView.web.tsx",15
 "AaKGuvI4JIXckIa-7bXd","Specify a target origin for this message.","rocket-meals_rocket-meals:apps/games/frontend/games/lake/components/LakeView.web.tsx",38
 "AaKGuvIZJIXckIa-7bW1","Make sure the ""PATH"" variable only contains fixed, unwriteable directories.","rocket-meals_rocket-meals:apps/games/sierra-water/tools/compact-maps.mjs",7

@@ -1,6 +1,6 @@
 {
   "report_version": "^0.1.103",
-  "report_timestamp": "2026-12-18T10:15:28.193Z",
+  "report_timestamp": "2026-12-18T10:29:20.934Z",
   "target_language": "typescript",
   "report_summary": {
     "additional": {
@@ -8,8 +8,8 @@
         "invertedFieldToClasses": {
           "median": 1.5,
           "maximum": 151,
-          "average": 1.5101717902350813,
-          "amountSavedValuesForKeys": 6681,
+          "average": 1.5097109304426377,
+          "amountSavedValuesForKeys": 6685,
           "amountKeys": 33
         },
         "invertedParameterToMethods": {
@@ -22,22 +22,22 @@
         "invertedParameterToClasses": {
           "median": 1,
           "maximum": 151,
-          "average": 1.5242984257357974,
-          "amountSavedValuesForKeys": 6681,
+          "average": 1.5238203783906998,
+          "amountSavedValuesForKeys": 6685,
           "amountKeys": 34
         }
       },
       "timer_information": {
-        "ast_generation_time_ms": 3670,
-        "detection_time_ms": 109,
+        "ast_generation_time_ms": 3356,
+        "detection_time_ms": 102,
         "machine_information": {
           "os": "Linux",
-          "os_release": "7.0.0-1024-azure",
+          "os_release": "7.0.0-1020-azure",
           "os_platform": "linux",
           "os_arch": "x64",
-          "os_uptime": 350.5,
-          "os_memory_free": 14060945408,
-          "os_memory_total": 16759398400,
+          "os_uptime": 100.08,
+          "os_memory_free": 14670438400,
+          "os_memory_total": 16759431168,
           "os_cpu_cores": 4,
           "os_cpu_model": "AMD EPYC 9V45 96-Core Processor",
           "os_cpu_speed": 0
@@ -55,17 +55,17 @@
   "project_info": {
     "project_url": "https://github.com/rocket-meals/rocket-meals",
     "project_name": "rocket-meals",
-    "project_version": "51e2b5eb83bdf62f8c9147e267018a06ff77497b",
-    "project_commit_hash": "51e2b5eb83bdf62f8c9147e267018a06ff77497b",
+    "project_version": "28c466afa03bde693e1ef7694e1d4a82844b55c9",
+    "project_commit_hash": "28c466afa03bde693e1ef7694e1d4a82844b55c9",
     "project_tag": null,
-    "project_commit_date": "1797588813",
+    "project_commit_date": "1797589629",
     "additional": {
       "relative_path_to_source_folder_in_project": ""
     },
     "number_of_files": 920,
-    "number_of_classes_or_interfaces": 2189,
+    "number_of_classes_or_interfaces": 2190,
     "number_of_methods": 2763,
-    "number_of_data_fields": 6681,
+    "number_of_data_fields": 6685,
     "number_of_method_parameters": 3325
   },
   "detector": {

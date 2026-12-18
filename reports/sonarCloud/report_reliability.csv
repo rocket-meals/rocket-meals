@@ -1,7 +1,8 @@
 Key,Message,Component,Line
+"AaKItzYSjKWRkCY-1YjR","Do not pass function `fallOf` directly to `.map(…)`.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/endless-river.js",184
 "AaKGuvI4JIXckIa-7bXc","<iframe> elements must have a unique title property.","rocket-meals_rocket-meals:apps/games/frontend/games/lake/components/LakeView.web.tsx",31
-"AaKGuvIxJIXckIa-7bXX","Prefer `String#replaceAll()` over `String#split().join()`.","rocket-meals_rocket-meals:apps/games/scripts/build-sierra.mjs",183
-"AaKGuvIxJIXckIa-7bXZ","Prefer `String#replaceAll()` over `String#split().join()`.","rocket-meals_rocket-meals:apps/games/scripts/build-sierra.mjs",188
+"AaKGuvIxJIXckIa-7bXX","Prefer `String#replaceAll()` over `String#split().join()`.","rocket-meals_rocket-meals:apps/games/scripts/build-sierra.mjs",185
+"AaKGuvIxJIXckIa-7bXZ","Prefer `String#replaceAll()` over `String#split().join()`.","rocket-meals_rocket-meals:apps/games/scripts/build-sierra.mjs",190
 "AaKGuvIqJIXckIa-7bXE","Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.","rocket-meals_rocket-meals:apps/games/sierra-water/demo.js",78
 "AaKGuvIqJIXckIa-7bXR","Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.","rocket-meals_rocket-meals:apps/games/sierra-water/demo.js",388
 "AaKGuvIqJIXckIa-7bXS","Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.","rocket-meals_rocket-meals:apps/games/sierra-water/demo.js",427
