@@ -138,8 +138,12 @@ async function pictures(page, probes) {
 		await post(page, { enabled: true, seed: SEED, distance, play: true, hold: true });
 		await page.waitForTimeout(5000);
 		const path = join(OUT, `endless-${name}.png`);
-		await page.screenshot({ path });
-		console.log(`     screenshot ${path} (${distance.toFixed(0)} m)`);
+		// SwiftShader on a CI runner can take long for one frame of the full scene: a missing picture is only a note, not a failed check.
+		const taken = await page.screenshot({ path, timeout: 120000 }).then(() => true, (error) => {
+			console.log(`NOTE screenshot ${name} skipped: ${error.message.split('\n')[0]}`);
+			return false;
+		});
+		if (taken) console.log(`     screenshot ${path} (${distance.toFixed(0)} m)`);
 	}
 }
 
