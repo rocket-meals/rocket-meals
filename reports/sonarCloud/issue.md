@@ -4,15 +4,15 @@
 
 | Category | Total Issues | Shown |
 |----------|-------------|-------|
-| 🔒 Security | 19 | 19 |
-| 🐛 Reliability | 186 | 31 |
-| 🔧 Maintainability | 956 | 0 |
+| 🔒 Security | 21 | 21 |
+| 🐛 Reliability | 185 | 29 |
+| 🔧 Maintainability | 958 | 0 |
 
-**Total issues:** 1161 (showing top 50 prioritized by: Security > Reliability > Maintainability)
+**Total issues:** 1164 (showing top 50 prioritized by: Security > Reliability > Maintainability)
 
 ---
 
-## 🔒 Security (19/19)
+## 🔒 Security (21/21)
 
 - **"npx" can install packages on-demand and run their lifecycle scripts.**
   .github/workflows/frontend-accessibility.yml:46
@@ -51,8 +51,8 @@
   https://github.com/rocket-meals/rocket-meals/blob/master/apps/games/frontend/games/lake/components/LakeView.web.tsx#L15
 
 - **Specify a target origin for this message.**
-  apps/games/frontend/games/lake/components/LakeView.web.tsx:37
-  https://github.com/rocket-meals/rocket-meals/blob/master/apps/games/frontend/games/lake/components/LakeView.web.tsx#L37
+  apps/games/frontend/games/lake/components/LakeView.web.tsx:38
+  https://github.com/rocket-meals/rocket-meals/blob/master/apps/games/frontend/games/lake/components/LakeView.web.tsx#L38
 
 - **Verify the origin of the received message.**
   apps/games/frontend/games/lake/components/LakeView.web.tsx:25
@@ -61,6 +61,14 @@
 - **Make sure publicly writable directories are used safely here.**
   apps/games/scripts/check-in-browser.mjs:31
   https://github.com/rocket-meals/rocket-meals/blob/master/apps/games/scripts/check-in-browser.mjs#L31
+
+- **Specify a target origin for this message.**
+  apps/games/scripts/sierra-addon/lake-addon.js:254
+  https://github.com/rocket-meals/rocket-meals/blob/master/apps/games/scripts/sierra-addon/lake-addon.js#L254
+
+- **Verify the origin of the received message.**
+  apps/games/scripts/sierra-addon/lake-addon.js:364
+  https://github.com/rocket-meals/rocket-meals/blob/master/apps/games/scripts/sierra-addon/lake-addon.js#L364
 
 - **Make sure the "PATH" variable only contains fixed, unwriteable directories.**
   apps/games/sierra-water/tools/compact-maps.mjs:7
@@ -90,7 +98,7 @@
   apps/scripts/store-screenshots-load.ts:55
   https://github.com/rocket-meals/rocket-meals/blob/master/apps/scripts/store-screenshots-load.ts#L55
 
-## 🐛 Reliability (31/186)
+## 🐛 Reliability (29/185)
 
 - **Prefer `String#codePointAt()` over `String#charCodeAt()`.**
   apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/ai-connect-endpoint/index.ts:102
@@ -207,12 +215,4 @@
 - **Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.**
   apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/rocket-meals-module/workflows/workflow-detail-page.vue:95
   https://github.com/rocket-meals/rocket-meals/blob/master/apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/rocket-meals-module/workflows/workflow-detail-page.vue#L95
-
-- **Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.**
-  apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/rocket-meals-module/workflows/workflow-detail-page.vue:123
-  https://github.com/rocket-meals/rocket-meals/blob/master/apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/rocket-meals-module/workflows/workflow-detail-page.vue#L123
-
-- **Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.**
-  apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/rocket-meals-module/workflows/workflow-detail-page.vue:138
-  https://github.com/rocket-meals/rocket-meals/blob/master/apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/rocket-meals-module/workflows/workflow-detail-page.vue#L138
 

@@ -1,6 +1,8 @@
 Key,Message,Component,Line
+"AaKIdlJxguJ8K4WncsMN","Specify a target origin for this message.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/lake-addon.js",254
+"AaKIdlJxguJ8K4WncsMO","Verify the origin of the received message.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/lake-addon.js",364
 "AaKGuvI4JIXckIa-7bXb","Specify a target origin for this message.","rocket-meals_rocket-meals:apps/games/frontend/games/lake/components/LakeView.web.tsx",15
-"AaKGuvI4JIXckIa-7bXd","Specify a target origin for this message.","rocket-meals_rocket-meals:apps/games/frontend/games/lake/components/LakeView.web.tsx",37
+"AaKGuvI4JIXckIa-7bXd","Specify a target origin for this message.","rocket-meals_rocket-meals:apps/games/frontend/games/lake/components/LakeView.web.tsx",38
 "AaKGuvIZJIXckIa-7bW1","Make sure the ""PATH"" variable only contains fixed, unwriteable directories.","rocket-meals_rocket-meals:apps/games/sierra-water/tools/compact-maps.mjs",7
 "AaKGuvIWJIXckIa-7bW0","Command Argument Injection via command-line argument","rocket-meals_rocket-meals:apps/games/sierra-water/tools/prepare-audio.py",57
 "AaKGuvILJIXckIa-7bWs","Make sure the ""PATH"" variable only contains fixed, unwriteable directories.","rocket-meals_rocket-meals:apps/games/sierra-water/tools/rock-shade.mjs",162
