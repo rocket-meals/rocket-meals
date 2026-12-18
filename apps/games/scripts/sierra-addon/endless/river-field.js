@@ -163,7 +163,7 @@ export class RiverField {
 		// Coarse rings, wider until the hit and its blend band lie inside the searched square.
 		const fi = Math.floor(x / FAR_CELL);
 		const fj = Math.floor(z / FAR_CELL);
-		const far = [2, 4, 7, 11].reduce(
+		const far = [2, 4, 7, 11, 17].reduce(
 			(found, reach) => (found.distance + BLEND <= reach * FAR_CELL - FAR_CELL ? found : pick(this.candidates(this.far, FAR_CELL, reach, fi, fj))),
 			{ entry: null, distance: Infinity, entries: [] },
 		);

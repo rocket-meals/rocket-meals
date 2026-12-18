@@ -13,6 +13,7 @@ import * as THREE from 'three';
 import { RiverCourse } from '../../../frontend/games/lake/endless/RiverCourse.ts';
 import { RiverField } from './river-field.js';
 import { EndlessWater } from './endless-water.js';
+import { EndlessForest } from './endless-forest.js';
 import { noise } from '../../../sierra-water/src/world.js';
 
 /** Grid spacing near the water, in metres. Rows run across the valley at a fixed z. */
@@ -98,6 +99,7 @@ export class EndlessScene {
 		ctx.landscape.group.add(EndlessScene.group);
 		// The water is drawn with Sierra's water, after the terrain pass it refracts.
 		if (!EndlessWater.material) EndlessWater.createMaterial(ctx);
+		EndlessForest.findMaterials(ctx);
 		EndlessScene.waterGroup = new THREE.Group();
 		EndlessScene.waterGroup.name = 'Endless river water';
 		ctx.water.group.add(EndlessScene.waterGroup);
@@ -109,7 +111,7 @@ export class EndlessScene {
 	static disable() {
 		if (!EndlessScene.active) return;
 		const ctx = EndlessScene.stage.ctx;
-		EndlessScene.chunks.forEach((mesh) => mesh.geometry.dispose());
+		EndlessScene.chunks.forEach((chunk) => EndlessScene.dispose(chunk));
 		EndlessScene.chunks.clear();
 		EndlessScene.pending = null;
 		EndlessScene.clearWater();
@@ -146,6 +148,11 @@ export class EndlessScene {
 		EndlessScene.placeCamera();
 		EndlessScene.buildChunks(eye, all);
 		EndlessScene.buildWater(eye);
+	}
+
+	/** Frees the geometry of a chunk: ground, trees and boulders. */
+	static dispose(chunk) {
+		chunk.traverse((object) => object.geometry?.dispose());
 	}
 
 	static clearWater() {
@@ -224,9 +231,9 @@ export class EndlessScene {
 
 	/** Moves the whole valley back towards the start, so the numbers stay small. */
 	static rebase(eye) {
-		EndlessScene.chunks.forEach((mesh) => {
-			EndlessScene.group.remove(mesh);
-			mesh.geometry.dispose();
+		EndlessScene.chunks.forEach((chunk) => {
+			EndlessScene.group.remove(chunk);
+			EndlessScene.dispose(chunk);
 		});
 		EndlessScene.chunks.clear();
 		EndlessScene.clearWater();
@@ -240,9 +247,9 @@ export class EndlessScene {
 		[...EndlessScene.chunks.keys()]
 			.filter((index) => index < first - 1 || index > last + 1)
 			.forEach((index) => {
-				const mesh = EndlessScene.chunks.get(index);
-				EndlessScene.group.remove(mesh);
-				mesh.geometry.dispose();
+				const chunk = EndlessScene.chunks.get(index);
+				EndlessScene.group.remove(chunk);
+				EndlessScene.dispose(chunk);
 				EndlessScene.chunks.delete(index);
 			});
 		const pending = EndlessScene.pending;
@@ -306,10 +313,15 @@ class ChunkBuilder {
 	}
 
 	get done() {
-		return this.row >= this.rows;
+		return this.forest !== undefined;
 	}
 
+	/** One row of ground per call, and once all rows stand, the trees and boulders in one more call. */
 	addRow() {
+		if (this.row >= this.rows) {
+			this.forest = EndlessForest.build(EndlessScene.field, EndlessScene.seed, this.index, this.z0, this.z0 + CHUNK, this.xs, this.origin);
+			return;
+		}
 		const { field } = EndlessScene;
 		const { origin, row, cols } = this;
 		const z = this.z0 + row * ROW;
@@ -332,18 +344,50 @@ class ChunkBuilder {
 				return [k - cols - 1, k - 1, k - cols, k - cols, k - 1, k];
 			}),
 		);
+		const surface = new THREE.BufferGeometry();
+		surface.setAttribute('position', new THREE.BufferAttribute(this.positions, 3));
+		surface.setIndex(indices);
+		surface.computeVertexNormals();
+		// Skirts hang from the first and last row: neighbouring chunks have other columns far out, the
+		// skirt closes the slits between them.
+		const count = rows * cols;
+		const edges = [0, rows - 1].map((row) => range(cols).map((col) => row * cols + col));
+		const skirt = edges.flat();
+		const extend = (array, size, change) => {
+			const grown = new Float32Array(array.length + skirt.length * size);
+			grown.set(array);
+			skirt.forEach((vertex, i) => {
+				const values = Array.from(array.subarray(vertex * size, vertex * size + size));
+				grown.set(change ? change(values) : values, (count + i) * size);
+			});
+			return grown;
+		};
+		const skirtIndices = edges.flatMap((edge, side) =>
+			range(cols - 1).flatMap((col) => {
+				const a = edge[col];
+				const b = edge[col + 1];
+				const c = count + side * cols + col;
+				const d = c + 1;
+				// Both windings, the slit can be seen from either side.
+				return [a, c, b, b, c, d, a, b, c, b, d, c];
+			}),
+		);
 		const geometry = new THREE.BufferGeometry();
-		geometry.setAttribute('position', new THREE.BufferAttribute(this.positions, 3));
-		geometry.setAttribute('site', new THREE.BufferAttribute(this.site, 4));
-		geometry.setAttribute('grain', new THREE.BufferAttribute(this.grain, 4));
-		geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(indices), 1));
-		geometry.computeVertexNormals();
+		geometry.setAttribute('position', new THREE.BufferAttribute(extend(this.positions, 3, ([x, y, z]) => [x, y - 6, z]), 3));
+		geometry.setAttribute('normal', new THREE.BufferAttribute(extend(surface.attributes.normal.array, 3), 3));
+		geometry.setAttribute('site', new THREE.BufferAttribute(extend(this.site, 4), 4));
+		geometry.setAttribute('grain', new THREE.BufferAttribute(extend(this.grain, 4), 4));
+		geometry.setIndex(new THREE.BufferAttribute(new Uint32Array([...indices, ...skirtIndices]), 1));
+		surface.dispose();
 		geometry.computeBoundingBox();
 		geometry.computeBoundingSphere();
 		const mesh = new THREE.Mesh(geometry, EndlessScene.material);
 		mesh.name = `Endless valley ${this.index}`;
 		mesh.receiveShadow = true;
 		mesh.castShadow = true;
-		return mesh;
+		const chunk = new THREE.Group();
+		chunk.name = `Endless chunk ${this.index}`;
+		chunk.add(mesh, ...this.forest);
+		return chunk;
 	}
 }
