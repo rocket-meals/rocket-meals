@@ -16,7 +16,7 @@ const wrap = (angle) => atan2(sin(angle), cos(angle));
 /** Paddling speed through the water, and how much harder or softer the controls make it, m/s. */
 const PADDLE = 2.3;
 const PUSH = 1.6;
-const TURN_RATE = 1.6;
+const TURN_RATE = 1.7;
 /** The kayak keeps this far from the waterline. */
 const HULL = 0.8;
 const GRAVITY = 9.8;
@@ -59,7 +59,8 @@ export class EndlessKayak {
 		const slope = here.slope;
 		const current = 1.6 + min(6, slope * 9);
 		this.steer = damp(this.steer, input.axis, 9, dt);
-		this.yaw = wrap(this.yaw + this.steer * TURN_RATE * dt);
+		// Like Sierra's rudder: a positive axis (right) turns towards -x, which is right seen from behind.
+		this.yaw = wrap(this.yaw - this.steer * TURN_RATE * dt);
 		// The current turns the kayak along with it, gently.
 		this.yaw = wrap(this.yaw + wrap(flowDir - this.yaw) * min(1, dt * (0.35 + 0.08 * current)));
 		this.speed = damp(this.speed, PADDLE + PUSH * input.accelerate, 2.2, dt);

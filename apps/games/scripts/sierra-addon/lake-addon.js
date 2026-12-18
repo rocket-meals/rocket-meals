@@ -127,7 +127,8 @@ class Pilot {
 		const manual = nav.axis;
 		nav.axis = () => {
 			const own = manual();
-			if (own !== 0 || !Pilot.enabled || !game.active || !game.lake || game.moored) {
+			// On the endless river the kayak is steered by hand only, Sierra's hidden lake boat does not count.
+			if (own !== 0 || !Pilot.enabled || !game.active || !game.lake || game.moored || EndlessScene.active) {
 				Pilot.state.index = null;
 				return own;
 			}

@@ -43,7 +43,8 @@ export function getVersionPatch() {
 	// 15: own endless river replaced: Sierra's whole river from the top over the 12 m falls, endless with a fade
 	// 16: groundwork for the endless river engine in Sierra style (terrain along a generated course, not shown yet)
 	// 17: „Endlose Flussabfahrt“ on the new endless engine: generated river with bends, chutes, falls, islands and Y forks
-	return 17;
+	// 18: endless river: steering left and right fixed, shore ride no longer steers on the river, drifting foam flecks, glitter and wake
+	return 18;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates
