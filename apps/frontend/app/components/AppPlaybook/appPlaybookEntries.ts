@@ -7,6 +7,7 @@ import CollectibleEventLiveCountPlaybook from './CollectibleEventLiveCountPlaybo
 import PopupEventSheetPlaybook from './PopupEventSheetPlaybook';
 import MapSearchResultsPlaybook from './MapSearchResultsPlaybook';
 import BusinessHoursDayChipPlaybook from './BusinessHoursDayChipPlaybook';
+import SemesterBreakControlsPlaybook from './SemesterBreakControlsPlaybook';
 
 /**
  * Playbook pages of the app itself, next to the common-ui components of the registry. They use app
@@ -54,6 +55,11 @@ export const appPlaybookEntries: readonly AppPlaybookEntry[] = [
 		name: 'BusinessHoursDayChip',
 		description: 'The opening hours next to the day in the food offers list and the business hours modal, both following the setting "Semesterferien".',
 		component: BusinessHoursDayChipPlaybook,
+	},
+	{
+		name: 'SemesterBreakControls',
+		description: 'Design proposal: own mode (automatic, semester break, lecture period) and reporting a change for everyone, on top of the business hours modal.',
+		component: SemesterBreakControlsPlaybook,
 	},
 ];
 
