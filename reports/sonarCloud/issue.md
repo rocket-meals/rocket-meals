@@ -4,19 +4,31 @@
 
 | Category | Total Issues | Shown |
 |----------|-------------|-------|
-| 🔒 Security | 21 | 21 |
-| 🐛 Reliability | 190 | 29 |
-| 🔧 Maintainability | 1005 | 0 |
+| 🔒 Security | 26 | 26 |
+| 🐛 Reliability | 189 | 24 |
+| 🔧 Maintainability | 1015 | 0 |
 
-**Total issues:** 1216 (showing top 50 prioritized by: Security > Reliability > Maintainability)
+**Total issues:** 1230 (showing top 50 prioritized by: Security > Reliability > Maintainability)
 
 ---
 
-## 🔒 Security (21/21)
+## 🔒 Security (26/26)
 
 - **"npx" can install packages on-demand and run their lifecycle scripts.**
   .github/workflows/frontend-accessibility.yml:46
   https://github.com/rocket-meals/rocket-meals/blob/master/.github/workflows/frontend-accessibility.yml#L46
+
+- **"npx" can install packages on-demand and run their lifecycle scripts.**
+  .github/workflows/games-endless-river.yml:40
+  https://github.com/rocket-meals/rocket-meals/blob/master/.github/workflows/games-endless-river.yml#L40
+
+- **Define exact package version to avoid installing unverified releases.**
+  .github/workflows/games-endless-river.yml:40
+  https://github.com/rocket-meals/rocket-meals/blob/master/.github/workflows/games-endless-river.yml#L40
+
+- **Omitting "--ignore-scripts" allows lifecycle scripts to run during package installation.**
+  .github/workflows/games-endless-river.yml:45
+  https://github.com/rocket-meals/rocket-meals/blob/master/.github/workflows/games-endless-river.yml#L45
 
 - **Make sure that no untrusted code is executed from a fork.**
   .github/workflows/store-screenshots.yml:68
@@ -59,16 +71,24 @@
   https://github.com/rocket-meals/rocket-meals/blob/master/apps/games/frontend/games/lake/components/LakeView.web.tsx#L25
 
 - **Make sure publicly writable directories are used safely here.**
+  apps/games/scripts/check-endless-river.mjs:35
+  https://github.com/rocket-meals/rocket-meals/blob/master/apps/games/scripts/check-endless-river.mjs#L35
+
+- **Specify a target origin for this message.**
+  apps/games/scripts/check-endless-river.mjs:65
+  https://github.com/rocket-meals/rocket-meals/blob/master/apps/games/scripts/check-endless-river.mjs#L65
+
+- **Make sure publicly writable directories are used safely here.**
   apps/games/scripts/check-in-browser.mjs:31
   https://github.com/rocket-meals/rocket-meals/blob/master/apps/games/scripts/check-in-browser.mjs#L31
 
 - **Specify a target origin for this message.**
-  apps/games/scripts/sierra-addon/lake-addon.js:297
-  https://github.com/rocket-meals/rocket-meals/blob/master/apps/games/scripts/sierra-addon/lake-addon.js#L297
+  apps/games/scripts/sierra-addon/lake-addon.js:377
+  https://github.com/rocket-meals/rocket-meals/blob/master/apps/games/scripts/sierra-addon/lake-addon.js#L377
 
 - **Verify the origin of the received message.**
-  apps/games/scripts/sierra-addon/lake-addon.js:442
-  https://github.com/rocket-meals/rocket-meals/blob/master/apps/games/scripts/sierra-addon/lake-addon.js#L442
+  apps/games/scripts/sierra-addon/lake-addon.js:532
+  https://github.com/rocket-meals/rocket-meals/blob/master/apps/games/scripts/sierra-addon/lake-addon.js#L532
 
 - **Make sure the "PATH" variable only contains fixed, unwriteable directories.**
   apps/games/sierra-water/tools/compact-maps.mjs:7
@@ -98,7 +118,7 @@
   apps/scripts/store-screenshots-load.ts:55
   https://github.com/rocket-meals/rocket-meals/blob/master/apps/scripts/store-screenshots-load.ts#L55
 
-## 🐛 Reliability (29/190)
+## 🐛 Reliability (24/189)
 
 - **Prefer `String#codePointAt()` over `String#charCodeAt()`.**
   apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/ai-connect-endpoint/index.ts:102
@@ -195,24 +215,4 @@
 - **Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.**
   apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/rocket-meals-module/profiles/profile-push-page.vue:125
   https://github.com/rocket-meals/rocket-meals/blob/master/apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/rocket-meals-module/profiles/profile-push-page.vue#L125
-
-- **Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.**
-  apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/rocket-meals-module/profiles/profiles-page.vue:74
-  https://github.com/rocket-meals/rocket-meals/blob/master/apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/rocket-meals-module/profiles/profiles-page.vue#L74
-
-- **Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.**
-  apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/rocket-meals-module/support-chat/support-chat-conversation.vue:125
-  https://github.com/rocket-meals/rocket-meals/blob/master/apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/rocket-meals-module/support-chat/support-chat-conversation.vue#L125
-
-- **Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.**
-  apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/rocket-meals-module/workflows/workflow-detail-page.vue:80
-  https://github.com/rocket-meals/rocket-meals/blob/master/apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/rocket-meals-module/workflows/workflow-detail-page.vue#L80
-
-- **Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.**
-  apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/rocket-meals-module/workflows/workflow-detail-page.vue:89
-  https://github.com/rocket-meals/rocket-meals/blob/master/apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/rocket-meals-module/workflows/workflow-detail-page.vue#L89
-
-- **Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.**
-  apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/rocket-meals-module/workflows/workflow-detail-page.vue:95
-  https://github.com/rocket-meals/rocket-meals/blob/master/apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/rocket-meals-module/workflows/workflow-detail-page.vue#L95
 
