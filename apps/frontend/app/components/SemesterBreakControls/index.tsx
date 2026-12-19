@@ -1,9 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useDispatch } from 'react-redux';
 import { interpolateTranslation, SemesterBreakVoteHelper } from 'repo-depkit-common';
 import { useSemesterBreakState } from '@/hooks/useSemesterBreakState';
 import { Icon } from '@/helper/iconHelper';
+import SettingsList from '@/components/SettingsList/SettingsList';
+import SettingsGroupTitle from '@/components/SettingsGroupTitle';
+import SettingsListSelectOptionSingle from '@/components/SettingsListSelectOptionSingle/SettingsListSelectOptionSingle';
 import { useTheme } from '@/hooks/useTheme';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useAppSelector } from '@/redux/hooks';
@@ -31,22 +34,14 @@ export type SemesterBreakControlsViewProps = {
 	onReport?: (semesterBreak: boolean) => void;
 };
 
-const ReportButton = ({ icon, label, done, onPress }: { icon: string; label: string; done: boolean; onPress?: () => void }) => {
-	const { theme } = useTheme();
-	const primaryColor = useAppSelector(state => state.settings.primaryColor);
-	return (
-		<TouchableOpacity
-			style={[styles.reportButton, { borderColor: done ? primaryColor : theme.screen.iconBg, backgroundColor: done ? primaryColor : 'transparent' }]}
-			onPress={onPress}
-			disabled={!onPress}
-			accessibilityRole="button"
-			accessibilityState={{ selected: done }}
-			accessibilityLabel={label}
-		>
-			<Icon name={done ? 'MaterialCommunityIcons:check' : icon} size={16} color={theme.screen.text} />
-			<Text style={[styles.reportText, { color: theme.screen.text }]}>{label}</Text>
-		</TouchableOpacity>
-	);
+const getGroupPosition = (index: number, count: number): 'single' | 'top' | 'middle' | 'bottom' => {
+	if (count === 1) {
+		return 'single';
+	}
+	if (index === 0) {
+		return 'top';
+	}
+	return index === count - 1 ? 'bottom' : 'middle';
 };
 
 /** The controls on top of the business hours modal, for given values (also used by the playbook). */
@@ -63,6 +58,11 @@ export const SemesterBreakControlsView: React.FC<SemesterBreakControlsViewProps>
 	];
 	const needsChoice = !allowIntelligent && mode === null;
 
+	const reports: { value: boolean; label: string; icon: string }[] = [
+		{ value: false, label: translate(ownReport === false ? TranslationKeys.semester_break_reported_semester : TranslationKeys.semester_break_report_semester), icon: ICON_SEMESTER },
+		{ value: true, label: translate(ownReport === true ? TranslationKeys.semester_break_reported_break : TranslationKeys.semester_break_report_break), icon: ICON_SEMESTER_BREAK },
+	];
+
 	const reportHint =
 		ownReport === true || ownReport === false
 			? interpolateTranslation(translate(TranslationKeys.semester_break_report_progress), { count: String(ownReportCount), needed })
@@ -70,46 +70,39 @@ export const SemesterBreakControlsView: React.FC<SemesterBreakControlsViewProps>
 
 	return (
 		<View style={styles.container}>
-			<Text style={[styles.sectionTitle, { color: theme.screen.text }]}>{translate(TranslationKeys.semester_break_mode_title)}</Text>
-			{needsChoice && <Text style={[styles.chooseHint, { color: theme.screen.text }]}>{translate(TranslationKeys.semester_break_please_choose_hint)}</Text>}
-			<View style={[styles.segment, { backgroundColor: theme.screen.iconBg }]} accessibilityRole="radiogroup">
-				{modes.map(option => {
-					const selected = option.value === mode;
-					return (
-						<TouchableOpacity
-							key={String(option.value)}
-							style={[styles.segmentItem, selected && { backgroundColor: primaryColor }]}
-							onPress={onModeChange ? () => onModeChange(option.value) : undefined}
-							disabled={!onModeChange}
-							accessibilityRole="radio"
-							accessibilityState={{ selected }}
-							accessibilityLabel={option.label}
-						>
-							<Icon name={option.icon} size={16} color={theme.screen.text} />
-							<Text style={[styles.segmentText, { color: theme.screen.text }]} numberOfLines={1}>
-								{option.label}
-							</Text>
-						</TouchableOpacity>
-					);
-				})}
+			<SettingsGroupTitle>{translate(TranslationKeys.semester_break_mode_title)}</SettingsGroupTitle>
+			{needsChoice && <Text style={[styles.hint, { color: theme.screen.text }]}>{translate(TranslationKeys.semester_break_please_choose_hint)}</Text>}
+			<View>
+				{modes.map((option, index) => (
+					<SettingsListSelectOptionSingle
+						key={String(option.value)}
+						label={option.label}
+						leftIcon={<Icon name={option.icon} size={20} color={theme.screen.icon} />}
+						iconBgColor={primaryColor}
+						isSelected={option.value === mode}
+						onPress={() => onModeChange?.(option.value)}
+						groupPosition={getGroupPosition(index, modes.length)}
+						showSeparator={index < modes.length - 1}
+					/>
+				))}
 			</View>
 
 			{ownReport !== undefined && (
 				<>
-					<Text style={[styles.sectionTitle, { color: theme.screen.text }]}>{translate(TranslationKeys.semester_break_report_title)}</Text>
-					<View style={styles.reportRow}>
-						<ReportButton
-							icon={ICON_SEMESTER_BREAK}
-							label={translate(ownReport === true ? TranslationKeys.semester_break_reported_break : TranslationKeys.semester_break_report_break)}
-							done={ownReport === true}
-							onPress={onReport ? () => onReport(true) : undefined}
-						/>
-						<ReportButton
-							icon={ICON_SEMESTER}
-							label={translate(ownReport === false ? TranslationKeys.semester_break_reported_semester : TranslationKeys.semester_break_report_semester)}
-							done={ownReport === false}
-							onPress={onReport ? () => onReport(false) : undefined}
-						/>
+					<SettingsGroupTitle>{translate(TranslationKeys.semester_break_report_title)}</SettingsGroupTitle>
+					<View>
+						{reports.map((report, index) => (
+							<SettingsList
+								key={String(report.value)}
+								label={report.label}
+								leftIcon={<Icon name={report.icon} size={20} color={theme.screen.icon} />}
+								iconBgColor={primaryColor}
+								rightIcon={<Icon name={ownReport === report.value ? 'MaterialCommunityIcons:check-circle' : 'MaterialCommunityIcons:bullhorn-outline'} size={22} color={ownReport === report.value ? primaryColor : theme.screen.icon} />}
+								handleFunction={() => onReport?.(report.value)}
+								groupPosition={getGroupPosition(index, reports.length)}
+								showSeparator={index < reports.length - 1}
+							/>
+						))}
 					</View>
 					<Text style={[styles.hint, { color: theme.screen.text }]}>{reportHint}</Text>
 				</>
@@ -192,16 +185,8 @@ const SemesterBreakControls: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
-	container: { gap: 8 },
-	sectionTitle: { fontSize: 14, fontWeight: '600', marginTop: 6 },
-	segment: { borderRadius: 10, padding: 3, gap: 3 },
-	segmentItem: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 9, paddingHorizontal: 10, borderRadius: 8 },
-	segmentText: { fontSize: 14, flexShrink: 1 },
-	chooseHint: { fontSize: 13 },
-	hint: { fontSize: 12, opacity: 0.7 },
-	reportRow: { gap: 8 },
-	reportButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 9, paddingHorizontal: 6, borderRadius: 10, borderWidth: 1.5 },
-	reportText: { fontSize: 13, flexShrink: 1 },
+	container: { gap: 6 },
+	hint: { fontSize: 12, opacity: 0.7, marginTop: 4 },
 });
 
 export default SemesterBreakControls;
