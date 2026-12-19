@@ -19,6 +19,7 @@ import DebugView from '@/components/DebugView';
 import useCheckAppRateAsking from '@/hooks/useCheckAppRateAsking';
 import useCanteenVisitData, { CanteenVisitDataFields } from '@/hooks/useCanteenVisitData';
 import useAccountRequiredModal from '@/hooks/useAccountRequiredModal';
+import { useDayHeaderSize } from '@/hooks/useDayHeaderSize';
 
 const canteenVisitsHelper = new CanteenVisitsHelper();
 
@@ -215,6 +216,7 @@ export interface CanteenVisitsDateRowProps {
 }
 
 export const CanteenVisitsDateRow: React.FC<CanteenVisitsDateRowProps> = ({ canteenId, date }) => {
+	const dayHeaderSize = useDayHeaderSize();
 	const { theme } = useTheme();
 	const { translate } = useLanguage();
 	const { primaryColor, appSettings, selectedTheme: mode } = useAppSelector((state) => state.settings);
@@ -348,7 +350,7 @@ export const CanteenVisitsDateRow: React.FC<CanteenVisitsDateRowProps> = ({ cant
 						{toggling ? (
 							<LoadingIndicator size="small" color={joinTextColor} />
 						) : (
-							<MaterialCommunityIcons name="silverware-fork-knife" size={18} color={joinTextColor} />
+							<MaterialCommunityIcons name="silverware-fork-knife" size={dayHeaderSize.iconSize} color={joinTextColor} />
 						)}
 					</TouchableOpacity>
 					<View style={[rowStyles.visitSeparator, { backgroundColor: theme.screen.text, opacity: 0.2 }]} />
@@ -361,21 +363,21 @@ export const CanteenVisitsDateRow: React.FC<CanteenVisitsDateRowProps> = ({ cant
 			>
 				{showFriendsCount && (
 					<View style={rowStyles.visitCountRow}>
-						<MaterialCommunityIcons name="account-heart" size={18} color={countsTextColor} />
+						<MaterialCommunityIcons name="account-heart" size={dayHeaderSize.iconSize} color={countsTextColor} />
 						{toggling ? (
 							<LoadingIndicator size="small" color={countsTextColor} />
 						) : (
-							<Text style={[rowStyles.visitCountText, { color: countsTextColor }]}>{NumberHelper.formatCompact(counts.friends)}</Text>
+							<Text style={[{ color: countsTextColor, fontSize: dayHeaderSize.fontSize }]}>{NumberHelper.formatCompact(counts.friends)}</Text>
 						)}
 					</View>
 				)}
 				{showTotalCount && (
 					<View style={rowStyles.visitCountRow}>
-						<MaterialCommunityIcons name="account-group" size={18} color={countsTextColor} />
+						<MaterialCommunityIcons name="account-group" size={dayHeaderSize.iconSize} color={countsTextColor} />
 						{toggling ? (
 							<LoadingIndicator size="small" color={countsTextColor} />
 						) : (
-							<Text style={[rowStyles.visitCountText, { color: countsTextColor }]}>{NumberHelper.formatCompact(counts.total)}</Text>
+							<Text style={[{ color: countsTextColor, fontSize: dayHeaderSize.fontSize }]}>{NumberHelper.formatCompact(counts.total)}</Text>
 						)}
 					</View>
 				)}
@@ -412,8 +414,5 @@ const rowStyles = StyleSheet.create({
 		flexDirection: 'row',
 		alignItems: 'center',
 		gap: 3,
-	},
-	visitCountText: {
-		fontSize: 18,
 	},
 });
