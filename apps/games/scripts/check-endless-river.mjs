@@ -167,14 +167,17 @@ async function lakePaddling(page) {
 	const carried = drifting.at(-1).travelled - drifting[0].travelled;
 	check(carried > 45, `drift: the current carries the kayak on (${carried.toFixed(0)} m in 45 s)`);
 	check(drifting.every((probe) => probe.covered && Math.abs(probe.lateral) - probe.half <= LIMITS.bank), 'drift: the drifting kayak stays on the water between the banks');
-	// Steering while paddling: the stroke on the outside of the turn takes longer (to go left the
-	// paddler paddles more on the right).
+	// Steering while paddling: the stroke on the side of the turn takes longer (to go left the paddler
+	// paddles more on the left), and the kayak turns that way.
 	await start(page, 540);
 	await page.keyboard.down('a');
 	const sweeping = await ride(page, 4);
 	await page.keyboard.up('a');
-	const outside = sweeping.slice(30).filter((probe) => probe.blade === -1).length / Math.max(1, sweeping.length - 30);
-	check(outside > 0.6, `sweep: steering left, the paddler strokes longer on the right (${(outside * 100).toFixed(0)}% of the time)`);
+	const inside = sweeping.slice(30).filter((probe) => probe.blade === 1).length / Math.max(1, sweeping.length - 30);
+	check(inside > 0.6, `sweep: steering left, the paddler strokes longer on the left (${(inside * 100).toFixed(0)}% of the time)`);
+	// One second of steering, before the kayak has come right round.
+	const swung = Math.atan2(Math.sin(sweeping[30].yaw - sweeping[0].yaw), Math.cos(sweeping[30].yaw - sweeping[0].yaw));
+	check(swung > 0.4, `sweep: steering left turns the kayak to the left (${((swung * 180) / Math.PI).toFixed(0)}°)`);
 	// Calm water below the waterfall: turn round with the rudder, then paddle up the river.
 	await start(page, 540);
 	await page.keyboard.down('a');
