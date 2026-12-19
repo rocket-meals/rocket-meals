@@ -205,6 +205,8 @@ export class EndlessScene {
 			flow: kayak.flow,
 			twist: kayak.twist,
 			drifting: kayak.drifting,
+			phase: kayak.phase,
+			blade: kayak.kayak.blade.side,
 			yaw: kayak.yaw,
 			heading: water.sample.heading,
 			falling: kayak.y > water.level + 0.3,

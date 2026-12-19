@@ -228,7 +228,10 @@ export class EndlessKayak {
 		const middle = aheadIsland ? Math.sign(ahead.lateral || 1) * (aheadIsland + aheadRoom) * 0.5 : 0;
 		const aim = { x: look.x - cos(ahead.sample.heading) * (ahead.lateral - middle), z: look.z + sin(ahead.sample.heading) * (ahead.lateral - middle) };
 		const inward = wrap(Math.atan2(aim.x - this.x, aim.z - this.z) - this.yaw);
-		const rudder = -this.steer * (1.2 + 0.055 * abs(this.speed));
+		// Steering while paddling, the paddler sweeps longer on the outside of the turn (to go left he
+		// paddles more on the right), so the kayak turns in pulses with his strokes.
+		const sweep = paddling || brake ? 0.8 + 0.5 * max(0, -Math.sign(this.steer) * sin(this.phase)) : 1;
+		const rudder = -this.steer * (1.2 + 0.055 * abs(this.speed)) * sweep;
 		this.turn = damp(this.turn, (rudder + swing) * (1 - assist) + clamp(inward * 1.75, -1.86, 1.86) * assist, 6.4, dt);
 		this.yaw = wrap(this.yaw + this.turn * dt);
 		// The kayak moves with the water and through it. On the curtain of a waterfall most of the way
@@ -307,7 +310,10 @@ export class EndlessKayak {
 		this.plunge += this.sink * dt;
 		this.travelled = water(this.x, this.z).sample.s;
 		// Sierra's lake pace: one cycle holds a left and a right stroke. Drifting, the paddle rests.
-		if (paddling || brake) this.phase += dt * (3.04 + 0.125 * abs(this.speed) + 0.39 * drag) * clamp(0.18 + 0.31 * abs(this.speed) + (brake ? 0.4 : 0), 0.23, 1) * (1 - 0.033 * cos(2 * this.phase + 0.42));
+		// Steering, the stroke on the outside of the turn takes longer and the other one is quick: the
+		// rhythm shifts at once and smoothly, the paddle never jumps to a side.
+		const favour = 1 + 0.6 * this.steer * sin(this.phase);
+		if (paddling || brake) this.phase += dt * (3.04 + 0.125 * abs(this.speed) + 0.39 * drag) * clamp(0.18 + 0.31 * abs(this.speed) + (brake ? 0.4 : 0), 0.23, 1) * favour * (1 - 0.033 * cos(2 * this.phase + 0.42));
 		return { slope: gradient, current };
 	}
 
