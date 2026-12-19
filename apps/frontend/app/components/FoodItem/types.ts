@@ -23,4 +23,8 @@ export interface FoodItemProps extends FoodItemSharedRenderProps {
 	handleImageSheet: (item: DatabaseTypes.Foods) => void;
 	// setItemMarkings: React.Dispatch<React.SetStateAction<DatabaseTypes.FoodoffersMarkings[]>>;
 	previousFeedback?: any;
+	/** Shows the "notify me" bell next to the like, as a quick action (food search). */
+	showNotifyAction?: boolean;
+	/** Hides the price tag, for a food that is shown without a concrete offer (food search). */
+	hidePrice?: boolean;
 }

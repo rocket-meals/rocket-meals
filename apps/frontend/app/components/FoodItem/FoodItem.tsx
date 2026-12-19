@@ -35,9 +35,38 @@ import { RateAppSettingsItem } from '@/components/RateAppSettingsItem/RateAppSet
 import { iconLibraries } from '@/components/Drawer/CustomDrawerContent';
 import { AppRatingPromptSources } from '@/helper/AppUsageEventHelper';
 import { useMyScrollviewModalPriceGroupSettings } from '@/hooks/useMyScrollviewModalPriceGroupSettings';
+import useFoodNotificationToggle from '@/hooks/useFoodNotificationToggle';
 
 
 const selectFoodState = (state: RootState) => state.food;
+
+interface FoodItemNotifyButtonProps {
+  foodId: string | undefined;
+  canteenId: string | undefined;
+  previousFeedback: DatabaseTypes.FoodsFeedbacks | undefined;
+  activeColor: string;
+  accessibilityLabel: string;
+}
+
+/**
+ * The bell on the card that switches the "notify me when this food is served" reminder. Its own
+ * component, so the hooks behind it only run on cards that show it (food search), not on every
+ * card of the food offers.
+ */
+const FoodItemNotifyButton: React.FC<FoodItemNotifyButtonProps> = ({ foodId, canteenId, previousFeedback, activeColor, accessibilityLabel }) => {
+  const { isNotifyActive, toggleNotification } = useFoodNotificationToggle({ foodId, canteenId, previousFeedback });
+  return (
+    <TouchableOpacity
+      style={styles.favContainer}
+      onPress={() => void toggleNotification()}
+      accessibilityRole="switch"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityState={{ checked: isNotifyActive }}
+    >
+      <MaterialIcons name={isNotifyActive ? 'notifications-active' : 'notifications-none'} size={20} color={isNotifyActive ? activeColor : 'white'} />
+    </TouchableOpacity>
+  );
+};
 const selectMarkings = createSelector([selectFoodState], foodState => foodState.markings);
 const selectOwnFoodFeedbacks = createSelector([selectFoodState], foodState => foodState.ownFoodFeedbacks);
 
@@ -48,6 +77,8 @@ export const FoodItemBase: React.FC<FoodItemProps> = memo(
     handleImageSheet, 
     cardWidth, 
     previousFeedback,
+    showNotifyAction,
+    hidePrice,
     // Opt props
     language,
     pirateLanguage,
@@ -405,6 +436,16 @@ export const FoodItemBase: React.FC<FoodItemProps> = memo(
                     </TouchableOpacity>
                     )}
 
+                  {showNotifyAction && (
+                    <FoodItemNotifyButton
+                      foodId={foodItem?.id}
+                      canteenId={canteen?.id}
+                      previousFeedback={previousFeedback}
+                      activeColor={foods_area_color}
+                      accessibilityLabel={translate(TranslationKeys.notification)}
+                    />
+                  )}
+
                   {foodItem?.image_generated && (
                     <TouchableOpacity
                       style={styles.aiBadgeContainer}
@@ -469,9 +510,11 @@ export const FoodItemBase: React.FC<FoodItemProps> = memo(
                     })}
                   </View>
 
-                  <TouchableOpacity style={styles.priceTag} onPress={handlePriceChange}>
-                    <Text style={styles.priceText}>{priceLabel}</Text>
-                  </TouchableOpacity>
+                  {!hidePrice && (
+                    <TouchableOpacity style={styles.priceTag} onPress={handlePriceChange}>
+                      <Text style={styles.priceText}>{priceLabel}</Text>
+                    </TouchableOpacity>
+                  )}
                 </>
               }
             >
@@ -505,6 +548,8 @@ export const FoodItemBase: React.FC<FoodItemProps> = memo(
   (prev, next) => 
     prev.item === next.item && 
     prev.previousFeedback === next.previousFeedback &&
+    prev.showNotifyAction === next.showNotifyAction &&
+    prev.hidePrice === next.hidePrice &&
     prev.canteen === next.canteen &&
     prev.cardWidth === next.cardWidth &&
     prev.language === next.language &&

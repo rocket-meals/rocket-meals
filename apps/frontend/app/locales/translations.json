@@ -9928,5 +9928,125 @@
     "ru": "Для монитора этой акции не включено ни одного числа.",
     "tr": "Bu etkinliğin monitörü için etkin bir sayı yok.",
     "zh": "此活动的显示屏未启用任何数字。"
+  },
+  "food_search_title": {
+    "de": "Speisen suchen",
+    "en": "Search dishes",
+    "ar": "البحث عن الأطباق",
+    "es": "Buscar platos",
+    "fr": "Rechercher des plats",
+    "ru": "Поиск блюд",
+    "tr": "Yemek ara",
+    "zh": "搜索菜品"
+  },
+  "food_search_placeholder": {
+    "de": "Speise suchen, z. B. Currywurst",
+    "en": "Search a dish, e.g. curry sausage",
+    "ar": "ابحث عن طبق، مثل النقانق بالكاري",
+    "es": "Busca un plato, p. ej. salchicha al curry",
+    "fr": "Rechercher un plat, p. ex. saucisse au curry",
+    "ru": "Найти блюдо, например карривурст",
+    "tr": "Yemek ara, örn. körili sosis",
+    "zh": "搜索菜品，例如咖喱香肠"
+  },
+  "food_search_tab_foods": {
+    "de": "Speisen",
+    "en": "Dishes",
+    "ar": "الأطباق",
+    "es": "Platos",
+    "fr": "Plats",
+    "ru": "Блюда",
+    "tr": "Yemekler",
+    "zh": "菜品"
+  },
+  "food_search_tab_offers": {
+    "de": "Angebote",
+    "en": "Offers",
+    "ar": "العروض",
+    "es": "Ofertas",
+    "fr": "Offres",
+    "ru": "Предложения",
+    "tr": "Teklifler",
+    "zh": "供应"
+  },
+  "food_search_other_canteens": {
+    "de": "Auch in anderen Mensen suchen",
+    "en": "Also search other canteens",
+    "ar": "البحث أيضًا في المطاعم الأخرى",
+    "es": "Buscar también en otros comedores",
+    "fr": "Chercher aussi dans les autres restaurants",
+    "ru": "Искать и в других столовых",
+    "tr": "Diğer yemekhanelerde de ara",
+    "zh": "也在其他食堂中搜索"
+  },
+  "food_search_min_length_hint": {
+    "de": "Gib mindestens 2 Buchstaben ein.",
+    "en": "Enter at least 2 letters.",
+    "ar": "أدخل حرفين على الأقل.",
+    "es": "Escribe al menos 2 letras.",
+    "fr": "Saisis au moins 2 lettres.",
+    "ru": "Введите не менее 2 букв.",
+    "tr": "En az 2 harf girin.",
+    "zh": "请至少输入 2 个字。"
+  },
+  "food_search_no_results": {
+    "de": "Nichts gefunden.",
+    "en": "Nothing found.",
+    "ar": "لم يتم العثور على شيء.",
+    "es": "No se encontró nada.",
+    "fr": "Aucun résultat.",
+    "ru": "Ничего не найдено.",
+    "tr": "Hiçbir şey bulunamadı.",
+    "zh": "未找到结果。"
+  },
+  "food_search_upcoming": {
+    "de": "Demnächst",
+    "en": "Coming up",
+    "ar": "قريبًا",
+    "es": "Próximamente",
+    "fr": "Prochainement",
+    "ru": "Скоро",
+    "tr": "Yakında",
+    "zh": "即将供应"
+  },
+  "food_search_no_upcoming": {
+    "de": "Demnächst nicht im Angebot.",
+    "en": "Not on the menu soon.",
+    "ar": "غير متوفر في القائمة قريبًا.",
+    "es": "No está en el menú próximamente.",
+    "fr": "Pas au menu prochainement.",
+    "ru": "В ближайшее время не в меню.",
+    "tr": "Yakında menüde yok.",
+    "zh": "近期不供应。"
+  },
+  "food_search_past": {
+    "de": "Zuletzt angeboten",
+    "en": "Last offered",
+    "ar": "عُرض مؤخرًا",
+    "es": "Ofrecido por última vez",
+    "fr": "Proposé dernièrement",
+    "ru": "Последний раз в меню",
+    "tr": "En son sunulan",
+    "zh": "最近供应"
+  },
+  "food_search_load_earlier": {
+    "de": "Frühere Termine laden",
+    "en": "Load earlier dates",
+    "ar": "تحميل المواعيد السابقة",
+    "es": "Cargar fechas anteriores",
+    "fr": "Charger les dates précédentes",
+    "ru": "Загрузить более ранние даты",
+    "tr": "Önceki tarihleri yükle",
+    "zh": "加载更早的日期"
+  },
+  "food_search_load_later": {
+    "de": "Weitere Termine laden",
+    "en": "Load more dates",
+    "ar": "تحميل مواعيد أخرى",
+    "es": "Cargar más fechas",
+    "fr": "Charger plus de dates",
+    "ru": "Загрузить ещё даты",
+    "tr": "Daha fazla tarih yükle",
+    "zh": "加载更多日期"
   }
 }

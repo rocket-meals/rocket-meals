@@ -360,3 +360,71 @@ export const fetchBuildings = async () => {
 		throw new Error(`Error Fetching Buildings: ${(error as Error).message}`);
 	}
 };
+
+/** Fields a food card of the food search needs: name, image, markings and prices. */
+const FOOD_SEARCH_OFFER_FIELDS = '*, translations.*, markings.*, food.*, food.translations.*';
+
+/** Matches a food by its name in any language or by its alias. */
+const buildFoodNameFilter = (searchText: string) => ({
+	_or: [{ alias: { _icontains: searchText } }, { translations: { name: { _icontains: searchText } } }],
+});
+
+export type FoodSearchDirection = 'past' | 'upcoming';
+
+export interface SearchFoodOffersOptions {
+	searchText: string;
+	canteenIds: string[];
+	/** `upcoming`: from `today` on, soonest first. `past`: before `today`, latest first. */
+	direction: FoodSearchDirection;
+	/** YYYY-MM-DD */
+	today: string;
+	limit: number;
+	offset?: number;
+	languageCode?: string;
+}
+
+/**
+ * Food offers whose food or own name contains the search text, in the given canteens. Loaded in
+ * two directions from today, so the search can start at the next date and scroll both ways.
+ */
+export const searchFoodOffers = async ({ searchText, canteenIds, direction, today, limit, offset = 0, languageCode }: SearchFoodOffersOptions): Promise<DatabaseTypes.Foodoffers[]> => {
+	const isUpcoming = direction === 'upcoming';
+	const response = await fetchWithRetry('/items/foodoffers', {
+		params: {
+			fields: FOOD_SEARCH_OFFER_FIELDS,
+			deep: buildFoodofferTranslationsDeepFilter(languageCode),
+			limit,
+			offset,
+			sort: isUpcoming ? 'date' : '-date',
+			filter: {
+				_and: [
+					{ canteen: { _in: canteenIds } },
+					{ date: { _nnull: true } },
+					{ date: isUpcoming ? { _gte: today } : { _lt: today } },
+					{
+						_or: [
+							{ food: buildFoodNameFilter(searchText) },
+							{ translations: { name: { _icontains: searchText } } },
+						],
+					},
+				],
+			},
+		},
+	});
+	return filterNonArchivedFoodOffers(response?.data?.data || []);
+};
+
+/** Foods whose name contains the search text, whether or not they are offered soon. */
+export const searchFoods = async (searchText: string, limit: number): Promise<DatabaseTypes.Foods[]> => {
+	const response = await fetchWithRetry('/items/foods', {
+		params: {
+			fields: '*, translations.*, markings.*',
+			limit,
+			sort: 'alias',
+			filter: {
+				_and: [{ status: { _neq: DirectusItemStatus.ARCHIVED } }, buildFoodNameFilter(searchText)],
+			},
+		},
+	});
+	return response?.data?.data || [];
+};

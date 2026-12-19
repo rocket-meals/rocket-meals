@@ -1,4 +1,4 @@
-import React, { ReactNode } from 'react';
+import React, { ReactNode, createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
 import { Platform, View, Text, useWindowDimensions } from 'react-native';
 import { BottomSheetFlatList, BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import { useTheme } from '@/hooks/useTheme';
@@ -10,7 +10,28 @@ export interface MyScrollViewModalProps extends ScrollViewModalContentProps {
   renderItem?: (info: { item: any; index: number }) => ReactNode;
   keyExtractor?: (item: any, index: number) => string;
   onClose?: () => void;
+  /**
+   * Stays at the top while the content scrolls, e.g. a search field. On web it sits above the
+   * scroll view (stickyHeaderIndices break the web scroll height there), on native it is the
+   * first, sticky child of the scroll view.
+   */
+  stickyHeaderComponent?: ReactNode;
 }
+
+interface MyScrollViewModalScrollContextValue {
+  /**
+   * Scrolls so that the content position `y` (as `onLayout` of a direct child reports it) is
+   * right below the sticky header.
+   */
+  scrollToContentY: (y: number, animated?: boolean) => void;
+}
+
+const MyScrollViewModalScrollContext = createContext<MyScrollViewModalScrollContextValue>({
+  scrollToContentY: () => undefined,
+});
+
+/** Lets the content of a scroll-view modal scroll its modal, e.g. to the first upcoming date. */
+export const useMyScrollViewModalScroll = () => useContext(MyScrollViewModalScrollContext);
 
 const MyScrollViewModal: React.FC<MyScrollViewModalProps> = ({
   title,
@@ -26,6 +47,7 @@ const MyScrollViewModal: React.FC<MyScrollViewModalProps> = ({
   keyboardShouldPersistTaps = 'handled',
   onClose,
   disableHorizontalPadding = false,
+  stickyHeaderComponent,
 }) => {
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
@@ -49,6 +71,16 @@ const MyScrollViewModal: React.FC<MyScrollViewModalProps> = ({
   const onCloseRef = React.useRef(onClose);
   React.useEffect(() => { onCloseRef.current = onClose; }, [onClose]);
   React.useEffect(() => () => { onCloseRef.current?.(); }, []);
+
+  const scrollViewRef = useRef<any>(null);
+  // Only native keeps the sticky header inside the scroll view, where it covers the content below
+  const [stickyHeaderHeight, setStickyHeaderHeight] = useState(0);
+  const stickyInsideScrollView = Platform.OS !== 'web' && !!stickyHeaderComponent;
+  const scrollToContentY = useCallback((y: number, animated = false) => {
+    const overlap = stickyInsideScrollView ? stickyHeaderHeight : 0;
+    scrollViewRef.current?.scrollTo?.({ x: 0, y: Math.max(0, y - overlap), animated });
+  }, [stickyInsideScrollView, stickyHeaderHeight]);
+  const scrollContextValue = useMemo(() => ({ scrollToContentY }), [scrollToContentY]);
 
   const headerComponent = (
     <>
@@ -87,18 +119,54 @@ const MyScrollViewModal: React.FC<MyScrollViewModalProps> = ({
     );
   }
 
+  if (stickyHeaderComponent) {
+    const stickyHeader = (
+      <View
+        key="__sticky"
+        style={{ backgroundColor: resolvedBackgroundColor }}
+        onLayout={event => setStickyHeaderHeight(event.nativeEvent.layout.height)}
+      >
+        {stickyHeaderComponent}
+      </View>
+    );
+    return (
+      <MyScrollViewModalScrollContext.Provider value={scrollContextValue}>
+        <View style={[containerStyle, Platform.OS === 'web' ? { flex: 1 } : null]}>
+          {!stickyInsideScrollView && stickyHeader}
+          <BottomSheetScrollView
+            ref={scrollViewRef}
+            style={[containerStyle, Platform.OS === 'web' ? { flex: 1 } : null]}
+            contentContainerStyle={contentStyle}
+            showsVerticalScrollIndicator={showsVerticalScrollIndicator}
+            keyboardShouldPersistTaps={keyboardShouldPersistTaps}
+            scrollIndicatorInsets={scrollInsets}
+            stickyHeaderIndices={stickyInsideScrollView ? [0] : undefined}
+          >
+            {stickyInsideScrollView && stickyHeader}
+            {headerComponent}
+            {children}
+            {footerComponent}
+          </BottomSheetScrollView>
+        </View>
+      </MyScrollViewModalScrollContext.Provider>
+    );
+  }
+
   return (
-    <BottomSheetScrollView
-      style={containerStyle}
-      contentContainerStyle={contentStyle}
-      showsVerticalScrollIndicator={showsVerticalScrollIndicator}
-      keyboardShouldPersistTaps={keyboardShouldPersistTaps}
-      scrollIndicatorInsets={scrollInsets}
-    >
-      {headerComponent}
-      {children}
-      {footerComponent}
-    </BottomSheetScrollView>
+    <MyScrollViewModalScrollContext.Provider value={scrollContextValue}>
+      <BottomSheetScrollView
+        ref={scrollViewRef}
+        style={containerStyle}
+        contentContainerStyle={contentStyle}
+        showsVerticalScrollIndicator={showsVerticalScrollIndicator}
+        keyboardShouldPersistTaps={keyboardShouldPersistTaps}
+        scrollIndicatorInsets={scrollInsets}
+      >
+        {headerComponent}
+        {children}
+        {footerComponent}
+      </BottomSheetScrollView>
+    </MyScrollViewModalScrollContext.Provider>
   );
 };
 
