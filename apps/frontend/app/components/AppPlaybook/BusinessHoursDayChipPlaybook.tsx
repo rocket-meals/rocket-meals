@@ -107,7 +107,7 @@ const ModalMock = ({ semesterBreakActive }: { semesterBreakActive: boolean }) =>
 	const { theme } = useTheme();
 	const primaryColor = useAppSelector(state => state.settings.primaryColor);
 	return (
-		<View style={[styles.block, styles.modal, { borderColor: theme.screen.iconBg }]} nativeID="business-hours-modal-mock">
+		<View style={[styles.block, styles.modal]} nativeID="business-hours-modal-mock">
 			<Text style={[styles.modalTitle, { color: theme.screen.text }]}>Öffnungszeiten</Text>
 			<View style={styles.toggle}>
 				<SemesterBreakControls />
@@ -161,10 +161,7 @@ const styles = StyleSheet.create({
 		opacity: 0.7,
 	},
 	modal: {
-		borderWidth: 1,
-		borderRadius: 16,
 		paddingVertical: 12,
-		marginHorizontal: 6,
 	},
 	modalTitle: {
 		fontSize: 20,

@@ -25,7 +25,7 @@ const ROWS: { mode: string; chip: React.ComponentProps<typeof BusinessHoursDayCh
 
 const STATES: { title: string; props: SemesterBreakControlsViewProps }[] = [
 	{ title: 'Intelligent: Standard, nichts gemeldet', props: { mode: null, ownReport: null } },
-	{ title: 'Intelligent: vorlesungsfreie Zeit gemeldet', props: { mode: null, ownReport: true, ownReportCount: 2 } },
+	{ title: 'Intelligent: vorlesungsfreie Zeit gemeldet', props: { mode: null, ownReport: true } },
 	{ title: 'Intelligent: nur für mich vorlesungsfreie Zeit', props: { mode: true, ownReport: null } },
 	{ title: 'Individuell: noch nichts gewählt', props: { mode: null, allowIntelligent: false } },
 ];
@@ -61,7 +61,7 @@ const SemesterBreakControlsPlaybook = () => {
 			{STATES.map((state, index) => (
 				<View key={state.title} style={styles.state} nativeID={`semester-break-controls-state-${index + 1}`}>
 					<Text style={[styles.stateTitle, { color: theme.screen.text }]}>{state.title}</Text>
-					<View style={[styles.modal, { borderColor: theme.screen.iconBg }]}>
+					<View style={styles.modal}>
 						<Text style={[styles.modalTitle, { color: theme.screen.text }]}>Öffnungszeiten</Text>
 						<SemesterBreakControlsView {...state.props} onModeChange={() => undefined} onReport={() => undefined} />
 					</View>
@@ -77,7 +77,7 @@ const styles = StyleSheet.create({
 	modeRow: { gap: 4 },
 	state: { gap: 8 },
 	stateTitle: { fontSize: 13, fontWeight: '600', opacity: 0.7, paddingHorizontal: 10 },
-	modal: { borderWidth: 1, borderRadius: 16, padding: 14, marginHorizontal: 6, gap: 4 },
+	modal: { paddingHorizontal: 14, gap: 4 },
 	modalTitle: { fontSize: 20, fontFamily: 'Poppins_700Bold', textAlign: 'center' },
 	dayRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 10 },
 	dayLeft: { flex: 1, flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8 },

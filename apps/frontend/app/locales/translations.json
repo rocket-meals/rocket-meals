@@ -10000,24 +10000,14 @@
     "zh": "已报告授课时间"
   },
   "semester_break_report_progress": {
-    "de": "Danke! {{count}} von {{needed}} Personen haben das gemeldet. Ab {{needed}} wechselt es für alle mit Intelligent. Nochmal tippen nimmt deine Meldung zurück.",
-    "en": "Thanks! {{count}} of {{needed}} people reported this. From {{needed}} it switches for everyone on Intelligent. Tap again to take back your report.",
-    "ar": "شكرًا! أبلغ {{count}} من {{needed}} أشخاص عن ذلك. من {{needed}} يتغير للجميع في الوضع الذكي. اضغط مرة أخرى لسحب بلاغك.",
-    "es": "¡Gracias! {{count}} de {{needed}} personas lo han avisado. A partir de {{needed}} cambia para todos con Inteligente. Toca de nuevo para retirar tu aviso.",
-    "fr": "Merci ! {{count}} sur {{needed}} personnes l'ont signalé. À partir de {{needed}}, cela change pour tous en mode Intelligent. Touchez à nouveau pour retirer votre signalement.",
-    "ru": "Спасибо! {{count}} из {{needed}} человек сообщили об этом. С {{needed}} переключается для всех в умном режиме. Нажмите ещё раз, чтобы отозвать сообщение.",
-    "tr": "Teşekkürler! {{needed}} kişiden {{count}} kişi bunu bildirdi. {{needed}} kişiden itibaren Akıllı modundaki herkes için değişir. Bildiriminizi geri almak için tekrar dokunun.",
-    "zh": "谢谢！{{needed}} 人中已有 {{count}} 人报告。达到 {{needed}} 人后，所有智能模式的用户都会切换。再次点击可撤回你的报告。"
-  },
-  "semester_break_report_needed": {
-    "de": "Ab {{needed}} Meldungen wechselt es für alle mit Intelligent.",
-    "en": "From {{needed}} reports it switches for everyone on Intelligent.",
-    "ar": "من {{needed}} بلاغات يتغير للجميع في الوضع الذكي.",
-    "es": "A partir de {{needed}} avisos cambia para todos con Inteligente.",
-    "fr": "À partir de {{needed}} signalements, cela change pour tous en mode Intelligent.",
-    "ru": "С {{needed}} сообщений переключается для всех в умном режиме.",
-    "tr": "{{needed}} bildirimden itibaren Akıllı modundaki herkes için değişir.",
-    "zh": "达到 {{needed}} 条报告后，所有智能模式的用户都会切换。"
+    "de": "Danke für deine Meldung! Nochmal tippen nimmt sie zurück.",
+    "en": "Thanks for your report! Tap again to take it back.",
+    "ar": "شكرًا على بلاغك! اضغط مرة أخرى لسحبه.",
+    "es": "¡Gracias por tu aviso! Toca de nuevo para retirarlo.",
+    "fr": "Merci pour votre signalement ! Touchez à nouveau pour le retirer.",
+    "ru": "Спасибо за сообщение! Нажмите ещё раз, чтобы отозвать его.",
+    "tr": "Bildiriminiz için teşekkürler! Geri almak için tekrar dokunun.",
+    "zh": "感谢你的报告！再次点击可撤回。"
   },
   "lecture_period": {
     "de": "Vorlesungszeit",

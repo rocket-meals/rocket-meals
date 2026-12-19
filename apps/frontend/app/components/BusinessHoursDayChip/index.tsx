@@ -137,7 +137,8 @@ export const BusinessHoursDayChipView: React.FC<{ hours: BusinessHoursOfDay | nu
 };
 
 /**
- * Small chip next to the day in the food offers list: the icon of the group and the time the
+ * Small chip next to the day in the food offers list (only on days with food offers, nothing when
+ * the canteen is closed): the icon of the group and the time the
  * selected canteen is open that day. Which group counts depends on lecture period or lecture free
  * period (app_settings.semester_break_mode, see useSemesterBreakState). Mode "off" hides it, mode
  * "individual" without own choice asks to choose. Tapping it opens the business hours modal.
@@ -148,7 +149,8 @@ const BusinessHoursDayChip: React.FC<{ date: string }> = ({ date }) => {
 	const groups = useBusinessHoursGroups();
 	const semesterBreakState = useSemesterBreakState();
 	const hasSemesterDependentHours = useHasSemesterDependentBusinessHours();
-	if (!hours || !semesterBreakState.show) {
+	// Closed that day: nothing next to the day (days without food offers do not render the chip at all)
+	if (!hours || !semesterBreakState.show || (hours.state === 'closed' && !(semesterBreakState.semesterBreak === null && hasSemesterDependentHours))) {
 		return null;
 	}
 	if (semesterBreakState.semesterBreak === null && hasSemesterDependentHours) {

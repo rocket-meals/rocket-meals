@@ -1,7 +1,6 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useDispatch } from 'react-redux';
-import { interpolateTranslation, SemesterBreakVoteHelper } from 'repo-depkit-common';
 import { useSemesterBreakState } from '@/hooks/useSemesterBreakState';
 import { Icon } from '@/helper/iconHelper';
 import SettingsList from '@/components/SettingsList/SettingsList';
@@ -12,7 +11,7 @@ import { useLanguage } from '@/hooks/useLanguage';
 import { useAppSelector } from '@/redux/hooks';
 import useSelectedCanteen from '@/hooks/useSelectedCanteen';
 import { SET_SEMESTER_BREAK_ACTIVE, SET_SEMESTER_BREAK_OWN_REPORT } from '@/redux/Types/types';
-import { SemesterBreakReportRow, SemesterBreakVotesHelper } from '@/redux/actions/SemesterBreakVotes/SemesterBreakVotes';
+import { SemesterBreakVotesHelper } from '@/redux/actions/SemesterBreakVotes/SemesterBreakVotes';
 import { TranslationKeys } from '@/locales/keys';
 
 /** Own choice: `null` intelligent (or nothing chosen yet), `true` lecture free period, `false` lecture period. */
@@ -29,8 +28,6 @@ export type SemesterBreakControlsViewProps = {
 	allowIntelligent?: boolean;
 	/** Kind of the own report, `null` without one. Hidden report section when `undefined` (no profile). */
 	ownReport?: boolean | null;
-	/** People who reported the same as the own report, for "2 of 3". */
-	ownReportCount?: number;
 	onReport?: (semesterBreak: boolean) => void;
 };
 
@@ -45,11 +42,10 @@ const getGroupPosition = (index: number, count: number): 'single' | 'top' | 'mid
 };
 
 /** The controls on top of the business hours modal, for given values (also used by the playbook). */
-export const SemesterBreakControlsView: React.FC<SemesterBreakControlsViewProps> = ({ mode, onModeChange, allowIntelligent = true, ownReport, ownReportCount = 0, onReport }) => {
+export const SemesterBreakControlsView: React.FC<SemesterBreakControlsViewProps> = ({ mode, onModeChange, allowIntelligent = true, ownReport, onReport }) => {
 	const { theme } = useTheme();
 	const { translate } = useLanguage();
 	const primaryColor = useAppSelector(state => state.settings.primaryColor);
-	const needed = String(SemesterBreakVoteHelper.MIN_VOTERS);
 
 	const modes: { value: SemesterBreakOwnChoice; label: string; icon: string }[] = [
 		...(allowIntelligent ? [{ value: null, label: translate(TranslationKeys.semester_break_intelligent), icon: ICON_INTELLIGENT }] : []),
@@ -63,10 +59,7 @@ export const SemesterBreakControlsView: React.FC<SemesterBreakControlsViewProps>
 		{ value: true, label: translate(ownReport === true ? TranslationKeys.semester_break_reported_break : TranslationKeys.semester_break_report_break), icon: ICON_SEMESTER_BREAK },
 	];
 
-	const reportHint =
-		ownReport === true || ownReport === false
-			? interpolateTranslation(translate(TranslationKeys.semester_break_report_progress), { count: String(ownReportCount), needed })
-			: interpolateTranslation(translate(TranslationKeys.semester_break_report_needed), { needed });
+	const hasOwnReport = ownReport === true || ownReport === false;
 
 	return (
 		<View style={styles.container}>
@@ -104,7 +97,7 @@ export const SemesterBreakControlsView: React.FC<SemesterBreakControlsViewProps>
 							/>
 						))}
 					</View>
-					<Text style={[styles.hint, { color: theme.screen.text }]}>{reportHint}</Text>
+					{hasOwnReport && <Text style={[styles.hint, { color: theme.screen.text }]}>{translate(TranslationKeys.semester_break_report_progress)}</Text>}
 				</>
 			)}
 		</View>
@@ -124,34 +117,7 @@ const SemesterBreakControls: React.FC = () => {
 	const ownReport = useAppSelector(state => state.settings.semesterBreakOwnReport ?? null);
 	const profileId = useAppSelector(state => state.authReducer.profile?.id as string | undefined);
 	const selectedCanteen = useSelectedCanteen();
-	const [reports, setReports] = useState<SemesterBreakReportRow[]>([]);
-	const [tenantId, setTenantId] = useState<string | null>(null);
-
-	const loadReports = useCallback(async () => {
-		try {
-			const helper = new SemesterBreakVotesHelper();
-			const loadedTenantId = await helper.fetchTenantId();
-			setTenantId(loadedTenantId);
-			setReports(await helper.fetchReports(loadedTenantId));
-		} catch (error) {
-			console.error('Could not load semester break reports', error);
-		}
-	}, []);
-
 	const reportPossible = !!profileId && semesterBreakState.reportPossible;
-
-	useEffect(() => {
-		if (reportPossible) {
-			void loadReports();
-		}
-	}, [reportPossible, loadReports]);
-
-	const ownReportCount = useMemo(() => {
-		if (!ownReport) {
-			return 0;
-		}
-		return SemesterBreakVoteHelper.countReports(SemesterBreakVotesHelper.toVotes(reports), ownReport.semester_break);
-	}, [reports, ownReport]);
 
 	const onReport = async (semesterBreak: boolean) => {
 		const helper = new SemesterBreakVotesHelper();
@@ -163,13 +129,13 @@ const SemesterBreakControls: React.FC = () => {
 			if (ownReport?.semester_break === semesterBreak) {
 				dispatch({ type: SET_SEMESTER_BREAK_OWN_REPORT, payload: null });
 			} else {
+				const tenantId = await helper.fetchTenantId();
 				const created = await helper.createReport(semesterBreak, tenantId, selectedCanteen?.id ? String(selectedCanteen.id) : null);
 				dispatch({ type: SET_SEMESTER_BREAK_OWN_REPORT, payload: { id: created.id, semester_break: semesterBreak } });
 			}
 		} catch (error) {
 			console.error('Could not save semester break report', error);
 		}
-		await loadReports();
 	};
 
 	return (
@@ -178,7 +144,6 @@ const SemesterBreakControls: React.FC = () => {
 			onModeChange={next => dispatch({ type: SET_SEMESTER_BREAK_ACTIVE, payload: next })}
 			allowIntelligent={semesterBreakState.reportPossible}
 			ownReport={reportPossible ? (ownReport?.semester_break ?? null) : undefined}
-			ownReportCount={ownReportCount}
 			onReport={semesterBreak => void onReport(semesterBreak)}
 		/>
 	);

@@ -302,7 +302,6 @@ export const TranslationKeys = {
 	semester_break_reported_break: 'semester_break_reported_break',
 	semester_break_reported_semester: 'semester_break_reported_semester',
 	semester_break_report_progress: 'semester_break_report_progress',
-	semester_break_report_needed: 'semester_break_report_needed',
 	undefined: 'undefined',
 	nutrition: 'nutrition',
 	environmental_impact: 'environmental_impact',
