@@ -528,8 +528,7 @@ const FoodOffersScrollList: React.FC<FoodOffersScrollListProps> = ({ canteenId, 
 			<View style={styles.dayContainer}>
 				<View style={styles.dateHeaderRow}>
 					<View style={styles.dateHeaderLeft}>
-						<Text style={[styles.dateHeader, { color: theme.screen.text }]}>{smartReadableDate(parseDateOnly(item.date))}</Text>
-						{item.offers.length > 0 && <BusinessHoursDayChip date={item.date} />}
+						<BusinessHoursDayChip date={item.date} label={smartReadableDate(parseDateOnly(item.date))} showHours={item.offers.length > 0} />
 					</View>
 					{item.offers.length > 0 && <CanteenVisitsDateRow canteenId={canteenId} date={item.date} />}
 				</View>

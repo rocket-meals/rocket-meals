@@ -10048,5 +10048,25 @@
     "ru": "Загрузить ещё даты",
     "tr": "Daha fazla tarih yükle",
     "zh": "加载更多日期"
+  },
+  "food_search_starts_with": {
+    "de": "Beginnt mit",
+    "en": "Starts with",
+    "ar": "يبدأ بـ",
+    "es": "Empieza por",
+    "fr": "Commence par",
+    "ru": "Начинается с",
+    "tr": "İle başlar",
+    "zh": "开头是"
+  },
+  "food_search_contains": {
+    "de": "Enthält",
+    "en": "Contains",
+    "ar": "يحتوي على",
+    "es": "Contiene",
+    "fr": "Contient",
+    "ru": "Содержит",
+    "tr": "İçerir",
+    "zh": "包含"
   }
 }

@@ -47,12 +47,11 @@ const BusinessHoursDayChipPlaybook = () => {
 					{DAYS.map(day => (
 						<View key={day.date} style={styles.dayRow}>
 							<View style={styles.dayLeft}>
-								<Text style={[styles.dayText, { color: theme.screen.text }]}>{day.label}</Text>
-								<BusinessHoursDayChipView hours={BusinessHoursDayHelper.getHoursOfDay({ date: day.date, rows: example.rows, now: NOW })} />
+								<BusinessHoursDayChipView label={day.label} hours={BusinessHoursDayHelper.getHoursOfDay({ date: day.date, rows: example.rows, now: NOW })} />
 							</View>
 							<View style={[styles.visits, { backgroundColor: theme.screen.iconBg }]}>
 								<MaterialCommunityIcons name="account-group" size={18} color={theme.screen.text} />
-								<Text style={{ color: theme.screen.text, fontSize: 16 }}>12</Text>
+								<Text style={{ color: theme.screen.text, fontSize: 18 }}>12</Text>
 							</View>
 						</View>
 					))}
@@ -68,7 +67,6 @@ const styles = StyleSheet.create({
 	title: { fontSize: 13, fontWeight: '600', opacity: 0.7, paddingHorizontal: 10 },
 	dayRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 10 },
 	dayLeft: { flex: 1, flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8 },
-	dayText: { fontSize: 18 },
 	visits: { flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 8, paddingVertical: 6, borderRadius: 8 },
 });
 
