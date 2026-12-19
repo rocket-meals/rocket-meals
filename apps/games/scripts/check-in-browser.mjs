@@ -274,7 +274,8 @@ async function main() {
 
 				// Only the needed clues (camera and witnesses) are listed right away, each with a picture
 				const clueCount = await page.locator('[data-testid^="lineup-clue-"]').count();
-				check(clueCount === (difficulty === 'Schwer' ? 4 : 3), `${label}: only the needed clues are listed (${clueCount})`);
+				const [minClues, maxClues] = { Leicht: [3, 3], Mittel: [3, 4], Schwer: [4, 5] }[difficulty];
+				check(clueCount >= minClues && clueCount <= maxClues, `${label}: ${minClues} to ${maxClues} clues listed (${clueCount})`);
 				if (index === 0) {
 					for (const clueIndex of [0, 1, 2]) shots.push(await screenshot(page, `${label}-clue-${clueIndex + 1}`, `[data-testid^="lineup-clue-"] >> nth=${clueIndex}`));
 				}

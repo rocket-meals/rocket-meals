@@ -10,6 +10,7 @@ const SECTIONS: { icon: IoniconName; title: GamesTranslationKeys; text: GamesTra
 	{ icon: 'flag-outline', title: GamesTranslationKeys.rules_goal_title, text: GamesTranslationKeys.rules_goal_text },
 	{ icon: 'videocam-outline', title: GamesTranslationKeys.rules_camera_title, text: GamesTranslationKeys.rules_camera_text },
 	{ icon: 'chatbubbles-outline', title: GamesTranslationKeys.rules_witness_title, text: GamesTranslationKeys.rules_witness_text },
+	{ icon: 'reorder-four-outline', title: GamesTranslationKeys.rules_notes_title, text: GamesTranslationKeys.rules_notes_text },
 	{ icon: 'checkbox-outline', title: GamesTranslationKeys.rules_check_title, text: GamesTranslationKeys.rules_check_text },
 	{ icon: 'close-circle-outline', title: GamesTranslationKeys.rules_exclude_title, text: GamesTranslationKeys.rules_exclude_text },
 	{ icon: 'trophy-outline', title: GamesTranslationKeys.rules_points_title, text: GamesTranslationKeys.rules_points_text },

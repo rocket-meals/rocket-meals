@@ -1,11 +1,11 @@
 /**
  * LineupCase.ts – the puzzle logic of the crime game "Wer war's?" (lineup).
  *
- * A case has one culprit, a lineup of suspects and a few clues from the camera (height, hair,
- * glasses) and from witnesses (beard, clothing, clothing color). Every clue is needed: for each
- * clue there is an innocent suspect that only this clue rules out, so no smaller set of clues
- * solves the case. Traits without a clue differ freely between the suspects, so no clue is
- * useless like "red clothing" when everybody wears red.
+ * A case is a small logic puzzle: a lineup of suspects in a row and a handful of clues. Only
+ * the culprit matches every clue, and every clue is needed for that. On harder cases the clues
+ * are indirect: what the culprit did not wear, who stands next to the culprit in the row, who
+ * is taller or smaller, either this or that. A single clue rules out only a few people, so the
+ * player has to combine them like in a logic puzzle.
  *
  * Pure TypeScript without react-native, so the generator is unit tested and every case can
  * be reproduced from its seed.
@@ -79,10 +79,18 @@ export type TraitKey = keyof SuspectTraits;
 /** Traits the surveillance camera shows (the culprit wears a mask and a black hoodie). */
 export const CAMERA_TRAITS: readonly TraitKey[] = ['heightCm', 'hairStyle', 'hairColor', 'glasses'];
 
-/** Traits only witnesses can tell, revealed one clue at a time. */
+/** Traits only witnesses can tell. */
 export const WITNESS_TRAITS: readonly TraitKey[] = ['facialHair', 'outfit', 'outfitColor'];
 
 export const ALL_TRAITS: readonly TraitKey[] = [...CAMERA_TRAITS, ...WITNESS_TRAITS];
+
+/** Traits a clue can name as a look ("with glasses", "in red"). The height has its own clues. */
+export type FeatureTrait = Exclude<TraitKey, 'heightCm'>;
+
+export const FEATURE_TRAITS: readonly FeatureTrait[] = ['hairStyle', 'hairColor', 'glasses', 'facialHair', 'outfit', 'outfitColor'];
+
+/** One look, e.g. glasses "true" or outfit color "red". The value is always a string. */
+export type Feature = { trait: FeatureTrait; value: string };
 
 export type Suspect = {
 	id: string;
@@ -96,15 +104,49 @@ export type Suspect = {
 	smiling: boolean;
 };
 
-/** Where a clue comes from: the surveillance camera or a witness. */
-export type ClueSource = 'camera' | 'witness';
+export enum ClueKind {
+	/** The culprit had the look. */
+	HAS = 'has',
+	/** The culprit did not have the look. */
+	HAS_NOT = 'hasNot',
+	/** The culprit is about this tall. */
+	HEIGHT = 'height',
+	/** Right next to the culprit in the row stands someone with the look. */
+	NEXT_TO = 'nextTo',
+	/** Right next to the culprit in the row stands nobody with the look. */
+	NOT_NEXT_TO = 'notNextTo',
+	/** The culprit is taller than another suspect. */
+	TALLER_THAN = 'tallerThan',
+	/** The culprit is smaller than another suspect. */
+	SHORTER_THAN = 'shorterThan',
+	/** The culprit stands at one end of the row. */
+	AT_EDGE = 'atEdge',
+	/** The culprit does not stand at an end of the row. */
+	NOT_AT_EDGE = 'notAtEdge',
+	/** The culprit had exactly one of two looks. */
+	EITHER_OR = 'eitherOr',
+}
 
-/** One clue per trait. Camera traits come from the camera picture, the rest from witnesses. */
-export type WitnessClue = {
-	trait: TraitKey;
+/** Clues that compare the culprit with the others or the row instead of naming a look directly. */
+export const RELATION_KINDS: readonly ClueKind[] = [ClueKind.NEXT_TO, ClueKind.NOT_NEXT_TO, ClueKind.TALLER_THAN, ClueKind.SHORTER_THAN, ClueKind.EITHER_OR];
+
+/** Where a clue comes from: the surveillance camera, a witness, or the notes of the investigation. */
+export type ClueSource = 'camera' | 'witness' | 'notes';
+
+export type LineupClue = {
+	/** Stable id within the case, e.g. "clue-2". */
+	id: string;
+	kind: ClueKind;
 	source: ClueSource;
-	/** Name of the witness, empty for camera clues. */
+	/** Name of the witness, empty for camera clues and notes. */
 	witnessName: string;
+	feature?: Feature;
+	/** The second look of an either or clue. */
+	otherFeature?: Feature;
+	/** The suspect a height comparison refers to. */
+	otherSuspectId?: string;
+	/** Height step of a height clue, e.g. 180. */
+	heightCm?: number;
 };
 
 export type LineupCaseData = {
@@ -113,8 +155,8 @@ export type LineupCaseData = {
 	caseType: CaseType;
 	suspects: Suspect[];
 	culpritId: string;
-	clues: WitnessClue[];
-	/** Time stamp shown in the camera picture, e.g. "01:48:12". */
+	clues: LineupClue[];
+	/** Time stamp shown in camera clues, e.g. "01:48:12". */
 	cameraTime: string;
 };
 
@@ -129,13 +171,9 @@ export const HEIGHT_JITTER_CM = 2;
 export const HEIGHT_MIN_CM = 170 - HEIGHT_JITTER_CM;
 export const HEIGHT_MAX_CM = 190 + HEIGHT_JITTER_CM;
 
-/** The height step a person belongs to, e.g. 178 cm is about 180 cm. This is what the clue says. */
+/** The height step a person belongs to, e.g. 178 cm is about 180 cm. This is what the clues compare. */
 export function getHeightStepCm(heightCm: number): number {
 	return Math.round(heightCm / 10) * 10;
-}
-
-function randomHeightAround(random: SeededRandom, stepCm: number): number {
-	return stepCm + random.int(-HEIGHT_JITTER_CM, HEIGHT_JITTER_CM);
 }
 
 const SUSPECT_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
@@ -152,24 +190,66 @@ const PANTS_COLORS = ['3b4a63', '2f3640', '4b3a2f', '5a6270', '263a5a'];
 
 type DifficultySetup = {
 	suspectCount: number;
-	/** How many clues the case has. Every one of them is needed to solve it. */
-	clueCount: number;
-	/**
-	 * No giveaways: no trait value is worn by only one person, and the culprit is not the
-	 * person that matches the majority of the lineup best. Otherwise the culprit can be
-	 * found without reading a single clue ("the only blue shirt is innocent").
-	 */
-	avoidGiveaways: boolean;
+	minClues: number;
+	maxClues: number;
+	/** Kinds of clue the difficulty may use. */
+	kinds: readonly ClueKind[];
+	/** How many clues may name the culprit's look or height directly (HAS, HEIGHT). */
+	maxDirectClues: number;
+	/** How many clues at least compare with the others or the row (see RELATION_KINDS). */
+	minRelationClues: number;
+	/** How many suspects a single clue may rule out at most. Lower means more combining. */
+	maxRuledOutPerClue: number;
 };
 
 export const DIFFICULTY_SETUP: Record<LineupDifficulty, DifficultySetup> = {
-	[LineupDifficulty.EASY]: { suspectCount: 4, clueCount: 3, avoidGiveaways: false },
-	[LineupDifficulty.NORMAL]: { suspectCount: 5, clueCount: 3, avoidGiveaways: true },
-	[LineupDifficulty.HARD]: { suspectCount: 6, clueCount: 4, avoidGiveaways: true },
+	[LineupDifficulty.EASY]: {
+		suspectCount: 4,
+		minClues: 3,
+		maxClues: 3,
+		kinds: [ClueKind.HAS, ClueKind.HAS_NOT, ClueKind.HEIGHT],
+		maxDirectClues: 3,
+		minRelationClues: 0,
+		maxRuledOutPerClue: 3,
+	},
+	[LineupDifficulty.NORMAL]: {
+		suspectCount: 5,
+		minClues: 3,
+		maxClues: 4,
+		kinds: [ClueKind.HAS, ClueKind.HAS_NOT, ClueKind.HEIGHT, ClueKind.NEXT_TO, ClueKind.TALLER_THAN, ClueKind.SHORTER_THAN, ClueKind.AT_EDGE, ClueKind.NOT_AT_EDGE],
+		maxDirectClues: 1,
+		minRelationClues: 1,
+		maxRuledOutPerClue: 3,
+	},
+	[LineupDifficulty.HARD]: {
+		// Not more: the row must fit in one line on a phone, otherwise "next to" gets ambiguous.
+		suspectCount: 6,
+		minClues: 4,
+		maxClues: 5,
+		kinds: [
+			ClueKind.HAS_NOT,
+			ClueKind.NEXT_TO,
+			ClueKind.NOT_NEXT_TO,
+			ClueKind.TALLER_THAN,
+			ClueKind.SHORTER_THAN,
+			ClueKind.AT_EDGE,
+			ClueKind.NOT_AT_EDGE,
+			ClueKind.EITHER_OR,
+		],
+		maxDirectClues: 0,
+		minRelationClues: 3,
+		maxRuledOutPerClue: 2,
+	},
 };
 
-/** How often a lineup is drawn before the best attempt is taken. */
-const LINEUP_ATTEMPTS = 400;
+/** How many lineups are drawn before the best one is taken. */
+const LINEUP_ATTEMPTS = 300;
+/** How many clue sets are tried on one lineup. */
+const CLUE_SET_ATTEMPTS = 40;
+/** How many either or pairs are considered per lineup. */
+const EITHER_OR_CANDIDATES = 40;
+/** At most this many clues of one kind, so a case mixes kinds of clue. */
+const MAX_CLUES_OF_ONE_KIND = 2;
 
 /** Small deterministic random number generator (mulberry32), so a case can be replayed from its seed. */
 export class SeededRandom {
@@ -212,11 +292,15 @@ function enumValues<T extends string>(enumObject: Record<string, T>): T[] {
 	return Object.values(enumObject);
 }
 
+function randomHeightAround(random: SeededRandom, stepCm: number): number {
+	return stepCm + random.int(-HEIGHT_JITTER_CM, HEIGHT_JITTER_CM);
+}
+
 function randomTraits(random: SeededRandom): SuspectTraits {
 	return {
 		heightCm: randomHeightAround(random, random.pick(HEIGHT_STEPS_CM)),
-		// The culprit always has hair: a bald head would hide the hair color in the camera picture.
-		hairStyle: random.pick(enumValues(HairStyle).filter((style) => style !== HairStyle.BALD)),
+		// Bald heads are rare, so hair clues stay useful.
+		hairStyle: random.next() < 0.1 ? HairStyle.BALD : random.pick(enumValues(HairStyle).filter((style) => style !== HairStyle.BALD)),
 		hairColor: random.pick(enumValues(HairColor)),
 		glasses: random.next() < 0.5,
 		facialHair: random.pick(enumValues(FacialHair)),
@@ -225,63 +309,8 @@ function randomTraits(random: SeededRandom): SuspectTraits {
 	};
 }
 
-function differentHeight(random: SeededRandom, heightCm: number): number {
-	return randomHeightAround(random, pickOther(random, HEIGHT_STEPS_CM, getHeightStepCm(heightCm)));
-}
-
-function pickOther<T>(random: SeededRandom, values: readonly T[], current: T): T {
-	return random.pick(values.filter((value) => value !== current));
-}
-
-/** Returns a copy of the traits where exactly the given trait has a different value. */
-export function changeTrait(random: SeededRandom, traits: SuspectTraits, trait: TraitKey): SuspectTraits {
-	switch (trait) {
-		case 'heightCm':
-			return { ...traits, heightCm: differentHeight(random, traits.heightCm) };
-		case 'hairStyle':
-			return { ...traits, hairStyle: pickOther(random, enumValues(HairStyle), traits.hairStyle) };
-		case 'hairColor':
-			return { ...traits, hairColor: pickOther(random, enumValues(HairColor), traits.hairColor) };
-		case 'glasses':
-			return { ...traits, glasses: !traits.glasses };
-		case 'facialHair':
-			return { ...traits, facialHair: pickOther(random, enumValues(FacialHair), traits.facialHair) };
-		case 'outfit':
-			return { ...traits, outfit: pickOther(random, enumValues(Outfit), traits.outfit) };
-		case 'outfitColor':
-			return { ...traits, outfitColor: pickOther(random, enumValues(OutfitColor), traits.outfitColor) };
-	}
-}
-
-/**
- * Whether a suspect matches the culprit in the given trait, the way a player can see it.
- * Heights count as equal when they belong to the same height step. A bald suspect shows
- * no hair color, so a hair color clue rules a bald suspect out as well.
- */
-export function matchesTrait(suspect: SuspectTraits, culprit: SuspectTraits, trait: TraitKey): boolean {
-	if (trait === 'heightCm') {
-		return getHeightStepCm(suspect.heightCm) === getHeightStepCm(culprit.heightCm);
-	}
-	if (trait === 'hairColor' && suspect.hairStyle === HairStyle.BALD) {
-		return false;
-	}
-	return suspect[trait] === culprit[trait];
-}
-
-/** The traits in which a suspect visibly differs from the culprit, i.e. the reasons it is innocent. */
-export function getContradictions(suspect: SuspectTraits, culprit: SuspectTraits): TraitKey[] {
-	return ALL_TRAITS.filter((trait) => !matchesTrait(suspect, culprit, trait));
-}
-
-function traitSignature(traits: SuspectTraits): string {
-	return ALL_TRAITS.map((trait) => (trait === 'heightCm' ? String(getHeightStepCm(traits.heightCm)) : String(traits[trait]))).join('|');
-}
-
-/**
- * The value of a trait as a player sees it in the lineup. A bald head shows no hair color,
- * a height is only told apart by its step.
- */
-function visibleValue(traits: SuspectTraits, trait: TraitKey): string {
+/** The value of a trait as a player sees it. A bald head shows no hair color, heights only by their step. */
+export function visibleValue(traits: SuspectTraits, trait: TraitKey): string {
 	if (trait === 'hairColor' && traits.hairStyle === HairStyle.BALD) {
 		return 'none';
 	}
@@ -291,128 +320,187 @@ function visibleValue(traits: SuspectTraits, trait: TraitKey): string {
 	return String(traits[trait]);
 }
 
-/** Whether two people look the same in a trait. */
-function looksAlike(a: SuspectTraits, b: SuspectTraits, trait: TraitKey): boolean {
-	return visibleValue(a, trait) === visibleValue(b, trait);
+export function hasFeature(traits: SuspectTraits, feature: Feature): boolean {
+	return visibleValue(traits, feature.trait) === feature.value;
 }
 
-/** How many other people in the lineup look the same as this person in the trait. */
-function countLookalikes(lineup: readonly SuspectTraits[], index: number, trait: TraitKey): number {
-	const person = lineup[index] as SuspectTraits;
-	return lineup.filter((other, otherIndex) => otherIndex !== index && looksAlike(person, other, trait)).length;
+/** Every look a clue may name. Missing looks like "no beard" or "without glasses" are only named positively. */
+function allFeatures(): Feature[] {
+	return [
+		...enumValues(HairStyle).map((value) => ({ trait: 'hairStyle' as const, value })),
+		...enumValues(HairColor).map((value) => ({ trait: 'hairColor' as const, value })),
+		{ trait: 'glasses', value: 'true' },
+		{ trait: 'glasses', value: 'false' },
+		...enumValues(FacialHair).map((value) => ({ trait: 'facialHair' as const, value })),
+		...enumValues(Outfit).map((value) => ({ trait: 'outfit' as const, value })),
+		...enumValues(OutfitColor).map((value) => ({ trait: 'outfitColor' as const, value })),
+	];
 }
 
-/**
- * How easy it is to guess the culprit (index 0) without any clue. 0 means no giveaway.
- * Counts every trait value only one person has (that person is obviously innocent) and adds
- * a penalty when the culprit is the one person closest to the majority of the lineup.
- */
-export function getGiveawayScore(lineup: readonly SuspectTraits[]): number {
-	const uniqueValues = lineup.reduce(
-		(sum, _person, index) => sum + ALL_TRAITS.filter((trait) => countLookalikes(lineup, index, trait) === 0).length,
-		0,
-	);
-	const commonness = lineup.map((_person, index) => ALL_TRAITS.reduce((sum, trait) => sum + countLookalikes(lineup, index, trait), 0));
-	const culpritCommonness = commonness[0] as number;
-	const culpritStandsOut = commonness.slice(1).every((value) => value < culpritCommonness);
-	return uniqueValues + (culpritStandsOut ? 1 : 0);
+/** Looks that are an absence. "Not without glasses" reads badly, so they are never negated. */
+function isAbsence(feature: Feature): boolean {
+	return (feature.trait === 'glasses' && feature.value === 'false') || (feature.trait === 'facialHair' && feature.value === FacialHair.NONE);
 }
 
-/** Whether the given traits alone already leave only the culprit (index 0). */
-function solvedBy(lineup: readonly SuspectTraits[], traits: readonly TraitKey[]): boolean {
-	const culprit = lineup[0] as SuspectTraits;
-	return lineup.slice(1).every((person) => traits.some((trait) => !matchesTrait(person, culprit, trait)));
+function isSameFeature(a: Feature, b: Feature): boolean {
+	return a.trait === b.trait && a.value === b.value;
 }
 
-/** Whether the case needs every clue: without any single one of them more than one suspect is left. */
-export function needsEveryClue(lineup: readonly SuspectTraits[], clueTraits: readonly TraitKey[]): boolean {
-	return solvedBy(lineup, clueTraits) && clueTraits.every((left) => !solvedBy(lineup, clueTraits.filter((trait) => trait !== left)));
-}
-
-/** Values a trait can take when it is no clue, e.g. every outfit color. Bald is left out, it would hide the hair color. */
-function freeValues(trait: TraitKey): readonly (string | number | boolean)[] {
-	switch (trait) {
-		case 'heightCm':
-			return HEIGHT_STEPS_CM;
-		case 'hairStyle':
-			return enumValues(HairStyle).filter((style) => style !== HairStyle.BALD);
-		case 'hairColor':
-			return enumValues(HairColor);
-		case 'glasses':
-			return [true, false];
-		case 'facialHair':
-			return enumValues(FacialHair);
-		case 'outfit':
-			return enumValues(Outfit);
-		case 'outfitColor':
-			return enumValues(OutfitColor);
+/** Whether the suspect at the index matches the clue, given the whole row. */
+export function matchesClue(clue: LineupClue, row: readonly Suspect[], index: number): boolean {
+	const suspect = row[index] as Suspect;
+	const neighbors = [row[index - 1], row[index + 1]].filter((neighbor): neighbor is Suspect => neighbor !== undefined);
+	const other = row.find((candidate) => candidate.id === clue.otherSuspectId);
+	const step = getHeightStepCm(suspect.traits.heightCm);
+	const feature = clue.feature as Feature;
+	switch (clue.kind) {
+		case ClueKind.HAS:
+			return hasFeature(suspect.traits, feature);
+		case ClueKind.HAS_NOT:
+			return !hasFeature(suspect.traits, feature);
+		case ClueKind.HEIGHT:
+			return step === clue.heightCm;
+		case ClueKind.NEXT_TO:
+			return neighbors.some((neighbor) => hasFeature(neighbor.traits, feature));
+		case ClueKind.NOT_NEXT_TO:
+			return !neighbors.some((neighbor) => hasFeature(neighbor.traits, feature));
+		case ClueKind.TALLER_THAN:
+			return other !== undefined && other.id !== suspect.id && step > getHeightStepCm(other.traits.heightCm);
+		case ClueKind.SHORTER_THAN:
+			return other !== undefined && other.id !== suspect.id && step < getHeightStepCm(other.traits.heightCm);
+		case ClueKind.AT_EDGE:
+			return index === 0 || index === row.length - 1;
+		case ClueKind.NOT_AT_EDGE:
+			return index !== 0 && index !== row.length - 1;
+		case ClueKind.EITHER_OR:
+			return hasFeature(suspect.traits, feature) !== hasFeature(suspect.traits, clue.otherFeature as Feature);
 	}
 }
 
-/**
- * The clue traits: at least one from the camera and one from a witness, so both kinds of clue matter.
- */
-function pickClueTraits(random: SeededRandom, clueCount: number): TraitKey[] {
-	const camera = random.pick(CAMERA_TRAITS);
-	const witness = random.pick(WITNESS_TRAITS);
-	const rest = random.shuffle(ALL_TRAITS.filter((trait) => trait !== camera && trait !== witness));
-	return [camera, witness, ...rest].slice(0, clueCount);
+/** Ids of the suspects that match every given clue. With all clues of a case only the culprit is left. */
+function remainingIds(row: readonly Suspect[], clues: readonly LineupClue[]): string[] {
+	return row.filter((_suspect, index) => clues.every((clue) => matchesClue(clue, row, index))).map((suspect) => suspect.id);
 }
 
-type LineupPlan = { lineup: SuspectTraits[]; clueTraits: TraitKey[] };
-
-/**
- * One random lineup, culprit first. For every clue trait one innocent differs from the
- * culprit only in that trait, so that clue is needed. The other innocents differ in several
- * clue traits. Every clue trait has one shared other value, so a look is never worn by one
- * person alone. Traits without a clue are split into two groups that both hold at least two
- * people, the culprit included.
- */
-function drawLineup(random: SeededRandom, setup: DifficultySetup): LineupPlan {
-	const clueTraits = pickClueTraits(random, setup.clueCount);
-	const base = randomTraits(random);
-	const decoy = clueTraits.reduce((current, trait) => changeTrait(random, current, trait), base);
-	const innocentCount = setup.suspectCount - 1;
-	const singleDifferences = clueTraits.map((trait) => [trait]);
-	const multiDifferences = Array.from({ length: Math.max(0, innocentCount - clueTraits.length) }, () =>
-		random.shuffle(clueTraits).slice(0, random.int(2, clueTraits.length)),
-	);
-	const differences = [...singleDifferences, ...multiDifferences].slice(0, innocentCount);
-	const planned = [base, ...differences.map((changed) => changed.reduce<SuspectTraits>((current, trait) => ({ ...current, [trait]: decoy[trait] }), base))];
-
-	const freeTraits = ALL_TRAITS.filter((trait) => !clueTraits.includes(trait));
-	const lineup = freeTraits.reduce((current, trait) => {
-		const [first, second] = random.shuffle(freeValues(trait));
-		const order = random.shuffle(current.map((_person, index) => index));
-		const firstGroupSize = random.int(2, current.length - 2);
-		return current.map((person, index) => ({ ...person, [trait]: order.indexOf(index) < firstGroupSize ? first : second }));
-	}, planned);
-	return { lineup, clueTraits };
+/** Whether the clues leave only the culprit and every single clue is needed for that. */
+export function needsEveryClue(row: readonly Suspect[], clues: readonly LineupClue[], culpritId: string): boolean {
+	const solved = (subset: readonly LineupClue[]) => {
+		const left = remainingIds(row, subset);
+		return left.length === 1 && left[0] === culpritId;
+	};
+	return solved(clues) && clues.every((left) => !solved(clues.filter((clue) => clue !== left)));
 }
 
-/** How bad a drawn lineup is, 0 is perfect. Broken rules (not every clue needed, twins) are never taken. */
-function rateLineup(plan: LineupPlan, setup: DifficultySetup): number {
-	const signatures = new Set(plan.lineup.map(traitSignature));
-	if (signatures.size !== plan.lineup.length || !needsEveryClue(plan.lineup, plan.clueTraits)) {
-		return Number.POSITIVE_INFINITY;
+function sourceOf(kind: ClueKind, features: readonly Feature[]): ClueSource {
+	if (kind === ClueKind.HEIGHT) return 'camera';
+	if (kind === ClueKind.HAS || kind === ClueKind.HAS_NOT || kind === ClueKind.EITHER_OR) {
+		return features.every((feature) => CAMERA_TRAITS.includes(feature.trait)) ? 'camera' : 'witness';
 	}
-	return setup.avoidGiveaways ? getGiveawayScore(plan.lineup) : 0;
+	return 'notes';
 }
 
-function createLineupPlan(random: SeededRandom, setup: DifficultySetup): LineupPlan {
-	const best = { plan: null as LineupPlan | null, score: Number.POSITIVE_INFINITY };
-	for (const _attempt of Array.from({ length: LINEUP_ATTEMPTS })) {
-		const plan = drawLineup(random, setup);
-		const score = rateLineup(plan, setup);
-		if (score === 0) {
-			return plan;
+type ClueDraft = Omit<LineupClue, 'id' | 'source' | 'witnessName'>;
+
+/** Every clue that is true for the culprit, in all kinds the difficulty allows. */
+function candidateClues(random: SeededRandom, row: readonly Suspect[], culpritIndex: number, kinds: readonly ClueKind[]): ClueDraft[] {
+	const culprit = row[culpritIndex] as Suspect;
+	const features = allFeatures();
+	const positiveFeatures = features.filter((feature) => !isAbsence(feature));
+	const others = row.filter((_suspect, index) => index !== culpritIndex);
+	// Hundreds of pairs are possible, a random few are enough and keep the search fast.
+	const eitherOrPairs = kinds.includes(ClueKind.EITHER_OR)
+		? random
+				.shuffle(features.flatMap((feature, index) => features.slice(index + 1).filter((other) => other.trait !== feature.trait).map((other) => [feature, other] as const)))
+				.slice(0, EITHER_OR_CANDIDATES)
+		: [];
+	const drafts: ClueDraft[] = [
+		...features.map((feature) => ({ kind: ClueKind.HAS, feature })),
+		...positiveFeatures.map((feature) => ({ kind: ClueKind.HAS_NOT, feature })),
+		{ kind: ClueKind.HEIGHT, heightCm: getHeightStepCm(culprit.traits.heightCm) },
+		...positiveFeatures.map((feature) => ({ kind: ClueKind.NEXT_TO, feature })),
+		...positiveFeatures.map((feature) => ({ kind: ClueKind.NOT_NEXT_TO, feature })),
+		...others.map((other) => ({ kind: ClueKind.TALLER_THAN, otherSuspectId: other.id })),
+		...others.map((other) => ({ kind: ClueKind.SHORTER_THAN, otherSuspectId: other.id })),
+		{ kind: ClueKind.AT_EDGE },
+		{ kind: ClueKind.NOT_AT_EDGE },
+		...eitherOrPairs.map(([feature, otherFeature]) => ({ kind: ClueKind.EITHER_OR, feature, otherFeature })),
+	];
+	const asClue = (draft: ClueDraft): LineupClue => ({ ...draft, id: '', source: 'notes', witnessName: '' });
+	return drafts.filter((draft) => kinds.includes(draft.kind) && matchesClue(asClue(draft), row, culpritIndex));
+}
+
+/** The trait a clue is about, so a case does not ask about the same thing twice. */
+function clueTopic(clue: ClueDraft): string {
+	if (clue.kind === ClueKind.HEIGHT || clue.kind === ClueKind.TALLER_THAN || clue.kind === ClueKind.SHORTER_THAN) return 'height';
+	if (clue.kind === ClueKind.AT_EDGE || clue.kind === ClueKind.NOT_AT_EDGE) return 'edge';
+	if (clue.kind === ClueKind.EITHER_OR) return `${clue.feature?.trait}+${clue.otherFeature?.trait}`;
+	return `${clue.kind === ClueKind.NEXT_TO || clue.kind === ClueKind.NOT_NEXT_TO ? 'neighbor' : 'self'}:${clue.feature?.trait}`;
+}
+
+function isDirect(clue: ClueDraft): boolean {
+	return clue.kind === ClueKind.HAS || clue.kind === ClueKind.HEIGHT;
+}
+
+/**
+ * Tries to find a set of clues on a fixed row: clues are added in random order while they
+ * still rule someone out, then every clue that is not needed is dropped again.
+ */
+function findClueSet(random: SeededRandom, row: readonly Suspect[], culpritIndex: number, setup: DifficultySetup): ClueDraft[] | null {
+	const culpritId = (row[culpritIndex] as Suspect).id;
+	const asClue = (draft: ClueDraft): LineupClue => ({ ...draft, id: '', source: 'notes', witnessName: '' });
+	const ruledOut = (draft: ClueDraft) => row.filter((_suspect, index) => !matchesClue(asClue(draft), row, index)).length;
+	const pool = candidateClues(random, row, culpritIndex, setup.kinds).filter((draft) => {
+		const count = ruledOut(draft);
+		return count > 0 && count <= setup.maxRuledOutPerClue;
+	});
+	for (const _attempt of Array.from({ length: CLUE_SET_ATTEMPTS })) {
+		const chosen = random.shuffle(pool).reduce<ClueDraft[]>((current, draft) => {
+			const before = remainingIds(row, current.map(asClue)).length;
+			const sameTopic = current.some((clue) => clueTopic(clue) === clueTopic(draft));
+			const directCount = current.filter(isDirect).length;
+			const sameKindCount = current.filter((clue) => clue.kind === draft.kind).length;
+			if (before === 1 || sameTopic || sameKindCount >= MAX_CLUES_OF_ONE_KIND || (isDirect(draft) && directCount >= setup.maxDirectClues)) return current;
+			const after = remainingIds(row, [...current, draft].map(asClue)).length;
+			return after < before ? [...current, draft] : current;
+		}, []);
+		const pruned = random.shuffle(chosen).reduce<ClueDraft[]>((current, draft) => {
+			const without = current.filter((clue) => clue !== draft);
+			const left = remainingIds(row, without.map(asClue));
+			return left.length === 1 && left[0] === culpritId ? without : current;
+		}, chosen);
+		const relationCount = pruned.filter((clue) => RELATION_KINDS.includes(clue.kind)).length;
+		const fits =
+			pruned.length >= setup.minClues &&
+			pruned.length <= setup.maxClues &&
+			relationCount >= setup.minRelationClues &&
+			needsEveryClue(row, pruned.map(asClue), culpritId);
+		if (fits) {
+			return pruned;
 		}
-		if (score < best.score || best.plan === null) {
-			best.plan = plan;
-			best.score = score;
-		}
 	}
-	return best.plan as LineupPlan;
+	return null;
+}
+
+function signature(traits: SuspectTraits): string {
+	return ALL_TRAITS.map((trait) => visibleValue(traits, trait)).join('|');
+}
+
+function drawRow(random: SeededRandom, suspectCount: number): Suspect[] {
+	const names = random.shuffle(SUSPECT_NAMES);
+	const traits = Array.from({ length: LINEUP_ATTEMPTS }).reduce<SuspectTraits[]>((current) => {
+		if (current.length >= suspectCount) return current;
+		const next = randomTraits(random);
+		return current.some((existing) => signature(existing) === signature(next)) ? current : [...current, next];
+	}, []);
+	return traits.map((suspectTraits, index) => ({
+		id: `suspect-${index}`,
+		letter: SUSPECT_LETTERS[index] as string,
+		name: names[index] as string,
+		traits: suspectTraits,
+		skinColor: random.pick(SKIN_COLORS),
+		pantsColor: random.pick(PANTS_COLORS),
+		smiling: random.next() < 0.5,
+	}));
 }
 
 function formatCameraTime(random: SeededRandom): string {
@@ -420,44 +508,35 @@ function formatCameraTime(random: SeededRandom): string {
 	return `${pad(random.int(0, 4))}:${pad(random.int(0, 59))}:${pad(random.int(0, 59))}`;
 }
 
+type Puzzle = { row: Suspect[]; culpritIndex: number; clues: ClueDraft[] };
+
+function createPuzzle(random: SeededRandom, setup: DifficultySetup): Puzzle {
+	for (const _attempt of Array.from({ length: LINEUP_ATTEMPTS })) {
+		const row = drawRow(random, setup.suspectCount);
+		const culpritIndex = random.int(0, row.length - 1);
+		const clues = findClueSet(random, row, culpritIndex, setup);
+		if (clues) {
+			return { row, culpritIndex, clues };
+		}
+	}
+	throw new Error('[LineupCase] No puzzle found, the difficulty setup is too strict');
+}
+
 export function createLineupCase(params: { seed: number; difficulty: LineupDifficulty }): LineupCaseData {
 	const random = new SeededRandom(params.seed);
 	const setup = DIFFICULTY_SETUP[params.difficulty];
-	const plan = createLineupPlan(random, setup);
-	// Everyone of the same height step gets their own few centimeters, so the lineup looks natural.
-	const [culpritTraits, ...innocentTraits] = plan.lineup.map((traits) => ({ ...traits, heightCm: randomHeightAround(random, getHeightStepCm(traits.heightCm)) })) as [
-		SuspectTraits,
-		...SuspectTraits[],
-	];
-
-	const names = random.shuffle(SUSPECT_NAMES);
-	const lineupTraits = random.shuffle([culpritTraits, ...innocentTraits]);
-	const suspects: Suspect[] = lineupTraits.map((traits, index) => ({
-		id: `suspect-${index}`,
-		letter: SUSPECT_LETTERS[index] as string,
-		name: names[index] as string,
-		traits,
-		skinColor: random.pick(SKIN_COLORS),
-		pantsColor: random.pick(PANTS_COLORS),
-		smiling: random.next() < 0.5,
-	}));
-	const culpritIndex = lineupTraits.indexOf(culpritTraits);
+	const puzzle = createPuzzle(random, setup);
 	const witnesses = random.shuffle(WITNESS_NAMES);
-	const clues: WitnessClue[] = random.shuffle(plan.clueTraits).map((trait) => {
-		const source: ClueSource = CAMERA_TRAITS.includes(trait) ? 'camera' : 'witness';
-		return {
-			trait,
-			source,
-			witnessName: source === 'witness' ? (witnesses[WITNESS_TRAITS.indexOf(trait)] as string) : '',
-		};
+	const clues: LineupClue[] = random.shuffle(puzzle.clues).map((draft, index) => {
+		const source = sourceOf(draft.kind, [draft.feature, draft.otherFeature].filter((feature): feature is Feature => feature !== undefined));
+		return { ...draft, id: `clue-${index}`, source, witnessName: source === 'witness' ? (witnesses[index % witnesses.length] as string) : '' };
 	});
-
 	return {
 		seed: params.seed,
 		difficulty: params.difficulty,
 		caseType: random.pick(enumValues(CaseType)),
-		suspects,
-		culpritId: `suspect-${culpritIndex}`,
+		suspects: puzzle.row,
+		culpritId: (puzzle.row[puzzle.culpritIndex] as Suspect).id,
 		clues,
 		cameraTime: formatCameraTime(random),
 	};
@@ -467,19 +546,24 @@ export function getCulprit(lineupCase: LineupCaseData): Suspect {
 	return lineupCase.suspects.find((suspect) => suspect.id === lineupCase.culpritId) as Suspect;
 }
 
-/**
- * Suspects that still match the given clues (by trait). With every clue only the culprit is left.
- */
-export function getRemainingSuspects(lineupCase: LineupCaseData, knownTraits: readonly TraitKey[]): Suspect[] {
-	const culprit = getCulprit(lineupCase).traits;
-	return lineupCase.suspects.filter((suspect) => knownTraits.every((trait) => matchesTrait(suspect.traits, culprit, trait)));
+/** Suspects that still match the given clues. With every clue only the culprit is left. */
+export function getRemainingSuspects(lineupCase: LineupCaseData, clueIds: readonly string[]): Suspect[] {
+	const clues = lineupCase.clues.filter((clue) => clueIds.includes(clue.id));
+	const ids = remainingIds(lineupCase.suspects, clues);
+	return lineupCase.suspects.filter((suspect) => ids.includes(suspect.id));
 }
 
-/** Points for a solved case by difficulty. All witness statements are free. */
+/** The clues a suspect does not match, i.e. the reasons it is innocent. Empty for the culprit. */
+export function getRuledOutBy(lineupCase: LineupCaseData, suspectId: string): LineupClue[] {
+	const index = lineupCase.suspects.findIndex((suspect) => suspect.id === suspectId);
+	return lineupCase.clues.filter((clue) => !matchesClue(clue, lineupCase.suspects, index));
+}
+
+/** Points for a solved case by difficulty. */
 export const SCORE_BY_DIFFICULTY: Record<LineupDifficulty, number> = {
 	[LineupDifficulty.EASY]: 50,
-	[LineupDifficulty.NORMAL]: 75,
-	[LineupDifficulty.HARD]: 100,
+	[LineupDifficulty.NORMAL]: 100,
+	[LineupDifficulty.HARD]: 200,
 };
 
 /** Points for a solved case. */
