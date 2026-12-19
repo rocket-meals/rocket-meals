@@ -57,7 +57,8 @@ export function getVersionPatch() {
 	// 29: endless river: faster on steeper water, the current parts around stones and turns the kayak, the kayak rides down the waterfall and plunges into Sierra's mist (now visible), big granite blocks along the banks, uneven water with eddies, Sierra's lake paddling on flowing water (turn right round, paddle upstream), a tap on Faster switches paddling on and off, Brake back paddles
 	// 30: endless river: steering while paddling, the paddler strokes longer on the outside of the turn, smoothly in rhythm
 	// 31: endless river: steering left, the paddler paddles more on the left (and right on the right)
-	return 31;
+	// 32: endless river: camera keeps looking down the river (button to look upstream), the kayak turns and drifts sideways slower like a real one
+	return 32;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates

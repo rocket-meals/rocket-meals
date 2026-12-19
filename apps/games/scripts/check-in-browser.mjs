@@ -180,6 +180,18 @@ async function checkLake(browser, base, shots) {
 			await page.mouse.click(center.x, center.y);
 			await page.waitForTimeout(500);
 			shots.push(await screenshot(page, `${label}-7-river`));
+			// The camera looks down the river and turns round only on the view button.
+			await page.mouse.click(center.x, center.y);
+			await page.locator('[data-testid="lake-river-view"]').click({ timeout: 5000 });
+			await page.waitForTimeout(2500);
+			check(await scene.locator('html').evaluate(() => window.gamesEndless.upstream === true), `${label}: the view button turns the camera up the river`);
+			await page.mouse.click(center.x, center.y);
+			await page.waitForTimeout(500);
+			shots.push(await screenshot(page, `${label}-7b-river-upstream`));
+			await page.mouse.click(center.x, center.y);
+			await page.locator('[data-testid="lake-river-view"]').click({ timeout: 5000 });
+			await page.waitForTimeout(2500);
+			check(await scene.locator('html').evaluate(() => window.gamesEndless.upstream === false), `${label}: the view button turns the camera back down the river`);
 
 			// River run with gates: Sierra's own kayak course from the top of the valley, next to the endless one.
 			await page.mouse.click(center.x, center.y);

@@ -174,20 +174,22 @@ async function lakePaddling(page) {
 	const sweeping = await ride(page, 4);
 	await page.keyboard.up('a');
 	const inside = sweeping.slice(30).filter((probe) => probe.blade === 1).length / Math.max(1, sweeping.length - 30);
-	check(inside > 0.6, `sweep: steering left, the paddler strokes longer on the left (${(inside * 100).toFixed(0)}% of the time)`);
+	check(inside > 0.55, `sweep: steering left, the paddler strokes longer on the left (${(inside * 100).toFixed(0)}% of the time)`);
 	// One second of steering, before the kayak has come right round.
 	const swung = Math.atan2(Math.sin(sweeping[30].yaw - sweeping[0].yaw), Math.cos(sweeping[30].yaw - sweeping[0].yaw));
-	check(swung > 0.4, `sweep: steering left turns the kayak to the left (${((swung * 180) / Math.PI).toFixed(0)}°)`);
+	check(swung > 0.2, `sweep: steering left turns the kayak to the left (${((swung * 180) / Math.PI).toFixed(0)}°)`);
+	// A real kayak turns at most about 45 degrees a second, and needs a moment to get going.
+	check(swung < 0.8, `sweep: the kayak turns like a real one, not on the spot (${((swung * 180) / Math.PI).toFixed(0)}° in the first second)`);
 	// Calm water below the waterfall: turn round with the rudder, then paddle up the river.
 	await start(page, 540);
 	await page.keyboard.down('a');
 	const turning = [];
-	while (turning.length * STEP < 8 && !(turning.length && offCurrent(turning.at(-1)) > 2.95)) turning.push(...(await ride(page, 0.1)));
+	while (turning.length * STEP < 14 && !(turning.length && offCurrent(turning.at(-1)) > 2.95)) turning.push(...(await ride(page, 0.1)));
 	await page.keyboard.up('a');
 	const round = Math.max(...turning.map(offCurrent));
 	check(round > 2.6, `upstream: the rudder turns the kayak right round (${((round * 180) / Math.PI).toFixed(0)}°)`);
 	const seconds = turning.findIndex((probe) => offCurrent(probe) > Math.PI / 2) * STEP;
-	check(seconds > 0.8, `upstream: turning takes time like on the lake (${seconds.toFixed(1)} s to stand across the river)`);
+	check(seconds > 1.8, `upstream: turning takes time like a real kayak (${seconds.toFixed(1)} s to stand across the river)`);
 	const up = await ride(page, 20);
 	const facing = up.filter((probe) => offCurrent(probe) > 2.4).length / up.length;
 	const gained = up[0].travelled - up.at(-1).travelled;

@@ -14,6 +14,7 @@ import {
 	DEFAULT_LAKE_SETTINGS,
 	hostLayout,
 	hostMap,
+	hostRiverView,
 	hostUi,
 	loadLakeSettings,
 	saveLakeSettings,
@@ -49,6 +50,8 @@ export default function LakeScreen() {
 	const [progress, setProgress] = useState<{ value: number } | null>({ value: 0 });
 	const [uiVisible, setUiVisible] = useState(true);
 	const [quality, setQuality] = useState<LakeQuality | null>(null);
+	const [river, setRiver] = useState(false);
+	const [upstream, setUpstream] = useState(false);
 	const mapVisible = useRef(false);
 	const opacity = useRef(new Animated.Value(1)).current;
 	const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -61,6 +64,8 @@ export default function LakeScreen() {
 		(next: LakeSettingsValue, persist: boolean) => {
 			const previous = settingsRef.current;
 			settingsRef.current = next;
+			setRiver(next.activity === 'river');
+			setUpstream(false);
 			if (next.quality !== previous.quality || !persist) {
 				// The scene reads the quality when it loads: the stored settings mount it, a new quality loads it again.
 				sceneReady.current = false;
@@ -136,6 +141,14 @@ export default function LakeScreen() {
 		[insets.top, scheduleHide, send, showUi],
 	);
 
+	// On the endless river the camera looks down the river, the button turns it to look up the river and back.
+	const toggleUpstream = () => {
+		const next = !upstream;
+		setUpstream(next);
+		send([hostRiverView(next)]);
+		showUi();
+	};
+
 	const showMap = () => {
 		closeModal();
 		clearHideTimer();
@@ -194,9 +207,23 @@ export default function LakeScreen() {
 				<Pressable accessibilityRole="button" accessibilityLabel={translate(GamesTranslationKeys.back_to_collection)} onPress={goBack} style={styles.roundButton} testID="lake-back">
 					<Ionicons name="arrow-back" size={24} color="#ffffff" />
 				</Pressable>
-				<Pressable accessibilityRole="button" accessibilityLabel={translate(GamesTranslationKeys.settings)} onPress={openSettings} style={styles.roundButton} testID="lake-settings">
-					<Ionicons name="options-outline" size={24} color="#ffffff" />
-				</Pressable>
+				<View style={styles.rightButtons} pointerEvents="box-none">
+					{river ? (
+						<Pressable
+							accessibilityRole="button"
+							accessibilityLabel={translate(upstream ? GamesTranslationKeys.lake_river_look_downstream : GamesTranslationKeys.lake_river_look_upstream)}
+							accessibilityState={{ selected: upstream }}
+							onPress={toggleUpstream}
+							style={[styles.roundButton, upstream ? styles.roundButtonActive : null]}
+							testID="lake-river-view"
+						>
+							<Ionicons name="swap-vertical" size={24} color="#ffffff" />
+						</Pressable>
+					) : null}
+					<Pressable accessibilityRole="button" accessibilityLabel={translate(GamesTranslationKeys.settings)} onPress={openSettings} style={styles.roundButton} testID="lake-settings">
+						<Ionicons name="options-outline" size={24} color="#ffffff" />
+					</Pressable>
+				</View>
 			</Animated.View>
 		</View>
 	);
@@ -222,6 +249,13 @@ const styles = StyleSheet.create({
 		backgroundColor: OVERLAY_BACKGROUND,
 		alignItems: 'center',
 		justifyContent: 'center',
+	},
+	roundButtonActive: {
+		backgroundColor: 'rgba(246, 201, 107, 0.85)',
+	},
+	rightButtons: {
+		flexDirection: 'row',
+		gap: 10,
 	},
 	loading: {
 		position: 'absolute',
