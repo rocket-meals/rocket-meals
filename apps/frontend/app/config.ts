@@ -430,7 +430,8 @@ export function getVersionPatch() {
         // 280: select lists: selected option as filled circle with check
         // 281: food search behind a magnifier in the food offers header (developer mode), short canteen name
         // 282: food search: sticky search field on web, translated switch value
-        return 282;
+        // 283: AI badge on food cards top left above the markings
+        return 283;
 }
 
 export function getVersionInternalForAppsettingsScreen() {
