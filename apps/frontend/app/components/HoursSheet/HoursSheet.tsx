@@ -17,7 +17,7 @@ import SettingsGroupTitle from '@/components/SettingsGroupTitle';
 import { useAppSelector } from '@/redux/hooks';
 import { useSemesterBreakActive } from '@/hooks/useSemesterBreakActive';
 import { BusinessHoursDayHelper } from 'repo-depkit-common';
-import SemesterBreakToggle from '@/components/SemesterBreakToggle';
+import SemesterBreakControls from '@/components/SemesterBreakControls';
 import { Icon } from '@/helper/iconHelper';
 import { getBusinessHoursGroupIconName, useBusinessHoursGroups, useHasSemesterDependentBusinessHours } from '@/components/BusinessHoursDayChip';
 
@@ -522,8 +522,7 @@ export const HoursSheetContent: React.FC = () => {
 				>
 					{hasSemesterDependentHours && (
 						<View style={styles.semesterBreakContainer}>
-							<SemesterBreakToggle groupPosition="single" />
-							<Text style={{ ...styles.semesterBreakHint, color: theme.screen.text }}>{translate(TranslationKeys.semester_break_hint)}</Text>
+							<SemesterBreakControls />
 						</View>
 					)}
 					{hoursContent}

@@ -9939,14 +9939,104 @@
     "tr": "Dönem tatili",
     "zh": "学期假期"
   },
-  "semester_break_hint": {
-    "de": "Hervorgehoben sind die Zeiten, die jetzt gelten.",
-    "en": "Highlighted are the hours that apply now.",
-    "ar": "الأوقات المميزة هي التي تسري الآن.",
-    "es": "Resaltado está el horario que se aplica ahora.",
-    "fr": "Les horaires en évidence sont ceux qui s'appliquent maintenant.",
-    "ru": "Выделено время, которое действует сейчас.",
-    "tr": "Vurgulanan saatler şu anda geçerli olanlardır.",
-    "zh": "突出显示的是当前适用的时间。"
+  "semester_break_mode_title": {
+    "de": "Welche Zeiten zeigen? (nur für mich)",
+    "en": "Which hours to show? (only for me)",
+    "ar": "أي أوقات تُعرض؟ (لي فقط)",
+    "es": "¿Qué horario mostrar? (solo para mí)",
+    "fr": "Quels horaires afficher ? (pour moi seulement)",
+    "ru": "Какое время показывать? (только для меня)",
+    "tr": "Hangi saatler gösterilsin? (sadece benim için)",
+    "zh": "显示哪些时间？（仅对我）"
+  },
+  "semester_break_report_title": {
+    "de": "Hat sich etwas geändert? (für alle melden)",
+    "en": "Has something changed? (report for everyone)",
+    "ar": "هل تغير شيء؟ (أبلغ الجميع)",
+    "es": "¿Ha cambiado algo? (avisar a todos)",
+    "fr": "Quelque chose a changé ? (signaler pour tous)",
+    "ru": "Что-то изменилось? (сообщить всем)",
+    "tr": "Bir şey değişti mi? (herkes için bildir)",
+    "zh": "有变化吗？（为所有人报告）"
+  },
+  "semester_break_short": {
+    "de": "Ferien",
+    "en": "Break",
+    "ar": "العطلة",
+    "es": "Vacaciones",
+    "fr": "Vacances",
+    "ru": "Каникулы",
+    "tr": "Tatil",
+    "zh": "假期"
+  },
+  "semester_period": {
+    "de": "Semester",
+    "en": "Semester",
+    "ar": "الفصل الدراسي",
+    "es": "Semestre",
+    "fr": "Semestre",
+    "ru": "Семестр",
+    "tr": "Dönem",
+    "zh": "学期"
+  },
+  "semester_break_report_break": {
+    "de": "Ferien melden",
+    "en": "Report break",
+    "ar": "الإبلاغ عن العطلة",
+    "es": "Avisar vacaciones",
+    "fr": "Signaler les vacances",
+    "ru": "Сообщить о каникулах",
+    "tr": "Tatili bildir",
+    "zh": "报告假期"
+  },
+  "semester_break_report_semester": {
+    "de": "Semester melden",
+    "en": "Report semester",
+    "ar": "الإبلاغ عن الفصل الدراسي",
+    "es": "Avisar semestre",
+    "fr": "Signaler le semestre",
+    "ru": "Сообщить о семестре",
+    "tr": "Dönemi bildir",
+    "zh": "报告学期"
+  },
+  "semester_break_reported_break": {
+    "de": "Ferien gemeldet",
+    "en": "Break reported",
+    "ar": "تم الإبلاغ عن العطلة",
+    "es": "Vacaciones avisadas",
+    "fr": "Vacances signalées",
+    "ru": "О каникулах сообщено",
+    "tr": "Tatil bildirildi",
+    "zh": "已报告假期"
+  },
+  "semester_break_reported_semester": {
+    "de": "Semester gemeldet",
+    "en": "Semester reported",
+    "ar": "تم الإبلاغ عن الفصل الدراسي",
+    "es": "Semestre avisado",
+    "fr": "Semestre signalé",
+    "ru": "О семестре сообщено",
+    "tr": "Dönem bildirildi",
+    "zh": "已报告学期"
+  },
+  "semester_break_report_progress": {
+    "de": "Danke! {{count}} von {{needed}} Personen haben das gemeldet. Ab {{needed}} wechselt es für alle mit Automatisch. Nochmal tippen nimmt deine Meldung zurück.",
+    "en": "Thanks! {{count}} of {{needed}} people reported this. From {{needed}} it switches for everyone on automatic. Tap again to take back your report.",
+    "ar": "شكرًا! أبلغ {{count}} من {{needed}} أشخاص عن ذلك. من {{needed}} يتغير للجميع في الوضع التلقائي. اضغط مرة أخرى لسحب بلاغك.",
+    "es": "¡Gracias! {{count}} de {{needed}} personas lo han avisado. A partir de {{needed}} cambia para todos en automático. Toca de nuevo para retirar tu aviso.",
+    "fr": "Merci ! {{count}} sur {{needed}} personnes l'ont signalé. À partir de {{needed}}, cela change pour tous en automatique. Touchez à nouveau pour retirer votre signalement.",
+    "ru": "Спасибо! {{count}} из {{needed}} человек сообщили об этом. С {{needed}} переключается для всех в автоматическом режиме. Нажмите ещё раз, чтобы отозвать сообщение.",
+    "tr": "Teşekkürler! {{needed}} kişiden {{count}} kişi bunu bildirdi. {{needed}} kişiden itibaren otomatikteki herkes için değişir. Bildiriminizi geri almak için tekrar dokunun.",
+    "zh": "谢谢！{{needed}} 人中已有 {{count}} 人报告。达到 {{needed}} 人后，所有自动模式的用户都会切换。再次点击可撤回你的报告。"
+  },
+  "semester_break_report_needed": {
+    "de": "Ab {{needed}} Meldungen wechselt es für alle mit Automatisch.",
+    "en": "From {{needed}} reports it switches for everyone on automatic.",
+    "ar": "من {{needed}} بلاغات يتغير للجميع في الوضع التلقائي.",
+    "es": "A partir de {{needed}} avisos cambia para todos en automático.",
+    "fr": "À partir de {{needed}} signalements, cela change pour tous en automatique.",
+    "ru": "С {{needed}} сообщений переключается для всех в автоматическом режиме.",
+    "tr": "{{needed}} bildirimden itibaren otomatikteki herkes için değişir.",
+    "zh": "达到 {{needed}} 条报告后，所有自动模式的用户都会切换。"
   }
 }

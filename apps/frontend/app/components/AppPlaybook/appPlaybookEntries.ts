@@ -58,7 +58,7 @@ export const appPlaybookEntries: readonly AppPlaybookEntry[] = [
 	},
 	{
 		name: 'SemesterBreakControls',
-		description: 'Design proposal: own mode (automatic, semester break, lecture period) and reporting a change for everyone, on top of the business hours modal.',
+		description: 'Top of the business hours modal: own mode (automatic, semester break, lecture period) and reporting a change for everyone.',
 		component: SemesterBreakControlsPlaybook,
 	},
 ];

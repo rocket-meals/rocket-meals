@@ -1,11 +1,14 @@
 /**
  * semester-break-votes-hook – the setting "Semesterferien" of the app, decided together.
  *
- * Who sets "Semesterferien" by hand in the app writes one row in `semester_break_votes` (own profile,
- * tenant of the app). After every change the hook keeps only the newest row of a profile per tenant
- * and computes `app_settings.semester_break_automatic` of the server and of every tenant with
- * `SemesterBreakVoteHelper` (last 7 days, enough different people, clear majority). Users with the
- * setting "Automatisch" get that value.
+ * Users report a change in the business hours modal ("Ferien melden", "Semester melden"): one row in
+ * `semester_break_votes` (own profile against spam, tenant and canteen of the app). Tapping again
+ * deletes the own report. After every change the hook
+ * - keeps only the newest report of a profile per tenant,
+ * - keeps only the newest KEEP_PER_TENANT reports per tenant,
+ * - computes `app_settings.semester_break_automatic` of the server and of every tenant with
+ *   `SemesterBreakVoteHelper` (7 days before the newest report, enough people, two to one).
+ * Users with the setting "Automatisch" get that value.
  */
 import { defineHook } from '@directus/extensions-sdk';
 import { CollectionNames, DatabaseTypes, SemesterBreakVote, SemesterBreakVoteHelper } from 'repo-depkit-common';
@@ -13,8 +16,9 @@ import { MyDatabaseHelper, MyEventContext } from '../helpers/MyDatabaseHelper';
 
 const HOOK_NAME = 'semester-break-votes-hook';
 const VOTES = CollectionNames.SEMESTER_BREAK_VOTES;
+const KEEP_PER_TENANT = 100;
 
-type VoteRow = { id: string; profile: string; tenant: string | null; semester_break: boolean; date_created: string | Date | null; date_updated: string | Date | null };
+type VoteRow = { id: string; profile: string; tenant: string | null; semester_break: boolean; date_created: string | Date | null };
 type AppSettingsRow = Partial<DatabaseTypes.AppSettings> & { semester_break_automatic?: boolean | null };
 
 const toIso = (value: string | Date | null): string => (value instanceof Date ? value.toISOString() : value ?? '');
@@ -37,20 +41,24 @@ export default defineHook(({ action }, apiContext) => {
     }
     const query = knex(VOTES).where('profile', vote.profile).whereNot('id', vote.id);
     await (vote.tenant ? query.where('tenant', vote.tenant) : query.whereNull('tenant')).delete();
+    const ofTenant = () => (vote.tenant ? knex(VOTES).where('tenant', vote.tenant) : knex(VOTES).whereNull('tenant'));
+    const kept = await ofTenant().select('id').orderBy('date_created', 'desc').limit(KEEP_PER_TENANT);
+    await ofTenant()
+      .whereNotIn('id', kept.map((row: { id: string }) => row.id))
+      .delete();
   }
 
   async function recompute(eventContext?: MyEventContext) {
     const appSettingsHelper = new MyDatabaseHelper(apiContext, eventContext).getAppSettingsHelper();
     const rows = (await appSettingsHelper.getAllRows(['id', 'tenant', 'semester_break_automatic'])) as AppSettingsRow[];
-    const votes: VoteRow[] = await knex(VOTES).select('id', 'profile', 'tenant', 'semester_break', 'date_created', 'date_updated');
-    const now = new Date();
+    const votes: VoteRow[] = await knex(VOTES).select('id', 'profile', 'tenant', 'semester_break', 'date_created');
     for (const row of rows) {
       const tenantId = toTenantId(row.tenant);
       const votesOfRow: SemesterBreakVote[] = votes
         .filter(vote => (vote.tenant ?? null) === tenantId)
-        .map(vote => ({ profile: vote.profile, semester_break: !!vote.semester_break, date: toIso(vote.date_updated ?? vote.date_created) }));
+        .map(vote => ({ profile: vote.profile, semester_break: !!vote.semester_break, date: toIso(vote.date_created) }));
       const previous = row.semester_break_automatic ?? null;
-      const next = SemesterBreakVoteHelper.decide({ votes: votesOfRow, now, previous });
+      const next = SemesterBreakVoteHelper.decide({ votes: votesOfRow, previous });
       if (next !== previous && row.id !== undefined) {
         await appSettingsHelper.updateRow(row.id as number, { semester_break_automatic: next } as Partial<DatabaseTypes.AppSettings>); // NOSONAR S9382 - sequential on purpose, few rows
         apiContext.logger.info(`${HOOK_NAME}: app_settings ${row.id} semester_break_automatic ${String(previous)} -> ${String(next)} (${votesOfRow.length} votes)`);

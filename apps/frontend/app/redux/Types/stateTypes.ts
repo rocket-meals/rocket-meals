@@ -88,6 +88,8 @@ export type SettingsState = {
         foodoffersShowAverageRatingOnCard: boolean | null;
         /** The user says whether it is semester break now, `null` = "Automatisch" (app_settings.semester_break_automatic, voted by the users). Decides which business hours the app shows, see BusinessHoursDayHelper. */
         semesterBreakActive: boolean | null;
+        /** The own report "Ferien melden" / "Semester melden" (row of semester_break_votes), to take it back with a second tap. */
+        semesterBreakOwnReport: { id: string; semester_break: boolean } | null;
         featureWishesLocal?: FeatureWishesLocalState;
         directusFieldChoices?: Record<string, DirectusFieldChoice[]>;
 }

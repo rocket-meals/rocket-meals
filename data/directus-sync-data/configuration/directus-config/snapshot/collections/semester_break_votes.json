@@ -13,7 +13,7 @@
     "hidden": false,
     "icon": "beach_access",
     "item_duplication_fields": null,
-    "note": "Wahl der Nutzer: Semesterferien ja oder nein. Ergibt app_settings.semester_break_automatic.",
+    "note": "Meldungen der Nutzer (Ferien bzw. Semester), eine pro Profil und Tenant, die letzten 100 pro Tenant. Ergibt app_settings.semester_break_automatic.",
     "preview_url": null,
     "singleton": false,
     "sort": 20,
@@ -21,7 +21,7 @@
     "translations": [
       {
         "language": "de-DE",
-        "translation": "Semesterferien Abstimmung"
+        "translation": "Semesterferien Meldungen"
       }
     ],
     "unarchive_value": null,

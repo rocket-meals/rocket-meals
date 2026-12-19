@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { BusinessHoursDayHelper, BusinessHoursRowLike } from 'repo-depkit-common';
 import { BusinessHoursDayChipView, BusinessHoursGroupWithIcon, getBusinessHoursGroupIconName } from '@/components/BusinessHoursDayChip';
-import SemesterBreakToggle from '@/components/SemesterBreakToggle';
+import SemesterBreakControls from '@/components/SemesterBreakControls';
 import SettingsList from '@/components/SettingsList/SettingsList';
 import SettingsGroupTitle from '@/components/SettingsGroupTitle';
 import { Icon } from '@/helper/iconHelper';
@@ -110,8 +110,7 @@ const ModalMock = ({ semesterBreakActive }: { semesterBreakActive: boolean }) =>
 		<View style={[styles.block, styles.modal, { borderColor: theme.screen.iconBg }]} nativeID="business-hours-modal-mock">
 			<Text style={[styles.modalTitle, { color: theme.screen.text }]}>Öffnungszeiten</Text>
 			<View style={styles.toggle}>
-				<SemesterBreakToggle groupPosition="single" />
-				<Text style={[styles.hint, { color: theme.screen.text }]}>Hervorgehoben sind die Zeiten, die jetzt gelten.</Text>
+				<SemesterBreakControls />
 			</View>
 			<View style={styles.groups}>
 				{GROUPS.map(group => {

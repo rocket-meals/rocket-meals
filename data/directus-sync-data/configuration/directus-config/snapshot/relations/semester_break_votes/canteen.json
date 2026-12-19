@@ -1,0 +1,25 @@
+{
+  "collection": "semester_break_votes",
+  "field": "canteen",
+  "related_collection": "canteens",
+  "meta": {
+    "junction_field": null,
+    "many_collection": "semester_break_votes",
+    "many_field": "canteen",
+    "one_allowed_collections": null,
+    "one_collection": "canteens",
+    "one_collection_field": null,
+    "one_deselect_action": "nullify",
+    "one_field": null,
+    "sort_field": null
+  },
+  "schema": {
+    "table": "semester_break_votes",
+    "column": "canteen",
+    "foreign_key_table": "canteens",
+    "foreign_key_column": "id",
+    "constraint_name": "semester_break_votes_canteen_foreign",
+    "on_update": "NO ACTION",
+    "on_delete": "SET NULL"
+  }
+}

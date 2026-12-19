@@ -1,46 +1,48 @@
 import { SemesterBreakVote, SemesterBreakVoteHelper } from '../SemesterBreakVoteHelper';
 
-const NOW = new Date('2026-12-18T12:00:00Z');
 const vote = (profile: string, semester_break: boolean, date = '2026-12-17T10:00:00Z'): SemesterBreakVote => ({ profile, semester_break, date });
 
 describe('SemesterBreakVoteHelper', () => {
   it('keeps the previous value with too few people', () => {
-    const votes = [vote('a', true), vote('b', true), vote('c', true), vote('d', true)];
-    expect(SemesterBreakVoteHelper.decide({ votes, now: NOW, previous: false })).toBe(false);
+    const votes = [vote('a', true), vote('b', true)];
+    expect(SemesterBreakVoteHelper.decide({ votes, previous: false })).toBe(false);
   });
 
-  it('switches with enough people and a two thirds majority', () => {
-    const votes = [vote('a', true), vote('b', true), vote('c', true), vote('d', true), vote('e', false)];
-    expect(SemesterBreakVoteHelper.decide({ votes, now: NOW, previous: false })).toBe(true);
+  it('switches with three people', () => {
+    const votes = [vote('a', true), vote('b', true), vote('c', true)];
+    expect(SemesterBreakVoteHelper.decide({ votes, previous: false })).toBe(true);
+  });
+
+  it('needs twice as many reports for it as against it', () => {
+    expect(SemesterBreakVoteHelper.decide({ votes: [vote('a', true), vote('b', true), vote('c', false)], previous: false })).toBe(true);
+    expect(SemesterBreakVoteHelper.decide({ votes: [vote('a', true), vote('b', true), vote('c', true), vote('d', false), vote('e', false)], previous: null })).toBeNull();
   });
 
   it('switches back to lecture period the same way', () => {
-    const votes = [vote('a', false), vote('b', false), vote('c', false), vote('d', false), vote('e', true)];
-    expect(SemesterBreakVoteHelper.decide({ votes, now: NOW, previous: true })).toBe(false);
+    const votes = [vote('a', false), vote('b', false), vote('c', false)];
+    expect(SemesterBreakVoteHelper.decide({ votes, previous: true })).toBe(false);
   });
 
-  it('keeps the previous value without a clear majority', () => {
-    const votes = [vote('a', true), vote('b', true), vote('c', true), vote('d', false), vote('e', false)];
-    expect(SemesterBreakVoteHelper.decide({ votes, now: NOW, previous: null })).toBeNull();
+  it('counts only the last report of a person', () => {
+    const votes = [vote('a', true, '2026-12-17T10:00:00Z'), vote('a', false, '2026-12-17T11:00:00Z'), vote('a', true, '2026-12-17T12:00:00Z'), vote('b', true)];
+    expect(SemesterBreakVoteHelper.getRecentVotesPerProfile(votes)).toHaveLength(2);
+    expect(SemesterBreakVoteHelper.decide({ votes, previous: false })).toBe(false);
   });
 
-  it('counts only the last vote of a person, switching back and forth does not add votes', () => {
-    const votes = [
-      vote('a', true, '2026-12-17T10:00:00Z'),
-      vote('a', false, '2026-12-17T11:00:00Z'),
-      vote('a', true, '2026-12-17T12:00:00Z'),
-      vote('b', true),
-      vote('c', true),
-      vote('d', true),
-    ];
-    expect(SemesterBreakVoteHelper.getRecentVotesPerProfile(votes, NOW)).toHaveLength(4);
-    expect(SemesterBreakVoteHelper.decide({ votes, now: NOW, previous: false })).toBe(false);
+  it('counts the seven days before the newest report, also long ago', () => {
+    const votes = [vote('a', true, '2026-10-01T10:00:00Z'), vote('b', true, '2026-10-05T10:00:00Z'), vote('c', true, '2026-10-07T10:00:00Z'), vote('d', false, '2026-09-20T10:00:00Z')];
+    expect(SemesterBreakVoteHelper.decide({ votes, previous: false })).toBe(true);
+    expect(SemesterBreakVoteHelper.countReports(votes, true)).toBe(3);
+    expect(SemesterBreakVoteHelper.countReports(votes, false)).toBe(0);
   });
 
-  it('ignores votes older than seven days', () => {
-    const old = '2026-12-10T11:00:00Z';
-    const votes = [vote('a', true, old), vote('b', true, old), vote('c', true), vote('d', true), vote('e', true)];
-    expect(SemesterBreakVoteHelper.decide({ votes, now: NOW, previous: false })).toBe(false);
+  it('ignores reports older than seven days before the newest one', () => {
+    const votes = [vote('a', true, '2026-12-01T10:00:00Z'), vote('b', true, '2026-12-17T10:00:00Z'), vote('c', true, '2026-12-17T11:00:00Z')];
+    expect(SemesterBreakVoteHelper.decide({ votes, previous: false })).toBe(false);
+  });
+
+  it('keeps the value without reports', () => {
+    expect(SemesterBreakVoteHelper.decide({ votes: [], previous: true })).toBe(true);
   });
 
   it('resolves the own choice before the automatic value', () => {

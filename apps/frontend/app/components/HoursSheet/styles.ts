@@ -68,9 +68,4 @@ export default StyleSheet.create({
 		width: '100%',
 		gap: 6,
 	},
-	semesterBreakHint: {
-		fontSize: 13,
-		fontFamily: 'Poppins_400Regular',
-		opacity: 0.7,
-	},
 });

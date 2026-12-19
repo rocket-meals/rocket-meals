@@ -4028,8 +4028,41 @@
   },
   {
     "fields": [
+      "id",
+      "tenant",
+      "canteen",
       "semester_break",
-      "tenant"
+      "date_created"
+    ],
+    "presets": null,
+    "validation": null,
+    "permissions": null,
+    "action": "read",
+    "collection": "semester_break_votes",
+    "policy": "edf04ec1-3c5f-4ac7-8c88-b7c1a62ea615",
+    "_syncId": "6f857402-a7e5-460c-94ae-ba0cd3c7148f"
+  },
+  {
+    "fields": [
+      "id",
+      "tenant",
+      "canteen",
+      "semester_break",
+      "date_created"
+    ],
+    "presets": null,
+    "validation": null,
+    "permissions": null,
+    "action": "read",
+    "collection": "semester_break_votes",
+    "policy": "abe3a726-f85c-4d70-a86c-15e7092e5da2",
+    "_syncId": "1bbc697f-ff4b-4bc4-8415-63763c5f99e8"
+  },
+  {
+    "fields": [
+      "semester_break",
+      "tenant",
+      "canteen"
     ],
     "presets": {
       "profile": "$CURRENT_USER.profile"
@@ -4039,51 +4072,7 @@
     "action": "create",
     "collection": "semester_break_votes",
     "policy": "abe3a726-f85c-4d70-a86c-15e7092e5da2",
-    "_syncId": "fe7aac2c-624b-48ea-9d77-d0b0cef1847e"
-  },
-  {
-    "fields": [
-      "id",
-      "semester_break",
-      "tenant",
-      "date_created",
-      "date_updated"
-    ],
-    "presets": null,
-    "validation": null,
-    "permissions": {
-      "_and": [
-        {
-          "profile": {
-            "_eq": "$CURRENT_USER.profile"
-          }
-        }
-      ]
-    },
-    "action": "read",
-    "collection": "semester_break_votes",
-    "policy": "abe3a726-f85c-4d70-a86c-15e7092e5da2",
-    "_syncId": "6ca13327-373f-40b1-aac5-c3f34c4885cd"
-  },
-  {
-    "fields": [
-      "semester_break"
-    ],
-    "presets": null,
-    "validation": null,
-    "permissions": {
-      "_and": [
-        {
-          "profile": {
-            "_eq": "$CURRENT_USER.profile"
-          }
-        }
-      ]
-    },
-    "action": "update",
-    "collection": "semester_break_votes",
-    "policy": "abe3a726-f85c-4d70-a86c-15e7092e5da2",
-    "_syncId": "4ba371c1-af14-4bb0-8039-8ef82637c301"
+    "_syncId": "790bed1f-8233-4c82-89c8-86ac13d78957"
   },
   {
     "fields": null,
@@ -4101,6 +4090,6 @@
     "action": "delete",
     "collection": "semester_break_votes",
     "policy": "abe3a726-f85c-4d70-a86c-15e7092e5da2",
-    "_syncId": "082430e6-9f25-4a53-bc90-cb7905a70414"
+    "_syncId": "8b893d6a-65ce-45f5-b506-e345fb9a370e"
   }
 ]

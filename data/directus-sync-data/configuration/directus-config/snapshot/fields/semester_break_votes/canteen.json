@@ -1,36 +1,38 @@
 {
   "collection": "semester_break_votes",
-  "field": "date_updated",
-  "type": "timestamp",
+  "field": "canteen",
+  "type": "uuid",
   "meta": {
     "collection": "semester_break_votes",
     "conditions": null,
-    "display": "datetime",
+    "display": "related-values",
     "display_options": {
-      "relative": true
+      "template": "{{alias}} ({{id}})"
     },
-    "field": "date_updated",
+    "field": "canteen",
     "group": null,
-    "hidden": true,
-    "interface": "datetime",
+    "hidden": false,
+    "interface": "select-dropdown-m2o",
     "note": null,
-    "options": null,
-    "readonly": true,
+    "options": {
+      "enableLink": true
+    },
+    "readonly": false,
     "required": false,
     "searchable": true,
-    "sort": 7,
+    "sort": 12,
     "special": [
-      "date-updated"
+      "m2o"
     ],
     "translations": null,
     "validation": null,
     "validation_message": null,
-    "width": "half"
+    "width": "full"
   },
   "schema": {
-    "name": "date_updated",
+    "name": "canteen",
     "table": "semester_break_votes",
-    "data_type": "timestamp with time zone",
+    "data_type": "uuid",
     "default_value": null,
     "max_length": null,
     "numeric_precision": null,
@@ -42,7 +44,7 @@
     "is_generated": false,
     "generation_expression": null,
     "has_auto_increment": false,
-    "foreign_key_table": null,
-    "foreign_key_column": null
+    "foreign_key_table": "canteens",
+    "foreign_key_column": "id"
   }
 }

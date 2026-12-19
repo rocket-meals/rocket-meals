@@ -1,21 +1,24 @@
-import { CollectionNames } from 'repo-depkit-common';
+import { CollectionNames, SemesterBreakVote } from 'repo-depkit-common';
 import { CollectionHelper } from '@/helper/collectionHelper';
 import { TenantScope } from '@/helper/TenantScope';
 
-/** A row of `semester_break_votes`, not yet in the generated database types. */
-export type SemesterBreakVoteRow = { id: string; profile?: string; tenant?: string | null; semester_break: boolean };
+/** A row of `semester_break_votes` as the app may read it (without profile), not yet in the generated database types. */
+export type SemesterBreakReportRow = { id: string; tenant?: string | null; canteen?: string | null; semester_break: boolean; date_created?: string | null };
+
+/** How many reports the app loads, the server keeps the same amount per tenant. */
+const REPORTS_LIMIT = 100;
 
 /**
- * The own vote for the setting "Semesterferien". The server keeps one row per profile and tenant
- * and decides from all votes whether it is semester break for users with "Automatisch"
- * (semester-break-votes-hook).
+ * Reports "Ferien melden" / "Semester melden". The server keeps one per profile and tenant, the
+ * newest 100 per tenant, and decides from them whether it is semester break for users with
+ * "Automatisch" (semester-break-votes-hook).
  */
-export class SemesterBreakVotesHelper extends CollectionHelper<SemesterBreakVoteRow> {
+export class SemesterBreakVotesHelper extends CollectionHelper<SemesterBreakReportRow> {
 	constructor(client?: any) {
 		super(CollectionNames.SEMESTER_BREAK_VOTES, client);
 	}
 
-	private async fetchTenantId(): Promise<string | null> {
+	async fetchTenantId(): Promise<string | null> {
 		const alias = TenantScope.getAlias();
 		if (!alias) {
 			return null;
@@ -24,24 +27,22 @@ export class SemesterBreakVotesHelper extends CollectionHelper<SemesterBreakVote
 		return tenants?.[0]?.id ?? null;
 	}
 
-	private async fetchOwnVotes(profileId: string, tenantId: string | null): Promise<SemesterBreakVoteRow[]> {
-		const tenantFilter = tenantId ? { tenant: { _eq: tenantId } } : { tenant: { _null: true } };
-		return await this.readItems({ filter: { _and: [{ profile: { _eq: profileId } }, tenantFilter] }, fields: ['id', 'semester_break'], limit: -1 } as any);
+	/** The newest reports of the tenant of the app (or of the server). */
+	async fetchReports(tenantId: string | null): Promise<SemesterBreakReportRow[]> {
+		const filter = tenantId ? { tenant: { _eq: tenantId } } : { tenant: { _null: true } };
+		return await this.readItems({ filter, fields: ['id', 'semester_break', 'date_created'], sort: ['-date_created'], limit: REPORTS_LIMIT } as any);
 	}
 
-	/** `null` ("Automatisch") removes the own vote, `true`/`false` saves it. */
-	async saveOwnVote(profileId: string, semesterBreak: boolean | null): Promise<void> {
-		const tenantId = await this.fetchTenantId();
-		const ownVotes = await this.fetchOwnVotes(profileId, tenantId);
-		if (semesterBreak === null) {
-			await Promise.all(ownVotes.map(vote => this.deleteItem(vote.id)));
-			return;
-		}
-		const ownVote = ownVotes[0];
-		if (ownVote) {
-			await this.updateItem(ownVote.id, { semester_break: semesterBreak });
-			return;
-		}
-		await this.createItem({ semester_break: semesterBreak, tenant: tenantId });
+	async createReport(semesterBreak: boolean, tenantId: string | null, canteenId: string | null): Promise<SemesterBreakReportRow> {
+		return await this.createItem({ semester_break: semesterBreak, tenant: tenantId, canteen: canteenId });
+	}
+
+	async deleteReport(id: string): Promise<void> {
+		await this.deleteItem(id);
+	}
+
+	/** Reports in the shape SemesterBreakVoteHelper counts. The server keeps one per person, so the id stands for the person. */
+	static toVotes(reports: SemesterBreakReportRow[]): SemesterBreakVote[] {
+		return reports.map(report => ({ profile: report.id, semester_break: report.semester_break, date: report.date_created ?? '' }));
 	}
 }
