@@ -19,7 +19,7 @@ const BASE_CASE: StoredLineupCase = {
 	selectedId: 'suspect-1',
 	accusedId: null,
 	excludedIds: [],
-	checkedClueTraits: [],
+	checkedClueIds: [],
 };
 
 describe('cycleSuspect', () => {
@@ -59,27 +59,27 @@ describe('cycleSuspect', () => {
 
 describe('loadCurrentLineupCase', () => {
 	it('adds empty lists of crossed out suspects and checked clues to older saved cases', async () => {
-		const { excludedIds: _ignored, checkedClueTraits: _ignoredClues, ...oldCase } = BASE_CASE;
+		const { excludedIds: _ignored, checkedClueIds: _ignoredClues, ...oldCase } = BASE_CASE;
 		(getStorageItem as jest.Mock).mockResolvedValueOnce(JSON.stringify(oldCase));
-		await expect(loadCurrentLineupCase()).resolves.toEqual({ ...oldCase, excludedIds: [], checkedClueTraits: [] });
+		await expect(loadCurrentLineupCase()).resolves.toEqual({ ...oldCase, excludedIds: [], checkedClueIds: [] });
 	});
 
-	it('drops unknown clue traits', async () => {
-		(getStorageItem as jest.Mock).mockResolvedValueOnce(JSON.stringify({ ...BASE_CASE, checkedClueTraits: ['glasses', 'shoeSize'] }));
-		await expect(loadCurrentLineupCase()).resolves.toEqual({ ...BASE_CASE, checkedClueTraits: ['glasses'] });
+	it('drops clue ids that are no strings', async () => {
+		(getStorageItem as jest.Mock).mockResolvedValueOnce(JSON.stringify({ ...BASE_CASE, checkedClueIds: ['clue-1', 7] }));
+		await expect(loadCurrentLineupCase()).resolves.toEqual({ ...BASE_CASE, checkedClueIds: ['clue-1'] });
 	});
 });
 
 describe('toggleClue', () => {
 	it('ticks a clue off and removes the tick again', () => {
-		const checked = toggleClue(BASE_CASE, 'heightCm');
-		expect(checked.checkedClueTraits).toEqual(['heightCm']);
-		expect(toggleClue(checked, 'glasses').checkedClueTraits).toEqual(['heightCm', 'glasses']);
-		expect(toggleClue(checked, 'heightCm').checkedClueTraits).toEqual([]);
+		const checked = toggleClue(BASE_CASE, 'clue-0');
+		expect(checked.checkedClueIds).toEqual(['clue-0']);
+		expect(toggleClue(checked, 'clue-3').checkedClueIds).toEqual(['clue-0', 'clue-3']);
+		expect(toggleClue(checked, 'clue-0').checkedClueIds).toEqual([]);
 	});
 
 	it('works on cases saved before clues could be checked', () => {
-		const { checkedClueTraits: _ignored, ...oldCase } = BASE_CASE;
-		expect(toggleClue(oldCase, 'outfit').checkedClueTraits).toEqual(['outfit']);
+		const { checkedClueIds: _ignored, ...oldCase } = BASE_CASE;
+		expect(toggleClue(oldCase, 'clue-2').checkedClueIds).toEqual(['clue-2']);
 	});
 });

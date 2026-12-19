@@ -6,17 +6,17 @@ import { useTranslation } from '../../hooks/useTranslation';
 import { GamesTranslationKeys } from '../../locales/keys';
 import { PRIMARY_COLOR } from '../../constants/colors';
 import {
+	ClueKind,
 	createLineupCase,
 	createRandomSeed,
-	getContradictions,
 	getCulprit,
-	getHeightStepCm,
+	getRuledOutBy,
 	getScore,
 	LineupDifficulty,
+	type Feature,
 	type LineupCaseData,
+	type LineupClue,
 	type Suspect,
-	type TraitKey,
-	type WitnessClue,
 } from '../../games/lineup/LineupCase';
 import {
 	addCaseResult,
@@ -28,7 +28,7 @@ import {
 	toggleClue,
 	type StoredLineupCase,
 } from '../../games/lineup/LineupStorage';
-import CluePicture from '../../games/lineup/components/CluePicture';
+import LineupCluePicture from '../../games/lineup/components/LineupCluePicture';
 import LineupScene, { type LineupSceneTexts } from '../../games/lineup/components/LineupScene';
 
 const DIFFICULTY_LABELS: Record<LineupDifficulty, GamesTranslationKeys> = {
@@ -37,19 +37,34 @@ const DIFFICULTY_LABELS: Record<LineupDifficulty, GamesTranslationKeys> = {
 	[LineupDifficulty.HARD]: GamesTranslationKeys.difficulty_hard,
 };
 
-/** Texts of the clues are keyed by trait and value, e.g. `clue_outfit_hoodie`. The height has one text with a number. */
-function getClueKey(clue: WitnessClue, lineupCase: LineupCaseData): GamesTranslationKeys {
-	if (clue.trait === 'heightCm') return GamesTranslationKeys.clue_heightCm;
-	const culprit = getCulprit(lineupCase);
-	return `clue_${clue.trait}_${String(culprit.traits[clue.trait])}` as GamesTranslationKeys;
+type Translate = (key: GamesTranslationKeys, params?: Record<string, string | number>) => string;
+
+/** A look as words, e.g. `feature_outfitColor_red` → "in Rot". */
+function getFeatureText(translate: Translate, feature: Feature | undefined): string {
+	return feature ? translate(`feature_${feature.trait}_${feature.value}` as GamesTranslationKeys) : '';
 }
 
-function getTraitKey(trait: TraitKey): GamesTranslationKeys {
-	return `trait_${trait}` as GamesTranslationKeys;
+/** The text of a clue: one template per kind (`clue_nextTo`, ...), filled with looks, names or the height. */
+function getClueText(translate: Translate, clue: LineupClue, lineupCase: LineupCaseData): string {
+	if (clue.kind === ClueKind.HEIGHT) return translate(GamesTranslationKeys.clue_heightCm, { height: clue.heightCm ?? 0 });
+	const other = lineupCase.suspects.find((suspect) => suspect.id === clue.otherSuspectId);
+	return translate(`clue_${clue.kind}` as GamesTranslationKeys, {
+		feature: getFeatureText(translate, clue.feature),
+		a: getFeatureText(translate, clue.feature),
+		b: getFeatureText(translate, clue.otherFeature),
+		name: other?.name ?? '',
+		letter: other?.letter ?? '',
+	});
 }
+
+const CLUE_SOURCE_ICONS: Record<LineupClue['source'], React.ComponentProps<typeof Ionicons>['name']> = {
+	camera: 'videocam-outline',
+	witness: 'chatbubble-ellipses-outline',
+	notes: 'document-text-outline',
+};
 
 function newStoredCase(difficulty: LineupDifficulty): StoredLineupCase {
-	return { seed: createRandomSeed(), difficulty, revealedClueCount: 0, selectedId: null, accusedId: null, excludedIds: [], checkedClueTraits: [] };
+	return { seed: createRandomSeed(), difficulty, revealedClueCount: 0, selectedId: null, accusedId: null, excludedIds: [], checkedClueIds: [] };
 }
 
 /** The lineup sits above the clue list, so it stays in one row and lower than on its own. */
@@ -120,13 +135,15 @@ export default function LineupCaseScreen() {
 		tapHint: translate(GamesTranslationKeys.lineup_tap_hint),
 	};
 
-	const checkedTraits = stored.checkedClueTraits ?? [];
-	const toggleCheckedClue = (trait: TraitKey) => update(toggleClue(stored, trait));
+	const checkedClueIds = stored.checkedClueIds ?? [];
+	const toggleCheckedClue = (clueId: string) => update(toggleClue(stored, clueId));
+	const clueNumber = (clue: LineupClue) => lineupCase.clues.indexOf(clue) + 1;
 
-	const getClueSource = (clue: WitnessClue) =>
-		clue.source === 'camera'
-			? translate(GamesTranslationKeys.lineup_camera_says, { time: lineupCase.cameraTime.slice(0, 5) })
-			: translate(GamesTranslationKeys.lineup_witness_says, { witness: clue.witnessName });
+	const getClueSource = (clue: LineupClue) => {
+		if (clue.source === 'camera') return translate(GamesTranslationKeys.lineup_camera_says, { time: lineupCase.cameraTime.slice(0, 5) });
+		if (clue.source === 'witness') return translate(GamesTranslationKeys.lineup_witness_says, { witness: clue.witnessName });
+		return translate(GamesTranslationKeys.lineup_notes_says);
+	};
 
 	return (
 		<View style={[styles.screen, { backgroundColor: theme.screen.background }]}>
@@ -189,7 +206,7 @@ export default function LineupCaseScreen() {
 						</Text>
 						<Text style={[styles.sectionTitleSmall, { color: textColor }]}>{translate(GamesTranslationKeys.lineup_explanation_title)}</Text>
 						{lineupCase.suspects.map((suspect) => {
-							const contradictions = getContradictions(suspect.traits, culprit.traits);
+							const ruledOutBy = getRuledOutBy(lineupCase, suspect.id);
 							const isCulprit = suspect.id === lineupCase.culpritId;
 							return (
 								<View key={suspect.id} testID={isCulprit ? `lineup-culprit-${suspect.letter}` : undefined} style={styles.explanationRow}>
@@ -199,7 +216,7 @@ export default function LineupCaseScreen() {
 										{isCulprit
 											? translate(GamesTranslationKeys.lineup_explanation_culprit)
 											: translate(GamesTranslationKeys.lineup_explanation_mismatch, {
-													traits: contradictions.map((trait) => translate(getTraitKey(trait))).join(', '),
+													clues: ruledOutBy.map(clueNumber).join(', '),
 												})}
 									</Text>
 								</View>
@@ -217,27 +234,36 @@ export default function LineupCaseScreen() {
 				<View style={styles.cluesHeader}>
 					<Text style={[styles.sectionTitle, { color: textColor }]}>{translate(GamesTranslationKeys.lineup_clues_title)}</Text>
 					<Text style={[styles.hint, { color: mutedColor }]}>
-						{translate(GamesTranslationKeys.lineup_clues_checked, { count: checkedTraits.length, total: lineupCase.clues.length })}
+						{translate(GamesTranslationKeys.lineup_clues_checked, { count: checkedClueIds.length, total: lineupCase.clues.length })}
 					</Text>
 				</View>
 				{lineupCase.clues.map((clue) => {
-					const checked = checkedTraits.includes(clue.trait);
-					const clueText = translate(getClueKey(clue, lineupCase), { height: getHeightStepCm(culprit.traits.heightCm) });
+					const checked = checkedClueIds.includes(clue.id);
+					const clueText = getClueText(translate, clue, lineupCase);
+					const number = translate(GamesTranslationKeys.lineup_clue_number, { number: clueNumber(clue) });
 					return (
 						<Pressable
-							key={clue.trait}
-							testID={`lineup-clue-${clue.trait}`}
-							onPress={() => toggleCheckedClue(clue.trait)}
+							key={clue.id}
+							testID={`lineup-clue-${clue.id}`}
+							onPress={() => toggleCheckedClue(clue.id)}
 							accessibilityRole="checkbox"
 							accessibilityState={{ checked }}
-							accessibilityLabel={`${getClueSource(clue)} ${clueText}`}
+							accessibilityLabel={`${number}. ${getClueSource(clue)} ${clueText}`}
 							accessibilityHint={translate(GamesTranslationKeys.lineup_clue_check_hint)}
 							style={[cardStyle, styles.clueCard, checked ? styles.clueChecked : null]}
 						>
-							<CluePicture culprit={culprit} trait={clue.trait} backgroundColor={theme.screen.background} textColor={textColor} />
+							<LineupCluePicture
+								clue={clue}
+								culprit={culprit}
+								otherSuspect={lineupCase.suspects.find((suspect) => suspect.id === clue.otherSuspectId)}
+								backgroundColor={theme.screen.background}
+								textColor={textColor}
+								badgeColor={theme.card.background}
+							/>
 							<View style={styles.clueTexts}>
 								<View style={styles.clueSourceRow}>
-									<Ionicons name={clue.source === 'camera' ? 'videocam-outline' : 'chatbubble-ellipses-outline'} size={14} color={mutedColor} />
+									<Text style={[styles.clueNumber, { color: textColor }]}>{number}</Text>
+									<Ionicons name={CLUE_SOURCE_ICONS[clue.source]} size={14} color={mutedColor} />
 									<Text style={[styles.clueWitness, { color: mutedColor }]}>{getClueSource(clue)}</Text>
 								</View>
 								<Text style={[styles.clueText, { color: textColor }, checked ? styles.clueTextChecked : null]}>{clueText}</Text>
@@ -387,6 +413,11 @@ const styles = StyleSheet.create({
 	},
 	clueWitness: {
 		fontSize: 13,
+		flexShrink: 1,
+	},
+	clueNumber: {
+		fontSize: 13,
+		fontWeight: '800',
 	},
 	clueText: {
 		fontSize: 15,
