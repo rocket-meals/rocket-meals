@@ -18,7 +18,8 @@ const smooth = (a, b, x) => {
 
 const FANS = 320;
 /** Sierra's veil of mist over the plunge pool of a waterfall (`plumes` in effects.js). */
-const BILLOWS = 110;
+/** As many as Sierra gives its own fall in full quality (`nMist` in effects.js). */
+const BILLOWS = 265;
 const BEADS = 9;
 const STRIDE = 10;
 /** Sierra's spray is drawn within this range of the camera. */
@@ -93,7 +94,7 @@ export class EndlessSpray {
 			mist: new SprayBatch(plume, FANS),
 			billows: new SprayBatch(plume, BILLOWS),
 		};
-		EndlessSpray.vapor = Array.from({ length: BILLOWS }, () => ({ age: 1, life: 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, alpha: 0, size: 0, seed: 0, phase: 0, spin: 0, curl: 0 }));
+		EndlessSpray.vapor = Array.from({ length: BILLOWS }, () => ({ age: 1, life: 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, alpha: 0, size: 0, seed: 0, phase: 0, spin: 0, curl: 0, pool: 0 }));
 		EndlessSpray.fans = Array.from({ length: FANS }, () => ({ age: 1, life: 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, alpha: 0, size: 0, seed: random(), phase: 0, rock: false, skim: 0 }));
 		return Object.values(EndlessSpray.batches).map((batch) => batch.mesh);
 	}
@@ -148,6 +149,7 @@ export class EndlessSpray {
 				p.x = hit.x + sideX * across + downX * along;
 				p.z = hit.z + sideZ * across + downZ * along;
 				p.y = hit.y + 0.055;
+				p.pool = hit.y;
 				const vSide = (dx * 2.55 + (random() - 0.5) * 1.92) * scale;
 				const vDown = (skim ? 6.76 : 3.45) * (0.46 + 0.96 * random()) * scale;
 				p.vx = sideX * vSide + downX * vDown;
@@ -177,7 +179,10 @@ export class EndlessSpray {
 			if (alpha <= 0.006) return;
 			const a = p.age * p.age;
 			const coarse = spray ? 1 : 1 - smooth(0.5 * h, h, (4.905 * a) / (1 + 0.35 * a));
-			billows.put([x - origin.x, y - origin.y, z - origin.z, tilt, 0, coarse, w, h, alpha, p.seed]);
+			// Sierra's shader lets a billow thin out into the pool below it: it needs the pool's height there
+			// (its own pool falls 0.006 m per metre, which the shader adds back).
+			const pool = p.pool - origin.y + 0.006 * (z - origin.z);
+			billows.put([x - origin.x, y - origin.y, z - origin.z, tilt, pool, coarse, w, h, alpha, p.seed]);
 		});
 	}
 
