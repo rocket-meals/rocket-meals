@@ -364,9 +364,37 @@ export const fetchBuildings = async () => {
 /** Fields a food card of the food search needs: name, image, markings and prices. */
 const FOOD_SEARCH_OFFER_FIELDS = '*, translations.*, markings.*, food.*, food.translations.*';
 
+/**
+ * How the search text is matched against a name: `starts_with` finds it at the start of a word
+ * ("Eis" finds "Eis mit Sahne" and "Schoko-Eis", not "Reis"), `contains` anywhere.
+ */
+export type FoodSearchMatchMode = 'starts_with' | 'contains';
+
+/** Characters that start a new word in a food name. */
+const FOOD_NAME_WORD_SEPARATORS = [' ', '-', '(', '/'];
+
+type TextCondition = { _icontains: string } | { _istarts_with: string };
+
+/**
+ * Directus filter on one text field for the given match mode. `wrap` puts the condition at the
+ * field (also through a relation), so the `_or` stays on the top level, where Directus surely
+ * supports it, even for one-to-many relations like translations.
+ */
+export const buildTextMatchFilter = (wrap: (condition: TextCondition) => object, searchText: string, matchMode: FoodSearchMatchMode) => {
+	if (matchMode === 'contains') {
+		return wrap({ _icontains: searchText });
+	}
+	return {
+		_or: [wrap({ _istarts_with: searchText }), ...FOOD_NAME_WORD_SEPARATORS.map(separator => wrap({ _icontains: `${separator}${searchText}` }))],
+	};
+};
+
 /** Matches a food by its name in any language or by its alias. */
-const buildFoodNameFilter = (searchText: string) => ({
-	_or: [{ alias: { _icontains: searchText } }, { translations: { name: { _icontains: searchText } } }],
+const buildFoodNameFilter = (searchText: string, matchMode: FoodSearchMatchMode) => ({
+	_or: [
+		buildTextMatchFilter(condition => ({ alias: condition }), searchText, matchMode),
+		buildTextMatchFilter(condition => ({ translations: { name: condition } }), searchText, matchMode),
+	],
 });
 
 export type FoodSearchDirection = 'past' | 'upcoming';
@@ -381,13 +409,14 @@ export interface SearchFoodOffersOptions {
 	limit: number;
 	offset?: number;
 	languageCode?: string;
+	matchMode: FoodSearchMatchMode;
 }
 
 /**
  * Food offers whose food or own name contains the search text, in the given canteens. Loaded in
  * two directions from today, so the search can start at the next date and scroll both ways.
  */
-export const searchFoodOffers = async ({ searchText, canteenIds, direction, today, limit, offset = 0, languageCode }: SearchFoodOffersOptions): Promise<DatabaseTypes.Foodoffers[]> => {
+export const searchFoodOffers = async ({ searchText, canteenIds, direction, today, limit, offset = 0, languageCode, matchMode }: SearchFoodOffersOptions): Promise<DatabaseTypes.Foodoffers[]> => {
 	const isUpcoming = direction === 'upcoming';
 	const response = await fetchWithRetry('/items/foodoffers', {
 		params: {
@@ -403,8 +432,8 @@ export const searchFoodOffers = async ({ searchText, canteenIds, direction, toda
 					{ date: isUpcoming ? { _gte: today } : { _lt: today } },
 					{
 						_or: [
-							{ food: buildFoodNameFilter(searchText) },
-							{ translations: { name: { _icontains: searchText } } },
+							{ food: buildFoodNameFilter(searchText, matchMode) },
+							buildTextMatchFilter(condition => ({ translations: { name: condition } }), searchText, matchMode),
 						],
 					},
 				],
@@ -415,14 +444,14 @@ export const searchFoodOffers = async ({ searchText, canteenIds, direction, toda
 };
 
 /** Foods whose name contains the search text, whether or not they are offered soon. */
-export const searchFoods = async (searchText: string, limit: number): Promise<DatabaseTypes.Foods[]> => {
+export const searchFoods = async (searchText: string, limit: number, matchMode: FoodSearchMatchMode): Promise<DatabaseTypes.Foods[]> => {
 	const response = await fetchWithRetry('/items/foods', {
 		params: {
 			fields: '*, translations.*, markings.*',
 			limit,
 			sort: 'alias',
 			filter: {
-				_and: [{ status: { _neq: DirectusItemStatus.ARCHIVED } }, buildFoodNameFilter(searchText)],
+				_and: [{ status: { _neq: DirectusItemStatus.ARCHIVED } }, buildFoodNameFilter(searchText, matchMode)],
 			},
 		},
 	});

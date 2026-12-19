@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { MaterialIcons } from '@expo/vector-icons';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { MaterialCommunityIcons, MaterialIcons } from '@expo/vector-icons';
 import { DatabaseTypes } from 'repo-depkit-common';
 import { format } from 'date-fns';
 import ModalTextInput from '@/components/ModalTextInput';
@@ -15,7 +15,7 @@ import { useMyContrastColor } from '@/helper/ColorHelper';
 import { useSmartReadableDateMethod } from '@/helper/DateHelper';
 import CardDimensionHelper from '@/helper/CardDimensionHelper';
 import { FoodSearchHelper, FoodSearchDateGroup } from '@/helper/FoodSearchHelper';
-import { searchFoodOffers, searchFoods } from '@/redux/actions/FoodOffers/FoodOffers';
+import { FoodSearchMatchMode, searchFoodOffers, searchFoods } from '@/redux/actions/FoodOffers/FoodOffers';
 
 export enum FoodSearchTab {
 	FOODS = 'foods',
@@ -25,6 +25,7 @@ export enum FoodSearchTab {
 interface FoodSearchState {
 	searchText: string;
 	tab: FoodSearchTab;
+	matchMode: FoodSearchMatchMode;
 	includeOtherCanteens: boolean;
 }
 
@@ -33,7 +34,7 @@ interface FoodSearchState {
  * as separate elements, so they cannot share React state. One store per opened search.
  */
 export class FoodSearchStore {
-	private state: FoodSearchState = { searchText: '', tab: FoodSearchTab.OFFERS, includeOtherCanteens: false };
+	private state: FoodSearchState = { searchText: '', tab: FoodSearchTab.OFFERS, matchMode: 'starts_with', includeOtherCanteens: false };
 	private readonly listeners = new Set<() => void>();
 
 	readonly subscribe = (listener: () => void) => {
@@ -65,17 +66,35 @@ interface FoodSearchHeaderProps {
 export const FoodSearchHeader: React.FC<FoodSearchHeaderProps> = ({ store }) => {
 	const { theme } = useTheme();
 	const { translate } = useLanguage();
-	const { searchText, tab, includeOtherCanteens } = useFoodSearchState(store);
+	const { searchText, tab, matchMode, includeOtherCanteens } = useFoodSearchState(store);
 	const primaryColor = useAppSelector(state => state.settings.primaryColor);
 	const appSettings = useAppSelector(state => state.settings.appSettings);
 	const mode = useAppSelector(state => state.settings.selectedTheme);
 	const accentColor = appSettings?.foods_area_color || primaryColor;
 	const accentTextColor = useMyContrastColor(accentColor, theme as any, mode === 'dark');
 
-	const tabs = [
-		{ key: FoodSearchTab.FOODS, label: translate(TranslationKeys.food_search_tab_foods) },
-		{ key: FoodSearchTab.OFFERS, label: translate(TranslationKeys.food_search_tab_offers) },
+	const chips: { key: string; label: string; icon?: React.ComponentProps<typeof MaterialCommunityIcons>['name']; isActive: boolean; onPress: () => void }[] = [
+		{ key: FoodSearchTab.FOODS, label: translate(TranslationKeys.food_search_tab_foods), isActive: tab === FoodSearchTab.FOODS, onPress: () => store.update({ tab: FoodSearchTab.FOODS }) },
+		{ key: FoodSearchTab.OFFERS, label: translate(TranslationKeys.food_search_tab_offers), isActive: tab === FoodSearchTab.OFFERS, onPress: () => store.update({ tab: FoodSearchTab.OFFERS }) },
+		{ key: 'starts_with', label: translate(TranslationKeys.food_search_starts_with), icon: 'format-letter-starts-with', isActive: matchMode === 'starts_with', onPress: () => store.update({ matchMode: 'starts_with' }) },
+		{ key: 'contains', label: translate(TranslationKeys.food_search_contains), icon: 'format-letter-matches', isActive: matchMode === 'contains', onPress: () => store.update({ matchMode: 'contains' }) },
 	];
+
+	const renderChip = (chip: (typeof chips)[number]) => {
+		const color = chip.isActive ? accentTextColor : theme.screen.text;
+		return (
+			<TouchableOpacity
+				key={chip.key}
+				style={[styles.tab, { backgroundColor: chip.isActive ? accentColor : theme.screen.iconBg }]}
+				onPress={chip.onPress}
+				accessibilityRole="tab"
+				accessibilityState={{ selected: chip.isActive }}
+			>
+				{chip.icon ? <MaterialCommunityIcons name={chip.icon} size={20} color={color} /> : null}
+				<Text style={[styles.tabText, { color }]}>{chip.label}</Text>
+			</TouchableOpacity>
+		);
+	};
 
 	return (
 		<View style={styles.header}>
@@ -103,22 +122,16 @@ export const FoodSearchHeader: React.FC<FoodSearchHeaderProps> = ({ store }) => 
 					</TouchableOpacity>
 				)}
 			</View>
-			<View style={styles.tabRow} accessibilityRole="tablist">
-				{tabs.map(item => {
-					const isActive = item.key === tab;
-					return (
-						<TouchableOpacity
-							key={item.key}
-							style={[styles.tab, { backgroundColor: isActive ? accentColor : theme.screen.iconBg }]}
-							onPress={() => store.update({ tab: item.key })}
-							accessibilityRole="tab"
-							accessibilityState={{ selected: isActive }}
-						>
-							<Text style={[styles.tabText, { color: isActive ? accentTextColor : theme.screen.text }]}>{item.label}</Text>
-						</TouchableOpacity>
-					);
-				})}
-			</View>
+			{/* Tabs and match mode in one row that scrolls sideways on narrow screens */}
+			<ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.tabRow}>
+				<View style={styles.chipGroup} accessibilityRole="tablist">
+					{chips.slice(0, 2).map(renderChip)}
+				</View>
+				<View style={[styles.chipDivider, { backgroundColor: theme.screen.text }]} />
+				<View style={styles.chipGroup} accessibilityRole="tablist">
+					{chips.slice(2).map(renderChip)}
+				</View>
+			</ScrollView>
 			{tab === FoodSearchTab.OFFERS && (
 				<SettingsListBoolean
 					iconBgColor={accentColor}
@@ -162,7 +175,7 @@ export const FoodSearchResults: React.FC<FoodSearchResultsProps> = ({ store, can
 	const { translate, language } = useLanguage();
 	const smartReadableDate = useSmartReadableDateMethod();
 	const { scrollToContentY } = useMyScrollViewModalScroll();
-	const { searchText, tab, includeOtherCanteens } = useFoodSearchState(store);
+	const { searchText, tab, matchMode, includeOtherCanteens } = useFoodSearchState(store);
 	const canteens = useAppSelector(state => state.canteenReducer.canteens) as DatabaseTypes.Canteens[] | undefined;
 	const amountColumnsForcard = useAppSelector(state => state.settings.amountColumnsForcard);
 
@@ -206,7 +219,7 @@ export const FoodSearchResults: React.FC<FoodSearchResultsProps> = ({ store, can
 		const load = async () => {
 			try {
 				if (tab === FoodSearchTab.FOODS) {
-					const foundFoods = await searchFoods(debouncedText, FOODS_LIMIT);
+					const foundFoods = await searchFoods(debouncedText, FOODS_LIMIT, matchMode);
 					if (requestId === requestCounter.current) setFoods(foundFoods);
 					return;
 				}
@@ -214,7 +227,7 @@ export const FoodSearchResults: React.FC<FoodSearchResultsProps> = ({ store, can
 					if (requestId === requestCounter.current) setOffers(EMPTY_OFFERS);
 					return;
 				}
-				const base = { searchText: debouncedText, canteenIds, today, limit: OFFERS_PAGE_SIZE, languageCode: language };
+				const base = { searchText: debouncedText, canteenIds, today, limit: OFFERS_PAGE_SIZE, languageCode: language, matchMode };
 				const [past, upcoming] = await Promise.all([
 					searchFoodOffers({ ...base, direction: 'past' }),
 					searchFoodOffers({ ...base, direction: 'upcoming' }),
@@ -238,7 +251,7 @@ export const FoodSearchResults: React.FC<FoodSearchResultsProps> = ({ store, can
 			}
 		};
 		void load();
-	}, [debouncedText, isSearchable, tab, canteenIds, today, language]);
+	}, [debouncedText, isSearchable, tab, matchMode, canteenIds, today, language]);
 
 	const loadMore = useCallback(
 		async (direction: 'past' | 'upcoming') => {
@@ -255,6 +268,7 @@ export const FoodSearchResults: React.FC<FoodSearchResultsProps> = ({ store, can
 					offset: loaded.length,
 					languageCode: language,
 					direction,
+					matchMode,
 				});
 				if (requestId !== requestCounter.current) return;
 				const hasMore = more.length >= OFFERS_PAGE_SIZE;
@@ -269,7 +283,7 @@ export const FoodSearchResults: React.FC<FoodSearchResultsProps> = ({ store, can
 				setLoadingMore(false);
 			}
 		},
-		[loadingMore, offers.past, offers.upcoming, debouncedText, canteenIds, today, language]
+		[loadingMore, offers.past, offers.upcoming, debouncedText, canteenIds, today, language, matchMode]
 	);
 
 	const numColumns = CardDimensionHelper.getGridNumColumns(width, amountColumnsForcard);
@@ -409,9 +423,22 @@ const styles = StyleSheet.create({
 	},
 	tabRow: {
 		flexDirection: 'row',
+		alignItems: 'center',
+		gap: 10,
+	},
+	chipGroup: {
+		flexDirection: 'row',
 		gap: 8,
 	},
+	chipDivider: {
+		width: 1,
+		height: 24,
+		opacity: 0.2,
+	},
 	tab: {
+		flexDirection: 'row',
+		alignItems: 'center',
+		gap: 6,
 		borderRadius: 20,
 		paddingHorizontal: 16,
 		paddingVertical: 8,

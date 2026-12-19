@@ -1029,6 +1029,8 @@ export const TranslationKeys = {
 	food_search_past: 'food_search_past',
 	food_search_load_earlier: 'food_search_load_earlier',
 	food_search_load_later: 'food_search_load_later',
+	food_search_starts_with: 'food_search_starts_with',
+	food_search_contains: 'food_search_contains',
 } as const;
 
 export type TranslationKeys = (typeof TranslationKeys)[keyof typeof TranslationKeys];

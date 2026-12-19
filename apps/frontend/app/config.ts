@@ -431,7 +431,8 @@ export function getVersionPatch() {
         // 281: food search behind a magnifier in the food offers header (developer mode), short canteen name
         // 282: food search: sticky search field on web, translated switch value
         // 283: AI badge on food cards top left above the markings
-        return 283;
+        // 284: food search "Beginnt mit" / "Enthält", tabs scroll sideways. Day box with date and hours as big as the visits box
+        return 284;
 }
 
 export function getVersionInternalForAppsettingsScreen() {
