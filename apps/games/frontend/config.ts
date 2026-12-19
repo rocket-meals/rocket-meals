@@ -51,7 +51,8 @@ export function getVersionPatch() {
 	// 23: lineup: every clue is needed, only needed clues are listed, traits without a clue differ between suspects
 	// 24: endless river: Sierra's own falling jets and plunge mist at every waterfall, Sierra's foam and standing waves in the rapids, steady chase camera, river run with gates back as its own activity
 	// 25: endless river: below every waterfall a short calm straight before any bend, rapid or fork
-	return 25;
+	// 26: common: BusinessHoursDayHelper
+	return 26;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates
