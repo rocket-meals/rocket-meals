@@ -1,11 +1,11 @@
 Key,Message,Component,Line
-"AaKOcPgQr3C4QNlFeK9L","Refactor this function to reduce its Cognitive Complexity from 36 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/endless/endless-kayak.js",176
-"AaKOcPgQr3C4QNlFeK9M","Use the opposite operator (<=) instead.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/endless/endless-kayak.js",183
-"AaKOcPgQr3C4QNlFeK9N","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/endless/endless-kayak.js",209
-"AaKOcPgQr3C4QNlFeK9O","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/endless/endless-kayak.js",210
+"AaKOcPgQr3C4QNlFeK9L","Refactor this function to reduce its Cognitive Complexity from 36 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/endless/endless-kayak.js",178
+"AaKOcPgQr3C4QNlFeK9M","Use the opposite operator (<=) instead.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/endless/endless-kayak.js",185
+"AaKOcPgQr3C4QNlFeK9N","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/endless/endless-kayak.js",211
+"AaKOcPgQr3C4QNlFeK9O","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/endless/endless-kayak.js",212
 "AaKL1DAKmly3cZBwnQ-0","`STRUCK_KINDS` should be a `Set`, and use `STRUCK_KINDS.has()` to check existence or non-existence.","rocket-meals_rocket-meals:apps/games/frontend/games/lineup/components/LineupCluePicture.tsx",37
-"AaKLojCbS-BaHh0iBwW_","Refactor this code to not use nested template literals.","rocket-meals_rocket-meals:apps/games/scripts/check-endless-river.mjs",244
-"AaKLojCbS-BaHh0iBwXA","Prefer top-level await over using a promise chain.","rocket-meals_rocket-meals:apps/games/scripts/check-endless-river.mjs",250
+"AaKLojCbS-BaHh0iBwW_","Refactor this code to not use nested template literals.","rocket-meals_rocket-meals:apps/games/scripts/check-endless-river.mjs",246
+"AaKLojCbS-BaHh0iBwXA","Prefer top-level await over using a promise chain.","rocket-meals_rocket-meals:apps/games/scripts/check-endless-river.mjs",252
 "AaKLojCOS-BaHh0iBwW2","Refactor this function to reduce its Cognitive Complexity from 39 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/endless/endless-spray.js",129
 "AaKLojCOS-BaHh0iBwW3","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/endless/endless-spray.js",140
 "AaKLojCOS-BaHh0iBwW4","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/endless/endless-spray.js",157
@@ -17,8 +17,8 @@ Key,Message,Component,Line
 "AaKLojCFS-BaHh0iBwW0","Do not pass function `edit` directly to `.reduce(…)`.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/endless/endless-water.js",102
 "AaKLojAsS-BaHh0iBwWy","Prefer class field declaration over `this` assignment in constructor for static values.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/endless/river-field.js",38
 "AaKLKwLri3wRhyAgRHl4","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/endless/endless-forest.js",263
-"AaKLKwKWi3wRhyAgRHl2","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/endless/endless-kayak.js",253
-"AaKLKwKWi3wRhyAgRHl3","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/endless/endless-kayak.js",344
+"AaKLKwKWi3wRhyAgRHl2","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/endless/endless-kayak.js",262
+"AaKLKwKWi3wRhyAgRHl3","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/endless/endless-kayak.js",353
 "AaKLEGwQadCyEqbCk1sw","Refactor this function to reduce its Cognitive Complexity from 19 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/endless/endless-forest.js",249
 "AaKLEGwQadCyEqbCk1sx","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/endless/endless-forest.js",259
 "AaKLEGwQadCyEqbCk1sy","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/endless/endless-forest.js",259
@@ -52,7 +52,7 @@ Key,Message,Component,Line
 "AaKJHlHyXmMXcAm0qdV8","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/endless/endless-forest.js",218
 "AaKJHlHyXmMXcAm0qdV-","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/endless/endless-forest.js",219
 "AaKJHlHyXmMXcAm0qdV9","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/endless/endless-forest.js",219
-"AaKJHlHrXmMXcAm0qdVn","Prefer `.at(…)` over `[….length - index]`.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/endless/endless-scene.js",565
+"AaKJHlHrXmMXcAm0qdVn","Prefer `.at(…)` over `[….length - index]`.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/endless/endless-scene.js",568
 "AaKJHlGUXmMXcAm0qdVe","Prefer class field declaration over `this` assignment in constructor for static values.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/endless/river-field.js",36
 "AaKJHlGUXmMXcAm0qdVf","Prefer class field declaration over `this` assignment in constructor for static values.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/endless/river-field.js",40
 "AaKJHlGUXmMXcAm0qdVg","Prefer class field declaration over `this` assignment in constructor for static values.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/endless/river-field.js",42
@@ -62,9 +62,9 @@ Key,Message,Component,Line
 "AaKJHlGUXmMXcAm0qdVk","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/endless/river-field.js",210
 "AaKIqkN4PMt-Mxj8IR1Q","Refactor this function to reduce its Cognitive Complexity from 26 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/scripts/check-in-browser.mjs",82
 "AaKIdlLIguJ8K4WncsMQ","Mark the props of the component as read-only.","rocket-meals_rocket-meals:apps/games/frontend/games/lake/components/LakeSettingsSheet.tsx",28
-"AaKIdlJxguJ8K4WncsML","Prefer `.at(…)` over `[….length - index]`.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/lake-addon.js",82
-"AaKIdlJxguJ8K4WncsMM","Prefer `.at(…)` over `[….length - index]`.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/lake-addon.js",82
-"AaKIdlJxguJ8K4WncsMP","Prefer using an optional chain expression instead, as it's more concise and easier to read.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/lake-addon.js",571
+"AaKIdlJxguJ8K4WncsML","Prefer `.at(…)` over `[….length - index]`.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/lake-addon.js",83
+"AaKIdlJxguJ8K4WncsMM","Prefer `.at(…)` over `[….length - index]`.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/lake-addon.js",83
+"AaKIdlJxguJ8K4WncsMP","Prefer using an optional chain expression instead, as it's more concise and easier to read.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/lake-addon.js",573
 "AaKGuvIxJIXckIa-7bXX","Prefer `String#replaceAll()` over `String#split().join()`.","rocket-meals_rocket-meals:apps/games/scripts/build-sierra.mjs",210
 "AaKGuvIxJIXckIa-7bXY","`String.raw` should be used to avoid escaping `\`.","rocket-meals_rocket-meals:apps/games/scripts/build-sierra.mjs",210
 "AaKGuvIxJIXckIa-7bXZ","Prefer `String#replaceAll()` over `String#split().join()`.","rocket-meals_rocket-meals:apps/games/scripts/build-sierra.mjs",215
@@ -858,10 +858,10 @@ Key,Message,Component,Line
 "AaKGuvIOJIXckIa-7bWt","Use `new Error()` instead of `Error()`.","rocket-meals_rocket-meals:apps/games/sierra-water/tools/sheet-roughness.mjs",49
 "AaKGuvIHJIXckIa-7bWk","Use concise character class syntax '\d' instead of '[0-9]'.","rocket-meals_rocket-meals:apps/games/sierra-water/tools/spray-optics.py",86
 "AaKGd5z12_q8poADhcbB","`GAMES` should be a `Set`, and use `GAMES.has()` to check existence or non-existence.","rocket-meals_rocket-meals:apps/games/scripts/check-in-browser.mjs",30
-"AaKGd5z12_q8poADhcbC","Refactor this code to not use nested template literals.","rocket-meals_rocket-meals:apps/games/scripts/check-in-browser.mjs",218
-"AaKE00hmYBkuiwyllfKl","Refactor this function to reduce its Cognitive Complexity from 35 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/scripts/check-in-browser.mjs",223
-"AaKE00hmYBkuiwyllfKo","Refactor this code to not use nested template literals.","rocket-meals_rocket-meals:apps/games/scripts/check-in-browser.mjs",305
-"AaKE00hmYBkuiwyllfKp","Prefer top-level await over using a promise chain.","rocket-meals_rocket-meals:apps/games/scripts/check-in-browser.mjs",321
+"AaKGd5z12_q8poADhcbC","Refactor this code to not use nested template literals.","rocket-meals_rocket-meals:apps/games/scripts/check-in-browser.mjs",230
+"AaKE00hmYBkuiwyllfKl","Refactor this function to reduce its Cognitive Complexity from 35 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/scripts/check-in-browser.mjs",235
+"AaKE00hmYBkuiwyllfKo","Refactor this code to not use nested template literals.","rocket-meals_rocket-meals:apps/games/scripts/check-in-browser.mjs",317
+"AaKE00hmYBkuiwyllfKp","Prefer top-level await over using a promise chain.","rocket-meals_rocket-meals:apps/games/scripts/check-in-browser.mjs",333
 "AaJ_nW8M8hSTXaJbKiW2","Refactor this function to reduce its Cognitive Complexity from 22 to the 15 allowed.","rocket-meals_rocket-meals:apps/games/frontend/app/lineup/index.tsx",75
 "AaJ_nW638hSTXaJbKiW1","Use a stable ID as key, because the index changes when the list changes.","rocket-meals_rocket-meals:apps/games/frontend/games/lineup/components/LineupScene.tsx",102
 "AaJ_SfwNWCEgIEtknYVS","Redirect this error message to stderr (>&2).","rocket-meals_rocket-meals:.github/actions/games-expo-update/action.yml",128
