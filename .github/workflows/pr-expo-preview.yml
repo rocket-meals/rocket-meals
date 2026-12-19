@@ -1,10 +1,11 @@
 name: "📱 PR Expo Preview"
 
 on:
+  # "closed" runs the cleanup. It used to be a pull_request_target trigger, but GitHub blocks
+  # pull_request_target in public repositories since 2026-12-02 (every run ended as "startup failure"),
+  # so previews of closed PRs were never removed and gh-pages grew past the 1 GB Pages limit.
   pull_request:
-    types: [opened, synchronize, reopened]
-  pull_request_target:
-    types: [closed]
+    types: [opened, synchronize, reopened, closed]
   workflow_dispatch:
     inputs:
       pr_number:
@@ -379,7 +380,12 @@ jobs:
   expo-preview-cleanup:
     name: "🗑️ EAS Preview Cleanup (PR #${{ github.event.pull_request.number }})"
     runs-on: ubuntu-latest
-    if: github.event.action == 'closed'
+    if: >-
+      github.event.action == 'closed'
+      && github.event.pull_request.head.repo.full_name == github.repository
+    permissions:
+      contents: write
+      pull-requests: read
     steps:
       - name: "🔄 Checkout Repository"
         uses: actions/checkout@v4
@@ -418,14 +424,35 @@ jobs:
           git config user.name 'Rocket Meals'
           git config user.email 'nils@baumgartner-software.de'
           PR_NUMBER="${{ github.event.pull_request.number }}"
-          DIR="pr-${PR_NUMBER}"
-          if [ -d "$DIR" ]; then
-            git rm -rf "$DIR"
-            git commit -m "chore: remove web preview for PR #${PR_NUMBER}"
-            git push
+          # Remove the preview of this PR and every other preview whose PR is no longer open
+          # (left over e.g. while the cleanup could not run).
+          OPEN_PRS=" $(gh api "repos/${GITHUB_REPOSITORY}/pulls?state=open&per_page=100" --jq '.[].number' | tr '\n' ' ') "
+          echo "Open PRs:${OPEN_PRS}"
+          if [ -z "${OPEN_PRS// /}" ]; then
+            echo "Could not read the open PRs, only the preview of PR #${PR_NUMBER} is removed."
+            OPEN_PRS=" ALL "
+          fi
+          REMOVED=""
+          for DIR in pr-*/; do
+            DIR="${DIR%/}"
+            [ -d "$DIR" ] || continue
+            NUMBER="${DIR#pr-}"
+            if [ "$NUMBER" = "$PR_NUMBER" ] || { [ "$OPEN_PRS" != " ALL " ] && [[ "$OPEN_PRS" != *" $NUMBER "* ]]; }; then
+              git rm -rf --quiet "$DIR"
+              REMOVED="$REMOVED $DIR"
+            fi
+          done
+          if [ -n "$REMOVED" ]; then
+            echo "Removed web previews:$REMOVED"
+            git commit -m "chore: remove web previews of closed PRs (#${PR_NUMBER})"
+            for attempt in 1 2 3; do
+              git push && break
+              git pull --rebase
+            done
           else
             echo "No web preview directory found to remove"
           fi
         working-directory: ./apps/frontend/app
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
