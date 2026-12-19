@@ -1,0 +1,13 @@
+diff --git a/package.json b/package.json
+index 7f35dc3f90a641d08ac0ea49bae379ee6ee27bad..dbbbb8596332660adbe7c373ca26d605b84829b3 100644
+--- a/package.json
++++ b/package.json
+@@ -8,7 +8,7 @@
+     "node": ">=18.0.0"
+   },
+   "scripts": {
+-    "install": "prebuild-install || (node-gyp rebuild --release -j max && node-gyp clean)",
++    "install": "prebuild-install --local-prebuilds \"$PROJECT_CWD/vendor/isolated-vm\" || prebuild-install || (node-gyp rebuild --release -j max && node-gyp clean)",
+     "rebuild": "node-gyp rebuild --release -j max",
+     "lint": "find src -name '*.cc' | xargs -n1 clang-tidy",
+     "test": "node test.js"

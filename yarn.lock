@@ -21267,6 +21267,16 @@ __metadata:
   languageName: node
   linkType: hard
 
+"isolated-vm@patch:isolated-vm@npm%3A5.0.3#~/.yarn/patches/isolated-vm-npm-5.0.3-local-prebuilds.patch":
+  version: 5.0.3
+  resolution: "isolated-vm@patch:isolated-vm@npm%3A5.0.3#~/.yarn/patches/isolated-vm-npm-5.0.3-local-prebuilds.patch::version=5.0.3&hash=e773e2"
+  dependencies:
+    node-gyp: "npm:latest"
+    prebuild-install: "npm:^7.1.2"
+  checksum: 10c0/3599783bcf42797cb19cd13731b46ff1c1c1d75b00f326d3e696fca1c6a452eb6eaa11c205ae17cd25d752394215333ce09e85ffab377e7db2930f02ed0d6253
+  languageName: node
+  linkType: hard
+
 "istanbul-lib-coverage@npm:^3.0.0, istanbul-lib-coverage@npm:^3.2.0":
   version: 3.2.2
   resolution: "istanbul-lib-coverage@npm:3.2.2"

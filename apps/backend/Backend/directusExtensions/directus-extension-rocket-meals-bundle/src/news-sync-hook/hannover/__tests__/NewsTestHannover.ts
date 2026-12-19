@@ -11,39 +11,57 @@ const htmlNewsUnterstuetzungBeimStart = fs.readFileSync(path.resolve(__dirname, 
 const htmlNewsBafoegAntragLeichterGemacht = fs.readFileSync(path.resolve(__dirname, './NewsBafoegAntragLeichterGemacht.html'), 'utf8');
 
 /**
- * During a maintenance studentenwerk-hannover.de answers every page with a maintenance page
- * ("Wartungsarbeiten", the news page with 404). The tests below read the live website, so they
- * then pass without checking anything – the parser is not broken, the website is just away.
+ * The tests below read the live website studentenwerk-hannover.de. When that website is not
+ * available, they pass without checking anything: the parser is not broken, the website is just away.
+ * Not available means:
+ * - a maintenance ("Wartungsarbeiten") page, which answers the news page with 404,
+ * - a server error (HTTP 5xx) on the start or news page,
+ * - no answer at all (network error, timeout).
  */
-async function isWebsiteInMaintenance(): Promise<boolean> {
-  try {
-    const html = await FetchHelper.fetchPage(StudentenwerkHannoverNewsParser.baseUrl);
-    return /<title>[^<]*Wartungsarbeiten/i.test(html);
-  } catch {
-    return false;
+async function getWebsiteUnavailableReason(): Promise<string | null> {
+  for (const url of [StudentenwerkHannoverNewsParser.baseUrl, StudentenwerkHannoverNewsParser.newsUrl]) {
+    try {
+      const html = await FetchHelper.fetchPage(url);
+      if (/<title>[^<]*Wartungsarbeiten/i.test(html)) {
+        return 'shows its maintenance page';
+      }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      const statusMatch = /HTTP status (\d+)/.exec(message);
+      const status = statusMatch?.[1] ? Number.parseInt(statusMatch[1], 10) : undefined;
+      if (status === undefined) {
+        return `is not reachable (${message.slice(0, 200)})`;
+      }
+      if (status >= 500) {
+        return `answers ${url} with HTTP ${status}`;
+      }
+      // A 4xx is no outage: let the tests run and show the real problem.
+    }
   }
+  return null;
 }
 
 describe('NewsTestHannover', () => {
   let newsParser = new StudentenwerkHannoverNewsParser();
-  let websiteInMaintenance = false;
+  const website = { unavailable: false };
 
   beforeAll(async () => {
-    websiteInMaintenance = await isWebsiteInMaintenance();
-    if (websiteInMaintenance) {
-      console.warn('NewsTestHannover: studentenwerk-hannover.de shows its maintenance page, the live news tests are skipped.');
+    const reason = await getWebsiteUnavailableReason();
+    website.unavailable = reason !== null;
+    if (reason !== null) {
+      console.warn(`NewsTestHannover: studentenwerk-hannover.de ${reason}, the live news tests are skipped.`);
     }
   });
 
   it('should find news with fields', async () => {
-    if (websiteInMaintenance) return;
+    if (website.unavailable) return;
     let limitAmountNews = 2;
     let news = await newsParser.getRealNewsItems(undefined, limitAmountNews);
     expect(news.length).toBeGreaterThan(0);
   });
 
   it('test date from news article', async () => {
-    if (websiteInMaintenance) return;
+    if (website.unavailable) return;
     // Take an article that is currently listed instead of a fixed URL: old articles get removed (404) over time.
     let news = await newsParser.getRealNewsItems(undefined, 5);
     let articleUrl = news.find(newsItem => !!newsItem.basicNews.url)?.basicNews.url ?? undefined;
@@ -62,7 +80,7 @@ describe('NewsTestHannover', () => {
   });
 
   it('real news', async () => {
-    if (websiteInMaintenance) return;
+    if (website.unavailable) return;
     let news = await newsParser.getRealNewsItems(undefined, 5);
     expect(news.length).toBeGreaterThan(0);
     let sortedNews = news.sort((a, b) => {

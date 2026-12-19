@@ -54,5 +54,8 @@
     "node-gyp": "^10.2.0",
     "prettier": "^3.6.2",
     "typescript": "^5.9.2"
+  },
+  "resolutions": {
+    "isolated-vm@npm:5.0.3": "patch:isolated-vm@npm%3A5.0.3#~/.yarn/patches/isolated-vm-npm-5.0.3-local-prebuilds.patch"
   }
 }
