@@ -9,14 +9,12 @@ import Details from '@/components/Details';
 import Labels from '@/components/Labels';
 import { getImageUrl, getpreviousFeedback, getFileImageUrl } from '@/constants/HelperFunctions';
 import { CollectibleAt, DatabaseTypes, RatingHelper } from 'repo-depkit-common';
-import { FoodFeedbackHelper } from '@/redux/actions/FoodFeedbacks/FoodFeedbacks';
 import { useDispatch, shallowEqual } from 'react-redux';
 import { useAppSelector } from '@/redux/hooks';
 import useSelectedCanteen from '@/hooks/useSelectedCanteen';
-import { DELETE_FOOD_FEEDBACK_LOCAL, SET_FOOD_DETAILS_LAST_TAB, UPDATE_FOOD_FEEDBACK_LOCAL } from '@/redux/Types/types';
+import { SET_FOOD_DETAILS_LAST_TAB } from '@/redux/Types/types';
 import { FoodOfferDetailTab } from '@/constants/TabEnums';
 import { MarkingContent } from '@/components/MarkingBottomSheet';
-import usePlatformHelper from '@/helper/platformHelper';
 import { syncCurrentDevicePushNotificationState } from '@/helper/PushNotificationDeviceSync';
 import { createSelector } from 'reselect';
 import { useLanguage } from '@/hooks/useLanguage';
@@ -26,8 +24,7 @@ import { RootState } from '@/redux/reducer';
 import CollectibleSpot from '@/components/CollectibleItem/CollectibleSpot';
 import useAccountRequiredModal from '@/hooks/useAccountRequiredModal';
 import useFoodFeedbackPermissions from '@/hooks/useFoodFeedbackPermissions';
-import useFoodNotificationModal from '@/hooks/useFoodNotificationModal';
-import usePushNotificationOptInPrompt from '@/hooks/usePushNotificationOptInPrompt';
+import useFoodNotificationToggle from '@/hooks/useFoodNotificationToggle';
 import FoodHeader, { isFoodHeaderGroupedWithNotification } from '@/app/(app)/foodoffers/details/components/FoodHeader';
 import NotificationSection from '@/app/(app)/foodoffers/details/components/NotificationSection';
 import TabController from '@/app/(app)/foodoffers/details/components/TabController';
@@ -104,7 +101,6 @@ const FoodOfferDetailsContent: React.FC<FoodOfferDetailsContentProps> = ({ offer
     const { show: showModal, close: closeModal } = useMyScrollViewModal();
     const { addPointsForTabSwitch, addPointsForFoodRating5Stars } = useAppRatingScore();
 
-    const { isSmartPhone } = usePlatformHelper();
     const user = useAppSelector((state) => state.authReducer.user, shallowEqual);
     const profile = useAppSelector((state) => state.authReducer.profile, shallowEqual);
     const isManagement = useAppSelector((state) => state.authReducer.isManagement);
@@ -122,7 +118,6 @@ const FoodOfferDetailsContent: React.FC<FoodOfferDetailsContentProps> = ({ offer
         return result;
     }, [ownFoodFeedbacks, initialFoodId]);
 
-    const foodfeedbackHelper = useMemo(() => new FoodFeedbackHelper(), []);
 
     const { foodDetails, foodAttributes, loading: foodAttributesLoading } = useFoodDetails({ offerId, initialFoodId, initialFoodOffer, onOfferNoLongerAvailable, showFoodWhenOfferMissing });
     const { groupedAttributes } = useFoodAttributes({ foodAttributes, foodDetails });
@@ -142,8 +137,6 @@ const FoodOfferDetailsContent: React.FC<FoodOfferDetailsContentProps> = ({ offer
     const openRatingLockedModal = useCallback(() => {
         openAccountRequiredModal({ verifiedAccountRequired: ratingRequiresVerifiedAccount });
     }, [openAccountRequiredModal, ratingRequiresVerifiedAccount]);
-    const { openNotificationConfirmModal } = useFoodNotificationModal();
-    const { ensurePushNotificationPermission } = usePushNotificationOptInPrompt();
 
     // Initialisierung mit dem zuletzt gespeicherten Reiter.
     // Ist der gespeicherte Wert kein gültiger Tab (z. B. null, undefined oder ein veralteter Wert),
@@ -270,29 +263,11 @@ const FoodOfferDetailsContent: React.FC<FoodOfferDetailsContentProps> = ({ offer
         });
     }, [user, previousFeedback, foodDetails, profile, foodOfferCanteenId, dispatch, isRatingLocked, openRatingLockedModal, addPointsForFoodRating5Stars]);
 
-    const updateFoodFeedbackNotification = useCallback(async () => {
-        try {
-            const payload = {
-                ...previousFeedback,
-                canteen: foodOfferCanteenId,
-                notify: !previousFeedback?.notify,
-            };
-            const updateFeedbackResult = (await foodfeedbackHelper.updateFoodFeedback(foodDetails?.id, profile?.id, payload)) as DatabaseTypes.FoodsFeedbacks;
-            if (updateFeedbackResult?.id) {
-                dispatch({
-                    type: UPDATE_FOOD_FEEDBACK_LOCAL,
-                    payload: updateFeedbackResult,
-                });
-            } else {
-                dispatch({
-                    type: DELETE_FOOD_FEEDBACK_LOCAL,
-                    payload: previousFeedback?.id,
-                });
-            }
-        } catch (e) {
-            console.error('Error creating feedback:', e);
-        }
-    }, [previousFeedback, foodOfferCanteenId, foodDetails, profile, dispatch, foodfeedbackHelper]);
+    const { toggleNotification: updateNotification } = useFoodNotificationToggle({
+        foodId: foodDetails?.id,
+        canteenId: foodOfferCanteenId,
+        previousFeedback,
+    });
 
     const getContainerWidth = useMemo(() => {
         let containerWidth = '100%';
@@ -321,26 +296,6 @@ const FoodOfferDetailsContent: React.FC<FoodOfferDetailsContentProps> = ({ offer
         }
     }, [profile?.id, updateDeviceInfo]);
 
-    const updateNotification = useCallback(async () => {
-        if (!user?.id) {
-            openAccountRequiredModal();
-            return;
-        }
-        if (!isSmartPhone()) {
-            openNotificationConfirmModal(updateFoodFeedbackNotification);
-            return;
-        }
-        // Switching a reminder off must always work, even when the system permission is gone.
-        if (previousFeedback?.notify) {
-            await updateFoodFeedbackNotification();
-            return;
-        }
-        // Explains first and only then shows the system dialog (shown only once on iOS). Without the
-        // permission the reminder would never arrive, so it is not switched on then.
-        if (await ensurePushNotificationPermission()) {
-            await updateFoodFeedbackNotification();
-        }
-    }, [user, isSmartPhone, previousFeedback, updateFoodFeedbackNotification, ensurePushNotificationPermission, openNotificationConfirmModal, openAccountRequiredModal]);
 
     const pagerViewStyle = useMemo(() => [
         styles.pagerView,

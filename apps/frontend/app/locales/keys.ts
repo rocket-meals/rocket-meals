@@ -1017,6 +1017,18 @@ export const TranslationKeys = {
 	food_feedback_responses_new_message: 'food_feedback_responses_new_message',
 	food_feedback_responses_modal_title: 'food_feedback_responses_modal_title',
 	food_feedback_responses_open_chat: 'food_feedback_responses_open_chat',
+	food_search_title: 'food_search_title',
+	food_search_placeholder: 'food_search_placeholder',
+	food_search_tab_foods: 'food_search_tab_foods',
+	food_search_tab_offers: 'food_search_tab_offers',
+	food_search_other_canteens: 'food_search_other_canteens',
+	food_search_min_length_hint: 'food_search_min_length_hint',
+	food_search_no_results: 'food_search_no_results',
+	food_search_upcoming: 'food_search_upcoming',
+	food_search_no_upcoming: 'food_search_no_upcoming',
+	food_search_past: 'food_search_past',
+	food_search_load_earlier: 'food_search_load_earlier',
+	food_search_load_later: 'food_search_load_later',
 } as const;
 
 export type TranslationKeys = (typeof TranslationKeys)[keyof typeof TranslationKeys];

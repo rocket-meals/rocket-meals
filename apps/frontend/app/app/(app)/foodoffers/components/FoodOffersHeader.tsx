@@ -14,6 +14,9 @@ import styles from '../styles';
 import { RootDrawerParamList } from '../types';
 import { DatabaseTypes } from 'repo-depkit-common';
 import BalanceQuickAccessButton from './BalanceQuickAccessButton';
+import { useAppSelector } from '@/redux/hooks';
+import useFoodSearchModal from '@/hooks/useFoodSearchModal';
+import { CanteenNameHelper } from '@/helper/CanteenNameHelper';
 
 interface FoodOffersHeaderProps {
     drawerPosition: 'left' | 'right';
@@ -28,15 +31,17 @@ const HeaderIconButton = ({
     onPress,
     style,
     nativeID,
+    accessibilityLabel,
     children,
 }: {
     triggerProps: object;
     onPress: () => void;
     style?: any;
     nativeID?: string;
+    accessibilityLabel?: string;
     children: React.ReactNode;
 }) => (
-    <IconButton {...triggerProps} onPress={onPress} style={style} id={nativeID}>
+    <IconButton {...triggerProps} onPress={onPress} style={style} id={nativeID} accessibilityLabel={accessibilityLabel}>
         {children}
     </IconButton>
 );
@@ -69,6 +74,14 @@ function makeMenuTrigger(
     );
 }
 
+function makeSearchTrigger(onPress: () => void, style: any, iconColor: string, accessibilityLabel: string) {
+    return (triggerProps: object) => (
+        <HeaderIconButton triggerProps={triggerProps} onPress={onPress} style={style} accessibilityLabel={accessibilityLabel}>
+            <Ionicons name="search" size={24} color={iconColor} />
+        </HeaderIconButton>
+    );
+}
+
 function makeOptionsTrigger(onPress: () => void, style: any, iconColor: string) {
     return (triggerProps: object) => (
         <HeaderIconButton triggerProps={triggerProps} onPress={onPress} style={style}>
@@ -88,6 +101,10 @@ const FoodOffersHeader: React.FC<FoodOffersHeaderProps> = ({
     const { translate } = useLanguage();
     const drawerNavigation = useNavigation<DrawerNavigationProp<RootDrawerParamList>>();
     const { width: screenWidth } = useWindowDimensions();
+    // The food search is still being tried out: only in the developer mode for now
+    const isDevMode = useAppSelector((state) => state.authReducer.isDevMode);
+    const { openFoodSearchModal } = useFoodSearchModal();
+    const canteenName = CanteenNameHelper.getShortName(selectedCanteen?.alias) || translate(TranslationKeys.food_offers);
 
     const iconPaddingStyle = isWeb && screenWidth >= 500 ? styles.paddingMedium : styles.paddingSmall;
 
@@ -127,12 +144,25 @@ const FoodOffersHeader: React.FC<FoodOffersHeaderProps> = ({
                         style={[iconPaddingStyle, styles.canteenNameButton]}
                     >
                         <Text style={[styles.heading, { color: theme.header.text }]} numberOfLines={1}>
-                            {selectedCanteen?.alias || translate(TranslationKeys.food_offers)}
+                            {canteenName}
                         </Text>
                     </TouchableOpacity>
                 </View>
 
                 <View style={[styles.col2, drawerPosition === 'right' && styles.rowReverse]}>
+                    {isDevMode && (
+                        <CustomTooltip
+                            placement="top"
+                            trigger={makeSearchTrigger(openFoodSearchModal, iconPaddingStyle, theme.header.text, translate(TranslationKeys.food_search_title))}
+                        >
+                            <TooltipContent bg={theme.tooltip.background} py="$1" px="$2">
+                                <TooltipText fontSize="$sm" color={theme.tooltip.text}>
+                                    {translate(TranslationKeys.food_search_title)}
+                                </TooltipText>
+                            </TooltipContent>
+                        </CustomTooltip>
+                    )}
+
                     <BalanceQuickAccessButton style={iconPaddingStyle} />
 
                     <CustomTooltip

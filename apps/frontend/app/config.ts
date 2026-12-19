@@ -428,7 +428,8 @@ export function getVersionPatch() {
         // 278: map search: results with a small building image above the map buttons, a single result jumps to the building
         // 279: opening hours next to the day in the food offers
         // 280: select lists: selected option as filled circle with check
-        return 280;
+        // 281: food search behind a magnifier in the food offers header (developer mode), short canteen name
+        return 281;
 }
 
 export function getVersionInternalForAppsettingsScreen() {
