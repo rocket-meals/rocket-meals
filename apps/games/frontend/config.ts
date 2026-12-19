@@ -52,7 +52,8 @@ export function getVersionPatch() {
 	// 24: endless river: Sierra's own falling jets and plunge mist at every waterfall, Sierra's foam and standing waves in the rapids, steady chase camera, river run with gates back as its own activity
 	// 25: endless river: below every waterfall a short calm straight before any bend, rapid or fork
 	// 26: lineup becomes a logic puzzle: indirect clues (not, next to, taller than, at the end, either or), numbered clues, solution per clue
-	return 26;
+	// 27: common: BusinessHoursDayHelper
+	return 27;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates
