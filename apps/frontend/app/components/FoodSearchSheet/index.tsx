@@ -125,6 +125,8 @@ export const FoodSearchHeader: React.FC<FoodSearchHeaderProps> = ({ store }) => 
 					leftIcon={<MaterialIcons name="store" size={24} color={theme.screen.icon} />}
 					label={translate(TranslationKeys.food_search_other_canteens)}
 					isEnabled={includeOtherCanteens}
+					valueActive={translate(TranslationKeys.active)}
+					valueInactive={translate(TranslationKeys.inactive)}
 					onToggle={() => store.update({ includeOtherCanteens: !includeOtherCanteens })}
 					groupPosition="single"
 				/>
