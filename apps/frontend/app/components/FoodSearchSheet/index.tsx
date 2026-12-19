@@ -1,17 +1,17 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { MaterialCommunityIcons, MaterialIcons } from '@expo/vector-icons';
+import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { MaterialIcons } from '@expo/vector-icons';
 import { DatabaseTypes } from 'repo-depkit-common';
 import { format } from 'date-fns';
 import ModalTextInput from '@/components/ModalTextInput';
 import SettingsListBoolean from '@/components/SettingsListBoolean/SettingsListBoolean';
 import FoodItem from '@/components/FoodItem/FoodItem';
+import ChipTabs, { ChipTabsOption } from '@/components/ChipTabs';
 import { useMyScrollViewModalScroll } from '@/components/MyScrollViewModal/MyScrollViewModal';
 import { useTheme } from '@/hooks/useTheme';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useAppSelector } from '@/redux/hooks';
 import { TranslationKeys } from '@/locales/keys';
-import { useMyContrastColor } from '@/helper/ColorHelper';
 import { useSmartReadableDateMethod } from '@/helper/DateHelper';
 import CardDimensionHelper from '@/helper/CardDimensionHelper';
 import { FoodSearchHelper, FoodSearchDateGroup } from '@/helper/FoodSearchHelper';
@@ -69,32 +69,15 @@ export const FoodSearchHeader: React.FC<FoodSearchHeaderProps> = ({ store }) => 
 	const { searchText, tab, matchMode, includeOtherCanteens } = useFoodSearchState(store);
 	const primaryColor = useAppSelector(state => state.settings.primaryColor);
 	const appSettings = useAppSelector(state => state.settings.appSettings);
-	const mode = useAppSelector(state => state.settings.selectedTheme);
 	const accentColor = appSettings?.foods_area_color || primaryColor;
-	const accentTextColor = useMyContrastColor(accentColor, theme as any, mode === 'dark');
-
-	const chips: { key: string; label: string; icon?: React.ComponentProps<typeof MaterialCommunityIcons>['name']; isActive: boolean; onPress: () => void }[] = [
-		{ key: FoodSearchTab.FOODS, label: translate(TranslationKeys.food_search_tab_foods), isActive: tab === FoodSearchTab.FOODS, onPress: () => store.update({ tab: FoodSearchTab.FOODS }) },
-		{ key: FoodSearchTab.OFFERS, label: translate(TranslationKeys.food_search_tab_offers), isActive: tab === FoodSearchTab.OFFERS, onPress: () => store.update({ tab: FoodSearchTab.OFFERS }) },
-		{ key: 'starts_with', label: translate(TranslationKeys.food_search_starts_with), icon: 'format-letter-starts-with', isActive: matchMode === 'starts_with', onPress: () => store.update({ matchMode: 'starts_with' }) },
-		{ key: 'contains', label: translate(TranslationKeys.food_search_contains), icon: 'format-letter-matches', isActive: matchMode === 'contains', onPress: () => store.update({ matchMode: 'contains' }) },
+	const tabOptions: ChipTabsOption<FoodSearchTab>[] = [
+		{ key: FoodSearchTab.FOODS, label: translate(TranslationKeys.food_search_tab_foods) },
+		{ key: FoodSearchTab.OFFERS, label: translate(TranslationKeys.food_search_tab_offers) },
 	];
-
-	const renderChip = (chip: (typeof chips)[number]) => {
-		const color = chip.isActive ? accentTextColor : theme.screen.text;
-		return (
-			<TouchableOpacity
-				key={chip.key}
-				style={[styles.tab, { backgroundColor: chip.isActive ? accentColor : theme.screen.iconBg }]}
-				onPress={chip.onPress}
-				accessibilityRole="tab"
-				accessibilityState={{ selected: chip.isActive }}
-			>
-				{chip.icon ? <MaterialCommunityIcons name={chip.icon} size={20} color={color} /> : null}
-				<Text style={[styles.tabText, { color }]}>{chip.label}</Text>
-			</TouchableOpacity>
-		);
-	};
+	const matchModeOptions: ChipTabsOption<FoodSearchMatchMode>[] = [
+		{ key: 'starts_with', label: translate(TranslationKeys.food_search_starts_with), icon: 'format-letter-starts-with' },
+		{ key: 'contains', label: translate(TranslationKeys.food_search_contains), icon: 'format-letter-matches' },
+	];
 
 	return (
 		<View style={styles.header}>
@@ -122,16 +105,9 @@ export const FoodSearchHeader: React.FC<FoodSearchHeaderProps> = ({ store }) => 
 					</TouchableOpacity>
 				)}
 			</View>
-			{/* Tabs and match mode in one row that scrolls sideways on narrow screens */}
-			<ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.tabRow}>
-				<View style={styles.chipGroup} accessibilityRole="tablist">
-					{chips.slice(0, 2).map(renderChip)}
-				</View>
-				<View style={[styles.chipDivider, { backgroundColor: theme.screen.text }]} />
-				<View style={styles.chipGroup} accessibilityRole="tablist">
-					{chips.slice(2).map(renderChip)}
-				</View>
-			</ScrollView>
+			{/* Tabs in the first row, how the text has to match in the second. Both scroll sideways when too wide. */}
+			<ChipTabs options={tabOptions} selectedKey={tab} onSelect={key => store.update({ tab: key })} accentColor={accentColor} />
+			<ChipTabs options={matchModeOptions} selectedKey={matchMode} onSelect={key => store.update({ matchMode: key })} accentColor={accentColor} />
 			{tab === FoodSearchTab.OFFERS && (
 				<SettingsListBoolean
 					iconBgColor={accentColor}
@@ -420,32 +396,6 @@ const styles = StyleSheet.create({
 		flex: 1,
 		fontSize: 16,
 		paddingVertical: 10,
-	},
-	tabRow: {
-		flexDirection: 'row',
-		alignItems: 'center',
-		gap: 10,
-	},
-	chipGroup: {
-		flexDirection: 'row',
-		gap: 8,
-	},
-	chipDivider: {
-		width: 1,
-		height: 24,
-		opacity: 0.2,
-	},
-	tab: {
-		flexDirection: 'row',
-		alignItems: 'center',
-		gap: 6,
-		borderRadius: 20,
-		paddingHorizontal: 16,
-		paddingVertical: 8,
-	},
-	tabText: {
-		fontSize: 15,
-		fontFamily: 'Poppins_600SemiBold',
 	},
 	results: {
 		minHeight: 200,

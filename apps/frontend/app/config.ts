@@ -432,7 +432,8 @@ export function getVersionPatch() {
         // 282: food search: sticky search field on web, translated switch value
         // 283: AI badge on food cards top left above the markings
         // 284: food search "Beginnt mit" / "Enthält", tabs scroll sideways. Day box with date and hours as big as the visits box
-        return 284;
+        // 285: food search chips not bold, match mode in its own row (ChipTabs). Smaller day and visits boxes on narrow phones
+        return 285;
 }
 
 export function getVersionInternalForAppsettingsScreen() {
