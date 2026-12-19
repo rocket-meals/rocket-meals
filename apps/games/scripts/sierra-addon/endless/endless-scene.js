@@ -79,8 +79,8 @@ export class EndlessScene {
 	static time = 0;
 	/** The burst of mist where the kayak last plunged into a pool. */
 	static splash = null;
-	/** Brake tapped: the kayak drifts without paddling. */
-	static drift = false;
+	/** Switched by a tap on Faster: the paddler paddles, or lets the kayak drift. */
+	static paddling = true;
 	static speed = SPEED;
 	/** Channels the camera has travelled through, the river's own one first, then each chosen fork arm. */
 	static route = [0];
@@ -114,7 +114,7 @@ export class EndlessScene {
 		EndlessScene.play = options.play === true;
 		EndlessScene.hold = options.hold === true;
 		EndlessScene.manual = options.manual === true;
-		EndlessScene.drift = false;
+		EndlessScene.paddling = true;
 		EndlessScene.chase = null;
 		EndlessScene.setOrigin(0, 0, -START);
 		// Sierra's own valley, water, trees, fish, spray and boats step aside.
@@ -199,7 +199,8 @@ export class EndlessScene {
 			travelled: kayak.travelled,
 			kind: water.sample.kind,
 			y: kayak.y,
-			speed: kayak.speed,
+			speed: kayak.ground,
+			through: kayak.speed,
 			slope: water.slope,
 			flow: kayak.flow,
 			twist: kayak.twist,
@@ -421,7 +422,7 @@ export class EndlessScene {
 	static paddle(dt) {
 		const { kayak, course, stage } = EndlessScene;
 		const nav = stage.ctx.nav;
-		const input = { axis: nav.axis(), accelerate: nav.accelerate(), drift: EndlessScene.drift };
+		const input = { axis: nav.axis(), paddling: EndlessScene.paddling, brake: nav.accelerate() < 0 };
 		const rocks = [...EndlessScene.chunks.values()].flatMap((chunk) => chunk.userData.rocks ?? []).filter((rock) => Math.abs(rock.x - kayak.x) < 8 && Math.abs(rock.z - kayak.z) < 8);
 		const { slope } = kayak.update(dt, input, EndlessScene.waterAt, rocks);
 		// At a Y the kayak's own line decides the arm.
@@ -442,9 +443,9 @@ export class EndlessScene {
 		kayak.pose(origin, dt, EndlessScene.slope ?? 0, (x, z) => EndlessScene.waterAt(x + origin.x, z + origin.z).level - origin.y + EndlessWater.waveHeight(x, z));
 		const screen = EndlessScene.stage.ctx.renderer.domElement;
 		EndlessWater.setWake(kayak, dt, screen ? screen.width * screen.height : 0);
-		// The view looks along the kayak, but while it drifts along the river, so the player sees the water
-		// turn the kayak. The direction eases over, never jumps.
-		const wanted = kayak.drifting ? EndlessScene.waterAt(kayak.x, kayak.z).sample.heading : kayak.yaw;
+		// Like Sierra's lake view the camera looks along the kayak, also when it turns upstream. The
+		// direction eases over, never jumps.
+		const wanted = kayak.yaw;
 		const before = EndlessScene.chase?.facing ?? wanted;
 		const facing = before + Math.atan2(Math.sin(wanted - before), Math.cos(wanted - before)) * (dt > 0 ? 1 - Math.exp(-3 * dt) : 0);
 		const back = { x: kayak.x - Math.sin(facing) * CHASE_BACK, z: kayak.z - Math.cos(facing) * CHASE_BACK };

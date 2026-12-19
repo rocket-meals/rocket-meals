@@ -156,7 +156,7 @@ class River {
 
 	static set(enabled) {
 		River.enabled = enabled;
-		EndlessScene.drift = false;
+		EndlessScene.paddling = true;
 		document.documentElement.classList.toggle('games-river', enabled);
 		Endless.set(enabled, undefined, { play: true });
 	}
@@ -170,36 +170,37 @@ class River {
 	}
 
 	/**
-	 * A tap on Brake (or S) lets the kayak drift: the paddler stops and the river carries and turns the
-	 * kayak. Faster (or W), or Brake again, takes up the paddle.
+	 * On the endless river a tap on Faster (or W) switches paddling on and off, like a paddler who
+	 * paddles or lets the kayak drift. Brake (or S) stays a held button: the paddler back paddles.
 	 */
 	static listen() {
-		const toggle = (paddle) => {
+		const toggle = () => {
 			if (!EndlessScene.active || !EndlessScene.play) return;
-			EndlessScene.drift = paddle ? false : !EndlessScene.drift;
+			EndlessScene.paddling = !EndlessScene.paddling;
 		};
 		document.addEventListener('pointerup', (event) => {
 			const button = event.target instanceof Element ? event.target.closest('[data-hold]') : null;
-			if (button?.dataset.hold === 'down') toggle(false);
-			if (button?.dataset.hold === 'up') toggle(true);
+			if (button?.dataset.hold === 'up') toggle();
 		});
 		window.addEventListener('keydown', (event) => {
 			if (event.repeat) return;
 			const key = event.key.toLowerCase();
-			if (key === 's' || key === 'arrowdown') toggle(false);
-			if (key === 'w' || key === 'arrowup') toggle(true);
+			if (key === 'w' || key === 'arrowup') toggle();
 		});
 	}
 
-	/** Shows on the Brake button whether the kayak drifts. */
+	/** Shows on the Faster button whether the kayak paddles. */
 	static label() {
-		const button = document.querySelector('[data-hold="down"]');
-		const text = button ? [...button.childNodes].find((node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim()) : null;
-		const drifting = EndlessScene.active && EndlessScene.play && EndlessScene.drift;
-		const wanted = drifting ? 'Paddle ' : 'Brake ';
-		if (text && text.textContent !== wanted) text.textContent = wanted;
-		if (button) button.setAttribute('aria-pressed', String(drifting));
-		document.documentElement.classList.toggle('games-drifting', drifting);
+		const endless = EndlessScene.active && EndlessScene.play;
+		const label = document.getElementById('throttle');
+		const paddling = endless && EndlessScene.paddling;
+		if (endless && label) {
+			const wanted = paddling ? 'Paddling' : 'Paddle';
+			if (label.textContent !== wanted) label.textContent = wanted;
+		} else if (label && (label.textContent === 'Paddling' || label.textContent === 'Paddle')) label.textContent = 'Faster';
+		const button = document.querySelector('[data-hold="up"]');
+		if (button && endless) button.setAttribute('aria-pressed', String(paddling));
+		document.documentElement.classList.toggle('games-paddling', paddling);
 	}
 
 	/** Keeps the metre counter up to date. */
@@ -538,7 +539,7 @@ html.games-rapids #games-rapids-ui{display:block}
 #games-rapids-ui.fading .games-river-fade{opacity:1}
 .games-river-distance{position:fixed;z-index:30;left:50%;transform:translateX(-50%);top:calc(var(--games-top, 0px) + 18px);padding:8px 14px;border-radius:18px;background:rgba(8,16,30,.55);color:#fff;font:600 15px/1 system-ui,-apple-system,sans-serif;transition:opacity .35s ease}
 html.games-ui-hidden .games-river-distance{opacity:0}
-html.games-drifting [data-hold="down"]{background:#f6c96b;color:#14212b}
+html.games-paddling [data-hold="up"]{background:#f6c96b;color:#14212b}
 #games-map{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(6,12,22,.62);font:14px/1.3 system-ui,-apple-system,sans-serif;color:#fff}
 #games-map.open{display:flex}
 .games-map-card{background:rgba(14,24,38,.94);border-radius:18px;padding:12px;max-width:calc(100vw - 20px);box-shadow:0 10px 40px rgba(0,0,0,.4)}
