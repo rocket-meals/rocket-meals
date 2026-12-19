@@ -28,6 +28,7 @@ describe('LakeSettings', () => {
 			{ channel: 'patch-block', type: 'set', id: 'wind', value: 120 },
 			{ channel: 'games-host', type: 'pilot', enabled: true },
 			{ channel: 'games-host', type: 'river', enabled: false },
+			{ channel: 'games-host', type: 'rapids', enabled: false },
 		]);
 	});
 
@@ -38,6 +39,14 @@ describe('LakeSettings', () => {
 			{ channel: 'games-host', type: 'river', enabled: true },
 		]);
 		expect(withShoreRide({ ...DEFAULT_LAKE_SETTINGS, activity: 'river' }, true).activity).toBe('cruise');
+	});
+
+	it('runs the river with gates in Sierra\'s kayak scene, next to the endless one', () => {
+		expect(toSierraChanges({ ...DEFAULT_LAKE_SETTINGS, activity: 'river' }, { ...DEFAULT_LAKE_SETTINGS, activity: 'rapids' })).toEqual([
+			{ channel: 'games-host', type: 'river', enabled: false },
+			{ channel: 'games-host', type: 'rapids', enabled: true },
+		]);
+		expect(sanitizeLakeSettings({ activity: 'rapids' }).activity).toBe('rapids');
 	});
 
 	it('only sends what changed, so a new light keeps the running activity', () => {

@@ -13,6 +13,8 @@
 import { noise, smooth, clamp } from '../../../sierra-water/src/world.js';
 
 const bell = (t) => Math.exp(-t * t);
+/** Depth of the water over the rock sill at the lip of a waterfall, in metres. */
+const SILL_DEPTH = 1.1;
 const CELL = 8;
 const FAR_CELL = 32;
 /** Beyond this distance a point is far from every channel and only needs a coarse answer. */
@@ -32,6 +34,8 @@ class ChannelInfo {
 		this.levelSums = [0];
 		/** Rock shoulders beside a waterfall or a chute, in metres. */
 		this.shoulder = [];
+		/** 0 to 1: the rock sill at the lip of a waterfall, where the water runs shallow before it falls. */
+		this.sill = [];
 		/** Extra depth of the plunge pool below a fall. */
 		this.pool = [];
 		/** 0 calm, 1 inside a chute. */
@@ -62,6 +66,7 @@ class ChannelInfo {
 			const chute = window.filter((other) => other.kind === 'chute').length / window.length;
 			this.shoulder[index] = near.reduce((sum, { distance, drop }) => sum + drop * 0.9 * bell(distance / 11), 0) + 2.2 * chute;
 			this.pool[index] = near.reduce((sum, { distance, drop }) => sum + Math.min(2.6, drop * 0.32) * bell((distance - 5) / 5), 0);
+			this.sill[index] = near.reduce((most, { distance, drop }) => (distance <= -1 ? Math.max(most, Math.min(1, (drop - 1) / 2.5) * bell((distance + 1) / 2.5)) : most), 0);
 			this.rapid[index] = chute;
 			const falling = near.reduce((most, { distance, drop }) => Math.max(most, Math.min(1, drop / 3.5) * (distance >= -1 && distance <= 1 ? 1 : bell((distance - 3) / 7))), 0);
 			this.foam[index] = Math.min(1, 0.62 * chute + falling);
@@ -217,7 +222,10 @@ export class RiverField {
 			const outside = sample.island > 0.4 ? 0 : -0.45 * clamp(curvature(info, entry.index) * 18, -1, 1);
 			const thalweg = 0.3 * Math.sin(sample.s * 0.072) + outside;
 			// Deep: about 4.8 m at the edge of the core, up to 10 m along the thalweg, rapids nearly as deep.
-			const core = 4.8 + 5.4 * bell((u - thalweg) * 1.55) + pool;
+			const deep = 4.8 + 5.4 * bell((u - thalweg) * 1.55) + pool;
+			// Shallow over the sill of a waterfall, so the cliff below the lip stands behind the curtain.
+			const sill = info.sill[entry.index] ?? 0;
+			const core = deep + (SILL_DEPTH - deep) * sill;
 			const shelf = smooth(0, 1, -edge);
 			const cut = (core * (1 - 0.12 * rapid) + (0.28 + 0.12 * rapid) * n + 0.15 * d + 0.07 * noise(x * 1.2, z * 1.2)) * (1 - 0.08 * rapid);
 			const y = sample.level - Math.max(0.02, cut) * (1 - Math.exp(edge * 0.62)) - 0.09 * shelf;

@@ -14,12 +14,15 @@ import { getStorageItem, setStorageItem } from 'repo-depkit-common-ui';
 import { GamesTranslationKeys } from '../../locales/keys';
 import type { IoniconName } from '../registry';
 
-/** Sierra's activities (`scene` control), plus `river`: Sierra's whitewater run for the kayak from the top of the valley, endless, started by the addon. */
-export type LakeActivity = 'cove' | 'cruise' | 'kayak' | 'river' | 'lake' | 'inlet' | 'drain' | 'race';
-export type SierraScene = Exclude<LakeActivity, 'river'>;
+/**
+ * Sierra's activities (`scene` control), plus two started by the addon: `river`, the endless river run
+ * for the kayak, and `rapids`, Sierra's own whitewater run with its gates from the top of the valley.
+ */
+export type LakeActivity = 'cove' | 'cruise' | 'kayak' | 'river' | 'rapids' | 'lake' | 'inlet' | 'drain' | 'race';
+export type SierraScene = Exclude<LakeActivity, 'river' | 'rapids'>;
 
-/** The scene Sierra shows for an activity: the river run is the kayak scene. */
-export const toSierraScene = (activity: LakeActivity): SierraScene => (activity === 'river' ? 'kayak' : activity);
+/** The scene Sierra shows for an activity: both river runs are the kayak scene. */
+export const toSierraScene = (activity: LakeActivity): SierraScene => (activity === 'river' || activity === 'rapids' ? 'kayak' : activity);
 /** Sierra's light (`light` control). */
 export type LakeLight = 'morning' | 'noon' | 'dusk';
 export type LakeWind = 'calm' | 'normal' | 'storm';
@@ -52,6 +55,7 @@ export type LakeOption<T extends string> = { value: T; labelKey: GamesTranslatio
 export const LAKE_ACTIVITY_OPTIONS: readonly LakeOption<LakeActivity>[] = [
 	{ value: 'cruise', labelKey: GamesTranslationKeys.lake_activity_cruise, icon: 'boat' },
 	{ value: 'river', labelKey: GamesTranslationKeys.lake_activity_river, icon: 'trending-down-outline' },
+	{ value: 'rapids', labelKey: GamesTranslationKeys.lake_activity_rapids, icon: 'trail-sign-outline' },
 	{ value: 'kayak', labelKey: GamesTranslationKeys.lake_activity_kayak, icon: 'boat-outline' },
 	{ value: 'cove', labelKey: GamesTranslationKeys.lake_activity_cove, icon: 'leaf-outline' },
 	{ value: 'lake', labelKey: GamesTranslationKeys.lake_activity_lake, icon: 'water-outline' },
@@ -103,6 +107,7 @@ export const hostUi = (visible: boolean): SceneMessage => ({ channel: GAMES_HOST
 export const hostLayout = (top: number): SceneMessage => ({ channel: GAMES_HOST_CHANNEL, type: 'layout', top });
 export const hostPilot = (enabled: boolean): SceneMessage => ({ channel: GAMES_HOST_CHANNEL, type: 'pilot', enabled });
 export const hostRiver = (enabled: boolean): SceneMessage => ({ channel: GAMES_HOST_CHANNEL, type: 'river', enabled });
+export const hostRapids = (enabled: boolean): SceneMessage => ({ channel: GAMES_HOST_CHANNEL, type: 'rapids', enabled });
 
 /** Texts of the map, translated by the app. */
 export type LakeMapTexts = { title: string; drivable: string; route: string; you: string; close: string };
@@ -116,6 +121,7 @@ export function toSierraMessages(settings: LakeSettingsValue): SceneMessage[] {
 		{ channel: SIERRA_CHANNEL, type: 'set', id: 'wind', value: LAKE_WIND_PERCENT[settings.wind] },
 		hostPilot(settings.shoreRide),
 		hostRiver(settings.activity === 'river'),
+		hostRapids(settings.activity === 'rapids'),
 	];
 }
 

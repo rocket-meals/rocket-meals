@@ -24,6 +24,22 @@ const OVERLAP = 1.3;
 /** Fine enough for the lake's short waves: about 35 cm across, 50 cm along. */
 const COLUMNS = 36;
 const ROWS_PER_METRE = 2;
+/** The depth of the water is looked up on every fourth column and blended in between. */
+const DEPTH_STEP = 4;
+/** A drop of more than this between two metres is a waterfall: the water falls as a curtain. */
+const FALL_DROP = 1;
+/** The surface above a waterfall reaches this far past the last metre before the drop. */
+const LIP_REACH = 0.45;
+/** Speed of the water over the lip, it sets how far the falling water reaches out (for the camera). */
+const FALL_SPEED = 3.4;
+/** How far the curtain of a waterfall of `drop` metres reaches out from the lip, in metres. */
+export const curtainRun = (drop) => FALL_SPEED * Math.sqrt((2 * drop) / 9.81);
+/** Sierra's rapids: standing waves up to about 20 cm, a few metres apart. */
+const WAVE_HEIGHT = 0.2;
+const WAVE_LENGTH = 2.7;
+/** Foam load and turbulence of calm water, like the quiet stretches of Sierra's river. */
+const CALM_FOAM = 0.05;
+const CALM_TURBULENCE = 0.16;
 /** The lake's waves are plane waves: the endless river gets them as if it lay this far out on the lake. */
 const LAKE_SHIFT = 5000;
 /** The stretch of Sierra's water the endless river is shaded like: the open lake. */
@@ -31,7 +47,9 @@ const ZONE = 200;
 
 /** Text replacements of Sierra's shader. Each must match, or the material is not made. */
 const VERTEX_EDITS = [
-	['vec4 hydro = flowAt(uv);', 'vec4 hydro = endlessFlow;\n    vEndlessRest = position.y;'],
+	['vec4 hydro = flowAt(uv);', 'vec4 hydro = endlessFlow;\n    vEndlessRest = position.y;\n    vEndlessLoad = endlessLoad;'],
+	// Foam and depth of the endless water instead of the load of Sierra's solver (foam, depth, turbidity).
+	['if(moving)vLoad=loadAt(uv).rgb;', 'if(moving)vLoad=vec3(endlessLoad,loadAt(uv).b);'],
 	['float z = mix(ends.x, ends.y, uv.y);', 'float z = ENDLESS_ZONE;'],
 	['vec2 hydraulic=flowSlope(uv,deltaGrid);', 'vec2 hydraulic=vec2(0.);'],
 	// The lake's travelling wave packets everywhere on the endless river.
@@ -39,6 +57,7 @@ const VERTEX_EDITS = [
 ];
 const FRAGMENT_EDITS = [
 	['float z = mix(ends.x, ends.y, vGrid.y);', 'float z = ENDLESS_ZONE;'],
+	['vec3 load = loadAt(vGrid).rgb;', 'vec3 load = vec3(vEndlessLoad,loadAt(vGrid).b);'],
 	['flowAt(vGrid)', 'vHydro'],
 	['flowAt(centerUV)', 'vHydro'],
 	['textureLod(channel,vec3(vGrid-stepUV,0.),0.)', 'vec4(velocity.xy,velocity.xy)'],
@@ -76,11 +95,11 @@ export class EndlessWater {
 		// The film position is a place, not a zone: keep it out of the zone edit.
 		const film = 'vec3(vWorld.x,.67*churn.b+filmRim,vWorld.z)';
 		const vertexShader = zoned(
-			VERTEX_EDITS.reduce(edit, 'attribute vec4 endlessFlow;\nvarying float vEndlessRest;\n' + source.vertexShader),
+			VERTEX_EDITS.reduce(edit, 'attribute vec4 endlessFlow;\nattribute vec2 endlessLoad;\nvarying float vEndlessRest;\nvarying vec2 vEndlessLoad;\n' + source.vertexShader),
 			'world\\.z',
 		);
 		const fragmentShader = zoned(
-			FRAGMENT_EDITS.reduce(edit, 'varying float vEndlessRest;\n' + source.fragmentShader).split(film).join('ENDLESS_FILM'),
+			FRAGMENT_EDITS.reduce(edit, 'varying float vEndlessRest;\nvarying vec2 vEndlessLoad;\n' + source.fragmentShader).split(film).join('ENDLESS_FILM'),
 			'vWorld\\.z',
 		)
 			.split('vWorld.z-21.')
@@ -191,14 +210,22 @@ export class EndlessWater {
 
 	/**
 	 * A ribbon of water over `samples` (consecutive metres of one channel), in Sierra's coordinates
-	 * (`origin` is subtracted). `foamAt(index)` gives the whitewater load of a metre, 0 to 1.
+	 * (`origin` is subtracted). `foamAt(index)` gives the whitewater load of a metre, 0 to 1, and
+	 * `depthAt(x, z, level)` the depth of the water there (course coordinates).
 	 * The attributes are the ones Sierra's water mesh carries, filled for the endless channel.
 	 */
-	static buildRibbon(metres, origin, foamAt, offsetY) {
-		// Half metres between the metres of the course.
+	static buildRibbon(metres, origin, foamAt, offsetY, depthAt = () => 6) {
+		// Half metres between the metres of the course. Over a waterfall the surface stops at the lip and
+		// starts again in the pool: like on Sierra's own falls, the falling water is drawn by its jets
+		// (endless-falls.js), not by the river surface.
 		const samples = metres.flatMap((sample, index) => {
 			const next = metres[index + 1];
 			if (!next) return [{ ...sample, foamIndex: index }];
+			if (sample.level - next.level > FALL_DROP) {
+				const lip = { ...sample, foamIndex: index };
+				const edge = { ...sample, x: sample.x + Math.sin(sample.heading) * LIP_REACH, z: sample.z + Math.cos(sample.heading) * LIP_REACH, s: sample.s + LIP_REACH, foamIndex: index + LIP_REACH, gapAfter: true };
+				return [lip, edge];
+			}
 			const turn = Math.atan2(Math.sin(next.heading - sample.heading), Math.cos(next.heading - sample.heading));
 			return Array.from({ length: ROWS_PER_METRE }, (_, step) => {
 				const t = step / ROWS_PER_METRE;
@@ -209,6 +236,7 @@ export class EndlessWater {
 					z: mix(sample.z, next.z),
 					level: mix(sample.level, next.level),
 					half: mix(sample.half, next.half),
+					island: sample.island,
 					heading: sample.heading + turn * t,
 					foamIndex: index + t,
 				};
@@ -222,6 +250,7 @@ export class EndlessWater {
 		const profile = new Float32Array(count * 4);
 		const section = new Uint8Array(count * 3);
 		const flow = new Float32Array(count * 4);
+		const load = new Float32Array(count * 2);
 		const row = (ZONE - ZMIN) / (ZMAX - ZMIN);
 		samples.forEach((sample, index) => {
 			const next = samples[Math.min(rows - 1, index + 1)];
@@ -234,6 +263,11 @@ export class EndlessWater {
 			const half = sample.half + OVERLAP;
 			const low = Math.floor(sample.foamIndex);
 			const foam = foamAt(low) + (foamAt(Math.min(metres.length - 1, low + 1)) - foamAt(low)) * (sample.foamIndex - low);
+			// The depth on every DEPTH_STEP-th column, the field is too costly for every vertex.
+			const depths = Array.from({ length: COLUMNS / DEPTH_STEP + 1 }, (_, step) => {
+				const across = -half + (2 * half * step * DEPTH_STEP) / COLUMNS;
+				return Math.max(0, depthAt(sample.x + dirZ * across, sample.z - dirX * across, sample.level));
+			});
 			Array.from({ length: stride }, (_, col) => col).forEach((col) => {
 				const k = index * stride + col;
 				const across = -half + (2 * half * col) / COLUMNS;
@@ -245,11 +279,18 @@ export class EndlessWater {
 				// Whiter towards the banks in rapids, where the current breaks on the edge.
 				const edge = Math.abs(across) / Math.max(1, sample.half);
 				const zone = Math.min(1, foam + 0.25 * Math.max(0, edge - 0.82) * (0.4 + foam));
-				flow.set([dirX * speed, dirZ * speed, 0, zone], k * 4);
+				// What Sierra's solver hands its shader in a rapid: standing waves on the surface, turbulence,
+				// and a foam load, here grown from the whitewater of the course.
+				const wave = zone * WAVE_HEIGHT * Math.sin((2 * Math.PI * sample.s) / WAVE_LENGTH + 0.9 * Math.sin(across * 0.8 + sample.s * 0.31)) * (1 - THREE.MathUtils.smoothstep(edge, 0.8, 1));
+				const turbulence = Math.min(1, CALM_TURBULENCE + 0.82 * zone);
+				flow.set([dirX * speed, dirZ * speed, wave, turbulence], k * 4);
+				const step = Math.min(depths.length - 2, Math.floor(col / DEPTH_STEP));
+				const depth = depths[step] + (depths[step + 1] - depths[step]) * (col / DEPTH_STEP - step);
+				load.set([Math.min(1, CALM_FOAM + 1.05 * zone), depth], k * 2);
 			});
 		});
 		const indices = Array.from({ length: rows - 1 }, (_, index) => index).flatMap((index) =>
-			Array.from({ length: COLUMNS }, (_, col) => col).flatMap((col) => {
+			samples[index].gapAfter ? [] : Array.from({ length: COLUMNS }, (_, col) => col).flatMap((col) => {
 				const a = index * stride + col;
 				const b = a + stride;
 				return [a, b, a + 1, a + 1, b, b + 1];
@@ -261,6 +302,7 @@ export class EndlessWater {
 		geometry.setAttribute('profile', new THREE.BufferAttribute(profile, 4));
 		geometry.setAttribute('sectionData', new THREE.BufferAttribute(section, 3, true));
 		geometry.setAttribute('endlessFlow', new THREE.BufferAttribute(flow, 4));
+		geometry.setAttribute('endlessLoad', new THREE.BufferAttribute(load, 2));
 		geometry.setIndex(indices);
 		geometry.computeBoundingSphere();
 		const mesh = new THREE.Mesh(geometry, EndlessWater.material);

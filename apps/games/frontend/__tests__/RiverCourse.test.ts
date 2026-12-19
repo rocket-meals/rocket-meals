@@ -58,6 +58,21 @@ describe('RiverCourse', () => {
 		falls.forEach((step) => expect(step.drop).toBeGreaterThanOrEqual(3));
 	});
 
+	it('runs out straight below every waterfall, never into a fork, bend or rapid', () => {
+		[1, 2, 3, 4, 5, 6, 7, 8].forEach((seed) => {
+			const course = new RiverCourse(seed);
+			ride(course, 5000);
+			const feet = course.channels.flatMap((channel) =>
+				channel.samples.flatMap((sample, index) => (sample.kind === 'fall' && channel.samples[index + 1]?.kind !== 'fall' && index + 16 < channel.samples.length ? [channel.samples.slice(index + 1, index + 16)] : [])),
+			);
+			expect(feet.length).toBeGreaterThan(0);
+			feet.forEach((outrun) => {
+				expect(outrun.every((sample) => sample.kind === 'straight')).toBe(true);
+				expect(Math.abs(outrun[outrun.length - 1].heading - outrun[0].heading)).toBeLessThan((5 * Math.PI) / 180);
+			});
+		});
+	});
+
 	it('waits at a fork until the kayak is in one arm, then ends the other one', () => {
 		const course = new RiverCourse(11);
 		const guard = { steps: 0 };

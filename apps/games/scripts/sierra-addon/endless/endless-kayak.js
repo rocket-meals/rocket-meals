@@ -137,7 +137,7 @@ export class EndlessKayak {
 		// The bow points along the line the kayak ferries, like Sierra's.
 		this.yaw = wrap(this.yaw + wrap(heading + atan(this.lateral * 0.121) - this.yaw) * (1 - Math.exp(-6 * dt)));
 		// Over a waterfall the kayak falls freely and lands in the pool below.
-		const surface = water(this.x, this.z).sample.level;
+		const surface = water(this.x, this.z).level;
 		if (this.y > surface + 0.05) {
 			this.fall += GRAVITY * dt;
 			this.y = max(surface, this.y - this.fall * dt);

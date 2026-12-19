@@ -93,6 +93,8 @@ type Piece = {
 	/** Half width at the end of the piece. */
 	half: number;
 	island: number;
+	/** No meander: the pool below a waterfall runs straight. */
+	calm?: boolean;
 };
 
 /** The pieces that may follow, weighted. Steeper pieces become more frequent further down. */
@@ -114,6 +116,12 @@ function pickKind(random: SeededRandom, s: number, last: PieceKind): PieceKind {
 		{ kind: null, left: roll },
 	);
 	return found.kind ?? 'straight';
+}
+
+/** The pool below a waterfall: short, nearly straight and almost flat. */
+function planOutrun(random: SeededRandom, last: RiverSample): Piece {
+	const deg = Math.PI / 180;
+	return { kind: 'straight', length: random.between(18, 28), turn: random.between(-4, 4) * deg, drop: random.between(0.05, 0.2), half: last.half, island: 0, calm: true };
 }
 
 /** Turns towards the middle when the river already points far to one side. */
@@ -163,7 +171,7 @@ function buildPiece(piece: Piece, last: RiverSample): RiverSample[] {
 		const t0 = index / count;
 		// Like Sierra's river the water never runs dead straight: a meander swings through every piece.
 		const s = last.s + (index + 1) * STEP;
-		const heading = clamp(last.heading + piece.turn * ease(t) + meander(s) - meander(last.s), -MAX_HEADING, MAX_HEADING);
+		const heading = clamp(last.heading + piece.turn * ease(t) + (piece.calm ? 0 : meander(s) - meander(last.s)), -MAX_HEADING, MAX_HEADING);
 		// A waterfall drops at once, a chute steadily, everything else gently.
 		const dropShape = piece.kind === 'fall' ? (t >= 0.5 ? 1 : 0) - (t0 >= 0.5 ? 1 : 0) : ease(t) - ease(t0);
 		// An island grows wider in the middle of its piece and the river widens around it.
@@ -239,6 +247,12 @@ export class RiverCourse {
 	private addPiece(): void {
 		const random = this.random(this.current.channel);
 		const last = this.lastSample();
+		if (this.current.last === 'fall') {
+			// Below a waterfall the river always runs out in a short, calm straight before anything else (no fork, bend or rapid right at the foot).
+			this.current.last = 'straight';
+			this.mainChannel.samples.push(...buildPiece(planOutrun(random, last), last));
+			return;
+		}
 		const kind = pickKind(random, last.s, this.current.last);
 		this.current.last = kind;
 		if (kind === 'fork') {

@@ -49,7 +49,9 @@ export function getVersionPatch() {
 	// 21: endless river kayak moves with Sierra's descent physics and rides the waves on Sierra's hull probes, faster current, three times deeper water, smaller stones, more rapids
 	// 22: endless river: Sierra's spray in the rapids, wider and narrower stretches with matching current, riverside thicket, kayak keeps off the banks without steering
 	// 23: lineup: every clue is needed, only needed clues are listed, traits without a clue differ between suspects
-	return 23;
+	// 24: endless river: Sierra's own falling jets and plunge mist at every waterfall, Sierra's foam and standing waves in the rapids, steady chase camera, river run with gates back as its own activity
+	// 25: endless river: below every waterfall a short calm straight before any bend, rapid or fork
+	return 25;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates

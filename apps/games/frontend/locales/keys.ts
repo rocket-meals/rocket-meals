@@ -129,6 +129,7 @@ export const GamesTranslationKeys = {
 	lake_activity_cruise: 'lake_activity_cruise',
 	lake_activity_kayak: 'lake_activity_kayak',
 	lake_activity_river: 'lake_activity_river',
+	lake_activity_rapids: 'lake_activity_rapids',
 	lake_activity_cove: 'lake_activity_cove',
 	lake_activity_lake: 'lake_activity_lake',
 	lake_activity_inlet: 'lake_activity_inlet',
