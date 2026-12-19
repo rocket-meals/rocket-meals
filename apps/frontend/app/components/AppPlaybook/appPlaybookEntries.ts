@@ -8,6 +8,7 @@ import PopupEventSheetPlaybook from './PopupEventSheetPlaybook';
 import MapSearchResultsPlaybook from './MapSearchResultsPlaybook';
 import BusinessHoursDayChipPlaybook from './BusinessHoursDayChipPlaybook';
 import SemesterBreakControlsPlaybook from './SemesterBreakControlsPlaybook';
+import SelectOptionContrastPlaybook from './SelectOptionContrastPlaybook';
 
 /**
  * Playbook pages of the app itself, next to the common-ui components of the registry. They use app
@@ -60,6 +61,11 @@ export const appPlaybookEntries: readonly AppPlaybookEntry[] = [
 		name: 'SemesterBreakControls',
 		description: 'Top of the business hours modal: own mode (automatic, semester break, lecture period) and reporting a change for everyone.',
 		component: SemesterBreakControlsPlaybook,
+	},
+	{
+		name: 'SelectOptionContrast',
+		description: 'Design proposals for the selected state of SettingsListSelectOptionSingle (contrast of the yellow radio).',
+		component: SelectOptionContrastPlaybook,
 	},
 ];
 
