@@ -18,6 +18,7 @@
  *   { type: 'map', visible, texts }          show or hide the map, texts come translated from the app
  *   { type: 'river', enabled }               endless river run on or off (the app sets Sierra's scene to kayak)
  *   { type: 'rapids', enabled }              Sierra's river run with gates on or off (kayak scene as well)
+ *   { type: 'riverView', upstream }          on the river the camera looks downstream, or upstream
  *   { type: 'endless', enabled, seed, distance, speed, play }   the endless river for checks: a
  *                                            camera that glides down it, or with play the kayak
  * and hears back { type: 'map', visible: false } when the map was closed inside the scene.
@@ -157,6 +158,7 @@ class River {
 	static set(enabled) {
 		River.enabled = enabled;
 		EndlessScene.paddling = true;
+		EndlessScene.upstream = false;
 		document.documentElement.classList.toggle('games-river', enabled);
 		Endless.set(enabled, undefined, { play: true });
 	}
@@ -559,7 +561,7 @@ html.games-paddling [data-hold="up"]{background:#f6c96b;color:#14212b}
 function start() {
 	// For the browser check (check-in-browser.mjs): what the endless river is doing.
 	Object.defineProperty(window, 'gamesEndless', {
-		get: () => ({ active: EndlessScene.active, play: EndlessScene.play, metres: EndlessScene.kayak?.travelled ?? 0, chunks: EndlessScene.chunks.size, water: EndlessScene.water.size, probe: EndlessScene.probe() }),
+		get: () => ({ active: EndlessScene.active, play: EndlessScene.play, upstream: EndlessScene.upstream, metres: EndlessScene.kayak?.travelled ?? 0, chunks: EndlessScene.chunks.size, water: EndlessScene.water.size, probe: EndlessScene.probe() }),
 	});
 	// For check-endless-river.mjs: steps the endless river by hand (`manual`) and reports every step.
 	window.gamesEndlessStep = (dt, count) => EndlessScene.step(dt, count);
@@ -571,6 +573,7 @@ function start() {
 		if (!message || message.channel !== CHANNEL) return;
 		if (message.type === 'pilot') Pilot.enabled = message.enabled === true;
 		if (message.type === 'river') River.set(message.enabled === true);
+		if (message.type === 'riverView') EndlessScene.upstream = message.upstream === true;
 		if (message.type === 'rapids') Rapids.set(message.enabled === true);
 		if (message.type === 'endless') Endless.set(message.enabled === true, message.seed, message);
 		if (message.type === 'map') {

@@ -168,6 +168,8 @@ export const GamesTranslationKeys = {
 	lake_map_you: 'lake_map_you',
 	lake_map_close: 'lake_map_close',
 	lake_map_title: 'lake_map_title',
+	lake_river_look_upstream: 'lake_river_look_upstream',
+	lake_river_look_downstream: 'lake_river_look_downstream',
 } as const;
 
 export type GamesTranslationKeys = (typeof GamesTranslationKeys)[keyof typeof GamesTranslationKeys];

@@ -614,5 +614,13 @@
   "rules_notes_text": {
     "de": "Manche Hinweise beziehen sich auf die Reihe der Gegenüberstellung: wer direkt neben der Person steht, ob sie ganz außen steht und wer größer oder kleiner ist. Größen zählen in Schritten von 10 cm, wie an der Messlatte.",
     "en": "Some clues refer to the row of the lineup: who stands right next to the person, whether they stand at one end and who is taller or shorter. Heights count in steps of 10 cm, like on the height chart."
+  },
+  "lake_river_look_upstream": {
+    "de": "Flussaufwärts schauen",
+    "en": "Look upstream"
+  },
+  "lake_river_look_downstream": {
+    "de": "Flussabwärts schauen",
+    "en": "Look downstream"
   }
 }

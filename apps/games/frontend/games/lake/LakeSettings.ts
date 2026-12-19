@@ -108,6 +108,8 @@ export const hostLayout = (top: number): SceneMessage => ({ channel: GAMES_HOST_
 export const hostPilot = (enabled: boolean): SceneMessage => ({ channel: GAMES_HOST_CHANNEL, type: 'pilot', enabled });
 export const hostRiver = (enabled: boolean): SceneMessage => ({ channel: GAMES_HOST_CHANNEL, type: 'river', enabled });
 export const hostRapids = (enabled: boolean): SceneMessage => ({ channel: GAMES_HOST_CHANNEL, type: 'rapids', enabled });
+/** On the endless river the view looks down the river, or up it while `upstream`. */
+export const hostRiverView = (upstream: boolean): SceneMessage => ({ channel: GAMES_HOST_CHANNEL, type: 'riverView', upstream });
 
 /** Texts of the map, translated by the app. */
 export type LakeMapTexts = { title: string; drivable: string; route: string; you: string; close: string };

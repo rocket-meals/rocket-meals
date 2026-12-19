@@ -81,6 +81,8 @@ export class EndlessScene {
 	static splash = null;
 	/** Switched by a tap on Faster: the paddler paddles, or lets the kayak drift. */
 	static paddling = true;
+	/** The app's view button: the camera looks up the river instead of down it. */
+	static upstream = false;
 	static speed = SPEED;
 	/** Channels the camera has travelled through, the river's own one first, then each chosen fork arm. */
 	static route = [0];
@@ -445,9 +447,10 @@ export class EndlessScene {
 		kayak.pose(origin, dt, EndlessScene.slope ?? 0, (x, z) => EndlessScene.waterAt(x + origin.x, z + origin.z).level - origin.y + EndlessWater.waveHeight(x, z));
 		const screen = EndlessScene.stage.ctx.renderer.domElement;
 		EndlessWater.setWake(kayak, dt, screen ? screen.width * screen.height : 0);
-		// Like Sierra's lake view the camera looks along the kayak, also when it turns upstream. The
-		// direction eases over, never jumps.
-		const wanted = kayak.yaw;
+		// The camera does not turn with the kayak: it looks down the river, or up it when the app's view
+		// button asks for it, so the player sees the kayak turn. The direction eases over, never jumps.
+		const river = EndlessScene.waterAt(kayak.x, kayak.z).sample.heading;
+		const wanted = EndlessScene.upstream ? river + Math.PI : river;
 		const before = EndlessScene.chase?.facing ?? wanted;
 		const facing = before + Math.atan2(Math.sin(wanted - before), Math.cos(wanted - before)) * (dt > 0 ? 1 - Math.exp(-3 * dt) : 0);
 		const back = { x: kayak.x - Math.sin(facing) * CHASE_BACK, z: kayak.z - Math.cos(facing) * CHASE_BACK };

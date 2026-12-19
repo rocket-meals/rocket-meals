@@ -79,7 +79,7 @@ export function riverEddies(s, across, half, speed, rough = 0) {
 	);
 	// Scaled so the swirl's speed is about `strength` whatever the width.
 	const scale = strength / (1 + Math.PI / max(1, half) * 3);
-	return { along: along + swirl.along * scale * max(1, half) * 0.35, across: swirl.across * scale * 9 };
+	return { along: along + swirl.along * scale * max(1, half) * 0.35, across: swirl.across * scale * 4 };
 }
 
 /** How far around a stone the water swings aside, in stone radii. */
@@ -107,8 +107,8 @@ export function sideFlow(x, z, heading, current, rocks, rapids, time) {
 	}, 0);
 	const s = x * along.x + z * along.z;
 	const t = x * across.x + z * across.z;
-	const boils = rapids * (0.9 * sin(0.43 * s + 1.6 * time + 0.5 * t) + 0.55 * sin(1.07 * s - 2.3 * time + 1.3) + 0.35 * sin(0.21 * s + 0.8 * time - 0.9 * t));
-	return clamp(parted + boils, -3.2, 3.2);
+	const boils = rapids * (0.45 * sin(0.43 * s + 1.6 * time + 0.5 * t) + 0.3 * sin(1.07 * s - 2.3 * time + 1.3) + 0.2 * sin(0.21 * s + 0.8 * time - 0.9 * t));
+	return clamp(parted + boils, -2, 2);
 }
 
 export class EndlessKayak {
@@ -139,6 +139,7 @@ export class EndlessKayak {
 		this.turn = 0;
 		this.ground = 0;
 		this.drifting = false;
+		this.carry = null;
 	}
 
 	place(sample) {
@@ -161,6 +162,7 @@ export class EndlessKayak {
 		this.turn = 0;
 		this.ground = 0;
 		this.drifting = false;
+		this.carry = null;
 	}
 
 	/**
@@ -213,7 +215,8 @@ export class EndlessKayak {
 		const side = { x: cos(this.yaw), z: -sin(this.yaw) };
 		const atBow = waterAt(this.x + bow.x * BOW, this.z + bow.z * BOW);
 		const atStern = waterAt(this.x - bow.x * BOW, this.z - bow.z * BOW);
-		const swing = ((atBow.x - atStern.x) * side.x + (atBow.z - atStern.z) * side.z) / (2 * BOW);
+		// A loaded kayak resists turning: the water's grip on the long hull takes about half the twist.
+		const swing = (0.5 * ((atBow.x - atStern.x) * side.x + (atBow.z - atStern.z) * side.z)) / (2 * BOW);
 		this.twist = wrap(this.yaw - heading);
 		// Like Sierra's kayak by the lake shore, it sweeps back into open water near a bank or island.
 		const ground = { x: flow.x + bow.x * this.speed, z: flow.z + bow.z * this.speed };
@@ -232,12 +235,18 @@ export class EndlessKayak {
 		// he paddles more on the left, the blade drawing the bow round like a rudder), so the kayak turns in
 		// pulses with his strokes.
 		const sweep = paddling || brake ? 0.8 + 0.5 * max(0, Math.sign(this.steer) * sin(this.phase)) : 1;
-		const rudder = -this.steer * (1.2 + 0.055 * abs(this.speed)) * sweep;
-		this.turn = damp(this.turn, (rudder + swing) * (1 - assist) + clamp(inward * 1.75, -1.86, 1.86) * assist, 6.4, dt);
+		// A real sea kayak turns about 30 to 45 degrees a second at most under hard sweep strokes, and its
+		// long hull needs a moment before it starts turning and before it stops.
+		const rudder = -this.steer * (0.55 + 0.03 * abs(this.speed)) * sweep;
+		this.turn = damp(this.turn, (rudder + swing) * (1 - assist) + clamp(inward * 0.9, -0.8, 0.8) * assist, 2.2, dt);
 		this.yaw = wrap(this.yaw + this.turn * dt);
 		// The kayak moves with the water and through it. On the curtain of a waterfall most of the way
 		// goes down.
-		const forward = { x: flow.x + sin(this.yaw) * this.speed, z: flow.z + cos(this.yaw) * this.speed };
+		// The kayak's mass: it takes about a second to pick up a change in the water around it, so eddies
+		// and boils nudge it instead of shoving it sideways at once.
+		const carry = this.carry ?? { x: flow.x, z: flow.z };
+		this.carry = { x: damp(carry.x, flow.x, 1.2, dt), z: damp(carry.z, flow.z, 1.2, dt) };
+		const forward = { x: this.carry.x + sin(this.yaw) * this.speed, z: this.carry.z + cos(this.yaw) * this.speed };
 		const fall = this.onCurtain ? cos(this.pitch) : 1;
 		const over = forward.x * down.x + forward.z * down.z;
 		const onward = this.onCurtain ? (max(over, 2) - over) * fall : 0;
