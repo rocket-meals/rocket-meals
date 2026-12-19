@@ -52,7 +52,8 @@ export function getVersionPatch() {
 	// 24: endless river: Sierra's own falling jets and plunge mist at every waterfall, Sierra's foam and standing waves in the rapids, steady chase camera, river run with gates back as its own activity
 	// 25: endless river: below every waterfall a short calm straight before any bend, rapid or fork
 	// 26: endless river: faster on steeper water, the current parts around stones and turns the kayak, the kayak rides down the waterfall and plunges into Sierra's mist (now visible), big granite blocks along the banks
-	return 26;
+	// 27: endless river: a tap on Brake lets the kayak drift without paddling, the river turns it, uneven water with eddies, fast in the middle and slow by the banks
+	return 27;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates

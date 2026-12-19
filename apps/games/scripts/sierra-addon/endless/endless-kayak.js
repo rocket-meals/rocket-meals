@@ -44,6 +44,38 @@ export function riverCurrent(slope, half = 8.5) {
 	return (3.2 + min(7.5, max(0, slope) * 32)) * clamp(8.5 / max(1, half), 0.7, 1.5);
 }
 
+/**
+ * The uneven water of a real river, the same for the kayak and the water's shader, at metre `s` of the
+ * course and `across` metres from the middle of a channel `half` wide, its current `speed`: fastest
+ * along the middle and slow by the banks, and rolling eddies of different sizes laid over it (from a
+ * stream function, so the water swirls and is never pushed together). In rapids they are stronger.
+ * Returns the water's speed along the channel and across it (positive towards `across`), m/s.
+ */
+export function riverEddies(s, across, half, speed, rough = 0) {
+	const r = clamp(abs(across) / max(1, half), 0, 1);
+	// Fast in the thread of the current, slower towards the banks.
+	const along = speed * (1.12 - 0.62 * r ** 2.5);
+	const strength = speed * (0.13 + 0.22 * rough) * (0.55 + 0.45 * sin(s * 0.047 + 1.3));
+	// Three families of eddies: big slow rolls across the river, mid ones, and small ones near the banks.
+	const cells = [
+		[0.13, (Math.PI * 1) / max(1, half), 1, 0.4],
+		[0.29, (Math.PI * 2) / max(1, half), 0.55, 2.1],
+		[0.61, (Math.PI * 3) / max(1, half), 0.3 + 0.5 * r, 4.7],
+	];
+	// psi = a sin(k s + p) sin(m (across + half)): along = dpsi/dacross, across = -dpsi/ds.
+	const swirl = cells.reduce(
+		(sum, [k, m, a, p]) => {
+			const phase = k * s + p + 0.8 * sin(s * 0.019 + p);
+			const w = across + half;
+			return { along: sum.along + a * m * sin(phase) * cos(m * w), across: sum.across - a * k * cos(phase) * sin(m * w) };
+		},
+		{ along: 0, across: 0 },
+	);
+	// Scaled so the swirl's speed is about `strength` whatever the width.
+	const scale = strength / (1 + Math.PI / max(1, half) * 3);
+	return { along: along + swirl.along * scale * max(1, half) * 0.35, across: swirl.across * scale * 9 };
+}
+
 /** How far around a stone the water swings aside, in stone radii. */
 const DEFLECT_REACH = 4;
 
@@ -98,6 +130,8 @@ export class EndlessKayak {
 		this.plunge = 0;
 		this.sink = 0;
 		this.splash = null;
+		this.spin = 0;
+		this.drifting = false;
 	}
 
 	place(sample) {
@@ -117,6 +151,8 @@ export class EndlessKayak {
 		this.plunge = 0;
 		this.sink = 0;
 		this.splash = null;
+		this.spin = 0;
+		this.drifting = false;
 	}
 
 	/**
@@ -132,13 +168,20 @@ export class EndlessKayak {
 		// A frame without time (a paused or hand stepped river) leaves the kayak where it is.
 		if (!(dt > 0)) return { slope: gradient, current };
 		const rapids = sample.kind === 'chute' ? 1 : 0;
-		const drag = input.accelerate;
+		// Brake tapped: the paddler stops paddling and the kayak drifts with the water.
+		const drifting = input.drift === true;
+		this.drifting = drifting;
+		const drag = drifting ? 0 : input.accelerate;
 		this.steer = damp(this.steer, input.axis, 9, dt);
-		const stroke = -cos(this.phase * 2);
+		const stroke = drifting ? 0 : -cos(this.phase * 2);
+		const rough = clamp(rapids + max(0, gradient - 0.03) * 8, 0, 1);
+		const eddy = riverEddies(sample.s, offset, sample.half, current, rough);
 		// Sierra's race: two thrust peaks per stroke, gravity assisting in the chutes.
 		// The steeper the river, the faster its water and the kayak in it: the river's own speed, and on top
 		// of it what the paddler adds.
-		const target = clamp(3.38 + current * 0.68 + rapids * 0.3 + drag * 2.35, 2.4, 13.5);
+		// The water itself is uneven: faster in the middle, slower by the banks, eddies hold it back or push.
+		const surge = eddy.along - current;
+		const target = drifting ? clamp(eddy.along * 0.95, 0.6, 13.5) : clamp(3.38 + current * 0.68 + surge * 0.6 + rapids * 0.3 + drag * 2.35, 2.4, 13.5);
 		const drive = GRAVITY * gradient + (1.45 + 0.61 * drag) * stroke;
 		this.speed += dt * clamp((target - this.speed) * 2.75 + drive, -6.1, 5.4);
 		// Sierra's ferry: steering drives the kayak across, the current draws it back to its line.
@@ -152,10 +195,16 @@ export class EndlessKayak {
 		// Like Sierra's, the sideways current carries the kayak: around a stone the water parts and swings it
 		// aside, in rapids boils push it left and right.
 		this.time += dt;
-		const rough = clamp(rapids + max(0, gradient - 0.03) * 8, 0, 1);
-		const flowAt = (px, pz) => sideFlow(px, pz, heading, current, rocks, rough, this.time);
+		const flowAt = (px, pz) => {
+			const dx = px - this.x;
+			const dz = pz - this.z;
+			const sAt = sample.s + dx * sin(heading) + dz * cos(heading);
+			const acrossAt = offset + dx * cos(heading) - dz * sin(heading);
+			return sideFlow(px, pz, heading, current, rocks, rough, this.time) + riverEddies(sAt, acrossAt, sample.half, current, rough).across;
+		};
 		this.flow = flowAt(this.x, this.z);
-		this.lateral = damp(this.lateral, -this.steer * FERRY + this.flow * 0.82 - clamp((offset - line) * pull, -3.5, 3.5), 5, dt);
+		const ferry = drifting ? 0 : this.steer * FERRY;
+		this.lateral = damp(this.lateral, -ferry + this.flow * 0.82 - clamp((offset - line) * pull, -3.5, 3.5), drifting ? 2.5 : 5, dt);
 		const across = { x: cos(heading), z: -sin(heading) };
 		// On the curtain of a waterfall the kayak runs down the falling water: most of its speed goes down.
 		const ahead = this.onCurtain ? this.speed * cos(this.pitch) : this.speed;
@@ -196,8 +245,20 @@ export class EndlessKayak {
 		// round, and the bow points along the line it ferries, like Sierra's.
 		const bowFlow = flowAt(this.x + sin(this.yaw) * BOW, this.z + cos(this.yaw) * BOW);
 		const sternFlow = flowAt(this.x - sin(this.yaw) * BOW, this.z - cos(this.yaw) * BOW);
-		this.twist = damp(this.twist, clamp((bowFlow - sternFlow) * 0.32, -0.45, 0.45), 2.2, dt);
-		this.yaw = wrap(this.yaw + wrap(heading + atan(this.lateral * 0.121) + this.twist - this.yaw) * (1 - Math.exp(-6 * dt)));
+		const shear = bowFlow - sternFlow;
+		if (drifting) {
+			// Without paddling nothing holds the bow: the water turns the kayak where bow and stern meet
+			// different water, and it keeps turning until the water turns it back. The paddle as a rudder
+			// turns it a little.
+			this.spin += (shear * 0.55 - this.steer * 0.9 - this.spin * 0.6 + 0.08 * wrap(heading - this.yaw)) * dt;
+			this.spin = clamp(this.spin, -1.4, 1.4);
+			this.yaw = wrap(this.yaw + this.spin * dt);
+			this.twist = wrap(this.yaw - heading);
+		} else {
+			this.spin = damp(this.spin, 0, 4, dt);
+			this.twist = damp(this.twist, clamp(shear * 0.32, -0.45, 0.45), 2.2, dt);
+			this.yaw = wrap(this.yaw + wrap(heading + atan(this.lateral * 0.121) + this.twist - this.yaw) * (1 - Math.exp(-6 * dt)));
+		}
 		// Over a waterfall the kayak rides the falling water like in Sierra's river: it follows the curtain
 		// down, the bow tips over with it, and at the foot the kayak plunges into the pool, dives a little
 		// and pops up again in Sierra's mist.
@@ -234,7 +295,7 @@ export class EndlessKayak {
 		this.plunge += this.sink * dt;
 		this.travelled = water(this.x, this.z).sample.s;
 		// Sierra's descent pace.
-		this.phase += dt * (4.22 + 0.15 * this.speed + 0.27 * drag) * (1 - 0.033 * cos(2 * this.phase + 0.42));
+		if (!drifting) this.phase += dt * (4.22 + 0.15 * this.speed + 0.27 * drag) * (1 - 0.033 * cos(2 * this.phase + 0.42));
 		return { slope: gradient, current };
 	}
 

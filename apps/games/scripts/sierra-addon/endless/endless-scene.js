@@ -79,6 +79,8 @@ export class EndlessScene {
 	static time = 0;
 	/** The burst of mist where the kayak last plunged into a pool. */
 	static splash = null;
+	/** Brake tapped: the kayak drifts without paddling. */
+	static drift = false;
 	static speed = SPEED;
 	/** Channels the camera has travelled through, the river's own one first, then each chosen fork arm. */
 	static route = [0];
@@ -112,6 +114,7 @@ export class EndlessScene {
 		EndlessScene.play = options.play === true;
 		EndlessScene.hold = options.hold === true;
 		EndlessScene.manual = options.manual === true;
+		EndlessScene.drift = false;
 		EndlessScene.chase = null;
 		EndlessScene.setOrigin(0, 0, -START);
 		// Sierra's own valley, water, trees, fish, spray and boats step aside.
@@ -200,6 +203,9 @@ export class EndlessScene {
 			slope: water.slope,
 			flow: kayak.flow,
 			twist: kayak.twist,
+			drifting: kayak.drifting,
+			yaw: kayak.yaw,
+			heading: water.sample.heading,
 			falling: kayak.y > water.level + 0.3,
 			level: water.level,
 			top: water.top,
@@ -415,7 +421,7 @@ export class EndlessScene {
 	static paddle(dt) {
 		const { kayak, course, stage } = EndlessScene;
 		const nav = stage.ctx.nav;
-		const input = { axis: nav.axis(), accelerate: nav.accelerate() };
+		const input = { axis: nav.axis(), accelerate: nav.accelerate(), drift: EndlessScene.drift };
 		const rocks = [...EndlessScene.chunks.values()].flatMap((chunk) => chunk.userData.rocks ?? []).filter((rock) => Math.abs(rock.x - kayak.x) < 8 && Math.abs(rock.z - kayak.z) < 8);
 		const { slope } = kayak.update(dt, input, EndlessScene.waterAt, rocks);
 		// At a Y the kayak's own line decides the arm.
@@ -436,8 +442,13 @@ export class EndlessScene {
 		kayak.pose(origin, dt, EndlessScene.slope ?? 0, (x, z) => EndlessScene.waterAt(x + origin.x, z + origin.z).level - origin.y + EndlessWater.waveHeight(x, z));
 		const screen = EndlessScene.stage.ctx.renderer.domElement;
 		EndlessWater.setWake(kayak, dt, screen ? screen.width * screen.height : 0);
-		const back = { x: kayak.x - Math.sin(kayak.yaw) * CHASE_BACK, z: kayak.z - Math.cos(kayak.yaw) * CHASE_BACK };
-		const ahead = { x: kayak.x + Math.sin(kayak.yaw) * CHASE_AHEAD, z: kayak.z + Math.cos(kayak.yaw) * CHASE_AHEAD };
+		// The view looks along the kayak, but while it drifts along the river, so the player sees the water
+		// turn the kayak. The direction eases over, never jumps.
+		const wanted = kayak.drifting ? EndlessScene.waterAt(kayak.x, kayak.z).sample.heading : kayak.yaw;
+		const before = EndlessScene.chase?.facing ?? wanted;
+		const facing = before + Math.atan2(Math.sin(wanted - before), Math.cos(wanted - before)) * (dt > 0 ? 1 - Math.exp(-3 * dt) : 0);
+		const back = { x: kayak.x - Math.sin(facing) * CHASE_BACK, z: kayak.z - Math.cos(facing) * CHASE_BACK };
+		const ahead = { x: kayak.x + Math.sin(facing) * CHASE_AHEAD, z: kayak.z + Math.cos(facing) * CHASE_AHEAD };
 		// The surface under the kayak, or the kayak itself while it flies over a waterfall.
 		const surface = EndlessScene.waterAt(kayak.x, kayak.z).level;
 		const under = kayak.y > surface + 0.05 ? kayak.y : surface;
@@ -460,7 +471,7 @@ export class EndlessScene {
 		// Over the lip the view tips down after the kayak, along the falling water into the pool, like
 		// Sierra's camera at its falls.
 		const [gaze, sink] = spring(last.look, last.sink, kayak.onCurtain ? kayak.y - 1.6 : Math.min(look, under), GAZE_RISE);
-		const chase = { x, z, y, rise, look: gaze, sink, goal };
+		const chase = { x, z, y, rise, look: gaze, sink, goal, facing };
 		EndlessScene.chase = chase;
 		// Never below the kayak's head and never inside a curtain, also when the spring lags behind.
 		const height = Math.max(chase.y, kayak.y + 1.1, EndlessScene.waterAt(x, z).top + 0.9);

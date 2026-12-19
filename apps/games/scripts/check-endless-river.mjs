@@ -134,6 +134,25 @@ async function paddle(page) {
 	return probes;
 }
 
+/** Brake tapped: the kayak drifts without paddling, the river carries it and turns it on its own. */
+async function drift(page) {
+	await post(page, { enabled: true, seed: SEED, distance: 120, play: true, manual: true });
+	await waitFor(page, () => Boolean(window.gamesEndless?.active && window.gamesEndless.probe), 60);
+	await page.waitForTimeout(1500);
+	await page.evaluate(() => window.gamesEndlessStep(1 / 30, 2));
+	await page.keyboard.press('s');
+	const probes = [];
+	while (probes.length * STEP < 45) probes.push(...(await page.evaluate(([dt, count]) => window.gamesEndlessStep(dt, count), [STEP, BATCH])));
+	await page.keyboard.press('w');
+	const drifting = probes.filter((probe) => probe.drifting);
+	check(drifting.length === probes.length, `drift: a tap on Brake stops the paddling (${drifting.length} of ${probes.length} steps drifting)`);
+	const turned = Math.max(...drifting.map((probe) => Math.abs(Math.atan2(Math.sin(probe.yaw - probe.heading), Math.cos(probe.yaw - probe.heading)))));
+	check(turned >= 0.35, `drift: the river turns the drifting kayak on its own (up to ${((turned * 180) / Math.PI).toFixed(0)}° off the current)`);
+	const moved = probes.at(-1).travelled - probes[0].travelled;
+	check(moved > 45, `drift: the current carries the kayak on (${moved.toFixed(0)} m in 45 s)`);
+	check(probes.every((probe) => probe.covered && Math.abs(probe.lateral) - probe.half <= LIMITS.bank), 'drift: the drifting kayak stays on the water between the banks');
+}
+
 /** Screenshots of a rapid and a waterfall, the kayak held still on them. */
 async function pictures(page, probes) {
 	const find = (test) => probes.find(test)?.travelled;
@@ -170,6 +189,7 @@ async function main() {
 	await page.waitForTimeout(2000);
 	await glide(page);
 	const probes = await paddle(page);
+	await drift(page);
 	await pictures(page, probes);
 	await post(page, { enabled: false });
 	await page.waitForTimeout(500);
