@@ -7,6 +7,7 @@ import CollectibleEventLiveCountPlaybook from './CollectibleEventLiveCountPlaybo
 import PopupEventSheetPlaybook from './PopupEventSheetPlaybook';
 import MapSearchResultsPlaybook from './MapSearchResultsPlaybook';
 import BusinessHoursDayChipPlaybook from './BusinessHoursDayChipPlaybook';
+import SelectOptionSinglePlaybook from './SelectOptionSinglePlaybook';
 
 /**
  * Playbook pages of the app itself, next to the common-ui components of the registry. They use app
@@ -54,6 +55,11 @@ export const appPlaybookEntries: readonly AppPlaybookEntry[] = [
 		name: 'BusinessHoursDayChip',
 		description: 'The opening hours next to the day in the food offers list: the time with one group of hours, a button with several groups.',
 		component: BusinessHoursDayChipPlaybook,
+	},
+	{
+		name: 'SelectOptionSingle',
+		description: 'The selected option of a select list as filled circle with check, in the project color and in a dark color.',
+		component: SelectOptionSinglePlaybook,
 	},
 ];
 

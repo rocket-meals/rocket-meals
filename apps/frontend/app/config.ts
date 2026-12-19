@@ -427,7 +427,8 @@ export function getVersionPatch() {
         // 277: common-ui: markdown keeps paragraph gaps on iOS and Android (render engine defaults)
         // 278: map search: results with a small building image above the map buttons, a single result jumps to the building
         // 279: opening hours next to the day in the food offers
-        return 279;
+        // 280: select lists: selected option as filled circle with check
+        return 280;
 }
 
 export function getVersionInternalForAppsettingsScreen() {
