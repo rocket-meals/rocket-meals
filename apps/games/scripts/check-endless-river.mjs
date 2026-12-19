@@ -105,6 +105,13 @@ async function paddle(page) {
 		probes.some((probe) => probe.falls > 0),
 		"paddle: Sierra's falling jets stand at the waterfalls",
 	);
+	const mean = (list) => list.reduce((sum, value) => sum + value, 0) / Math.max(1, list.length);
+	const steep = mean(probes.filter((probe) => probe.kind === 'chute' && !probe.falling).map((probe) => probe.speed));
+	const calm = mean(probes.filter((probe) => probe.slope < 0.02 && !probe.falling).map((probe) => probe.speed));
+	check(steep >= calm + 1, `paddle: the steeper the river, the faster the kayak (${steep.toFixed(1)} m/s in rapids, ${calm.toFixed(1)} m/s on the flat)`);
+	const swung = Math.max(...probes.map((probe) => Math.abs(probe.flow)));
+	const turned = Math.max(...probes.map((probe) => Math.abs(probe.twist)));
+	check(swung >= 0.5 && turned >= 0.05, `paddle: the water pushes the kayak aside and turns it (up to ${swung.toFixed(2)} m/s across, ${((turned * 180) / Math.PI).toFixed(1)}° turned)`);
 	const worst = (name, value) =>
 		probes.reduce((most, probe, index) => {
 			const current = value(probe, index);

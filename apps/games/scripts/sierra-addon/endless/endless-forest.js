@@ -282,6 +282,31 @@ export class EndlessForest {
 				rocks.rock(x - origin.x, ground.y - origin.y, z - origin.z, base, (depth - 2 * ry + top) + 0.3, base * 0.9, angle + 1.3, level, size * 7 + keep);
 			}
 		});
+		// Like the granite of Sierra's valley: big blocks piled up where bank and water meet, two to four
+		// together, more of them along rapids and below falls.
+		const piles = Math.floor((z1 - z0) * 60);
+		Array.from({ length: piles }).forEach(() => {
+			const x = xLow + random() * (xHigh - xLow);
+			const z = z0 + random() * (z1 - z0);
+			const ground = field.sample(x, z);
+			const chance = random();
+			if (ground.edge < 0.3 || ground.edge > 3.2) return;
+			const rough = ground.rapid + Math.min(1, ground.pool);
+			if (chance > 0.09 * (1 + rough)) return;
+			const big = 1.3 + 1.9 * random() ** 0.7;
+			const count = 2 + Math.floor(random() * 3);
+			Array.from({ length: count }).forEach((_, k) => {
+				const turn = random() * PI * 2;
+				const away = k === 0 ? 0 : big * (0.7 + 0.6 * random());
+				const bx = x + Math.cos(turn) * away;
+				const bz = z + Math.sin(turn) * away;
+				const spot = field.sample(bx, bz);
+				const r = (k === 0 ? big : big * (0.35 + 0.4 * random())) * (0.85 + 0.3 * random());
+				const keep = random();
+				if (spot.edge < r * 0.6) rocks.footprints.push({ x: bx, z: bz, r: r * 0.85 });
+				rocks.rock(bx - origin.x, Math.max(spot.y, spot.level - r * 0.5) - origin.y + r * 0.15, bz - origin.z, r, r * (0.6 + 0.3 * keep), r * (0.75 + 0.35 * random()), random() * PI * 2, spot.level - origin.y, r * 5 + keep);
+			});
+		});
 		return { meshes: [trees.mesh(EndlessForest.canopy), rocks.mesh(EndlessForest.granite)].filter(Boolean), rocks: rocks.footprints };
 	}
 }
