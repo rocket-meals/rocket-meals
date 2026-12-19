@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useDispatch } from 'react-redux';
 import { interpolateTranslation, SemesterBreakVoteHelper } from 'repo-depkit-common';
+import { useSemesterBreakState } from '@/hooks/useSemesterBreakState';
 import { Icon } from '@/helper/iconHelper';
 import { useTheme } from '@/hooks/useTheme';
 import { useLanguage } from '@/hooks/useLanguage';
@@ -11,16 +12,18 @@ import { SET_SEMESTER_BREAK_ACTIVE, SET_SEMESTER_BREAK_OWN_REPORT } from '@/redu
 import { SemesterBreakReportRow, SemesterBreakVotesHelper } from '@/redux/actions/SemesterBreakVotes/SemesterBreakVotes';
 import { TranslationKeys } from '@/locales/keys';
 
-/** Own mode: `null` automatic, `true` semester break, `false` lecture period. */
-export type SemesterBreakMode = boolean | null;
+/** Own choice: `null` intelligent (or nothing chosen yet), `true` lecture free period, `false` lecture period. */
+export type SemesterBreakOwnChoice = boolean | null;
 
-const ICON_AUTOMATIC = 'MaterialCommunityIcons:auto-fix';
+const ICON_INTELLIGENT = 'MaterialCommunityIcons:auto-fix';
 const ICON_SEMESTER_BREAK = 'MaterialCommunityIcons:palm-tree';
 const ICON_SEMESTER = 'MaterialCommunityIcons:school-outline';
 
 export type SemesterBreakControlsViewProps = {
-	mode: SemesterBreakMode;
-	onModeChange?: (mode: SemesterBreakMode) => void;
+	mode: SemesterBreakOwnChoice;
+	onModeChange?: (mode: SemesterBreakOwnChoice) => void;
+	/** Mode "intelligent" of the server: the option "Intelligent" exists. Mode "individual": only the two periods, asks to choose without choice. */
+	allowIntelligent?: boolean;
 	/** Kind of the own report, `null` without one. Hidden report section when `undefined` (no profile). */
 	ownReport?: boolean | null;
 	/** People who reported the same as the own report, for "2 of 3". */
@@ -47,17 +50,18 @@ const ReportButton = ({ icon, label, done, onPress }: { icon: string; label: str
 };
 
 /** The controls on top of the business hours modal, for given values (also used by the playbook). */
-export const SemesterBreakControlsView: React.FC<SemesterBreakControlsViewProps> = ({ mode, onModeChange, ownReport, ownReportCount = 0, onReport }) => {
+export const SemesterBreakControlsView: React.FC<SemesterBreakControlsViewProps> = ({ mode, onModeChange, allowIntelligent = true, ownReport, ownReportCount = 0, onReport }) => {
 	const { theme } = useTheme();
 	const { translate } = useLanguage();
 	const primaryColor = useAppSelector(state => state.settings.primaryColor);
 	const needed = String(SemesterBreakVoteHelper.MIN_VOTERS);
 
-	const modes: { value: SemesterBreakMode; label: string; icon: string }[] = [
-		{ value: null, label: translate(TranslationKeys.automatic), icon: ICON_AUTOMATIC },
-		{ value: true, label: translate(TranslationKeys.semester_break_short), icon: ICON_SEMESTER_BREAK },
-		{ value: false, label: translate(TranslationKeys.semester_period), icon: ICON_SEMESTER },
+	const modes: { value: SemesterBreakOwnChoice; label: string; icon: string }[] = [
+		...(allowIntelligent ? [{ value: null, label: translate(TranslationKeys.semester_break_intelligent), icon: ICON_INTELLIGENT }] : []),
+		{ value: false, label: translate(TranslationKeys.lecture_period), icon: ICON_SEMESTER },
+		{ value: true, label: translate(TranslationKeys.lecture_free_period), icon: ICON_SEMESTER_BREAK },
 	];
+	const needsChoice = !allowIntelligent && mode === null;
 
 	const reportHint =
 		ownReport === true || ownReport === false
@@ -67,6 +71,7 @@ export const SemesterBreakControlsView: React.FC<SemesterBreakControlsViewProps>
 	return (
 		<View style={styles.container}>
 			<Text style={[styles.sectionTitle, { color: theme.screen.text }]}>{translate(TranslationKeys.semester_break_mode_title)}</Text>
+			{needsChoice && <Text style={[styles.chooseHint, { color: theme.screen.text }]}>{translate(TranslationKeys.semester_break_please_choose_hint)}</Text>}
 			<View style={[styles.segment, { backgroundColor: theme.screen.iconBg }]} accessibilityRole="radiogroup">
 				{modes.map(option => {
 					const selected = option.value === mode;
@@ -114,12 +119,14 @@ export const SemesterBreakControlsView: React.FC<SemesterBreakControlsViewProps>
 };
 
 /**
- * Own mode (automatic, semester break, lecture period, only on this device) and reporting a change
- * for everyone. A second tap on the own report takes it back. Reporting needs a profile (a guest
- * account is enough), without one only the own mode shows.
+ * Own choice (only on this device) and, in mode "intelligent" of the server, reporting a change for
+ * everyone. A second tap on the own report takes it back. Reporting needs a profile (a guest
+ * account is enough), without one only the own choice shows. Mode "individual": only the own
+ * choice between the two periods.
  */
 const SemesterBreakControls: React.FC = () => {
 	const dispatch = useDispatch();
+	const semesterBreakState = useSemesterBreakState();
 	const mode = useAppSelector(state => state.settings.semesterBreakActive ?? null);
 	const ownReport = useAppSelector(state => state.settings.semesterBreakOwnReport ?? null);
 	const profileId = useAppSelector(state => state.authReducer.profile?.id as string | undefined);
@@ -138,11 +145,13 @@ const SemesterBreakControls: React.FC = () => {
 		}
 	}, []);
 
+	const reportPossible = !!profileId && semesterBreakState.reportPossible;
+
 	useEffect(() => {
-		if (profileId) {
+		if (reportPossible) {
 			void loadReports();
 		}
-	}, [profileId, loadReports]);
+	}, [reportPossible, loadReports]);
 
 	const ownReportCount = useMemo(() => {
 		if (!ownReport) {
@@ -174,7 +183,8 @@ const SemesterBreakControls: React.FC = () => {
 		<SemesterBreakControlsView
 			mode={mode}
 			onModeChange={next => dispatch({ type: SET_SEMESTER_BREAK_ACTIVE, payload: next })}
-			ownReport={profileId ? (ownReport?.semester_break ?? null) : undefined}
+			allowIntelligent={semesterBreakState.reportPossible}
+			ownReport={reportPossible ? (ownReport?.semester_break ?? null) : undefined}
 			ownReportCount={ownReportCount}
 			onReport={semesterBreak => void onReport(semesterBreak)}
 		/>
@@ -184,12 +194,13 @@ const SemesterBreakControls: React.FC = () => {
 const styles = StyleSheet.create({
 	container: { gap: 8 },
 	sectionTitle: { fontSize: 14, fontWeight: '600', marginTop: 6 },
-	segment: { flexDirection: 'row', borderRadius: 10, padding: 3, gap: 3 },
-	segmentItem: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, paddingVertical: 8, paddingHorizontal: 4, borderRadius: 8 },
-	segmentText: { fontSize: 13, flexShrink: 1 },
+	segment: { borderRadius: 10, padding: 3, gap: 3 },
+	segmentItem: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 9, paddingHorizontal: 10, borderRadius: 8 },
+	segmentText: { fontSize: 14, flexShrink: 1 },
+	chooseHint: { fontSize: 13 },
 	hint: { fontSize: 12, opacity: 0.7 },
-	reportRow: { flexDirection: 'row', gap: 8 },
-	reportButton: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 9, paddingHorizontal: 6, borderRadius: 10, borderWidth: 1.5 },
+	reportRow: { gap: 8 },
+	reportButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 9, paddingHorizontal: 6, borderRadius: 10, borderWidth: 1.5 },
 	reportText: { fontSize: 13, flexShrink: 1 },
 });
 

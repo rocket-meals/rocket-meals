@@ -70,6 +70,7 @@ import { useAvatarProfileEditor, AVATAR_BACKGROUND, AVATAR_SETTINGS_ROW_SIZE } f
 import { useFeatureWishesModal } from '@/components/FeatureWishes/useFeatureWishesModal';
 import SemesterBreakToggle from '@/components/SemesterBreakToggle';
 import { useHasSemesterDependentBusinessHours } from '@/components/BusinessHoursDayChip';
+import { useSemesterBreakState } from '@/hooks/useSemesterBreakState';
 
 type CollectibleItemSize = 'small' | 'medium' | 'large';
 
@@ -212,7 +213,8 @@ const Settings = () => {
         );
 
         const foods_area_color = appSettings?.foods_area_color ? appSettings?.foods_area_color : primaryColor;
-        const hasSemesterDependentBusinessHours = useHasSemesterDependentBusinessHours();
+        const semesterBreakState = useSemesterBreakState();
+        const hasSemesterDependentBusinessHours = useHasSemesterDependentBusinessHours() && semesterBreakState.ownChoicePossible;
         const campus_area_color = appSettings?.campus_area_color ? appSettings?.campus_area_color : primaryColor;
 
         const customerServerUrl = useCustomerServerUrl();

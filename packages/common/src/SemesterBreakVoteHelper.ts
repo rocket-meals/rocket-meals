@@ -1,3 +1,19 @@
+/** app_settings.semester_break_mode: how the app decides between lecture period and lecture free period. */
+export const SemesterBreakMode = {
+  intelligent: 'intelligent',
+  semesterBreak: 'semester_break',
+  semester: 'semester',
+  individual: 'individual',
+  off: 'off',
+} as const;
+export type SemesterBreakMode = (typeof SemesterBreakMode)[keyof typeof SemesterBreakMode];
+
+/**
+ * What the app does: `show` false hides the time next to the day. `semesterBreak` `null` means the
+ * user still has to choose (mode individual without own choice).
+ */
+export type SemesterBreakState = { show: boolean; semesterBreak: boolean | null; ownChoicePossible: boolean; reportPossible: boolean };
+
 /** One choice of a user: semester break (`true`) or lecture period (`false`). `date` is ISO, the last change. */
 export type SemesterBreakVote = { profile: string; semester_break: boolean; date: string };
 
@@ -65,7 +81,30 @@ export class SemesterBreakVoteHelper {
     return SemesterBreakVoteHelper.getRecentVotesPerProfile(votes).filter(vote => vote.semester_break === semesterBreak).length;
   }
 
-  /** What the app uses: the own choice, else the automatic value, else lecture period. */
+  /** Unknown or empty values count as intelligent, the default of the field. */
+  static toMode(value: string | null | undefined): SemesterBreakMode {
+    const modes = Object.values(SemesterBreakMode) as string[];
+    return value && modes.includes(value) ? (value as SemesterBreakMode) : SemesterBreakMode.intelligent;
+  }
+
+  /** The state of the app for the mode of the server or tenant, the own choice and the result of the reports. */
+  static resolveState(params: { mode: string | null | undefined; ownChoice: boolean | null | undefined; automaticValue: boolean | null | undefined }): SemesterBreakState {
+    const ownChoice = params.ownChoice === true || params.ownChoice === false ? params.ownChoice : null;
+    switch (SemesterBreakVoteHelper.toMode(params.mode)) {
+      case SemesterBreakMode.off:
+        return { show: false, semesterBreak: false, ownChoicePossible: false, reportPossible: false };
+      case SemesterBreakMode.semesterBreak:
+        return { show: true, semesterBreak: true, ownChoicePossible: false, reportPossible: false };
+      case SemesterBreakMode.semester:
+        return { show: true, semesterBreak: false, ownChoicePossible: false, reportPossible: false };
+      case SemesterBreakMode.individual:
+        return { show: true, semesterBreak: ownChoice, ownChoicePossible: true, reportPossible: false };
+      default:
+        return { show: true, semesterBreak: SemesterBreakVoteHelper.resolveSemesterBreakActive(ownChoice, params.automaticValue), ownChoicePossible: true, reportPossible: true };
+    }
+  }
+
+  /** What the app uses in mode intelligent: the own choice, else the automatic value, else lecture period. */
   static resolveSemesterBreakActive(ownChoice: boolean | null | undefined, automaticValue: boolean | null | undefined): boolean {
     if (ownChoice === true || ownChoice === false) {
       return ownChoice;

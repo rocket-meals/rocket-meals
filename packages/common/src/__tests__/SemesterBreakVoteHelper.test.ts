@@ -1,4 +1,4 @@
-import { SemesterBreakVote, SemesterBreakVoteHelper } from '../SemesterBreakVoteHelper';
+import { SemesterBreakMode, SemesterBreakVote, SemesterBreakVoteHelper } from '../SemesterBreakVoteHelper';
 
 const vote = (profile: string, semester_break: boolean, date = '2026-12-17T10:00:00Z'): SemesterBreakVote => ({ profile, semester_break, date });
 
@@ -50,5 +50,15 @@ describe('SemesterBreakVoteHelper', () => {
     expect(SemesterBreakVoteHelper.resolveSemesterBreakActive(true, false)).toBe(true);
     expect(SemesterBreakVoteHelper.resolveSemesterBreakActive(null, true)).toBe(true);
     expect(SemesterBreakVoteHelper.resolveSemesterBreakActive(undefined, null)).toBe(false);
+  });
+
+  it('resolves the state per mode of the server', () => {
+    expect(SemesterBreakVoteHelper.resolveState({ mode: SemesterBreakMode.off, ownChoice: true, automaticValue: true }).show).toBe(false);
+    expect(SemesterBreakVoteHelper.resolveState({ mode: SemesterBreakMode.semesterBreak, ownChoice: false, automaticValue: false }).semesterBreak).toBe(true);
+    expect(SemesterBreakVoteHelper.resolveState({ mode: SemesterBreakMode.semester, ownChoice: true, automaticValue: true }).semesterBreak).toBe(false);
+    expect(SemesterBreakVoteHelper.resolveState({ mode: SemesterBreakMode.individual, ownChoice: null, automaticValue: true })).toEqual({ show: true, semesterBreak: null, ownChoicePossible: true, reportPossible: false });
+    expect(SemesterBreakVoteHelper.resolveState({ mode: SemesterBreakMode.individual, ownChoice: true, automaticValue: false }).semesterBreak).toBe(true);
+    expect(SemesterBreakVoteHelper.resolveState({ mode: null, ownChoice: null, automaticValue: true })).toEqual({ show: true, semesterBreak: true, ownChoicePossible: true, reportPossible: true });
+    expect(SemesterBreakVoteHelper.resolveState({ mode: 'unknown', ownChoice: false, automaticValue: true }).semesterBreak).toBe(false);
   });
 });

@@ -1,0 +1,73 @@
+{
+  "collection": "app_settings",
+  "field": "semester_break_mode",
+  "type": "string",
+  "meta": {
+    "collection": "app_settings",
+    "conditions": null,
+    "display": null,
+    "display_options": null,
+    "field": "semester_break_mode",
+    "group": null,
+    "hidden": false,
+    "interface": "select-dropdown",
+    "note": "Welche Öffnungszeiten die App zeigt, wenn es Gruppen für Vorlesungszeit und vorlesungsfreie Zeit gibt. Intelligent: Nutzer melden Wechsel, Ergebnis in \"Vorlesungsfreie Zeit (intelligent)\". Individuell: jeder wählt selbst. Aus: keine Zeit neben dem Tag.",
+    "options": {
+      "choices": [
+        {
+          "text": "Intelligent",
+          "value": "intelligent"
+        },
+        {
+          "text": "Vorlesungsfreie Zeit",
+          "value": "semester_break"
+        },
+        {
+          "text": "Vorlesungszeit",
+          "value": "semester"
+        },
+        {
+          "text": "Individuell",
+          "value": "individual"
+        },
+        {
+          "text": "Aus",
+          "value": "off"
+        }
+      ],
+      "icon": "beach_access"
+    },
+    "readonly": false,
+    "required": false,
+    "searchable": true,
+    "sort": 907,
+    "special": null,
+    "translations": [
+      {
+        "language": "de-DE",
+        "translation": "Vorlesungszeit / Vorlesungsfreie Zeit"
+      }
+    ],
+    "validation": null,
+    "validation_message": null,
+    "width": "full"
+  },
+  "schema": {
+    "name": "semester_break_mode",
+    "table": "app_settings",
+    "data_type": "character varying",
+    "default_value": "intelligent",
+    "max_length": 255,
+    "numeric_precision": null,
+    "numeric_scale": null,
+    "is_nullable": true,
+    "is_unique": false,
+    "is_indexed": false,
+    "is_primary_key": false,
+    "is_generated": false,
+    "generation_expression": null,
+    "has_auto_increment": false,
+    "foreign_key_table": null,
+    "foreign_key_column": null
+  }
+}

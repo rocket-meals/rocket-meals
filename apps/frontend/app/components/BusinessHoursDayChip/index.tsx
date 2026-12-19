@@ -6,7 +6,7 @@ import { BusinessHoursDayHelper, BusinessHoursGroupLike, BusinessHoursGroupPerio
 import { useTheme } from '@/hooks/useTheme';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useAppSelector } from '@/redux/hooks';
-import { useSemesterBreakActive } from '@/hooks/useSemesterBreakActive';
+import { useSemesterBreakState } from '@/hooks/useSemesterBreakState';
 import useSelectedCanteen from '@/hooks/useSelectedCanteen';
 import useMyScrollviewModalBusinessHours from '@/hooks/useMyScrollviewModalBusinessHours';
 import { TranslationKeys } from '@/locales/keys';
@@ -20,6 +20,7 @@ export type BusinessHoursGroupWithIcon = BusinessHoursGroupLike & { icon: string
 
 const ICON_SEMESTER_BREAK = 'MaterialCommunityIcons:palm-tree';
 const ICON_DEFAULT = 'MaterialCommunityIcons:clock-outline';
+const ICON_CHOOSE = 'MaterialCommunityIcons:help-circle-outline';
 
 const toId = (value: IdOrItem): string | null => {
 	if (value === null || value === undefined) {
@@ -94,11 +95,11 @@ export const useBusinessHoursRowsOfSelectedCanteen = (): BusinessHoursRowLike[] 
 	}, [selectedCanteen, buildingsDict, businessHours]);
 };
 
-/** Hours of the selected canteen on one day ("YYYY-MM-DD") for the setting "Semesterferien", `null` when it has none at all. */
+/** Hours of the selected canteen on one day ("YYYY-MM-DD") for lecture period or lecture free period, `null` when it has none at all. */
 export const useBusinessHoursOfDay = (date: string): BusinessHoursOfDay | null => {
 	const rows = useBusinessHoursRowsOfSelectedCanteen();
 	const groups = useBusinessHoursGroups();
-	const semesterBreakActive = useSemesterBreakActive();
+	const semesterBreakActive = useSemesterBreakState().semesterBreak ?? false;
 	return useMemo(() => BusinessHoursDayHelper.getHoursOfDay({ date, rows, groups, semesterBreakActive }), [date, rows, groups, semesterBreakActive]);
 };
 
@@ -110,11 +111,14 @@ export const formatBusinessHoursOfDay = (hours: BusinessHoursOfDay, closedText: 
 	return hours.ranges.map(range => `${range.start}-${range.end}`).join(', ');
 };
 
-/** The chip itself, for given hours and the icon of their group (also used by the playbook with sample data). */
-export const BusinessHoursDayChipView: React.FC<{ hours: BusinessHoursOfDay; iconName: string; onPress?: () => void }> = ({ hours, iconName, onPress }) => {
+/**
+ * The chip itself, for given hours and the icon of their group (also used by the playbook with
+ * sample data). Without hours it asks to choose lecture period or lecture free period.
+ */
+export const BusinessHoursDayChipView: React.FC<{ hours: BusinessHoursOfDay | null; iconName: string; onPress?: () => void }> = ({ hours, iconName, onPress }) => {
 	const { theme } = useTheme();
 	const { translate } = useLanguage();
-	const text = formatBusinessHoursOfDay(hours, translate(TranslationKeys.closed_hours));
+	const text = hours ? formatBusinessHoursOfDay(hours, translate(TranslationKeys.closed_hours)) : translate(TranslationKeys.semester_break_please_choose);
 	return (
 		<TouchableOpacity
 			style={[chipStyles.chip, { backgroundColor: theme.screen.iconBg }]}
@@ -134,15 +138,21 @@ export const BusinessHoursDayChipView: React.FC<{ hours: BusinessHoursOfDay; ico
 
 /**
  * Small chip next to the day in the food offers list: the icon of the group and the time the
- * selected canteen is open that day. Which group counts depends on the setting "Semesterferien"
- * (see BusinessHoursDayHelper). Tapping it opens the business hours modal with all groups.
+ * selected canteen is open that day. Which group counts depends on lecture period or lecture free
+ * period (app_settings.semester_break_mode, see useSemesterBreakState). Mode "off" hides it, mode
+ * "individual" without own choice asks to choose. Tapping it opens the business hours modal.
  */
 const BusinessHoursDayChip: React.FC<{ date: string }> = ({ date }) => {
 	const { openBusinessHoursModal } = useMyScrollviewModalBusinessHours();
 	const hours = useBusinessHoursOfDay(date);
 	const groups = useBusinessHoursGroups();
-	if (!hours) {
+	const semesterBreakState = useSemesterBreakState();
+	const hasSemesterDependentHours = useHasSemesterDependentBusinessHours();
+	if (!hours || !semesterBreakState.show) {
 		return null;
+	}
+	if (semesterBreakState.semesterBreak === null && hasSemesterDependentHours) {
+		return <BusinessHoursDayChipView hours={null} iconName={ICON_CHOOSE} onPress={openBusinessHoursModal} />;
 	}
 	const group = groups.find(candidate => candidate.id === hours.groupId);
 	return <BusinessHoursDayChipView hours={hours} iconName={getBusinessHoursGroupIconName(group)} onPress={openBusinessHoursModal} />;

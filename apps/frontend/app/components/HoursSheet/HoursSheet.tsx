@@ -15,7 +15,7 @@ import { TranslationKeys } from '@/locales/keys';
 import SettingsList from '@/components/SettingsList/SettingsList';
 import SettingsGroupTitle from '@/components/SettingsGroupTitle';
 import { useAppSelector } from '@/redux/hooks';
-import { useSemesterBreakActive } from '@/hooks/useSemesterBreakActive';
+import { useSemesterBreakState } from '@/hooks/useSemesterBreakState';
 import { BusinessHoursDayHelper } from 'repo-depkit-common';
 import SemesterBreakControls from '@/components/SemesterBreakControls';
 import { Icon } from '@/helper/iconHelper';
@@ -273,7 +273,7 @@ export const HoursSheetContent: React.FC = () => {
 	const [loading, setLoading] = useState(false);
 	const { language, firstDayOfTheWeek, primaryColor } = useAppSelector((state) => state.settings);
 	const { businessHoursGroups } = useAppSelector((state) => state.canteenReducer);
-	const semesterBreakActive = useSemesterBreakActive();
+	const semesterBreakState = useSemesterBreakState();
 	const groupsWithNames = useBusinessHoursGroups();
 	const hasSemesterDependentHours = useHasSemesterDependentBusinessHours();
 	const selectedCanteen = useSelectedCanteen();
@@ -471,8 +471,10 @@ export const HoursSheetContent: React.FC = () => {
 						const { name, entries } = hours[group.id];
 						const groupWithNames = groupsWithNames.find(candidate => candidate.id === group.id);
 						// Groups for the other part of the year stay visible, only dimmed (setting "Semesterferien").
-						const isActive = !groupWithNames || BusinessHoursDayHelper.isGroupActive(groupWithNames.names, semesterBreakActive);
-						const isHighlighted = hasSemesterDependentHours && isActive;
+						// Without a known period (mode off, or individual without own choice) every group shows normally
+						const knownPeriod = semesterBreakState.show && semesterBreakState.semesterBreak !== null;
+						const isActive = !knownPeriod || !groupWithNames || BusinessHoursDayHelper.isGroupActive(groupWithNames.names, semesterBreakState.semesterBreak === true);
+						const isHighlighted = hasSemesterDependentHours && knownPeriod && isActive;
 						return (
 							<View key={group.id} style={{ marginBottom: 20, opacity: isActive ? 1 : 0.45 }}>
 								<View style={styles.groupTitleRow}>
@@ -520,7 +522,7 @@ export const HoursSheetContent: React.FC = () => {
 						width: '100%',
 					}}
 				>
-					{hasSemesterDependentHours && (
+					{hasSemesterDependentHours && semesterBreakState.ownChoicePossible && (
 						<View style={styles.semesterBreakContainer}>
 							<SemesterBreakControls />
 						</View>

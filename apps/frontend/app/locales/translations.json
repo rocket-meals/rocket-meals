@@ -9930,14 +9930,14 @@
     "zh": "此活动的显示屏未启用任何数字。"
   },
   "semester_break": {
-    "de": "Semesterferien",
-    "en": "Semester break",
-    "ar": "عطلة الفصل الدراسي",
-    "es": "Vacaciones del semestre",
-    "fr": "Vacances semestrielles",
-    "ru": "Каникулы",
-    "tr": "Dönem tatili",
-    "zh": "学期假期"
+    "de": "Vorlesungszeit oder vorlesungsfreie Zeit",
+    "en": "Lecture period or lecture-free period",
+    "ar": "فترة المحاضرات أو الفترة الخالية من المحاضرات",
+    "es": "Período lectivo o período sin clases",
+    "fr": "Période de cours ou période sans cours",
+    "ru": "Лекционный период или период без лекций",
+    "tr": "Ders dönemi veya derssiz dönem",
+    "zh": "授课时间或无授课时间"
   },
   "semester_break_mode_title": {
     "de": "Welche Zeiten zeigen? (nur für mich)",
@@ -9959,84 +9959,114 @@
     "tr": "Bir şey değişti mi? (herkes için bildir)",
     "zh": "有变化吗？（为所有人报告）"
   },
-  "semester_break_short": {
-    "de": "Ferien",
-    "en": "Break",
-    "ar": "العطلة",
-    "es": "Vacaciones",
-    "fr": "Vacances",
-    "ru": "Каникулы",
-    "tr": "Tatil",
-    "zh": "假期"
-  },
-  "semester_period": {
-    "de": "Semester",
-    "en": "Semester",
-    "ar": "الفصل الدراسي",
-    "es": "Semestre",
-    "fr": "Semestre",
-    "ru": "Семестр",
-    "tr": "Dönem",
-    "zh": "学期"
-  },
   "semester_break_report_break": {
-    "de": "Ferien melden",
-    "en": "Report break",
-    "ar": "الإبلاغ عن العطلة",
-    "es": "Avisar vacaciones",
-    "fr": "Signaler les vacances",
-    "ru": "Сообщить о каникулах",
-    "tr": "Tatili bildir",
-    "zh": "报告假期"
+    "de": "Vorlesungsfreie Zeit melden",
+    "en": "Report lecture-free period",
+    "ar": "الإبلاغ عن الفترة الخالية من المحاضرات",
+    "es": "Avisar período sin clases",
+    "fr": "Signaler la période sans cours",
+    "ru": "Сообщить о периоде без лекций",
+    "tr": "Derssiz dönemi bildir",
+    "zh": "报告无授课时间"
   },
   "semester_break_report_semester": {
-    "de": "Semester melden",
-    "en": "Report semester",
-    "ar": "الإبلاغ عن الفصل الدراسي",
-    "es": "Avisar semestre",
-    "fr": "Signaler le semestre",
-    "ru": "Сообщить о семестре",
-    "tr": "Dönemi bildir",
-    "zh": "报告学期"
+    "de": "Vorlesungszeit melden",
+    "en": "Report lecture period",
+    "ar": "الإبلاغ عن فترة المحاضرات",
+    "es": "Avisar período lectivo",
+    "fr": "Signaler la période de cours",
+    "ru": "Сообщить о лекционном периоде",
+    "tr": "Ders dönemini bildir",
+    "zh": "报告授课时间"
   },
   "semester_break_reported_break": {
-    "de": "Ferien gemeldet",
-    "en": "Break reported",
-    "ar": "تم الإبلاغ عن العطلة",
-    "es": "Vacaciones avisadas",
-    "fr": "Vacances signalées",
-    "ru": "О каникулах сообщено",
-    "tr": "Tatil bildirildi",
-    "zh": "已报告假期"
+    "de": "Vorlesungsfreie Zeit gemeldet",
+    "en": "Lecture-free period reported",
+    "ar": "تم الإبلاغ عن الفترة الخالية من المحاضرات",
+    "es": "Período sin clases avisado",
+    "fr": "Période sans cours signalée",
+    "ru": "О периоде без лекций сообщено",
+    "tr": "Derssiz dönem bildirildi",
+    "zh": "已报告无授课时间"
   },
   "semester_break_reported_semester": {
-    "de": "Semester gemeldet",
-    "en": "Semester reported",
-    "ar": "تم الإبلاغ عن الفصل الدراسي",
-    "es": "Semestre avisado",
-    "fr": "Semestre signalé",
-    "ru": "О семестре сообщено",
-    "tr": "Dönem bildirildi",
-    "zh": "已报告学期"
+    "de": "Vorlesungszeit gemeldet",
+    "en": "Lecture period reported",
+    "ar": "تم الإبلاغ عن فترة المحاضرات",
+    "es": "Período lectivo avisado",
+    "fr": "Période de cours signalée",
+    "ru": "О лекционном периоде сообщено",
+    "tr": "Ders dönemi bildirildi",
+    "zh": "已报告授课时间"
   },
   "semester_break_report_progress": {
-    "de": "Danke! {{count}} von {{needed}} Personen haben das gemeldet. Ab {{needed}} wechselt es für alle mit Automatisch. Nochmal tippen nimmt deine Meldung zurück.",
-    "en": "Thanks! {{count}} of {{needed}} people reported this. From {{needed}} it switches for everyone on automatic. Tap again to take back your report.",
-    "ar": "شكرًا! أبلغ {{count}} من {{needed}} أشخاص عن ذلك. من {{needed}} يتغير للجميع في الوضع التلقائي. اضغط مرة أخرى لسحب بلاغك.",
-    "es": "¡Gracias! {{count}} de {{needed}} personas lo han avisado. A partir de {{needed}} cambia para todos en automático. Toca de nuevo para retirar tu aviso.",
-    "fr": "Merci ! {{count}} sur {{needed}} personnes l'ont signalé. À partir de {{needed}}, cela change pour tous en automatique. Touchez à nouveau pour retirer votre signalement.",
-    "ru": "Спасибо! {{count}} из {{needed}} человек сообщили об этом. С {{needed}} переключается для всех в автоматическом режиме. Нажмите ещё раз, чтобы отозвать сообщение.",
-    "tr": "Teşekkürler! {{needed}} kişiden {{count}} kişi bunu bildirdi. {{needed}} kişiden itibaren otomatikteki herkes için değişir. Bildiriminizi geri almak için tekrar dokunun.",
-    "zh": "谢谢！{{needed}} 人中已有 {{count}} 人报告。达到 {{needed}} 人后，所有自动模式的用户都会切换。再次点击可撤回你的报告。"
+    "de": "Danke! {{count}} von {{needed}} Personen haben das gemeldet. Ab {{needed}} wechselt es für alle mit Intelligent. Nochmal tippen nimmt deine Meldung zurück.",
+    "en": "Thanks! {{count}} of {{needed}} people reported this. From {{needed}} it switches for everyone on Intelligent. Tap again to take back your report.",
+    "ar": "شكرًا! أبلغ {{count}} من {{needed}} أشخاص عن ذلك. من {{needed}} يتغير للجميع في الوضع الذكي. اضغط مرة أخرى لسحب بلاغك.",
+    "es": "¡Gracias! {{count}} de {{needed}} personas lo han avisado. A partir de {{needed}} cambia para todos con Inteligente. Toca de nuevo para retirar tu aviso.",
+    "fr": "Merci ! {{count}} sur {{needed}} personnes l'ont signalé. À partir de {{needed}}, cela change pour tous en mode Intelligent. Touchez à nouveau pour retirer votre signalement.",
+    "ru": "Спасибо! {{count}} из {{needed}} человек сообщили об этом. С {{needed}} переключается для всех в умном режиме. Нажмите ещё раз, чтобы отозвать сообщение.",
+    "tr": "Teşekkürler! {{needed}} kişiden {{count}} kişi bunu bildirdi. {{needed}} kişiden itibaren Akıllı modundaki herkes için değişir. Bildiriminizi geri almak için tekrar dokunun.",
+    "zh": "谢谢！{{needed}} 人中已有 {{count}} 人报告。达到 {{needed}} 人后，所有智能模式的用户都会切换。再次点击可撤回你的报告。"
   },
   "semester_break_report_needed": {
-    "de": "Ab {{needed}} Meldungen wechselt es für alle mit Automatisch.",
-    "en": "From {{needed}} reports it switches for everyone on automatic.",
-    "ar": "من {{needed}} بلاغات يتغير للجميع في الوضع التلقائي.",
-    "es": "A partir de {{needed}} avisos cambia para todos en automático.",
-    "fr": "À partir de {{needed}} signalements, cela change pour tous en automatique.",
-    "ru": "С {{needed}} сообщений переключается для всех в автоматическом режиме.",
-    "tr": "{{needed}} bildirimden itibaren otomatikteki herkes için değişir.",
-    "zh": "达到 {{needed}} 条报告后，所有自动模式的用户都会切换。"
+    "de": "Ab {{needed}} Meldungen wechselt es für alle mit Intelligent.",
+    "en": "From {{needed}} reports it switches for everyone on Intelligent.",
+    "ar": "من {{needed}} بلاغات يتغير للجميع في الوضع الذكي.",
+    "es": "A partir de {{needed}} avisos cambia para todos con Inteligente.",
+    "fr": "À partir de {{needed}} signalements, cela change pour tous en mode Intelligent.",
+    "ru": "С {{needed}} сообщений переключается для всех в умном режиме.",
+    "tr": "{{needed}} bildirimden itibaren Akıllı modundaki herkes için değişir.",
+    "zh": "达到 {{needed}} 条报告后，所有智能模式的用户都会切换。"
+  },
+  "lecture_period": {
+    "de": "Vorlesungszeit",
+    "en": "Lecture period",
+    "ar": "فترة المحاضرات",
+    "es": "Período lectivo",
+    "fr": "Période de cours",
+    "ru": "Лекционный период",
+    "tr": "Ders dönemi",
+    "zh": "授课时间"
+  },
+  "lecture_free_period": {
+    "de": "Vorlesungsfreie Zeit",
+    "en": "Lecture-free period",
+    "ar": "الفترة الخالية من المحاضرات",
+    "es": "Período sin clases",
+    "fr": "Période sans cours",
+    "ru": "Период без лекций",
+    "tr": "Derssiz dönem",
+    "zh": "无授课时间"
+  },
+  "semester_break_intelligent": {
+    "de": "Intelligent",
+    "en": "Intelligent",
+    "ar": "ذكي",
+    "es": "Inteligente",
+    "fr": "Intelligent",
+    "ru": "Умный режим",
+    "tr": "Akıllı",
+    "zh": "智能"
+  },
+  "semester_break_please_choose": {
+    "de": "Bitte auswählen",
+    "en": "Please choose",
+    "ar": "يرجى الاختيار",
+    "es": "Por favor elige",
+    "fr": "Veuillez choisir",
+    "ru": "Пожалуйста, выберите",
+    "tr": "Lütfen seçin",
+    "zh": "请选择"
+  },
+  "semester_break_please_choose_hint": {
+    "de": "Bitte auswählen, ob gerade Vorlesungszeit oder vorlesungsfreie Zeit ist.",
+    "en": "Please choose whether it is the lecture period or the lecture-free period right now.",
+    "ar": "يرجى اختيار ما إذا كانت الآن فترة المحاضرات أو الفترة الخالية من المحاضرات.",
+    "es": "Por favor elige si ahora es período lectivo o período sin clases.",
+    "fr": "Veuillez choisir s'il s'agit actuellement de la période de cours ou de la période sans cours.",
+    "ru": "Пожалуйста, выберите, идёт ли сейчас лекционный период или период без лекций.",
+    "tr": "Lütfen şu an ders dönemi mi yoksa derssiz dönem mi olduğunu seçin.",
+    "zh": "请选择现在是授课时间还是无授课时间。"
   }
 }
