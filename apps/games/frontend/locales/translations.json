@@ -135,50 +135,6 @@
     "de": "Die Person ist ca. {{height}} cm groß.",
     "en": "The person is about {{height}} cm tall."
   },
-  "clue_hairStyle_short": {
-    "de": "Die Person hat kurze glatte Haare.",
-    "en": "The person has short straight hair."
-  },
-  "clue_hairStyle_long": {
-    "de": "Die Person hat lange glatte Haare.",
-    "en": "The person has long straight hair."
-  },
-  "clue_hairStyle_curly": {
-    "de": "Die Person hat kurze Locken.",
-    "en": "The person has short curls."
-  },
-  "clue_hairStyle_bun": {
-    "de": "Die Person trägt einen Dutt.",
-    "en": "The person wears a bun."
-  },
-  "clue_hairColor_blond": {
-    "de": "Die Haare sind blond.",
-    "en": "The hair is blond."
-  },
-  "clue_hairColor_black": {
-    "de": "Die Haare sind schwarz.",
-    "en": "The hair is black."
-  },
-  "clue_hairColor_brown": {
-    "de": "Die Haare sind braun.",
-    "en": "The hair is brown."
-  },
-  "clue_hairColor_red": {
-    "de": "Die Haare sind rot.",
-    "en": "The hair is red."
-  },
-  "clue_hairColor_grey": {
-    "de": "Die Haare sind grau.",
-    "en": "The hair is grey."
-  },
-  "clue_glasses_true": {
-    "de": "Die Person trägt eine Brille.",
-    "en": "The person wears glasses."
-  },
-  "clue_glasses_false": {
-    "de": "Die Person trägt keine Brille.",
-    "en": "The person wears no glasses."
-  },
   "rules_check_title": {
     "de": "Hinweise abhaken",
     "en": "Check off clues"
@@ -186,58 +142,6 @@
   "rules_check_text": {
     "de": "Oben stehen die Verdächtigen, darunter alle Hinweise. Tippe auf einen Hinweis, sobald du ihn geprüft hast. Er wird abgehakt und blasser, so behältst du den Überblick.",
     "en": "The suspects are at the top, all clues below. Tap a clue once you have checked it. It gets a tick and fades, so you keep track."
-  },
-  "clue_facialHair_none": {
-    "de": "„Die Person hatte keinen Bart.“",
-    "en": "“The person had no beard.”"
-  },
-  "clue_facialHair_beard": {
-    "de": "„Die Person hatte einen Vollbart.“",
-    "en": "“The person had a full beard.”"
-  },
-  "clue_facialHair_moustache": {
-    "de": "„Die Person hatte einen Schnurrbart.“",
-    "en": "“The person had a moustache.”"
-  },
-  "clue_outfit_hoodie": {
-    "de": "„Vor der Tat trug die Person einen Hoodie.“",
-    "en": "“Before the crime the person wore a hoodie.”"
-  },
-  "clue_outfit_blazer": {
-    "de": "„Vor der Tat trug die Person einen Blazer.“",
-    "en": "“Before the crime the person wore a blazer.”"
-  },
-  "clue_outfit_sweater": {
-    "de": "„Vor der Tat trug die Person einen Pullover mit Kragen.“",
-    "en": "“Before the crime the person wore a sweater with a collar.”"
-  },
-  "clue_outfit_shirt": {
-    "de": "„Vor der Tat trug die Person ein T-Shirt.“",
-    "en": "“Before the crime the person wore a T-shirt.”"
-  },
-  "clue_outfitColor_red": {
-    "de": "„Die Kleidung war rot.“",
-    "en": "“The clothes were red.”"
-  },
-  "clue_outfitColor_blue": {
-    "de": "„Die Kleidung war blau.“",
-    "en": "“The clothes were blue.”"
-  },
-  "clue_outfitColor_green": {
-    "de": "„Die Kleidung war grün.“",
-    "en": "“The clothes were green.”"
-  },
-  "clue_outfitColor_yellow": {
-    "de": "„Die Kleidung war gelb.“",
-    "en": "“The clothes were yellow.”"
-  },
-  "clue_outfitColor_grey": {
-    "de": "„Die Kleidung war grau.“",
-    "en": "“The clothes were grey.”"
-  },
-  "clue_outfitColor_pink": {
-    "de": "„Die Kleidung war pink.“",
-    "en": "“The clothes were pink.”"
   },
   "lineup_lineup_title": {
     "de": "Gegenüberstellung",
@@ -296,8 +200,8 @@
     "en": "Matches every clue"
   },
   "lineup_explanation_mismatch": {
-    "de": "Passt nicht: {{traits}}",
-    "en": "Does not match: {{traits}}"
+    "de": "Passt nicht zu Hinweis {{clues}}",
+    "en": "Does not match clue {{clues}}"
   },
   "trait_heightCm": {
     "de": "Größe",
@@ -372,8 +276,8 @@
     "en": "Goal"
   },
   "rules_goal_text": {
-    "de": "Eine Straftat ist passiert. In der Gegenüberstellung steht genau eine Person, die zu allen Hinweisen passt. Finde sie. Du brauchst dafür jeden Hinweis, keiner ist überflüssig.",
-    "en": "A crime has happened. Exactly one person in the lineup matches every clue. Find them. You need every clue for it, none is superfluous."
+    "de": "Eine Straftat ist passiert. In der Gegenüberstellung steht genau eine Person, die zu allen Hinweisen passt. Die Hinweise sind oft indirekt: was die Person nicht trug, wer neben ihr steht oder wer größer ist. Ein Hinweis allein schließt nur wenige aus, erst zusammen bleibt eine Person übrig. Jeder Hinweis wird gebraucht.",
+    "en": "A crime has happened. Exactly one person in the lineup matches every clue. The clues are often indirect: what the person did not wear, who stands next to them or who is taller. A single clue rules out only a few people, only together do they leave one person. Every clue is needed."
   },
   "rules_camera_title": {
     "de": "Das Kamerabild",
@@ -404,8 +308,8 @@
     "en": "Points"
   },
   "rules_points_text": {
-    "de": "Ein gelöster Fall bringt je nach Schwierigkeit 50, 75 oder 100 Punkte. Eine falsche Beschuldigung beendet den Fall ohne Punkte.",
-    "en": "A solved case is worth 50, 75 or 100 points depending on the difficulty. A wrong accusation ends the case without points."
+    "de": "Ein gelöster Fall bringt je nach Schwierigkeit 50, 100 oder 200 Punkte. Eine falsche Beschuldigung beendet den Fall ohne Punkte.",
+    "en": "A solved case is worth 50, 100 or 200 points depending on the difficulty. A wrong accusation ends the case without points."
   },
   "lake_title": {
     "de": "Bergsee",
@@ -558,5 +462,157 @@
   "lake_activity_rapids": {
     "de": "Flussabfahrt mit Toren",
     "en": "River run with gates"
+  },
+  "feature_hairStyle_short": {
+    "de": "mit kurzen glatten Haaren",
+    "en": "with short straight hair"
+  },
+  "feature_hairStyle_long": {
+    "de": "mit langen Haaren",
+    "en": "with long hair"
+  },
+  "feature_hairStyle_curly": {
+    "de": "mit Locken",
+    "en": "with curly hair"
+  },
+  "feature_hairStyle_bun": {
+    "de": "mit Dutt",
+    "en": "with a bun"
+  },
+  "feature_hairStyle_bald": {
+    "de": "mit Glatze",
+    "en": "with a bald head"
+  },
+  "feature_hairColor_blond": {
+    "de": "mit blonden Haaren",
+    "en": "with blond hair"
+  },
+  "feature_hairColor_black": {
+    "de": "mit schwarzen Haaren",
+    "en": "with black hair"
+  },
+  "feature_hairColor_brown": {
+    "de": "mit braunen Haaren",
+    "en": "with brown hair"
+  },
+  "feature_hairColor_red": {
+    "de": "mit roten Haaren",
+    "en": "with red hair"
+  },
+  "feature_hairColor_grey": {
+    "de": "mit grauen Haaren",
+    "en": "with grey hair"
+  },
+  "feature_glasses_true": {
+    "de": "mit Brille",
+    "en": "with glasses"
+  },
+  "feature_glasses_false": {
+    "de": "ohne Brille",
+    "en": "without glasses"
+  },
+  "feature_facialHair_none": {
+    "de": "ohne Bart",
+    "en": "without a beard"
+  },
+  "feature_facialHair_beard": {
+    "de": "mit Vollbart",
+    "en": "with a full beard"
+  },
+  "feature_facialHair_moustache": {
+    "de": "mit Schnurrbart",
+    "en": "with a moustache"
+  },
+  "feature_outfit_hoodie": {
+    "de": "im Hoodie",
+    "en": "in a hoodie"
+  },
+  "feature_outfit_blazer": {
+    "de": "im Blazer",
+    "en": "in a blazer"
+  },
+  "feature_outfit_sweater": {
+    "de": "im Pullover mit Kragen",
+    "en": "in a collared sweater"
+  },
+  "feature_outfit_shirt": {
+    "de": "im T-Shirt",
+    "en": "in a T-shirt"
+  },
+  "feature_outfitColor_red": {
+    "de": "in Rot",
+    "en": "in red"
+  },
+  "feature_outfitColor_blue": {
+    "de": "in Blau",
+    "en": "in blue"
+  },
+  "feature_outfitColor_green": {
+    "de": "in Grün",
+    "en": "in green"
+  },
+  "feature_outfitColor_yellow": {
+    "de": "in Gelb",
+    "en": "in yellow"
+  },
+  "feature_outfitColor_grey": {
+    "de": "in Grau",
+    "en": "in grey"
+  },
+  "feature_outfitColor_pink": {
+    "de": "in Pink",
+    "en": "in pink"
+  },
+  "clue_has": {
+    "de": "Die Person war {{feature}} unterwegs.",
+    "en": "The person was seen {{feature}}."
+  },
+  "clue_hasNot": {
+    "de": "Die Person war nicht {{feature}} unterwegs.",
+    "en": "The person was definitely not {{feature}}."
+  },
+  "clue_nextTo": {
+    "de": "In der Reihe steht direkt neben der Person jemand {{feature}}.",
+    "en": "In the row, someone {{feature}} stands right next to the person."
+  },
+  "clue_notNextTo": {
+    "de": "In der Reihe steht direkt neben der Person niemand {{feature}}.",
+    "en": "In the row, nobody {{feature}} stands right next to the person."
+  },
+  "clue_tallerThan": {
+    "de": "Die Person ist größer als {{name}} ({{letter}}).",
+    "en": "The person is taller than {{name}} ({{letter}})."
+  },
+  "clue_shorterThan": {
+    "de": "Die Person ist kleiner als {{name}} ({{letter}}).",
+    "en": "The person is shorter than {{name}} ({{letter}})."
+  },
+  "clue_atEdge": {
+    "de": "Die Person steht ganz außen in der Reihe.",
+    "en": "The person stands at one end of the row."
+  },
+  "clue_notAtEdge": {
+    "de": "Die Person steht nicht ganz außen in der Reihe.",
+    "en": "The person does not stand at either end of the row."
+  },
+  "clue_eitherOr": {
+    "de": "Die Person war entweder {{a}} oder {{b}} unterwegs, aber nicht beides.",
+    "en": "The person was either {{a}} or {{b}}, but not both."
+  },
+  "lineup_notes_says": {
+    "de": "Notiz der Ermittlerin:",
+    "en": "Investigator's note:"
+  },
+  "lineup_clue_number": {
+    "de": "Hinweis {{number}}",
+    "en": "Clue {{number}}"
+  },
+  "rules_notes_title": {
+    "de": "Notizen zur Reihe",
+    "en": "Notes on the row"
+  },
+  "rules_notes_text": {
+    "de": "Manche Hinweise beziehen sich auf die Reihe der Gegenüberstellung: wer direkt neben der Person steht, ob sie ganz außen steht und wer größer oder kleiner ist. Größen zählen in Schritten von 10 cm, wie an der Messlatte.",
+    "en": "Some clues refer to the row of the lineup: who stands right next to the person, whether they stand at one end and who is taller or shorter. Heights count in steps of 10 cm, like on the height chart."
   }
 }

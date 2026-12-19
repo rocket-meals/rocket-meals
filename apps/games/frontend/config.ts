@@ -51,10 +51,11 @@ export function getVersionPatch() {
 	// 23: lineup: every clue is needed, only needed clues are listed, traits without a clue differ between suspects
 	// 24: endless river: Sierra's own falling jets and plunge mist at every waterfall, Sierra's foam and standing waves in the rapids, steady chase camera, river run with gates back as its own activity
 	// 25: endless river: below every waterfall a short calm straight before any bend, rapid or fork
-	// 26: endless river: faster on steeper water, the current parts around stones and turns the kayak, the kayak rides down the waterfall and plunges into Sierra's mist (now visible), big granite blocks along the banks
-	// 27: endless river: a tap on Brake lets the kayak drift without paddling, the river turns it, uneven water with eddies, fast in the middle and slow by the banks
-	// 28: endless river: Sierra's lake paddling on flowing water, turn right round and paddle upstream, a tap on Faster switches paddling on and off, Brake back paddles
-	return 28;
+	// 26: lineup becomes a logic puzzle: indirect clues (not, next to, taller than, at the end, either or), numbered clues, solution per clue
+	// 27: common: BusinessHoursDayHelper
+	// 28: select lists: selected option as filled circle with check
+	// 29: endless river: faster on steeper water, the current parts around stones and turns the kayak, the kayak rides down the waterfall and plunges into Sierra's mist (now visible), big granite blocks along the banks, uneven water with eddies, Sierra's lake paddling on flowing water (turn right round, paddle upstream), a tap on Faster switches paddling on and off, Brake back paddles
+	return 29;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates

@@ -181,7 +181,9 @@ export function getVersionPatch() {
 	// 151: recorded voice lines are audible with the iPhone's mute switch on (test buttons in the
 	//      settings were silent on a muted phone)
 	// 152: common-ui: markdown keeps paragraph gaps on iOS and Android (render engine defaults)
-	return 152;
+	// 153: common: BusinessHoursDayHelper
+	// 154: select lists: selected option as filled circle with check
+	return 154;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates

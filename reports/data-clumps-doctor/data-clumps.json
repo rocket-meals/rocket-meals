@@ -1,72 +1,72 @@
 {
   "report_version": "^0.1.103",
-  "report_timestamp": "2026-12-19T00:05:53.724Z",
+  "report_timestamp": "2026-12-19T01:15:08.861Z",
   "target_language": "typescript",
   "report_summary": {
     "additional": {
       "invertedIndexSoftwareProjectStatistics": {
         "invertedFieldToClasses": {
-          "median": 1,
-          "maximum": 151,
-          "average": 1.510015755120414,
-          "amountSavedValuesForKeys": 6709,
-          "amountKeys": 32
+          "median": 1.5,
+          "maximum": 152,
+          "average": 1.5100987432675046,
+          "amountSavedValuesForKeys": 6729,
+          "amountKeys": 31
         },
         "invertedParameterToMethods": {
           "median": 1,
           "maximum": 89,
-          "average": 2.2668024439918533,
-          "amountSavedValuesForKeys": 3339,
+          "average": 2.2684246112238,
+          "amountSavedValuesForKeys": 3355,
           "amountKeys": 29
         },
         "invertedParameterToClasses": {
-          "median": 1.5,
-          "maximum": 151,
-          "average": 1.524079963652885,
-          "amountSavedValuesForKeys": 6709,
-          "amountKeys": 33
+          "median": 1,
+          "maximum": 152,
+          "average": 1.5241223103057757,
+          "amountSavedValuesForKeys": 6729,
+          "amountKeys": 32
         }
       },
       "timer_information": {
-        "ast_generation_time_ms": 6290,
-        "detection_time_ms": 179,
+        "ast_generation_time_ms": 4005,
+        "detection_time_ms": 121,
         "machine_information": {
           "os": "Linux",
           "os_release": "7.0.0-1024-azure",
           "os_platform": "linux",
           "os_arch": "x64",
-          "os_uptime": 139.25,
-          "os_memory_free": 14189625344,
-          "os_memory_total": 16759398400,
+          "os_uptime": 114.16,
+          "os_memory_free": 14100312064,
+          "os_memory_total": 16758358016,
           "os_cpu_cores": 4,
-          "os_cpu_model": "AMD EPYC 7763 64-Core Processor",
-          "os_cpu_speed": 0
+          "os_cpu_model": "Intel(R) Xeon(R) 6973P-C",
+          "os_cpu_speed": 3992
         }
       }
     },
-    "amount_classes_or_interfaces_with_data_clumps": 30,
-    "amount_files_with_data_clumps": 26,
+    "amount_classes_or_interfaces_with_data_clumps": 32,
+    "amount_files_with_data_clumps": 28,
     "amount_methods_with_data_clumps": 10,
-    "fields_to_fields_data_clump": 30,
+    "fields_to_fields_data_clump": 32,
     "parameters_to_fields_data_clump": 0,
     "parameters_to_parameters_data_clump": 18,
-    "amount_data_clumps": 48
+    "amount_data_clumps": 50
   },
   "project_info": {
     "project_url": "https://github.com/rocket-meals/rocket-meals",
     "project_name": "rocket-meals",
-    "project_version": "64f3bf8148b42f6552f1cf3cff188dffcb79d8b1",
-    "project_commit_hash": "64f3bf8148b42f6552f1cf3cff188dffcb79d8b1",
+    "project_version": "47f554317d0ceca9fafdddb911554e128b440a79",
+    "project_commit_hash": "47f554317d0ceca9fafdddb911554e128b440a79",
     "project_tag": null,
-    "project_commit_date": "1797638603",
+    "project_commit_date": "1797642773",
     "additional": {
       "relative_path_to_source_folder_in_project": ""
     },
-    "number_of_files": 921,
-    "number_of_classes_or_interfaces": 2197,
-    "number_of_methods": 2775,
-    "number_of_data_fields": 6709,
-    "number_of_method_parameters": 3339
+    "number_of_files": 925,
+    "number_of_classes_or_interfaces": 2208,
+    "number_of_methods": 2787,
+    "number_of_data_fields": 6729,
+    "number_of_method_parameters": 3355
   },
   "detector": {
     "name": "data-clumps-doctor",
@@ -2882,6 +2882,200 @@
         "cluster_type": 2
       }
     },
+    "fields_to_fields_data_clump-apps/games/frontend/games/lineup/components/CluePicture.tsx-apps/games/frontend/games/lineup/components/CluePicture.tsx/interface/CluePictureProps-apps/games/frontend/games/lineup/components/LineupCluePicture.tsx/interface/LineupCluePictureProps-culpritbackgroundColortextColor": {
+      "type": "data_clump",
+      "key": "fields_to_fields_data_clump-apps/games/frontend/games/lineup/components/CluePicture.tsx-apps/games/frontend/games/lineup/components/CluePicture.tsx/interface/CluePictureProps-apps/games/frontend/games/lineup/components/LineupCluePicture.tsx/interface/LineupCluePictureProps-culpritbackgroundColortextColor",
+      "probability": 1,
+      "from_file_path": "apps/games/frontend/games/lineup/components/CluePicture.tsx",
+      "from_class_or_interface_key": "apps/games/frontend/games/lineup/components/CluePicture.tsx/interface/CluePictureProps",
+      "from_class_or_interface_name": "CluePictureProps",
+      "from_method_name": null,
+      "from_method_key": null,
+      "to_file_path": "apps/games/frontend/games/lineup/components/LineupCluePicture.tsx",
+      "to_class_or_interface_key": "apps/games/frontend/games/lineup/components/LineupCluePicture.tsx/interface/LineupCluePictureProps",
+      "to_class_or_interface_name": "LineupCluePictureProps",
+      "to_method_key": null,
+      "to_method_name": null,
+      "data_clump_type": "fields_to_fields_data_clump",
+      "data_clump_data": {
+        "apps/games/frontend/games/lineup/components/CluePicture.tsx/interface/CluePictureProps/memberField/culprit": {
+          "key": "apps/games/frontend/games/lineup/components/CluePicture.tsx/interface/CluePictureProps/memberField/culprit",
+          "name": "culprit",
+          "type": "Suspect",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "apps/games/frontend/games/lineup/components/LineupCluePicture.tsx/interface/LineupCluePictureProps/memberField/culprit",
+            "name": "culprit",
+            "type": "Suspect",
+            "modifiers": [],
+            "position": {
+              "startLine": 14,
+              "startColumn": 2,
+              "endLine": 14,
+              "endColumn": 19
+            }
+          },
+          "position": {
+            "startLine": 20,
+            "startColumn": 2,
+            "endLine": 20,
+            "endColumn": 19
+          }
+        },
+        "apps/games/frontend/games/lineup/components/CluePicture.tsx/interface/CluePictureProps/memberField/backgroundColor": {
+          "key": "apps/games/frontend/games/lineup/components/CluePicture.tsx/interface/CluePictureProps/memberField/backgroundColor",
+          "name": "backgroundColor",
+          "type": "string",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "apps/games/frontend/games/lineup/components/LineupCluePicture.tsx/interface/LineupCluePictureProps/memberField/backgroundColor",
+            "name": "backgroundColor",
+            "type": "string",
+            "modifiers": [],
+            "position": {
+              "startLine": 17,
+              "startColumn": 2,
+              "endLine": 17,
+              "endColumn": 26
+            }
+          },
+          "position": {
+            "startLine": 22,
+            "startColumn": 2,
+            "endLine": 22,
+            "endColumn": 26
+          }
+        },
+        "apps/games/frontend/games/lineup/components/CluePicture.tsx/interface/CluePictureProps/memberField/textColor": {
+          "key": "apps/games/frontend/games/lineup/components/CluePicture.tsx/interface/CluePictureProps/memberField/textColor",
+          "name": "textColor",
+          "type": "string",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "apps/games/frontend/games/lineup/components/LineupCluePicture.tsx/interface/LineupCluePictureProps/memberField/textColor",
+            "name": "textColor",
+            "type": "string",
+            "modifiers": [],
+            "position": {
+              "startLine": 18,
+              "startColumn": 2,
+              "endLine": 18,
+              "endColumn": 20
+            }
+          },
+          "position": {
+            "startLine": 23,
+            "startColumn": 2,
+            "endLine": 23,
+            "endColumn": 20
+          }
+        }
+      },
+      "data_clump_type_additional": {
+        "cluster_id": 9,
+        "cluster_type": 2
+      }
+    },
+    "fields_to_fields_data_clump-apps/games/frontend/games/lineup/components/LineupCluePicture.tsx-apps/games/frontend/games/lineup/components/LineupCluePicture.tsx/interface/LineupCluePictureProps-apps/games/frontend/games/lineup/components/CluePicture.tsx/interface/CluePictureProps-culpritbackgroundColortextColor": {
+      "type": "data_clump",
+      "key": "fields_to_fields_data_clump-apps/games/frontend/games/lineup/components/LineupCluePicture.tsx-apps/games/frontend/games/lineup/components/LineupCluePicture.tsx/interface/LineupCluePictureProps-apps/games/frontend/games/lineup/components/CluePicture.tsx/interface/CluePictureProps-culpritbackgroundColortextColor",
+      "probability": 1,
+      "from_file_path": "apps/games/frontend/games/lineup/components/LineupCluePicture.tsx",
+      "from_class_or_interface_key": "apps/games/frontend/games/lineup/components/LineupCluePicture.tsx/interface/LineupCluePictureProps",
+      "from_class_or_interface_name": "LineupCluePictureProps",
+      "from_method_name": null,
+      "from_method_key": null,
+      "to_file_path": "apps/games/frontend/games/lineup/components/CluePicture.tsx",
+      "to_class_or_interface_key": "apps/games/frontend/games/lineup/components/CluePicture.tsx/interface/CluePictureProps",
+      "to_class_or_interface_name": "CluePictureProps",
+      "to_method_key": null,
+      "to_method_name": null,
+      "data_clump_type": "fields_to_fields_data_clump",
+      "data_clump_data": {
+        "apps/games/frontend/games/lineup/components/LineupCluePicture.tsx/interface/LineupCluePictureProps/memberField/culprit": {
+          "key": "apps/games/frontend/games/lineup/components/LineupCluePicture.tsx/interface/LineupCluePictureProps/memberField/culprit",
+          "name": "culprit",
+          "type": "Suspect",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "apps/games/frontend/games/lineup/components/CluePicture.tsx/interface/CluePictureProps/memberField/culprit",
+            "name": "culprit",
+            "type": "Suspect",
+            "modifiers": [],
+            "position": {
+              "startLine": 20,
+              "startColumn": 2,
+              "endLine": 20,
+              "endColumn": 19
+            }
+          },
+          "position": {
+            "startLine": 14,
+            "startColumn": 2,
+            "endLine": 14,
+            "endColumn": 19
+          }
+        },
+        "apps/games/frontend/games/lineup/components/LineupCluePicture.tsx/interface/LineupCluePictureProps/memberField/backgroundColor": {
+          "key": "apps/games/frontend/games/lineup/components/LineupCluePicture.tsx/interface/LineupCluePictureProps/memberField/backgroundColor",
+          "name": "backgroundColor",
+          "type": "string",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "apps/games/frontend/games/lineup/components/CluePicture.tsx/interface/CluePictureProps/memberField/backgroundColor",
+            "name": "backgroundColor",
+            "type": "string",
+            "modifiers": [],
+            "position": {
+              "startLine": 22,
+              "startColumn": 2,
+              "endLine": 22,
+              "endColumn": 26
+            }
+          },
+          "position": {
+            "startLine": 17,
+            "startColumn": 2,
+            "endLine": 17,
+            "endColumn": 26
+          }
+        },
+        "apps/games/frontend/games/lineup/components/LineupCluePicture.tsx/interface/LineupCluePictureProps/memberField/textColor": {
+          "key": "apps/games/frontend/games/lineup/components/LineupCluePicture.tsx/interface/LineupCluePictureProps/memberField/textColor",
+          "name": "textColor",
+          "type": "string",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "apps/games/frontend/games/lineup/components/CluePicture.tsx/interface/CluePictureProps/memberField/textColor",
+            "name": "textColor",
+            "type": "string",
+            "modifiers": [],
+            "position": {
+              "startLine": 23,
+              "startColumn": 2,
+              "endLine": 23,
+              "endColumn": 20
+            }
+          },
+          "position": {
+            "startLine": 18,
+            "startColumn": 2,
+            "endLine": 18,
+            "endColumn": 20
+          }
+        }
+      },
+      "data_clump_type_additional": {
+        "cluster_id": 9,
+        "cluster_type": 2
+      }
+    },
     "fields_to_fields_data_clump-apps/geonexia/frontend/components/ActivityAggregateStatsSection/index.tsx-apps/geonexia/frontend/components/ActivityAggregateStatsSection/index.tsx/interface/KpiTileProps-apps/geonexia/frontend/components/DetailHeroCard/index.tsx/interface/DetailHeroStat-labelvalueunitcolor": {
       "type": "data_clump",
       "key": "fields_to_fields_data_clump-apps/geonexia/frontend/components/ActivityAggregateStatsSection/index.tsx-apps/geonexia/frontend/components/ActivityAggregateStatsSection/index.tsx/interface/KpiTileProps-apps/geonexia/frontend/components/DetailHeroCard/index.tsx/interface/DetailHeroStat-labelvalueunitcolor",
@@ -3000,7 +3194,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 9,
+        "cluster_id": 10,
         "cluster_type": 3
       }
     },
@@ -3097,7 +3291,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 9,
+        "cluster_id": 10,
         "cluster_type": 3
       }
     },
@@ -3219,7 +3413,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 9,
+        "cluster_id": 10,
         "cluster_type": 3
       }
     },
@@ -3316,7 +3510,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 10,
+        "cluster_id": 11,
         "cluster_type": 2
       }
     },
@@ -3413,7 +3607,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 10,
+        "cluster_id": 11,
         "cluster_type": 2
       }
     },
@@ -3535,7 +3729,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 11,
+        "cluster_id": 12,
         "cluster_type": 2
       }
     },
@@ -3657,7 +3851,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 11,
+        "cluster_id": 12,
         "cluster_type": 2
       }
     },
@@ -3948,7 +4142,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 12,
+        "cluster_id": 13,
         "cluster_type": 2
       }
     },
@@ -4264,7 +4458,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 12,
+        "cluster_id": 13,
         "cluster_type": 2
       }
     },
@@ -4361,7 +4555,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 13,
+        "cluster_id": 14,
         "cluster_type": 2
       }
     },
@@ -4458,7 +4652,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 13,
+        "cluster_id": 14,
         "cluster_type": 2
       }
     },
@@ -4555,7 +4749,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 9,
+        "cluster_id": 10,
         "cluster_type": 3
       }
     },
@@ -4896,7 +5090,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 14,
+        "cluster_id": 15,
         "cluster_type": 2
       }
     },
@@ -4993,7 +5187,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 14,
+        "cluster_id": 15,
         "cluster_type": 2
       }
     }
