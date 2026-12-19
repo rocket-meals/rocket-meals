@@ -12,9 +12,16 @@ export default StyleSheet.create({
 		marginBottom: 8,
 		paddingHorizontal: 10,
 	},
+	dateHeaderLeft: {
+		flex: 1,
+		flexDirection: 'row',
+		alignItems: 'center',
+		flexWrap: 'wrap',
+		gap: 8,
+		marginRight: 8,
+	},
 	dateHeader: {
 		fontSize: 18,
-		flex: 1,
 	},
 	dateHeaderRight: {
 		fontSize: 14,

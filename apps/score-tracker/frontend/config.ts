@@ -146,8 +146,9 @@ export function getVersionPatch() {
 	// 123: common: CountUpBuffer and CollectibleEventStatsHelper
 	// 124: common-ui: map location and north buttons accept a style and icon size
 	// 125: common-ui: markdown keeps paragraph gaps on iOS and Android (render engine defaults)
-	// 126: select lists: selected option as filled circle with check
-	return 126;
+	// 126: common: BusinessHoursDayHelper
+	// 127: select lists: selected option as filled circle with check
+	return 127;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates

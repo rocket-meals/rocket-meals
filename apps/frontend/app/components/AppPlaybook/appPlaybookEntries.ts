@@ -6,6 +6,7 @@ import ToastDesignsPlaybook from './ToastDesignsPlaybook';
 import CollectibleEventLiveCountPlaybook from './CollectibleEventLiveCountPlaybook';
 import PopupEventSheetPlaybook from './PopupEventSheetPlaybook';
 import MapSearchResultsPlaybook from './MapSearchResultsPlaybook';
+import BusinessHoursDayChipPlaybook from './BusinessHoursDayChipPlaybook';
 import SelectOptionSinglePlaybook from './SelectOptionSinglePlaybook';
 
 /**
@@ -49,6 +50,11 @@ export const appPlaybookEntries: readonly AppPlaybookEntry[] = [
 		name: 'MapSearchResults',
 		description: 'The search results of the map: a card with a small image per building, above the map buttons on the right.',
 		component: MapSearchResultsPlaybook,
+	},
+	{
+		name: 'BusinessHoursDayChip',
+		description: 'The opening hours next to the day in the food offers list: the time with one group of hours, a button with several groups.',
+		component: BusinessHoursDayChipPlaybook,
 	},
 	{
 		name: 'SelectOptionSingle',

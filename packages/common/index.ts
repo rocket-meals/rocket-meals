@@ -33,6 +33,7 @@ export * from './src/McpInstructionHelper';
 export * from './src/AiConnectHelper';
 export * from './src/AiConnectConsentContent';
 export * from './src/FoodFeedbackPermissionHelper';
+export * from './src/BusinessHoursDayHelper';
 export * from './src/EventHelper';
 export * from './src/DirectusImageHelper';
 export * from './src/form/FormHelperCommon';

@@ -18,13 +18,14 @@ Eine Expo App als Spielwiese: mehrere kleine Spiele in einer App, damit neue Spi
 
 ## Spiel 1: Wer war's? (`lineup`)
 
-Krimi Rätsel: Eine Überwachungskamera zeigt eine maskierte Person vor einer Messlatte. Größe, Frisur, Haarfarbe und Brille sind zu erkennen. Zeugen haben die Person vorher ohne Maske gesehen (Bart, Kleidung, Farbe), ihre Aussagen sind sofort sichtbar, jeweils mit einem kleinen Bild. Ein gelöster Fall bringt je nach Schwierigkeit 50, 75 oder 100 Punkte. In der Gegenüberstellung passt genau eine Person zu allen Hinweisen.
+Krimi Logikrätsel: In der Gegenüberstellung steht eine Reihe von Personen, darunter stehen ein paar Hinweise von der Kamera, von Zeugen und aus den Notizen der Ermittlerin. Genau eine Person passt zu allen Hinweisen. Ein gelöster Fall bringt je nach Schwierigkeit 50, 100 oder 200 Punkte.
 
 - Die Figuren nutzen die Avatar Library (`MyAvatar`, DiceBear avataaars) aus `repo-depkit-common-ui`, mit Körper und Messlatte darunter.
-- `frontend/games/lineup/LineupCase.ts` erzeugt jeden Fall reproduzierbar aus einem Seed. Die Tests (`frontend/__tests__/LineupCase.test.ts`) prüfen für hunderte Seeds, dass es immer genau eine Lösung gibt.
-- Schwierigkeit: Leicht 4 Personen und 3 Hinweise, Mittel 5 und 3, Schwer 6 und 4.
-- Jeder Hinweis wird gebraucht: Zu jedem Hinweis gibt es eine unschuldige Person, die nur dieser Hinweis ausschließt (`needsEveryClue`). Es werden nur diese Hinweise gezeigt. Merkmale ohne Hinweis unterscheiden sich frei zwischen den Personen (zwei Gruppen mit je mindestens zwei Personen), es gibt also keinen Hinweis wie „rot“, wenn alle Rot tragen.
-- Keine Verräter bei Mittel und Schwer: Kein Merkmal hat nur eine einzige Person (sonst ist sofort klar, dass sie es nicht war), und der Täter ist nie allein die „typischste“ Person der Reihe. `getGiveawayScore` misst das, die Tests prüfen es für hunderte Seeds.
+- `frontend/games/lineup/LineupCase.ts` erzeugt jeden Fall reproduzierbar aus einem Seed: zufällige Reihe, zufälliger Täter, dann eine Auswahl an Hinweisen, die nur der Täter erfüllt. Die Tests (`frontend/__tests__/LineupCase.test.ts`) prüfen das für hunderte Seeds je Schwierigkeit.
+- Hinweisarten (`ClueKind`): hat ein Merkmal, hat es nicht, ca. Größe, steht neben jemandem mit einem Merkmal, neben niemandem mit einem Merkmal, ist größer oder kleiner als eine bestimmte Person, steht ganz außen oder nicht, entweder das eine oder das andere Merkmal.
+- Schwierigkeit: Leicht 4 Personen und 3 direkte Hinweise. Mittel 5 Personen, 3 bis 4 Hinweise, höchstens einer direkt, mindestens einer vergleicht mit der Reihe. Schwer 6 Personen, 4 bis 5 Hinweise, keiner direkt, mindestens drei vergleichen mit der Reihe, und jeder Hinweis schließt höchstens zwei Personen aus.
+- Jeder Hinweis wird gebraucht (`needsEveryClue`): Lässt man einen weg, bleiben mindestens zwei Personen übrig. Kein Hinweis ist nutzlos.
+- Mehr als 6 Personen passen auf dem Handy nicht in eine Zeile. Bricht die Reihe um, wird „neben“ mehrdeutig, deshalb ist 6 das Maximum.
 - Größen liegen nur bei ca. 170, 180 oder 190 cm (je höchstens 2 cm daneben), damit man sie an der Messlatte ablesen kann. Der Hinweis nennt nur die runde Zahl.
 - Antippen einer Person: einmal ausschließen, zweimal verdächtigen, dreimal zurücksetzen.
 
