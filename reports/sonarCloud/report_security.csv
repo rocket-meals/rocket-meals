@@ -4,8 +4,8 @@ Key,Message,Component,Line
 "AaKLojGiS-BaHh0iBwXD","Omitting ""--ignore-scripts"" allows lifecycle scripts to run during package installation.","rocket-meals_rocket-meals:.github/workflows/games-endless-river.yml",45
 "AaKLojCbS-BaHh0iBwW9","Make sure publicly writable directories are used safely here.","rocket-meals_rocket-meals:apps/games/scripts/check-endless-river.mjs",35
 "AaKLojCbS-BaHh0iBwW-","Specify a target origin for this message.","rocket-meals_rocket-meals:apps/games/scripts/check-endless-river.mjs",65
-"AaKIdlJxguJ8K4WncsMN","Specify a target origin for this message.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/lake-addon.js",377
-"AaKIdlJxguJ8K4WncsMO","Verify the origin of the received message.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/lake-addon.js",532
+"AaKIdlJxguJ8K4WncsMN","Specify a target origin for this message.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/lake-addon.js",413
+"AaKIdlJxguJ8K4WncsMO","Verify the origin of the received message.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/lake-addon.js",569
 "AaKGuvI4JIXckIa-7bXb","Specify a target origin for this message.","rocket-meals_rocket-meals:apps/games/frontend/games/lake/components/LakeView.web.tsx",15
 "AaKGuvI4JIXckIa-7bXd","Specify a target origin for this message.","rocket-meals_rocket-meals:apps/games/frontend/games/lake/components/LakeView.web.tsx",38
 "AaKGuvIZJIXckIa-7bW1","Make sure the ""PATH"" variable only contains fixed, unwriteable directories.","rocket-meals_rocket-meals:apps/games/sierra-water/tools/compact-maps.mjs",7

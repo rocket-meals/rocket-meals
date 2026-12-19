@@ -6,9 +6,9 @@
 |----------|-------------|-------|
 | 🔒 Security | 26 | 26 |
 | 🐛 Reliability | 189 | 24 |
-| 🔧 Maintainability | 1016 | 0 |
+| 🔧 Maintainability | 1020 | 0 |
 
-**Total issues:** 1231 (showing top 50 prioritized by: Security > Reliability > Maintainability)
+**Total issues:** 1235 (showing top 50 prioritized by: Security > Reliability > Maintainability)
 
 ---
 
@@ -83,12 +83,12 @@
   https://github.com/rocket-meals/rocket-meals/blob/master/apps/games/scripts/check-in-browser.mjs#L31
 
 - **Specify a target origin for this message.**
-  apps/games/scripts/sierra-addon/lake-addon.js:377
-  https://github.com/rocket-meals/rocket-meals/blob/master/apps/games/scripts/sierra-addon/lake-addon.js#L377
+  apps/games/scripts/sierra-addon/lake-addon.js:413
+  https://github.com/rocket-meals/rocket-meals/blob/master/apps/games/scripts/sierra-addon/lake-addon.js#L413
 
 - **Verify the origin of the received message.**
-  apps/games/scripts/sierra-addon/lake-addon.js:532
-  https://github.com/rocket-meals/rocket-meals/blob/master/apps/games/scripts/sierra-addon/lake-addon.js#L532
+  apps/games/scripts/sierra-addon/lake-addon.js:569
+  https://github.com/rocket-meals/rocket-meals/blob/master/apps/games/scripts/sierra-addon/lake-addon.js#L569
 
 - **Make sure the "PATH" variable only contains fixed, unwriteable directories.**
   apps/games/sierra-water/tools/compact-maps.mjs:7

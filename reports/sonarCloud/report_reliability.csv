@@ -1,5 +1,5 @@
 Key,Message,Component,Line
-"AaKLojCKS-BaHh0iBwW1","Add an initial value to this ""reduce()"" call.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/endless/endless-scene.js",363
+"AaKLojCKS-BaHh0iBwW1","Add an initial value to this ""reduce()"" call.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/endless/endless-scene.js",384
 "AaKLojCFS-BaHh0iBwWz","Do not pass function `edit` directly to `.reduce(…)`.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/endless/endless-water.js",98
 "AaKLojCFS-BaHh0iBwW0","Do not pass function `edit` directly to `.reduce(…)`.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/endless/endless-water.js",102
 "AaKJf-cYKEsU7_AKvcAk","Prefer `String#replaceAll()` over `String#split().join()`.","rocket-meals_rocket-meals:apps/games/scripts/sierra-addon/endless/endless-water.js",106
