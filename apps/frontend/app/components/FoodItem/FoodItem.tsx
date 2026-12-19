@@ -446,25 +446,6 @@ export const FoodItemBase: React.FC<FoodItemProps> = memo(
                     />
                   )}
 
-                  {foodItem?.image_generated && (
-                    <TouchableOpacity
-                      style={styles.aiBadgeContainer}
-                      onPress={() =>
-                        showScrollViewModal(
-                          {
-                            title: translate(TranslationKeys.ai_generated_image),
-                            children: <AIGeneratedHintSheet />,
-                          },
-                          {}
-                        )
-                      }
-                    >
-                      <Text style={styles.aiGeneratedBadgeText}>
-                        {translate(TranslationKeys.ai_generated_badge_label)}
-                      </Text>
-                    </TouchableOpacity>
-                  )}
-
                     {dislikedMarkings.length > 0 && (
                       <TouchableOpacity style={styles.favContainerWarn} onPress={handleOpenSheet}>
                         <MaterialIcons name="warning" size={20} color={foods_area_color} />
@@ -482,6 +463,25 @@ export const FoodItemBase: React.FC<FoodItemProps> = memo(
                   </View>
 
                   <View style={styles.categoriesContainer}>
+                    {/* AI hint top left, above the markings, so the actions on the right stay like and bell */}
+                    {foodItem?.image_generated && (
+                      <TouchableOpacity
+                        style={styles.aiBadgeContainer}
+                        onPress={() =>
+                          showScrollViewModal(
+                            {
+                              title: translate(TranslationKeys.ai_generated_image),
+                              children: <AIGeneratedHintSheet />,
+                            },
+                            {}
+                          )
+                        }
+                      >
+                        <Text style={styles.aiGeneratedBadgeText}>
+                          {translate(TranslationKeys.ai_generated_badge_label)}
+                        </Text>
+                      </TouchableOpacity>
+                    )}
                     {markingsData?.map(mark => {
                       if (!((mark?.image_remote_url || mark?.image) && mark?.show_on_card)) {
                         return null;

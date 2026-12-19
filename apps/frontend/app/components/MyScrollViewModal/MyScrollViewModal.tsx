@@ -1,5 +1,5 @@
 import React, { ReactNode, createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
-import { Platform, View, Text, useWindowDimensions } from 'react-native';
+import { Platform, StyleSheet, View, Text, useWindowDimensions } from 'react-native';
 import { BottomSheetFlatList, BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import { useTheme } from '@/hooks/useTheme';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -73,13 +73,12 @@ const MyScrollViewModal: React.FC<MyScrollViewModalProps> = ({
   React.useEffect(() => () => { onCloseRef.current?.(); }, []);
 
   const scrollViewRef = useRef<any>(null);
-  // Only native keeps the sticky header inside the scroll view, where it covers the content below
+  // The sticky header is the first child of the scroll view and covers the content below it
   const [stickyHeaderHeight, setStickyHeaderHeight] = useState(0);
-  const stickyInsideScrollView = Platform.OS !== 'web' && !!stickyHeaderComponent;
   const scrollToContentY = useCallback((y: number, animated = false) => {
-    const overlap = stickyInsideScrollView ? stickyHeaderHeight : 0;
+    const overlap = stickyHeaderComponent ? stickyHeaderHeight : 0;
     scrollViewRef.current?.scrollTo?.({ x: 0, y: Math.max(0, y - overlap), animated });
-  }, [stickyInsideScrollView, stickyHeaderHeight]);
+  }, [stickyHeaderComponent, stickyHeaderHeight]);
   const scrollContextValue = useMemo(() => ({ scrollToContentY }), [scrollToContentY]);
 
   const headerComponent = (
@@ -120,10 +119,16 @@ const MyScrollViewModal: React.FC<MyScrollViewModalProps> = ({
   }
 
   if (stickyHeaderComponent) {
+    // Native: stickyHeaderIndices. Web: CSS sticky, because stickyHeaderIndices and a header
+    // next to the scroll view both break the height of the web sheet (the sheet itself scrolled).
     const stickyHeader = (
       <View
         key="__sticky"
-        style={{ backgroundColor: resolvedBackgroundColor }}
+        style={[
+          // Covers the side padding too, so the content does not show beside the header
+          { backgroundColor: resolvedBackgroundColor, marginHorizontal: -contentStyle.paddingHorizontal, paddingHorizontal: contentStyle.paddingHorizontal, paddingTop: 4 },
+          Platform.OS === 'web' ? styles.webSticky : null,
+        ]}
         onLayout={event => setStickyHeaderHeight(event.nativeEvent.layout.height)}
       >
         {stickyHeaderComponent}
@@ -131,23 +136,20 @@ const MyScrollViewModal: React.FC<MyScrollViewModalProps> = ({
     );
     return (
       <MyScrollViewModalScrollContext.Provider value={scrollContextValue}>
-        <View style={[containerStyle, Platform.OS === 'web' ? { flex: 1 } : null]}>
-          {!stickyInsideScrollView && stickyHeader}
-          <BottomSheetScrollView
-            ref={scrollViewRef}
-            style={[containerStyle, Platform.OS === 'web' ? { flex: 1 } : null]}
-            contentContainerStyle={contentStyle}
-            showsVerticalScrollIndicator={showsVerticalScrollIndicator}
-            keyboardShouldPersistTaps={keyboardShouldPersistTaps}
-            scrollIndicatorInsets={scrollInsets}
-            stickyHeaderIndices={stickyInsideScrollView ? [0] : undefined}
-          >
-            {stickyInsideScrollView && stickyHeader}
-            {headerComponent}
-            {children}
-            {footerComponent}
-          </BottomSheetScrollView>
-        </View>
+        <BottomSheetScrollView
+          ref={scrollViewRef}
+          style={containerStyle}
+          contentContainerStyle={contentStyle}
+          showsVerticalScrollIndicator={showsVerticalScrollIndicator}
+          keyboardShouldPersistTaps={keyboardShouldPersistTaps}
+          scrollIndicatorInsets={scrollInsets}
+          stickyHeaderIndices={Platform.OS === 'web' ? undefined : [0]}
+        >
+          {stickyHeader}
+          {headerComponent}
+          {children}
+          {footerComponent}
+        </BottomSheetScrollView>
       </MyScrollViewModalScrollContext.Provider>
     );
   }
@@ -169,5 +171,14 @@ const MyScrollViewModal: React.FC<MyScrollViewModalProps> = ({
     </MyScrollViewModalScrollContext.Provider>
   );
 };
+
+const styles = StyleSheet.create({
+  webSticky: {
+    // react-native-web passes it on as CSS
+    position: 'sticky' as any,
+    top: 0,
+    zIndex: 1,
+  },
+});
 
 export default MyScrollViewModal;
