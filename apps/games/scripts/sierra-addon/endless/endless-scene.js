@@ -46,6 +46,8 @@ const CHASE_HEIGHT = 2.4;
 const CHASE_AHEAD = 7;
 /** How quickly the camera's height follows the river, per second: slow enough to glide over steps. */
 const CHASE_RISE = 2.6;
+/** How fast the gaze of the chase view follows, a stiffer spring than its height. */
+const GAZE_RISE = 4.2;
 
 const range = (count) => Array.from({ length: count }, (_, index) => index);
 
@@ -75,6 +77,10 @@ export class EndlessScene {
 	/** Sierra's falls at the waterfalls near the camera, by channel and metre of the lip. */
 	static falls = new Map();
 	static time = 0;
+	/** The burst of mist where the kayak last plunged into a pool. */
+	static splash = null;
+	/** Switched by a tap on Faster: the paddler paddles, or lets the kayak drift. */
+	static paddling = true;
 	static speed = SPEED;
 	/** Channels the camera has travelled through, the river's own one first, then each chosen fork arm. */
 	static route = [0];
@@ -108,6 +114,7 @@ export class EndlessScene {
 		EndlessScene.play = options.play === true;
 		EndlessScene.hold = options.hold === true;
 		EndlessScene.manual = options.manual === true;
+		EndlessScene.paddling = true;
 		EndlessScene.chase = null;
 		EndlessScene.setOrigin(0, 0, -START);
 		// Sierra's own valley, water, trees, fish, spray and boats step aside.
@@ -167,9 +174,9 @@ export class EndlessScene {
 		ctx.invalidate(true);
 	}
 
-	/** Sierra's frame: moves the river on, unless a check steps it by hand. */
+	/** Sierra's frame: moves the river on. A check steps it by hand, then the frame only puts the camera back. */
 	static frame(dt) {
-		if (!EndlessScene.manual) EndlessScene.update(dt);
+		EndlessScene.update(EndlessScene.manual ? 0 : dt);
 	}
 
 	/** For checks: `count` steps of `dt` seconds, and what the kayak, the water and the camera did. */
@@ -192,7 +199,14 @@ export class EndlessScene {
 			travelled: kayak.travelled,
 			kind: water.sample.kind,
 			y: kayak.y,
-			speed: kayak.speed,
+			speed: kayak.ground,
+			through: kayak.speed,
+			slope: water.slope,
+			flow: kayak.flow,
+			twist: kayak.twist,
+			drifting: kayak.drifting,
+			yaw: kayak.yaw,
+			heading: water.sample.heading,
 			falling: kayak.y > water.level + 0.3,
 			level: water.level,
 			top: water.top,
@@ -253,6 +267,13 @@ export class EndlessScene {
 		const surface = (x, z) => EndlessScene.waterAt(x, z).level + EndlessWater.waveHeight(x - origin.x, z - origin.z);
 		// Where the water of each waterfall near the camera strikes its pool.
 		const toes = [...EndlessScene.falls.values()].map((falls) => falls.userData.toe);
+		// Where the kayak plunged into a pool, Sierra's mist bursts up around it for a moment.
+		const kayak = EndlessScene.kayak;
+		if (kayak?.splash) {
+			EndlessScene.splash = { ...kayak.splash, half: 1.4, until: EndlessScene.time + 0.8 };
+			kayak.splash = null;
+		}
+		if (EndlessScene.splash && EndlessScene.time < EndlessScene.splash.until) toes.push(...Array.from({ length: 3 }, () => EndlessScene.splash));
 		const wind = EndlessScene.stage.ctx.params?.wind ?? 1;
 		EndlessSpray.update(dt, { origin, eye, stones, roller, waterAt, surface, toes, wind });
 	}
@@ -401,7 +422,7 @@ export class EndlessScene {
 	static paddle(dt) {
 		const { kayak, course, stage } = EndlessScene;
 		const nav = stage.ctx.nav;
-		const input = { axis: nav.axis(), accelerate: nav.accelerate() };
+		const input = { axis: nav.axis(), paddling: EndlessScene.paddling, brake: nav.accelerate() < 0 };
 		const rocks = [...EndlessScene.chunks.values()].flatMap((chunk) => chunk.userData.rocks ?? []).filter((rock) => Math.abs(rock.x - kayak.x) < 8 && Math.abs(rock.z - kayak.z) < 8);
 		const { slope } = kayak.update(dt, input, EndlessScene.waterAt, rocks);
 		// At a Y the kayak's own line decides the arm.
@@ -422,8 +443,13 @@ export class EndlessScene {
 		kayak.pose(origin, dt, EndlessScene.slope ?? 0, (x, z) => EndlessScene.waterAt(x + origin.x, z + origin.z).level - origin.y + EndlessWater.waveHeight(x, z));
 		const screen = EndlessScene.stage.ctx.renderer.domElement;
 		EndlessWater.setWake(kayak, dt, screen ? screen.width * screen.height : 0);
-		const back = { x: kayak.x - Math.sin(kayak.yaw) * CHASE_BACK, z: kayak.z - Math.cos(kayak.yaw) * CHASE_BACK };
-		const ahead = { x: kayak.x + Math.sin(kayak.yaw) * CHASE_AHEAD, z: kayak.z + Math.cos(kayak.yaw) * CHASE_AHEAD };
+		// Like Sierra's lake view the camera looks along the kayak, also when it turns upstream. The
+		// direction eases over, never jumps.
+		const wanted = kayak.yaw;
+		const before = EndlessScene.chase?.facing ?? wanted;
+		const facing = before + Math.atan2(Math.sin(wanted - before), Math.cos(wanted - before)) * (dt > 0 ? 1 - Math.exp(-3 * dt) : 0);
+		const back = { x: kayak.x - Math.sin(facing) * CHASE_BACK, z: kayak.z - Math.cos(facing) * CHASE_BACK };
+		const ahead = { x: kayak.x + Math.sin(facing) * CHASE_AHEAD, z: kayak.z + Math.cos(facing) * CHASE_AHEAD };
 		// The surface under the kayak, or the kayak itself while it flies over a waterfall.
 		const surface = EndlessScene.waterAt(kayak.x, kayak.z).level;
 		const under = kayak.y > surface + 0.05 ? kayak.y : surface;
@@ -433,15 +459,20 @@ export class EndlessScene {
 		const x = follow(last.x, back.x, 5);
 		const z = follow(last.z, back.z, 5);
 		// Height and gaze follow like a critically damped spring: no sudden change of speed at a step.
-		const spring = (value, speed, target) => {
-			const pull = CHASE_RISE * CHASE_RISE * (target - value) - 2 * CHASE_RISE * speed;
+		const spring = (value, speed, target, rate = CHASE_RISE) => {
+			const pull = rate * rate * (target - value) - 2 * rate * speed;
 			const next = speed + pull * dt;
 			return [value + next * dt, next];
 		};
 		// Above the curtain of a waterfall the camera glides over it, not through it.
-		const [y, rise] = spring(last.y, last.rise, Math.max(under + CHASE_HEIGHT, EndlessScene.waterAt(x, z).top + 1.4));
-		const [gaze, sink] = spring(last.look, last.sink, Math.min(look, under));
-		const chase = { x, z, y, rise, look: gaze, sink };
+		// The goal itself eases in first, so the moment the camera passes the lip and the water under it
+		// falls away by metres does not tug at it.
+		const goal = follow(last.goal ?? last.y, Math.max(under + CHASE_HEIGHT, EndlessScene.waterAt(x, z).top + 1.4), 6);
+		const [y, rise] = spring(last.y, last.rise, goal);
+		// Over the lip the view tips down after the kayak, along the falling water into the pool, like
+		// Sierra's camera at its falls.
+		const [gaze, sink] = spring(last.look, last.sink, kayak.onCurtain ? kayak.y - 1.6 : Math.min(look, under), GAZE_RISE);
+		const chase = { x, z, y, rise, look: gaze, sink, goal, facing };
 		EndlessScene.chase = chase;
 		// Never below the kayak's head and never inside a curtain, also when the spring lags behind.
 		const height = Math.max(chase.y, kayak.y + 1.1, EndlessScene.waterAt(x, z).top + 0.9);

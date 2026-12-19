@@ -54,7 +54,8 @@ export function getVersionPatch() {
 	// 26: lineup becomes a logic puzzle: indirect clues (not, next to, taller than, at the end, either or), numbered clues, solution per clue
 	// 27: common: BusinessHoursDayHelper
 	// 28: select lists: selected option as filled circle with check
-	return 28;
+	// 29: endless river: faster on steeper water, the current parts around stones and turns the kayak, the kayak rides down the waterfall and plunges into Sierra's mist (now visible), big granite blocks along the banks, uneven water with eddies, Sierra's lake paddling on flowing water (turn right round, paddle upstream), a tap on Faster switches paddling on and off, Brake back paddles
+	return 29;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates

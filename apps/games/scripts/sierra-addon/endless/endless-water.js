@@ -17,7 +17,7 @@ import * as THREE from 'three';
 import { ZMIN, ZMAX } from '../../../sierra-water/src/world.js';
 import { makeWake } from '../../../sierra-water/src/wake.js';
 import { lakeModes } from '../../../sierra-water/src/lake-swell.js';
-import { riverCurrent } from './endless-kayak.js';
+import { riverCurrent, riverEddies } from './endless-kayak.js';
 
 /** Water reaches this far under the banks, the terrain hides its edge. */
 const OVERLAP = 1.3;
@@ -283,7 +283,10 @@ export class EndlessWater {
 				// and a foam load, here grown from the whitewater of the course.
 				const wave = zone * WAVE_HEIGHT * Math.sin((2 * Math.PI * sample.s) / WAVE_LENGTH + 0.9 * Math.sin(across * 0.8 + sample.s * 0.31)) * (1 - THREE.MathUtils.smoothstep(edge, 0.8, 1));
 				const turbulence = Math.min(1, CALM_TURBULENCE + 0.82 * zone);
-				flow.set([dirX * speed, dirZ * speed, wave, turbulence], k * 4);
+				// The same uneven water the kayak feels: fast in the middle, slow by the banks, and eddies
+				// that swirl the foam, as Sierra's solver does in its own river.
+				const eddy = riverEddies(sample.s, across, sample.half, speed, zone);
+				flow.set([dirX * eddy.along + dirZ * eddy.across, dirZ * eddy.along - dirX * eddy.across, wave, turbulence], k * 4);
 				const step = Math.min(depths.length - 2, Math.floor(col / DEPTH_STEP));
 				const depth = depths[step] + (depths[step + 1] - depths[step]) * (col / DEPTH_STEP - step);
 				load.set([Math.min(1, CALM_FOAM + 1.05 * zone), depth], k * 2);

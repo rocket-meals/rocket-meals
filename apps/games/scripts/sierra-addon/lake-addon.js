@@ -156,6 +156,7 @@ class River {
 
 	static set(enabled) {
 		River.enabled = enabled;
+		EndlessScene.paddling = true;
 		document.documentElement.classList.toggle('games-river', enabled);
 		Endless.set(enabled, undefined, { play: true });
 	}
@@ -168,8 +169,43 @@ class River {
 		return ui;
 	}
 
+	/**
+	 * On the endless river a tap on Faster (or W) switches paddling on and off, like a paddler who
+	 * paddles or lets the kayak drift. Brake (or S) stays a held button: the paddler back paddles.
+	 */
+	static listen() {
+		const toggle = () => {
+			if (!EndlessScene.active || !EndlessScene.play) return;
+			EndlessScene.paddling = !EndlessScene.paddling;
+		};
+		document.addEventListener('pointerup', (event) => {
+			const button = event.target instanceof Element ? event.target.closest('[data-hold]') : null;
+			if (button?.dataset.hold === 'up') toggle();
+		});
+		window.addEventListener('keydown', (event) => {
+			if (event.repeat) return;
+			const key = event.key.toLowerCase();
+			if (key === 'w' || key === 'arrowup') toggle();
+		});
+	}
+
+	/** Shows on the Faster button whether the kayak paddles. */
+	static label() {
+		const endless = EndlessScene.active && EndlessScene.play;
+		const label = document.getElementById('throttle');
+		const paddling = endless && EndlessScene.paddling;
+		if (endless && label) {
+			const wanted = paddling ? 'Paddling' : 'Paddle';
+			if (label.textContent !== wanted) label.textContent = wanted;
+		} else if (label && (label.textContent === 'Paddling' || label.textContent === 'Paddle')) label.textContent = 'Faster';
+		const button = document.querySelector('[data-hold="up"]');
+		if (button && endless) button.setAttribute('aria-pressed', String(paddling));
+		document.documentElement.classList.toggle('games-paddling', paddling);
+	}
+
 	/** Keeps the metre counter up to date. */
 	static watch() {
+		River.label();
 		if (River.enabled && EndlessScene.active && EndlessScene.kayak) {
 			if (!River.ui) River.ui = River.build();
 			const metres = String(Math.max(0, Math.floor(EndlessScene.kayak.travelled)));
@@ -503,6 +539,7 @@ html.games-rapids #games-rapids-ui{display:block}
 #games-rapids-ui.fading .games-river-fade{opacity:1}
 .games-river-distance{position:fixed;z-index:30;left:50%;transform:translateX(-50%);top:calc(var(--games-top, 0px) + 18px);padding:8px 14px;border-radius:18px;background:rgba(8,16,30,.55);color:#fff;font:600 15px/1 system-ui,-apple-system,sans-serif;transition:opacity .35s ease}
 html.games-ui-hidden .games-river-distance{opacity:0}
+html.games-paddling [data-hold="up"]{background:#f6c96b;color:#14212b}
 #games-map{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(6,12,22,.62);font:14px/1.3 system-ui,-apple-system,sans-serif;color:#fff}
 #games-map.open{display:flex}
 .games-map-card{background:rgba(14,24,38,.94);border-radius:18px;padding:12px;max-width:calc(100vw - 20px);box-shadow:0 10px 40px rgba(0,0,0,.4)}
@@ -549,6 +586,7 @@ function start() {
 		if (window.sierra) Pilot.attach(window.sierra);
 		if (window.sierra) Endless.attach(window.sierra);
 	});
+	River.listen();
 	River.watch();
 	Rapids.watch();
 }

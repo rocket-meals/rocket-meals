@@ -105,6 +105,13 @@ async function paddle(page) {
 		probes.some((probe) => probe.falls > 0),
 		"paddle: Sierra's falling jets stand at the waterfalls",
 	);
+	const mean = (list) => list.reduce((sum, value) => sum + value, 0) / Math.max(1, list.length);
+	const steep = mean(probes.filter((probe) => probe.kind === 'chute' && !probe.falling).map((probe) => probe.speed));
+	const calm = mean(probes.filter((probe) => probe.slope < 0.02 && !probe.falling).map((probe) => probe.speed));
+	check(steep >= calm + 1, `paddle: the steeper the river, the faster the kayak (${steep.toFixed(1)} m/s in rapids, ${calm.toFixed(1)} m/s on the flat)`);
+	const swung = Math.max(...probes.map((probe) => Math.abs(probe.flow)));
+	const turned = Math.max(...probes.map((probe) => Math.abs(probe.twist)));
+	check(swung >= 0.5 && turned >= 0.05, `paddle: the water pushes the kayak aside and turns it (up to ${swung.toFixed(2)} m/s across, ${((turned * 180) / Math.PI).toFixed(1)}° turned)`);
 	const worst = (name, value) =>
 		probes.reduce((most, probe, index) => {
 			const current = value(probe, index);
@@ -125,6 +132,62 @@ async function paddle(page) {
 	const jolt = worst('jolt', (probe, index) => (index < 2 ? 0 : Math.abs(probe.camera - 2 * probes[index - 1].camera + probes[index - 2].camera)));
 	check(jolt.value <= LIMITS.jolt, `paddle: the camera glides without jolts over rapids and steps (largest ${jolt.value.toFixed(4)} m per step² at ${jolt.at.toFixed(0)} m, limit ${LIMITS.jolt})`);
 	return probes;
+}
+
+/** Steps the river by hand and gathers what the kayak did. */
+async function ride(page, seconds) {
+	const probes = [];
+	while (probes.length * STEP < seconds) probes.push(...(await page.evaluate(([dt, count]) => window.gamesEndlessStep(dt, count), [STEP, Math.min(BATCH, Math.max(1, Math.round(seconds / STEP) - probes.length))])));
+	return probes;
+}
+
+/** Puts the kayak at `distance` m and waits until the river stands. */
+async function start(page, distance) {
+	await post(page, { enabled: true, seed: SEED, distance, play: true, manual: true });
+	await waitFor(page, () => Boolean(window.gamesEndless?.active && window.gamesEndless.probe), 60);
+	await page.waitForTimeout(1500);
+	await page.evaluate(() => window.gamesEndlessStep(1 / 30, 2));
+}
+
+const offCurrent = (probe) => Math.abs(Math.atan2(Math.sin(probe.yaw - probe.heading), Math.cos(probe.yaw - probe.heading)));
+
+/**
+ * Sierra's lake paddling on flowing water: a tap on Faster lets the kayak drift and the water turns
+ * it, the kayak can turn right round and paddle slowly up the river, and brake back paddles until it
+ * nearly stands.
+ */
+async function lakePaddling(page) {
+	await start(page, 120);
+	await page.keyboard.press('w');
+	const drifting = await ride(page, 45);
+	await page.keyboard.press('w');
+	check(drifting.every((probe) => probe.drifting), `drift: a tap on Faster stops the paddling (${drifting.filter((probe) => probe.drifting).length} of ${drifting.length} steps drifting)`);
+	const turned = Math.max(...drifting.map(offCurrent));
+	check(turned >= 0.35, `drift: the river turns the drifting kayak on its own (up to ${((turned * 180) / Math.PI).toFixed(0)}° off the current)`);
+	const carried = drifting.at(-1).travelled - drifting[0].travelled;
+	check(carried > 45, `drift: the current carries the kayak on (${carried.toFixed(0)} m in 45 s)`);
+	check(drifting.every((probe) => probe.covered && Math.abs(probe.lateral) - probe.half <= LIMITS.bank), 'drift: the drifting kayak stays on the water between the banks');
+	// Calm water below the waterfall: turn round with the rudder, then paddle up the river.
+	await start(page, 540);
+	await page.keyboard.down('a');
+	const turning = [];
+	while (turning.length * STEP < 8 && !(turning.length && offCurrent(turning.at(-1)) > 2.95)) turning.push(...(await ride(page, 0.1)));
+	await page.keyboard.up('a');
+	const round = Math.max(...turning.map(offCurrent));
+	check(round > 2.6, `upstream: the rudder turns the kayak right round (${((round * 180) / Math.PI).toFixed(0)}°)`);
+	const seconds = turning.findIndex((probe) => offCurrent(probe) > Math.PI / 2) * STEP;
+	check(seconds > 0.8, `upstream: turning takes time like on the lake (${seconds.toFixed(1)} s to stand across the river)`);
+	const up = await ride(page, 20);
+	const facing = up.filter((probe) => offCurrent(probe) > 2.4).length / up.length;
+	const gained = up[0].travelled - up.at(-1).travelled;
+	check(facing > 0.6 && gained > 3, `upstream: paddling against the current the kayak gains slowly (${gained.toFixed(1)} m up the river in 20 s, ${(facing * 100).toFixed(0)}% facing upstream)`);
+	// Brake: the paddler back paddles until the kayak nearly stands over the ground.
+	await start(page, 540);
+	await page.keyboard.down('s');
+	const braking = await ride(page, 8);
+	await page.keyboard.up('s');
+	const still = braking.slice(-30).reduce((sum, probe) => sum + probe.speed, 0) / 30;
+	check(still < 1.2, `brake: back paddling brings the kayak nearly to a stand in calm water (${still.toFixed(2)} m/s over the ground)`);
 }
 
 /** Screenshots of a rapid and a waterfall, the kayak held still on them. */
@@ -163,6 +226,7 @@ async function main() {
 	await page.waitForTimeout(2000);
 	await glide(page);
 	const probes = await paddle(page);
+	await lakePaddling(page);
 	await pictures(page, probes);
 	await post(page, { enabled: false });
 	await page.waitForTimeout(500);
