@@ -3,18 +3,16 @@ jest.mock('react-native', () => ({ useWindowDimensions: () => ({ width: 400, hei
 import { DayHeaderSizeHelper } from './useDayHeaderSize';
 
 describe('DayHeaderSizeHelper.getSize', () => {
-	it('uses the smallest text on narrow phones', () => {
-		expect(DayHeaderSizeHelper.getSize(320)).toEqual({ fontSize: 14, iconSize: 16 });
-		expect(DayHeaderSizeHelper.getSize(375)).toEqual({ fontSize: 14, iconSize: 16 });
-	});
-
-	it('uses medium text on common phones', () => {
-		expect(DayHeaderSizeHelper.getSize(390)).toEqual({ fontSize: 16, iconSize: 17 });
-		expect(DayHeaderSizeHelper.getSize(429)).toEqual({ fontSize: 16, iconSize: 17 });
+	it('uses the compact look on phones narrower than 430 pt', () => {
+		const compact = { fontSize: 14, iconSize: 15, paddingHorizontal: 6, compact: true };
+		expect(DayHeaderSizeHelper.getSize(320)).toEqual(compact);
+		expect(DayHeaderSizeHelper.getSize(375)).toEqual(compact);
+		expect(DayHeaderSizeHelper.getSize(429)).toEqual(compact);
 	});
 
 	it('keeps the full size on large phones, tablets and desktop', () => {
-		expect(DayHeaderSizeHelper.getSize(430)).toEqual({ fontSize: 18, iconSize: 18 });
-		expect(DayHeaderSizeHelper.getSize(1200)).toEqual({ fontSize: 18, iconSize: 18 });
+		const full = { fontSize: 18, iconSize: 18, paddingHorizontal: 10, compact: false };
+		expect(DayHeaderSizeHelper.getSize(430)).toEqual(full);
+		expect(DayHeaderSizeHelper.getSize(1200)).toEqual(full);
 	});
 });

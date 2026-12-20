@@ -1,7 +1,6 @@
 import React, { useMemo } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { shallowEqual } from 'react-redux';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { BusinessHoursDayHelper, BusinessHoursOfDay, BusinessHoursRowLike, DatabaseTypes } from 'repo-depkit-common';
 import { useTheme } from '@/hooks/useTheme';
 import { useLanguage } from '@/hooks/useLanguage';
@@ -65,7 +64,7 @@ interface BusinessHoursDayChipViewProps {
 export const BusinessHoursDayChipView: React.FC<BusinessHoursDayChipViewProps> = ({ hours, label, onPress }) => {
 	const { theme } = useTheme();
 	const { translate } = useLanguage();
-	const { fontSize, iconSize } = useDayHeaderSize();
+	const { fontSize, paddingHorizontal } = useDayHeaderSize();
 	const hasHours = hours.kind !== 'none';
 	if (!hasHours && !label) {
 		return null;
@@ -83,14 +82,13 @@ export const BusinessHoursDayChipView: React.FC<BusinessHoursDayChipViewProps> =
 			accessibilityLabel={accessibilityLabel}
 		>
 			{label ? (
-				<Text style={[chipStyles.part, { color: theme.screen.text, fontSize }]} numberOfLines={1}>
+				<Text style={[chipStyles.part, { color: theme.screen.text, fontSize, paddingHorizontal }]} numberOfLines={1}>
 					{label}
 				</Text>
 			) : null}
 			{label && hasHours ? <View style={[chipStyles.separator, { backgroundColor: theme.screen.text }]} /> : null}
 			{hasHours ? (
-				<View style={[chipStyles.part, chipStyles.hours]}>
-					<MaterialCommunityIcons name="clock-outline" size={iconSize} color={theme.screen.text} />
+				<View style={[chipStyles.part, chipStyles.hours, { paddingHorizontal }]}>
 					<Text style={[{ color: theme.screen.text, fontSize }]} numberOfLines={1}>
 						{hoursText}
 					</Text>
@@ -116,7 +114,7 @@ const BusinessHoursDayChip: React.FC<{ date: string; label?: string; showHours?:
 	return <BusinessHoursDayChipView hours={hours} label={label} onPress={openBusinessHoursModal} />;
 };
 
-// Same height as the canteen visits box (CanteenVisitsDateRow): same text and icon size (useDayHeaderSize), 6 pt padding
+// Same height as the canteen visits box (CanteenVisitsDateRow): same text size and side padding (useDayHeaderSize), 6 pt padding. No clock icon (design C), so day, hours and visits fit in one line
 const chipStyles = StyleSheet.create({
 	chip: {
 		flexDirection: 'row',

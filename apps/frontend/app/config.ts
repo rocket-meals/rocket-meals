@@ -436,7 +436,8 @@ export function getVersionPatch() {
         // 286: food search without side padding (cards as wide as in the food offers list), tighter chips
         // 287: day header: visits box moves into a second line instead of cutting off the day on narrow phones
         // 288: playbook DayHeaderDesigns with variants for the day and visits boxes in one line
-        return 288;
+        // 289: day box design C on phones narrower than 430 pt: short weekday, no clock icon, 14 pt, less padding
+        return 289;
 }
 
 export function getVersionInternalForAppsettingsScreen() {
