@@ -434,7 +434,8 @@ export function getVersionPatch() {
         // 284: food search "Beginnt mit" / "Enthält", tabs scroll sideways. Day box with date and hours as big as the visits box
         // 285: food search chips not bold, match mode in its own row (ChipTabs). Smaller day and visits boxes on narrow phones
         // 286: food search without side padding (cards as wide as in the food offers list), tighter chips
-        return 286;
+        // 287: day header: visits box moves into a second line instead of cutting off the day on narrow phones
+        return 287;
 }
 
 export function getVersionInternalForAppsettingsScreen() {

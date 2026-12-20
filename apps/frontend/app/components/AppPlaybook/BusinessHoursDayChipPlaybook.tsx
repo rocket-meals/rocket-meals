@@ -81,9 +81,10 @@ const styles = StyleSheet.create({
 	container: { width: '100%', paddingVertical: 8, gap: 24 },
 	example: { gap: 12 },
 	title: { fontSize: 13, fontWeight: '600', opacity: 0.7, paddingHorizontal: 10 },
-	dayRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 10 },
-	dayLeft: { flex: 1, flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8 },
-	visits: { flexDirection: 'row', alignItems: 'stretch', borderRadius: 8, overflow: 'hidden', marginLeft: 8 },
+	// Same layout as the day header in FoodOffersScrollList: the visits box wraps when both do not fit
+	dayRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', rowGap: 8, paddingHorizontal: 10 },
+	dayLeft: { flexGrow: 1, flexShrink: 1, flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginRight: 8 },
+	visits: { flexDirection: 'row', alignItems: 'stretch', borderRadius: 8, overflow: 'hidden', marginLeft: 'auto' },
 	visitsPart: { paddingHorizontal: 8, paddingVertical: 6, justifyContent: 'center' },
 	visitsSeparator: { width: 1, opacity: 0.2 },
 	visitsCounts: { flexDirection: 'row', alignItems: 'center', gap: 10 },

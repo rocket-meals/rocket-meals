@@ -388,6 +388,8 @@ export const CanteenVisitsDateRow: React.FC<CanteenVisitsDateRowProps> = ({ cant
 
 const rowStyles = StyleSheet.create({
 	visitButtonWrapper: {
+		// Stays on the right, also when it moved into its own line on narrow phones
+		marginLeft: 'auto',
 		flexDirection: 'row',
 		alignItems: 'stretch',
 		borderRadius: 8,
