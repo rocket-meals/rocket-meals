@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { DatabaseTypes } from 'repo-depkit-common';
 import { format } from 'date-fns';
@@ -161,6 +161,7 @@ export const FoodSearchResults: React.FC<FoodSearchResultsProps> = ({ store, can
 	const [loading, setLoading] = useState(false);
 	const [loadingMore, setLoadingMore] = useState(false);
 	const [width, setWidth] = useState(0);
+	const { width: screenWidth } = useWindowDimensions();
 	const requestCounter = useRef(0);
 	const layout = useRef({ rootY: 0, anchorY: 0, scrollPending: false });
 
@@ -263,7 +264,8 @@ export const FoodSearchResults: React.FC<FoodSearchResultsProps> = ({ store, can
 	);
 
 	const numColumns = CardDimensionHelper.getGridNumColumns(width, amountColumnsForcard);
-	const itemGap = 5;
+	// Same gap as the food offers list, so the cards are as wide as there
+	const itemGap = Math.max(4, Math.round(CardDimensionHelper.getItemGap(screenWidth) / 2));
 	const cardWidth = width > 0 ? CardDimensionHelper.getGridCardWidth(width, numColumns, itemGap) : undefined;
 
 	const parseDate = useCallback((date: string) => {
@@ -380,10 +382,14 @@ export const FoodSearchResults: React.FC<FoodSearchResultsProps> = ({ store, can
 	);
 };
 
+// The modal has no side padding (cards as wide as in the food offers list), texts and the search field keep this
+const CONTENT_SIDE_PADDING = 12;
+
 const styles = StyleSheet.create({
 	header: {
-		gap: 10,
-		paddingBottom: 10,
+		gap: 8,
+		paddingBottom: 8,
+		paddingHorizontal: CONTENT_SIDE_PADDING,
 	},
 	searchRow: {
 		flexDirection: 'row',
@@ -401,12 +407,14 @@ const styles = StyleSheet.create({
 		minHeight: 200,
 	},
 	sectionTitle: {
+		marginHorizontal: CONTENT_SIDE_PADDING,
 		fontSize: 18,
 		fontFamily: 'Poppins_700Bold',
 		marginTop: 12,
 		marginBottom: 4,
 	},
 	dateHeader: {
+		marginHorizontal: CONTENT_SIDE_PADDING,
 		fontSize: 16,
 		fontFamily: 'Poppins_600SemiBold',
 		marginTop: 8,
@@ -421,6 +429,7 @@ const styles = StyleSheet.create({
 		marginTop: 2,
 	},
 	hint: {
+		marginHorizontal: CONTENT_SIDE_PADDING,
 		marginVertical: 16,
 		textAlign: 'center',
 	},
@@ -428,6 +437,7 @@ const styles = StyleSheet.create({
 		marginVertical: 24,
 	},
 	loadMoreButton: {
+		marginHorizontal: CONTENT_SIDE_PADDING,
 		alignItems: 'center',
 		borderRadius: 20,
 		paddingVertical: 10,

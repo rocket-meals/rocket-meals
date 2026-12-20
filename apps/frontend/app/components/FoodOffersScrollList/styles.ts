@@ -5,15 +5,20 @@ export default StyleSheet.create({
 		paddingVertical: 10,
 		paddingHorizontal: 0,
 	},
+	// Day box left, visits box right. When both do not fit next to each other (narrow phones,
+	// signed in with friends), the visits box moves into a second line instead of cutting off the day.
 	dateHeaderRow: {
 		flexDirection: 'row',
+		flexWrap: 'wrap',
 		alignItems: 'center',
 		justifyContent: 'space-between',
+		rowGap: 8,
 		marginBottom: 8,
 		paddingHorizontal: 10,
 	},
 	dateHeaderLeft: {
-		flex: 1,
+		flexGrow: 1,
+		flexShrink: 1,
 		flexDirection: 'row',
 		alignItems: 'center',
 		flexWrap: 'wrap',
