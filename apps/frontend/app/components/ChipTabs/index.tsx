@@ -46,7 +46,7 @@ export function ChipTabs<K extends string>({ options, selectedKey, onSelect, acc
 							accessibilityRole="tab"
 							accessibilityState={{ selected: isActive }}
 						>
-							{option.icon ? <MaterialCommunityIcons name={option.icon} size={20} color={color} /> : null}
+							{option.icon ? <MaterialCommunityIcons name={option.icon} size={18} color={color} /> : null}
 							<Text style={[styles.text, { color }]}>{option.label}</Text>
 						</TouchableOpacity>
 					);
@@ -63,15 +63,15 @@ const styles = StyleSheet.create({
 	},
 	group: {
 		flexDirection: 'row',
-		gap: 8,
+		gap: 6,
 	},
 	chip: {
 		flexDirection: 'row',
 		alignItems: 'center',
-		gap: 6,
-		borderRadius: 20,
-		paddingHorizontal: 16,
-		paddingVertical: 8,
+		gap: 4,
+		borderRadius: 16,
+		paddingHorizontal: 12,
+		paddingVertical: 5,
 	},
 	text: {
 		fontSize: 15,

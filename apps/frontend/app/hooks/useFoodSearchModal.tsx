@@ -12,6 +12,7 @@ const useFoodSearchModal = () => {
 	const openFoodSearchModal = useCallback(() => {
 		const store = new FoodSearchStore();
 		show({
+			disableHorizontalPadding: true,
 			stickyHeaderComponent: <FoodSearchHeader store={store} />,
 			children: <FoodSearchResults store={store} canteenId={canteenId} />,
 		});
