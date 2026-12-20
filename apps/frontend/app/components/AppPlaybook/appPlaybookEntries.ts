@@ -7,6 +7,7 @@ import CollectibleEventLiveCountPlaybook from './CollectibleEventLiveCountPlaybo
 import PopupEventSheetPlaybook from './PopupEventSheetPlaybook';
 import MapSearchResultsPlaybook from './MapSearchResultsPlaybook';
 import BusinessHoursDayChipPlaybook from './BusinessHoursDayChipPlaybook';
+import DayHeaderDesignsPlaybook from './DayHeaderDesignsPlaybook';
 import SelectOptionSinglePlaybook from './SelectOptionSinglePlaybook';
 
 /**
@@ -55,6 +56,11 @@ export const appPlaybookEntries: readonly AppPlaybookEntry[] = [
 		name: 'BusinessHoursDayChip',
 		description: 'The opening hours next to the day in the food offers list: the time with one group of hours, a button with several groups.',
 		component: BusinessHoursDayChipPlaybook,
+	},
+	{
+		name: 'DayHeaderDesigns',
+		description: 'Design variants for the day box with opening hours and the visits box in one line, also on narrow phones.',
+		component: DayHeaderDesignsPlaybook,
 	},
 	{
 		name: 'SelectOptionSingle',

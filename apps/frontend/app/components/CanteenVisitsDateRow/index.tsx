@@ -342,7 +342,7 @@ export const CanteenVisitsDateRow: React.FC<CanteenVisitsDateRowProps> = ({ cant
 			{isRegistered && (
 				<>
 					<TouchableOpacity
-						style={[rowStyles.visitJoinButton, { backgroundColor: joinButtonBg }]}
+						style={[rowStyles.visitJoinButton, { backgroundColor: joinButtonBg, paddingHorizontal: dayHeaderSize.paddingHorizontal }]}
 						onPress={handleToggle}
 						activeOpacity={0.7}
 						disabled={toggling}
@@ -357,7 +357,7 @@ export const CanteenVisitsDateRow: React.FC<CanteenVisitsDateRowProps> = ({ cant
 				</>
 			)}
 			<TouchableOpacity
-				style={[rowStyles.visitCountsButton, { backgroundColor: countsBg }]}
+				style={[rowStyles.visitCountsButton, { backgroundColor: countsBg, paddingHorizontal: dayHeaderSize.paddingHorizontal, gap: dayHeaderSize.compact ? 6 : 10 }]}
 				onPress={openDetailsModal}
 				activeOpacity={0.7}
 			>

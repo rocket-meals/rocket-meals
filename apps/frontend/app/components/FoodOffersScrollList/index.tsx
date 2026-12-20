@@ -21,7 +21,8 @@ import { useDispatch } from 'react-redux';
 import { CanteenFeedbackLabelHelper } from '@/redux/actions/CanteenFeedbacksLabel/CanteenFeedbacksLabel';
 import { SET_CANTEEN_FEEDBACK_LABELS } from '@/redux/Types/types';
 import { useMyContrastColor } from '@/helper/ColorHelper';
-import { useSmartReadableDateMethod } from '@/helper/DateHelper';
+import { useShortSmartReadableDateMethod, useSmartReadableDateMethod } from '@/helper/DateHelper';
+import { useDayHeaderSize } from '@/hooks/useDayHeaderSize';
 import MyMarkdownProjectColored from '@/components/MyMarkdownProjectColored';
 import { getAppElementTranslation } from '@/helper/resourceHelper';
 import CollectibleSpot from '@/components/CollectibleItem/CollectibleSpot';
@@ -171,7 +172,11 @@ const FoodOffersScrollList: React.FC<FoodOffersScrollListProps> = ({ canteenId, 
 	const { openDirectusImageEditModal } = useMyScrollviewDirectusImageEditModal();
 	const foods_area_color = appSettings?.foods_area_color || primaryColor;
 	const contrastColor = useMyContrastColor(theme.screen.background, theme, mode === 'dark');
-	const smartReadableDate = useSmartReadableDateMethod();
+	const fullSmartReadableDate = useSmartReadableDateMethod();
+	const shortSmartReadableDate = useShortSmartReadableDateMethod();
+	const { compact: compactDayHeader } = useDayHeaderSize();
+	// Narrow phones: short weekday, so the day box and the visits box fit in one line (design C)
+	const smartReadableDate = compactDayHeader ? shortSmartReadableDate : fullSmartReadableDate;
 	const languageCode = language;
 
 	useEffect(() => {

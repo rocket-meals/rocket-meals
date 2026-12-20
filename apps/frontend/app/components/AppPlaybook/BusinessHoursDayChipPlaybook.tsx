@@ -28,10 +28,10 @@ const SEVERAL_GROUPS: BusinessHoursRowLike[] = [
 ];
 
 const DAYS = [
-	{ date: '2026-12-18', label: 'Heute' },
-	{ date: '2026-12-21', label: 'Montag, 21.12.' },
-	{ date: '2026-12-19', label: 'Samstag' },
-	{ date: '2026-12-20', label: 'Sonntag' },
+	{ date: '2026-12-18', label: 'Heute', short: 'Heute' },
+	{ date: '2026-12-21', label: 'Montag', short: 'Mo.' },
+	{ date: '2026-12-19', label: 'Samstag', short: 'Sa.' },
+	{ date: '2026-12-20', label: 'Sonntag', short: 'So.' },
 ];
 
 const EXAMPLES = [
@@ -41,7 +41,7 @@ const EXAMPLES = [
 
 const BusinessHoursDayChipPlaybook = () => {
 	const { theme } = useTheme();
-	const { fontSize, iconSize } = useDayHeaderSize();
+	const { fontSize, iconSize, paddingHorizontal, compact } = useDayHeaderSize();
 	return (
 		<View style={styles.container} nativeID="business-hours-day-chip-playbook">
 			{EXAMPLES.map(example => (
@@ -50,15 +50,15 @@ const BusinessHoursDayChipPlaybook = () => {
 					{DAYS.map(day => (
 						<View key={day.date} style={styles.dayRow}>
 							<View style={styles.dayLeft}>
-								<BusinessHoursDayChipView label={day.label} hours={BusinessHoursDayHelper.getHoursOfDay({ date: day.date, rows: example.rows, now: NOW })} />
+								<BusinessHoursDayChipView label={compact ? day.short : day.label} hours={BusinessHoursDayHelper.getHoursOfDay({ date: day.date, rows: example.rows, now: NOW })} />
 							</View>
 							{/* Like CanteenVisitsDateRow for a signed in user: join button, friends, everyone */}
 							<View style={[styles.visits, { backgroundColor: theme.screen.iconBg }]}>
-								<View style={styles.visitsPart}>
+								<View style={[styles.visitsPart, { paddingHorizontal }]}>
 									<MaterialCommunityIcons name="silverware-fork-knife" size={iconSize} color={theme.screen.text} />
 								</View>
 								<View style={[styles.visitsSeparator, { backgroundColor: theme.screen.text }]} />
-								<View style={[styles.visitsPart, styles.visitsCounts]}>
+								<View style={[styles.visitsPart, styles.visitsCounts, { paddingHorizontal, gap: compact ? 6 : 10 }]}>
 									<View style={styles.visitsCount}>
 										<MaterialCommunityIcons name="account-heart" size={iconSize} color={theme.screen.text} />
 										<Text style={{ color: theme.screen.text, fontSize }}>3</Text>
