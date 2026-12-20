@@ -4,6 +4,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { BusinessHoursDayHelper, BusinessHoursRowLike } from 'repo-depkit-common';
 import { BusinessHoursDayChipView } from '@/components/BusinessHoursDayChip';
 import { useTheme } from '@/hooks/useTheme';
+import { useDayHeaderSize } from '@/hooks/useDayHeaderSize';
 
 /**
  * Playbook page of the opening hours next to the day in the food offers list, with sample data:
@@ -28,6 +29,7 @@ const SEVERAL_GROUPS: BusinessHoursRowLike[] = [
 
 const DAYS = [
 	{ date: '2026-12-18', label: 'Heute' },
+	{ date: '2026-12-21', label: 'Montag, 21.12.' },
 	{ date: '2026-12-19', label: 'Samstag' },
 	{ date: '2026-12-20', label: 'Sonntag' },
 ];
@@ -39,6 +41,7 @@ const EXAMPLES = [
 
 const BusinessHoursDayChipPlaybook = () => {
 	const { theme } = useTheme();
+	const { fontSize, iconSize } = useDayHeaderSize();
 	return (
 		<View style={styles.container} nativeID="business-hours-day-chip-playbook">
 			{EXAMPLES.map(example => (
@@ -49,9 +52,22 @@ const BusinessHoursDayChipPlaybook = () => {
 							<View style={styles.dayLeft}>
 								<BusinessHoursDayChipView label={day.label} hours={BusinessHoursDayHelper.getHoursOfDay({ date: day.date, rows: example.rows, now: NOW })} />
 							</View>
+							{/* Like CanteenVisitsDateRow for a signed in user: join button, friends, everyone */}
 							<View style={[styles.visits, { backgroundColor: theme.screen.iconBg }]}>
-								<MaterialCommunityIcons name="account-group" size={18} color={theme.screen.text} />
-								<Text style={{ color: theme.screen.text, fontSize: 18 }}>12</Text>
+								<View style={styles.visitsPart}>
+									<MaterialCommunityIcons name="silverware-fork-knife" size={iconSize} color={theme.screen.text} />
+								</View>
+								<View style={[styles.visitsSeparator, { backgroundColor: theme.screen.text }]} />
+								<View style={[styles.visitsPart, styles.visitsCounts]}>
+									<View style={styles.visitsCount}>
+										<MaterialCommunityIcons name="account-heart" size={iconSize} color={theme.screen.text} />
+										<Text style={{ color: theme.screen.text, fontSize }}>3</Text>
+									</View>
+									<View style={styles.visitsCount}>
+										<MaterialCommunityIcons name="account-group" size={iconSize} color={theme.screen.text} />
+										<Text style={{ color: theme.screen.text, fontSize }}>124</Text>
+									</View>
+								</View>
 							</View>
 						</View>
 					))}
@@ -67,7 +83,11 @@ const styles = StyleSheet.create({
 	title: { fontSize: 13, fontWeight: '600', opacity: 0.7, paddingHorizontal: 10 },
 	dayRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 10 },
 	dayLeft: { flex: 1, flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8 },
-	visits: { flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 8, paddingVertical: 6, borderRadius: 8 },
+	visits: { flexDirection: 'row', alignItems: 'stretch', borderRadius: 8, overflow: 'hidden', marginLeft: 8 },
+	visitsPart: { paddingHorizontal: 8, paddingVertical: 6, justifyContent: 'center' },
+	visitsSeparator: { width: 1, opacity: 0.2 },
+	visitsCounts: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+	visitsCount: { flexDirection: 'row', alignItems: 'center', gap: 3 },
 });
 
 export default BusinessHoursDayChipPlaybook;
