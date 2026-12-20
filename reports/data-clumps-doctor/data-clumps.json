@@ -1,6 +1,6 @@
 {
   "report_version": "^0.1.103",
-  "report_timestamp": "2026-12-20T00:46:25.419Z",
+  "report_timestamp": "2026-12-20T10:46:21.828Z",
   "target_language": "typescript",
   "report_summary": {
     "additional": {
@@ -8,8 +8,8 @@
         "invertedFieldToClasses": {
           "median": 1.5,
           "maximum": 152,
-          "average": 1.5131696428571428,
-          "amountSavedValuesForKeys": 6779,
+          "average": 1.5138331102186524,
+          "amountSavedValuesForKeys": 6785,
           "amountKeys": 32
         },
         "invertedParameterToMethods": {
@@ -22,50 +22,50 @@
         "invertedParameterToClasses": {
           "median": 1,
           "maximum": 152,
-          "average": 1.5271457535480963,
-          "amountSavedValuesForKeys": 6779,
+          "average": 1.5278090520153118,
+          "amountSavedValuesForKeys": 6785,
           "amountKeys": 32
         }
       },
       "timer_information": {
-        "ast_generation_time_ms": 4927,
-        "detection_time_ms": 152,
+        "ast_generation_time_ms": 5988,
+        "detection_time_ms": 195,
         "machine_information": {
           "os": "Linux",
           "os_release": "7.0.0-1024-azure",
           "os_platform": "linux",
           "os_arch": "x64",
-          "os_uptime": 123.8,
-          "os_memory_free": 14166851584,
-          "os_memory_total": 16759402496,
+          "os_uptime": 172.74,
+          "os_memory_free": 14234525696,
+          "os_memory_total": 16758353920,
           "os_cpu_cores": 4,
-          "os_cpu_model": "AMD EPYC 9V74 80-Core Processor",
-          "os_cpu_speed": 0
+          "os_cpu_model": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+          "os_cpu_speed": 3429
         }
       }
     },
-    "amount_classes_or_interfaces_with_data_clumps": 34,
-    "amount_files_with_data_clumps": 30,
+    "amount_classes_or_interfaces_with_data_clumps": 36,
+    "amount_files_with_data_clumps": 32,
     "amount_methods_with_data_clumps": 10,
-    "fields_to_fields_data_clump": 34,
+    "fields_to_fields_data_clump": 36,
     "parameters_to_fields_data_clump": 0,
     "parameters_to_parameters_data_clump": 18,
-    "amount_data_clumps": 52
+    "amount_data_clumps": 54
   },
   "project_info": {
     "project_url": "https://github.com/rocket-meals/rocket-meals",
     "project_name": "rocket-meals",
-    "project_version": "c227a2467f08c7fc4caaa76fb393fa18a70546a9",
-    "project_commit_hash": "c227a2467f08c7fc4caaa76fb393fa18a70546a9",
+    "project_version": "0f44bd54a0e1c2d3e7dfdaa7b2441f5d47eb6a8b",
+    "project_commit_hash": "0f44bd54a0e1c2d3e7dfdaa7b2441f5d47eb6a8b",
     "project_tag": null,
-    "project_commit_date": "1797727453",
+    "project_commit_date": "1797763409",
     "additional": {
       "relative_path_to_source_folder_in_project": ""
     },
-    "number_of_files": 932,
-    "number_of_classes_or_interfaces": 2228,
+    "number_of_files": 933,
+    "number_of_classes_or_interfaces": 2230,
     "number_of_methods": 2798,
-    "number_of_data_fields": 6779,
+    "number_of_data_fields": 6785,
     "number_of_method_parameters": 3366
   },
   "detector": {
@@ -2469,6 +2469,103 @@
         "cluster_type": 2
       }
     },
+    "fields_to_fields_data_clump-apps/frontend/app/components/AppPlaybook/DayHeaderDesignsPlaybook.tsx-apps/frontend/app/components/AppPlaybook/DayHeaderDesignsPlaybook.tsx/interface/Sizes-apps/frontend/app/hooks/useDayHeaderSize.ts/interface/DayHeaderSize-fontSizeiconSizepaddingHorizontal": {
+      "type": "data_clump",
+      "key": "fields_to_fields_data_clump-apps/frontend/app/components/AppPlaybook/DayHeaderDesignsPlaybook.tsx-apps/frontend/app/components/AppPlaybook/DayHeaderDesignsPlaybook.tsx/interface/Sizes-apps/frontend/app/hooks/useDayHeaderSize.ts/interface/DayHeaderSize-fontSizeiconSizepaddingHorizontal",
+      "probability": 1,
+      "from_file_path": "apps/frontend/app/components/AppPlaybook/DayHeaderDesignsPlaybook.tsx",
+      "from_class_or_interface_key": "apps/frontend/app/components/AppPlaybook/DayHeaderDesignsPlaybook.tsx/interface/Sizes",
+      "from_class_or_interface_name": "Sizes",
+      "from_method_name": null,
+      "from_method_key": null,
+      "to_file_path": "apps/frontend/app/hooks/useDayHeaderSize.ts",
+      "to_class_or_interface_key": "apps/frontend/app/hooks/useDayHeaderSize.ts/interface/DayHeaderSize",
+      "to_class_or_interface_name": "DayHeaderSize",
+      "to_method_key": null,
+      "to_method_name": null,
+      "data_clump_type": "fields_to_fields_data_clump",
+      "data_clump_data": {
+        "apps/frontend/app/components/AppPlaybook/DayHeaderDesignsPlaybook.tsx/interface/Sizes/memberField/fontSize": {
+          "key": "apps/frontend/app/components/AppPlaybook/DayHeaderDesignsPlaybook.tsx/interface/Sizes/memberField/fontSize",
+          "name": "fontSize",
+          "type": "number",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "apps/frontend/app/hooks/useDayHeaderSize.ts/interface/DayHeaderSize/memberField/fontSize",
+            "name": "fontSize",
+            "type": "number",
+            "modifiers": [],
+            "position": {
+              "startLine": 4,
+              "startColumn": 2,
+              "endLine": 4,
+              "endColumn": 19
+            }
+          },
+          "position": {
+            "startLine": 17,
+            "startColumn": 2,
+            "endLine": 17,
+            "endColumn": 19
+          }
+        },
+        "apps/frontend/app/components/AppPlaybook/DayHeaderDesignsPlaybook.tsx/interface/Sizes/memberField/iconSize": {
+          "key": "apps/frontend/app/components/AppPlaybook/DayHeaderDesignsPlaybook.tsx/interface/Sizes/memberField/iconSize",
+          "name": "iconSize",
+          "type": "number",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "apps/frontend/app/hooks/useDayHeaderSize.ts/interface/DayHeaderSize/memberField/iconSize",
+            "name": "iconSize",
+            "type": "number",
+            "modifiers": [],
+            "position": {
+              "startLine": 5,
+              "startColumn": 2,
+              "endLine": 5,
+              "endColumn": 19
+            }
+          },
+          "position": {
+            "startLine": 18,
+            "startColumn": 2,
+            "endLine": 18,
+            "endColumn": 19
+          }
+        },
+        "apps/frontend/app/components/AppPlaybook/DayHeaderDesignsPlaybook.tsx/interface/Sizes/memberField/paddingHorizontal": {
+          "key": "apps/frontend/app/components/AppPlaybook/DayHeaderDesignsPlaybook.tsx/interface/Sizes/memberField/paddingHorizontal",
+          "name": "paddingHorizontal",
+          "type": "number",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "apps/frontend/app/hooks/useDayHeaderSize.ts/interface/DayHeaderSize/memberField/paddingHorizontal",
+            "name": "paddingHorizontal",
+            "type": "number",
+            "modifiers": [],
+            "position": {
+              "startLine": 6,
+              "startColumn": 2,
+              "endLine": 6,
+              "endColumn": 28
+            }
+          },
+          "position": {
+            "startLine": 19,
+            "startColumn": 2,
+            "endLine": 19,
+            "endColumn": 28
+          }
+        }
+      },
+      "data_clump_type_additional": {
+        "cluster_id": 7,
+        "cluster_type": 2
+      }
+    },
     "fields_to_fields_data_clump-apps/frontend/app/components/FoodItem/FoodItem.tsx-apps/frontend/app/components/FoodItem/FoodItem.tsx/interface/FoodItemNotifyButtonProps-apps/frontend/app/hooks/useFoodNotificationToggle.ts/interface/UseFoodNotificationToggleOptions-foodIdcanteenIdpreviousFeedback": {
       "type": "data_clump",
       "key": "fields_to_fields_data_clump-apps/frontend/app/components/FoodItem/FoodItem.tsx-apps/frontend/app/components/FoodItem/FoodItem.tsx/interface/FoodItemNotifyButtonProps-apps/frontend/app/hooks/useFoodNotificationToggle.ts/interface/UseFoodNotificationToggleOptions-foodIdcanteenIdpreviousFeedback",
@@ -2558,6 +2655,103 @@
             "startColumn": 3,
             "endLine": 46,
             "endColumn": 62
+          }
+        }
+      },
+      "data_clump_type_additional": {
+        "cluster_id": 8,
+        "cluster_type": 2
+      }
+    },
+    "fields_to_fields_data_clump-apps/frontend/app/hooks/useDayHeaderSize.ts-apps/frontend/app/hooks/useDayHeaderSize.ts/interface/DayHeaderSize-apps/frontend/app/components/AppPlaybook/DayHeaderDesignsPlaybook.tsx/interface/Sizes-fontSizeiconSizepaddingHorizontal": {
+      "type": "data_clump",
+      "key": "fields_to_fields_data_clump-apps/frontend/app/hooks/useDayHeaderSize.ts-apps/frontend/app/hooks/useDayHeaderSize.ts/interface/DayHeaderSize-apps/frontend/app/components/AppPlaybook/DayHeaderDesignsPlaybook.tsx/interface/Sizes-fontSizeiconSizepaddingHorizontal",
+      "probability": 1,
+      "from_file_path": "apps/frontend/app/hooks/useDayHeaderSize.ts",
+      "from_class_or_interface_key": "apps/frontend/app/hooks/useDayHeaderSize.ts/interface/DayHeaderSize",
+      "from_class_or_interface_name": "DayHeaderSize",
+      "from_method_name": null,
+      "from_method_key": null,
+      "to_file_path": "apps/frontend/app/components/AppPlaybook/DayHeaderDesignsPlaybook.tsx",
+      "to_class_or_interface_key": "apps/frontend/app/components/AppPlaybook/DayHeaderDesignsPlaybook.tsx/interface/Sizes",
+      "to_class_or_interface_name": "Sizes",
+      "to_method_key": null,
+      "to_method_name": null,
+      "data_clump_type": "fields_to_fields_data_clump",
+      "data_clump_data": {
+        "apps/frontend/app/hooks/useDayHeaderSize.ts/interface/DayHeaderSize/memberField/fontSize": {
+          "key": "apps/frontend/app/hooks/useDayHeaderSize.ts/interface/DayHeaderSize/memberField/fontSize",
+          "name": "fontSize",
+          "type": "number",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "apps/frontend/app/components/AppPlaybook/DayHeaderDesignsPlaybook.tsx/interface/Sizes/memberField/fontSize",
+            "name": "fontSize",
+            "type": "number",
+            "modifiers": [],
+            "position": {
+              "startLine": 17,
+              "startColumn": 2,
+              "endLine": 17,
+              "endColumn": 19
+            }
+          },
+          "position": {
+            "startLine": 4,
+            "startColumn": 2,
+            "endLine": 4,
+            "endColumn": 19
+          }
+        },
+        "apps/frontend/app/hooks/useDayHeaderSize.ts/interface/DayHeaderSize/memberField/iconSize": {
+          "key": "apps/frontend/app/hooks/useDayHeaderSize.ts/interface/DayHeaderSize/memberField/iconSize",
+          "name": "iconSize",
+          "type": "number",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "apps/frontend/app/components/AppPlaybook/DayHeaderDesignsPlaybook.tsx/interface/Sizes/memberField/iconSize",
+            "name": "iconSize",
+            "type": "number",
+            "modifiers": [],
+            "position": {
+              "startLine": 18,
+              "startColumn": 2,
+              "endLine": 18,
+              "endColumn": 19
+            }
+          },
+          "position": {
+            "startLine": 5,
+            "startColumn": 2,
+            "endLine": 5,
+            "endColumn": 19
+          }
+        },
+        "apps/frontend/app/hooks/useDayHeaderSize.ts/interface/DayHeaderSize/memberField/paddingHorizontal": {
+          "key": "apps/frontend/app/hooks/useDayHeaderSize.ts/interface/DayHeaderSize/memberField/paddingHorizontal",
+          "name": "paddingHorizontal",
+          "type": "number",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "apps/frontend/app/components/AppPlaybook/DayHeaderDesignsPlaybook.tsx/interface/Sizes/memberField/paddingHorizontal",
+            "name": "paddingHorizontal",
+            "type": "number",
+            "modifiers": [],
+            "position": {
+              "startLine": 19,
+              "startColumn": 2,
+              "endLine": 19,
+              "endColumn": 28
+            }
+          },
+          "position": {
+            "startLine": 6,
+            "startColumn": 2,
+            "endLine": 6,
+            "endColumn": 28
           }
         }
       },
@@ -2659,7 +2853,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 7,
+        "cluster_id": 8,
         "cluster_type": 2
       }
     },
@@ -2756,7 +2950,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 8,
+        "cluster_id": 9,
         "cluster_type": 3
       }
     },
@@ -2878,7 +3072,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 8,
+        "cluster_id": 9,
         "cluster_type": 3
       }
     },
@@ -2975,7 +3169,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 9,
+        "cluster_id": 10,
         "cluster_type": 2
       }
     },
@@ -3072,7 +3266,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 9,
+        "cluster_id": 10,
         "cluster_type": 2
       }
     },
@@ -3169,7 +3363,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 10,
+        "cluster_id": 11,
         "cluster_type": 2
       }
     },
@@ -3266,7 +3460,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 10,
+        "cluster_id": 11,
         "cluster_type": 2
       }
     },
@@ -3388,7 +3582,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 11,
+        "cluster_id": 12,
         "cluster_type": 3
       }
     },
@@ -3485,7 +3679,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 11,
+        "cluster_id": 12,
         "cluster_type": 3
       }
     },
@@ -3607,7 +3801,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 11,
+        "cluster_id": 12,
         "cluster_type": 3
       }
     },
@@ -3704,7 +3898,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 12,
+        "cluster_id": 13,
         "cluster_type": 2
       }
     },
@@ -3801,7 +3995,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 12,
+        "cluster_id": 13,
         "cluster_type": 2
       }
     },
@@ -3923,7 +4117,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 13,
+        "cluster_id": 14,
         "cluster_type": 2
       }
     },
@@ -4045,7 +4239,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 13,
+        "cluster_id": 14,
         "cluster_type": 2
       }
     },
@@ -4142,7 +4336,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 8,
+        "cluster_id": 9,
         "cluster_type": 3
       }
     },
@@ -4239,7 +4433,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 8,
+        "cluster_id": 9,
         "cluster_type": 3
       }
     },
@@ -4336,7 +4530,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 14,
+        "cluster_id": 15,
         "cluster_type": 2
       }
     },
@@ -4433,7 +4627,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 8,
+        "cluster_id": 9,
         "cluster_type": 3
       }
     },
@@ -4555,7 +4749,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 8,
+        "cluster_id": 9,
         "cluster_type": 3
       }
     },
@@ -4652,7 +4846,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 14,
+        "cluster_id": 15,
         "cluster_type": 2
       }
     },
@@ -4749,7 +4943,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 15,
+        "cluster_id": 16,
         "cluster_type": 2
       }
     },
@@ -4846,7 +5040,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 15,
+        "cluster_id": 16,
         "cluster_type": 2
       }
     },
@@ -4943,7 +5137,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 11,
+        "cluster_id": 12,
         "cluster_type": 3
       }
     },
@@ -5284,7 +5478,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 16,
+        "cluster_id": 17,
         "cluster_type": 2
       }
     },
@@ -5381,7 +5575,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 16,
+        "cluster_id": 17,
         "cluster_type": 2
       }
     }
