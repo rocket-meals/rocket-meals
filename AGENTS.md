@@ -130,6 +130,16 @@ Gilt, wenn ein Agent Texte direkt in einem Kunden Backend schreibt (z. B. Beschr
 - **Falle:** Ein Update nur mit `{ id, description }` ohne `languages_code` übersetzt **nichts** und meldet keinen Fehler. `be_source_for_translations` hat in der Datenbank den Default `true`, deshalb hält `CollectionAutoTranslator` die Zeile für die Quelle, findet aber keinen Sprachcode und gibt die Payload unverändert zurück. Das Directus Admin schickt den Sprachcode immer mit, dort fällt es nicht auf.
 - Danach die Zeilen einmal lesen und prüfen, dass jede Sprache einen nicht leeren Text hat.
 
+## Änderungen im laufenden Backend: am Ende echt prüfen
+
+Gilt für jede Änderung, die ein Agent direkt in einem Kunden Backend macht (Bild, Kennzeichnung, Text, Einstellung). Fertig ist sie erst, wenn sie **auf dem Server wirklich so ankommt und angezeigt wird**, nicht schon, wenn der Speicher Aufruf ohne Fehler zurückkommt.
+
+- **Bilder und Dateien:** nach dem Hochladen die Datei vom Server zurückholen (z. B. MCP `assets` mit der Datei ID) und prüfen, dass sie sich öffnen lässt, die richtige Größe hat und richtig aussieht. Directus speichert auch eine kaputte Datei ohne Fehler, die App zeigt dann einfach nichts an.
+- **Bilder lieber per URL importieren** (`files` Aktion `import`, z. B. von einem `raw.githubusercontent.com` Link) als den Inhalt als langen base64 Text abzuschreiben. Beim Abschreiben kann der Inhalt verfälscht werden.
+- **Items:** nach dem Speichern das Item mit den Feldern lesen, die die App nutzt (Status `published`, Bild, Schalter wie `show_on_card`), und die verknüpften Daten prüfen (z. B. ob die Angebote am Tag die Kennzeichnung haben).
+- **Wenn möglich in der App ansehen:** Web Vorschau oder Screenshot vom Gerät. Geht das nicht, das im Ergebnis sagen und nicht so tun, als sei es geprüft.
+- Beispiel aus Dez. 2026: Das Icon der Kennzeichnung 95 (Studi Futter) war als data URI hochgeladen und als Datei kaputt. Server und Daten sahen richtig aus, in der App fehlte das Icon trotzdem auf Karte und Liste.
+
 ## Tests für `packages/common` und `packages/common-ui`
 
 - Beide Pakete haben eine eigene Jest-Suite: `yarn workspace repo-depkit-common test` bzw. `yarn workspace repo-depkit-common-ui test`. Beide laufen in CI (`🧪 Package & App Tests`).
