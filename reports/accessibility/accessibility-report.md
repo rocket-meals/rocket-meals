@@ -1,6 +1,6 @@
 # Accessibility Report
 
-> Generated: 2026-12-14T03:16:13.240Z | axe-core 4.12.1 | Rules: wcag2a, wcag2aa, wcag21a, wcag21aa, best-practice | Viewport: 1280x900
+> Generated: 2026-12-21T03:15:30.813Z | axe-core 4.12.1 | Rules: wcag2a, wcag2aa, wcag21a, wcag21aa, best-practice | Viewport: 1280x900
 > Base URL: http://localhost:8081/rocket-meals
 
 ## Summary
@@ -13,7 +13,7 @@ Total violations (affected elements): **3** — 🟥 Critical: 0, 🟧 Serious: 
 | campus/details | 0 | 1 | 0 | 0 | 1 | 30 |
 | experimentell/avatar-scroll-list | 0 | 1 | 0 | 0 | 1 | 23 |
 | login | 0 | 0 | 0 | 0 | 0 | 32 |
-| foodoffers | 0 | 0 | 0 | 0 | 0 | 31 |
+| foodoffers | 0 | 0 | 0 | 0 | 0 | 32 |
 | eating-habits | 0 | 0 | 0 | 0 | 0 | 23 |
 | account-balance | 0 | 0 | 0 | 0 | 0 | 23 |
 | campus | 0 | 0 | 0 | 0 | 0 | 28 |
@@ -37,7 +37,7 @@ Total violations (affected elements): **3** — 🟥 Critical: 0, 🟧 Serious: 
 | form-submissions | 0 | 0 | 0 | 0 | 0 | 34 |
 | form-submission | 0 | 0 | 0 | 0 | 0 | 23 |
 | delete-user | 0 | 0 | 0 | 0 | 0 | 19 |
-| inventory-items | 0 | 0 | 0 | 0 | 0 | 31 |
+| inventory-items | 0 | 0 | 0 | 0 | 0 | 32 |
 | map | 0 | 0 | 0 | 0 | 0 | 27 |
 | notification | 0 | 0 | 0 | 0 | 0 | 36 |
 | support-ticket | 0 | 0 | 0 | 0 | 0 | 30 |
@@ -51,7 +51,7 @@ Total violations (affected elements): **3** — 🟥 Critical: 0, 🟧 Serious: 
 | list-week-screen | 0 | 0 | 0 | 0 | 0 | 20 |
 | rss-feed | 0 | 0 | 0 | 0 | 0 | 25 |
 | rss-feed-config | 0 | 0 | 0 | 0 | 0 | 30 |
-| start (index) | 0 | 0 | 0 | 0 | 0 | 31 |
+| start (index) | 0 | 0 | 0 | 0 | 0 | 32 |
 | not-found | 0 | 0 | 0 | 0 | 0 | 27 |
 | housing/details | 0 | 0 | 0 | 0 | 0 | 30 |
 | housing-analytics | 0 | 0 | 0 | 0 | 0 | 23 |
@@ -81,7 +81,7 @@ Total violations (affected elements): **3** — 🟥 Critical: 0, 🟧 Serious: 
 | experimentell/haptics | 0 | 0 | 0 | 0 | 0 | 23 |
 | experimentell/inventory-items | 0 | 0 | 0 | 0 | 0 | 23 |
 | experimentell/inventory-items/create | 0 | 0 | 0 | 0 | 0 | 27 |
-| experimentell/map-with-custom-images-and-buildings | 0 | 0 | 0 | 0 | 0 | 31 |
+| experimentell/map-with-custom-images-and-buildings | 0 | 0 | 0 | 0 | 0 | 32 |
 | experimentell/markdown-test | 0 | 0 | 0 | 0 | 0 | 31 |
 | experimentell/onboarding | 0 | 0 | 0 | 0 | 0 | 23 |
 | experimentell/playbook | 0 | 0 | 0 | 0 | 0 | 23 |
