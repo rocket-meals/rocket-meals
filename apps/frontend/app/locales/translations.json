@@ -859,6 +859,36 @@
     "tr": "Şu tarihten itibaren boş",
     "zh": "从...开始空闲"
   },
+  "foodoffers_pull_further_to_reload": {
+    "de": "Weiter runterziehen zum Neuladen",
+    "en": "Keep pulling down to reload",
+    "ar": "واصل السحب للأسفل لإعادة التحميل",
+    "es": "Sigue deslizando hacia abajo para recargar",
+    "fr": "Continuez à tirer vers le bas pour recharger",
+    "ru": "Потяните ещё вниз, чтобы обновить",
+    "tr": "Yenilemek için aşağı çekmeye devam edin",
+    "zh": "继续下拉以重新加载"
+  },
+  "foodoffers_load_previous_week": {
+    "de": "Vorherige Woche laden",
+    "en": "Load previous week",
+    "ar": "تحميل الأسبوع السابق",
+    "es": "Cargar la semana anterior",
+    "fr": "Charger la semaine précédente",
+    "ru": "Загрузить предыдущую неделю",
+    "tr": "Önceki haftayı yükle",
+    "zh": "加载上一周"
+  },
+  "foodoffers_select_start_date": {
+    "de": "Startdatum wählen",
+    "en": "Choose start date",
+    "ar": "اختيار تاريخ البدء",
+    "es": "Elegir fecha de inicio",
+    "fr": "Choisir la date de début",
+    "ru": "Выбрать дату начала",
+    "tr": "Başlangıç tarihini seç",
+    "zh": "选择开始日期"
+  },
   "foodweekplan": {
     "de": "Speiseplan: Woche",
     "en": "Food Plan: Week",
