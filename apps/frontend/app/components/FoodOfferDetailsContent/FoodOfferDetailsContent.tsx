@@ -213,8 +213,12 @@ const FoodOfferDetailsContent: React.FC<FoodOfferDetailsContentProps> = ({ offer
     ), [foodDetails, offerId, foodOfferCanteenId, isManagement]);
 
     const DetailsContent = useMemo(() => (
-        <Details groupedAttributes={groupedAttributes} loading={foodAttributesLoading} />
-    ), [groupedAttributes, foodAttributesLoading]);
+        <Details
+            groupedAttributes={groupedAttributes}
+            loading={foodAttributesLoading}
+            food={{ id: foodDetails?.id, name: foodDetails?.name, date: foodOfferDetails?.date }}
+        />
+    ), [groupedAttributes, foodAttributesLoading, foodDetails?.id, foodDetails?.name, foodOfferDetails?.date]);
 
     const LabelsContent = useMemo(() => (
         <Labels

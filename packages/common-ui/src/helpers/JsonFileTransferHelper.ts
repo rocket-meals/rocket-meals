@@ -19,10 +19,12 @@ export type SaveJsonResult = 'saved' | 'shared' | 'cancelled';
  *   Framework) and writes the file there.
  * - iOS: writes the file to the app cache and opens the share sheet, which
  *   offers "Save to Files" alongside the usual share targets.
+ *
+ * Other text files work too, e.g. `text/csv` for a spreadsheet.
  */
-export async function saveJsonToFile(json: string, filename: string): Promise<SaveJsonResult> {
+export async function saveJsonToFile(json: string, filename: string, mimeType: string = 'application/json'): Promise<SaveJsonResult> {
 	if (Platform.OS === 'web') {
-		const blob = new Blob([json], { type: 'application/json' });
+		const blob = new Blob([json], { type: mimeType });
 		const url = URL.createObjectURL(blob);
 		try {
 			const anchor = document.createElement('a');
@@ -43,7 +45,7 @@ export async function saveJsonToFile(json: string, filename: string): Promise<Sa
 		const fileUri = await FileSystem.StorageAccessFramework.createFileAsync(
 			permission.directoryUri,
 			filename,
-			'application/json',
+			mimeType,
 		);
 		await FileSystem.writeAsStringAsync(fileUri, json, { encoding: FileSystem.EncodingType.UTF8 });
 		return 'saved';

@@ -13,7 +13,9 @@ import { TranslationKeys } from '@/locales/keys';
 import CollectibleSpot from '@/components/CollectibleItem/CollectibleSpot';
 import { CollectibleAt } from 'repo-depkit-common';
 import SettingsGroupTitle from '@/components/SettingsGroupTitle';
-const Details: React.FC<DetailsProps> = ({ groupedAttributes, loading }) => {
+import CalorieCounterFoodRows from '@/components/CalorieCounterFoodRows';
+import { CalorieCounterHelper } from '@/helper/CalorieCounterHelper';
+const Details: React.FC<DetailsProps> = ({ groupedAttributes, loading, food }) => {
 	const { translate } = useLanguage();
 	const { theme } = useTheme();
 	const primaryColor = useAppSelector(state => state.settings.primaryColor);
@@ -48,6 +50,8 @@ const Details: React.FC<DetailsProps> = ({ groupedAttributes, loading }) => {
 						return null;
 					}
 
+					const nutrients = CalorieCounterHelper.getNutrientsOfAttributes(attributeItems);
+
 					return (
 						<View style={styles.groupedAttributes} key={item?.id}>
 							{title ? <SettingsGroupTitle>{title}</SettingsGroupTitle> : null}
@@ -72,6 +76,7 @@ const Details: React.FC<DetailsProps> = ({ groupedAttributes, loading }) => {
 									);
 								})}
 							</View>
+							{food && nutrients.calories_kcal !== undefined ? <CalorieCounterFoodRows food={food} nutrients={nutrients} /> : null}
 						</View>
 					);
 				})

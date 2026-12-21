@@ -9,6 +9,7 @@ import MapSearchResultsPlaybook from './MapSearchResultsPlaybook';
 import BusinessHoursDayChipPlaybook from './BusinessHoursDayChipPlaybook';
 import DayHeaderDesignsPlaybook from './DayHeaderDesignsPlaybook';
 import SelectOptionSinglePlaybook from './SelectOptionSinglePlaybook';
+import CalorieCounterFoodPlaybook from './CalorieCounterFoodPlaybook';
 
 /**
  * Playbook pages of the app itself, next to the common-ui components of the registry. They use app
@@ -66,6 +67,11 @@ export const appPlaybookEntries: readonly AppPlaybookEntry[] = [
 		name: 'SelectOptionSingle',
 		description: 'The selected option of a select list as filled circle with check, in the project color and in a dark color.',
 		component: SelectOptionSinglePlaybook,
+	},
+	{
+		name: 'CalorieCounterFood',
+		description: 'The nutrients of a food with the share of the daily intake, and the rows of the calorie counter below.',
+		component: CalorieCounterFoodPlaybook,
 	},
 ];
 

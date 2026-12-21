@@ -58,7 +58,8 @@ export function getVersionPatch() {
 	// 30: endless river: steering while paddling, the paddler strokes longer on the outside of the turn, smoothly in rhythm
 	// 31: endless river: steering left, the paddler paddles more on the left (and right on the right)
 	// 32: endless river: camera keeps looking down the river (button to look upstream), the kayak turns and drifts sideways slower like a real one
-	return 32;
+	// 33: common-ui: rounded corners of SettingsListProgress, saveJsonToFile accepts a mime type
+	return 33;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates

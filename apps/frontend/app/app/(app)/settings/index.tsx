@@ -756,6 +756,9 @@ const Settings = () => {
 					<SettingsList iconBgColor={foods_area_color} leftIcon={<Ionicons name="card" size={24} color={theme.screen.icon} />} label={translate(TranslationKeys.accountbalance)} value={profile?.credit_balance ? showFormatedPrice(formatPrice(profile?.credit_balance)) : '€'} rightIcon={chevron} handleFunction={() => router.navigate('/account-balance')} groupPosition={groupPosition} showSeparator={showSeparator} />
 				)),
 				foodofferSettingsRows.eatingHabits,
+				settingsRow('calorie-counter', translate(TranslationKeys.calorie_counter), (groupPosition, showSeparator) => (
+					<SettingsList iconBgColor={foods_area_color} leftIcon={<MaterialCommunityIcons name="fire" size={24} color={theme.screen.icon} />} label={translate(TranslationKeys.calorie_counter)} rightIcon={chevron} handleFunction={() => router.navigate('/calorie-counter')} groupPosition={groupPosition} showSeparator={showSeparator} />
+				)),
 				foodofferSettingsRows.sort,
 				foodofferSettingsRows.averageRating,
 				showFriendsInSettings &&
