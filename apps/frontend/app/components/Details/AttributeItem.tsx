@@ -52,7 +52,7 @@ function resolveIconFromKey(iconKey: string | undefined): { Icon: any; name: str
 const AttributeItem: React.FC<AttributeItemProps> = ({ attr, groupPosition }) => {
 	const { theme } = useTheme();
 	const { language, selectedTheme: mode } = useAppSelector((state) => state.settings);
-	const dailyEnergyKcal = useAppSelector((state) => state.calorieCounter.dailyEnergyKcal);
+	const dailyEnergyKcal = useAppSelector((state) => CalorieCounterHelper.getActiveDailyEnergy(state.calorieCounter));
 
 	const prefix = attr?.food_attribute?.prefix || '';
 	const suffix = attr?.food_attribute?.suffix || '';

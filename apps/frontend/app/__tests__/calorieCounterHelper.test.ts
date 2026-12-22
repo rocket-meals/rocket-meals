@@ -1,11 +1,11 @@
 import { CalorieCounterEntry, CalorieCounterHelper, CalorieCounterState } from '../helper/CalorieCounterHelper';
 import calorieCounterReducer from '../redux/reducer/calorieCounterReducer';
-import { ADD_CALORIE_COUNTER_ENTRY, CLEAR_CALORIE_COUNTER, IMPORT_CALORIE_COUNTER, REMOVE_CALORIE_COUNTER_ENTRY, UPDATE_CALORIE_COUNTER_ENTRY } from '../redux/Types/types';
+import { ADD_CALORIE_COUNTER_ENTRY, CLEAR_CALORIE_COUNTER, IMPORT_CALORIE_COUNTER, REMOVE_CALORIE_COUNTER_ENTRY, SET_CALORIE_COUNTER_ENABLED, UPDATE_CALORIE_COUNTER_ENTRY } from '../redux/Types/types';
 
 const NNBSP = '\u202F';
 const tortellini: CalorieCounterEntry = { id: 'a', date: '2026-12-21', name: 'Tortellini "Rosso"; scharf', portions: 1.5, nutrients: { calories_kcal: 701, salt_g: 3.7 }, food_id: 'food-1' };
 const muesli: CalorieCounterEntry = { id: 'b', date: '2026-12-20', name: '=Müsli', portions: 1, nutrients: { calories_kcal: 350 } };
-const state: CalorieCounterState = { entries: [tortellini, muesli], dailyEnergyKcal: 2500 };
+const state: CalorieCounterState = { isEnabled: true, entries: [tortellini, muesli], dailyEnergyKcal: 2500 };
 
 describe('CalorieCounterHelper', () => {
 	it('gives the share of the reference intake', () => {
@@ -16,6 +16,24 @@ describe('CalorieCounterHelper', () => {
 	it('scales all nutrients with the own energy per day', () => {
 		expect(CalorieCounterHelper.getDailyAmount('fat_g', 3000)).toBe(105);
 		expect(CalorieCounterHelper.getPercent('calories_kcal', 1000, 2500)).toBe(40);
+	});
+
+	it.each([
+		[null, null],
+		[1000, 'very_low'],
+		[1199, 'very_low'],
+		[1200, 'low'],
+		[1799, 'low'],
+		[1800, null],
+		[4000, null],
+		[4001, 'high'],
+	])('gives the notice for an own energy of %s kcal', (energy, notice) => {
+		expect(CalorieCounterHelper.getDailyEnergyNotice(energy)).toBe(notice);
+	});
+
+	it('uses the own energy only while the counter is on', () => {
+		expect(CalorieCounterHelper.getActiveDailyEnergy(state)).toBe(2500);
+		expect(CalorieCounterHelper.getActiveDailyEnergy({ ...state, isEnabled: false })).toBeNull();
 	});
 
 	it('reads the nutrients of the attribute values and skips missing and other ones', () => {
@@ -54,7 +72,7 @@ describe('CalorieCounterHelper', () => {
 	});
 
 	it('imports what it exported', () => {
-		expect(CalorieCounterHelper.parseExport(CalorieCounterHelper.exportToJson(state))).toEqual(state);
+		expect(CalorieCounterHelper.parseExport(CalorieCounterHelper.exportToJson(state))).toEqual({ entries: state.entries, dailyEnergyKcal: state.dailyEnergyKcal });
 	});
 
 	it.each([
@@ -92,11 +110,18 @@ describe('calorieCounterReducer', () => {
 		expect(added.entries).toEqual([muesli]);
 		expect(run(added, UPDATE_CALORIE_COUNTER_ENTRY, { id: 'b', portions: 2 }).entries[0]).toEqual({ ...muesli, portions: 2 });
 		expect(run(added, REMOVE_CALORIE_COUNTER_ENTRY, 'b').entries).toEqual([]);
-		expect(run(state, CLEAR_CALORIE_COUNTER)).toEqual({ entries: [], dailyEnergyKcal: null });
+		expect(run(state, CLEAR_CALORIE_COUNTER)).toEqual({ isEnabled: false, entries: [], dailyEnergyKcal: null });
+	});
+
+	it('starts turned off and keeps the entries when turned off again', () => {
+		const initial = run(undefined, 'unknown');
+		expect(initial.isEnabled).toBe(false);
+		expect(run(initial, SET_CALORIE_COUNTER_ENABLED, true).isEnabled).toBe(true);
+		expect(run(state, SET_CALORIE_COUNTER_ENABLED, false)).toEqual({ ...state, isEnabled: false });
 	});
 
 	it('imports each entry once and keeps the own energy per day', () => {
-		const once = run({ entries: [muesli], dailyEnergyKcal: 1800 }, IMPORT_CALORIE_COUNTER, state);
+		const once = run({ isEnabled: true, entries: [muesli], dailyEnergyKcal: 1800 }, IMPORT_CALORIE_COUNTER, state);
 		expect(once.entries.map(entry => entry.id)).toEqual(['b', 'a']);
 		expect(once.dailyEnergyKcal).toBe(1800);
 		expect(run(once, IMPORT_CALORIE_COUNTER, state)).toEqual(once);

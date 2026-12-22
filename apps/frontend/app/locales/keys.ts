@@ -1060,6 +1060,17 @@ export const TranslationKeys = {
 	calorie_counter_privacy_hint: 'calorie_counter_privacy_hint',
 	calorie_counter_previous_day: 'calorie_counter_previous_day',
 	calorie_counter_next_day: 'calorie_counter_next_day',
+	calorie_counter_start_text: 'calorie_counter_start_text',
+	calorie_counter_turn_on: 'calorie_counter_turn_on',
+	calorie_counter_turn_off: 'calorie_counter_turn_off',
+	calorie_counter_reference_origin: 'calorie_counter_reference_origin',
+	calorie_counter_notice_low: 'calorie_counter_notice_low',
+	calorie_counter_notice_very_low: 'calorie_counter_notice_very_low',
+	calorie_counter_notice_high: 'calorie_counter_notice_high',
+	calorie_counter_helpline: 'calorie_counter_helpline',
+	calorie_counter_helpline_hint: 'calorie_counter_helpline_hint',
+	calorie_counter_choose_other_value: 'calorie_counter_choose_other_value',
+	calorie_counter_use_anyway: 'calorie_counter_use_anyway',
 } as const;
 
 export type TranslationKeys = (typeof TranslationKeys)[keyof typeof TranslationKeys];

@@ -49,16 +49,25 @@ type CalorieCounterFoodRowsProps = {
 	nutrients: CalorieCounterNutrients;
 };
 
-/** Below the nutrients of a food: what the percentages mean, add the food as eaten, and the way to the day overview. */
+/** Below the nutrients of a food: what the percentages mean and the way to the calorie counter. Adding the food as eaten only once the counter is on. */
 const CalorieCounterFoodRows: React.FC<CalorieCounterFoodRowsProps> = ({ food, nutrients }) => {
 	const { theme } = useTheme();
 	const { translate } = useLanguage();
 	const dispatch = useDispatch();
 	const toast = useToast();
 	const { show, close, closeAll } = useMyScrollViewModal();
-	const { entries, dailyEnergyKcal } = useAppSelector(state => state.calorieCounter);
+	const calorieCounter = useAppSelector(state => state.calorieCounter);
+	const { entries, isEnabled } = calorieCounter;
+	const dailyEnergyKcal = CalorieCounterHelper.getActiveDailyEnergy(calorieCounter);
+	const canAddFood = isEnabled && Boolean(food.name);
 
 	const eatenToday = CalorieCounterHelper.sum(CalorieCounterHelper.getEntriesOfDay(entries, CalorieCounterHelper.getToday()), 'calories_kcal');
+	const eatenOfTotal = isEnabled
+		? interpolateTranslation(translate(TranslationKeys.calorie_counter_amount_of_total), {
+				amount: CalorieCounterHelper.formatAmount('calories_kcal', eatenToday),
+				total: CalorieCounterHelper.formatAmount('calories_kcal', CalorieCounterHelper.getDailyAmount('calories_kcal', dailyEnergyKcal)),
+			})
+		: undefined;
 	const hint = dailyEnergyKcal === null ? translate(TranslationKeys.calorie_counter_reference_hint) : interpolateTranslation(translate(TranslationKeys.calorie_counter_own_requirement_hint), { amount: CalorieCounterHelper.formatAmount('calories_kcal', dailyEnergyKcal) });
 	const foodName = food.name;
 
@@ -89,7 +98,7 @@ const CalorieCounterFoodRows: React.FC<CalorieCounterFoodRowsProps> = ({ food, n
 	return (
 		<View>
 			<Text style={[styles.hint, { color: theme.screen.text }]}>{hint}</Text>
-			{foodName ? (
+			{canAddFood ? (
 				<SettingsList
 					nativeID="calorie-counter-add-food"
 					title={translate(TranslationKeys.calorie_counter_add_food)}
@@ -102,15 +111,12 @@ const CalorieCounterFoodRows: React.FC<CalorieCounterFoodRowsProps> = ({ food, n
 			) : null}
 			<SettingsList
 				title={translate(TranslationKeys.calorie_counter)}
-				value={interpolateTranslation(translate(TranslationKeys.calorie_counter_amount_of_total), {
-					amount: CalorieCounterHelper.formatAmount('calories_kcal', eatenToday),
-					total: CalorieCounterHelper.formatAmount('calories_kcal', CalorieCounterHelper.getDailyAmount('calories_kcal', dailyEnergyKcal)),
-				})}
+				value={eatenOfTotal}
 				leftIcon={<MaterialCommunityIcons name="fire" size={18} color={theme.screen.text} />}
 				iconBackgroundColor="transparent"
 				rightIcon={<MaterialCommunityIcons name="chevron-right" size={20} color={theme.screen.text} />}
 				handleFunction={openCalorieCounter}
-				groupPosition={foodName ? 'bottom' : 'single'}
+				groupPosition={canAddFood ? 'bottom' : 'single'}
 			/>
 		</View>
 	);

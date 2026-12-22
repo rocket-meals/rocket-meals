@@ -18,11 +18,19 @@ export type CalorieCounterEntry = {
 };
 
 /** Stays on the device only, see `redux/reducer/calorieCounterReducer.ts`. */
-export type CalorieCounterState = {
+export type CalorieCounterData = {
 	entries: CalorieCounterEntry[];
 	/** Own energy per day, null for the reference intake */
 	dailyEnergyKcal: number | null;
 };
+
+export type CalorieCounterState = CalorieCounterData & {
+	/** Off until the user turns the calorie counter on and has seen the energy per day */
+	isEnabled: boolean;
+};
+
+/** What to tell about an own energy per day, see `CalorieCounterHelper.getDailyEnergyNotice`. */
+export type DailyEnergyNotice = 'low' | 'very_low' | 'high';
 
 export type CalorieCounterExport = {
 	format: string;
@@ -47,6 +55,12 @@ export class CalorieCounterHelper {
 
 	static readonly MIN_DAILY_ENERGY_KCAL = 1000;
 	static readonly MAX_DAILY_ENERGY_KCAL = 8000;
+	/** Guiding values of the German Nutrition Society (DGE) for less active adults of 25 to 50 years. */
+	static readonly GUIDING_ENERGY_KCAL = { women: 1800, men: 2300 };
+	/** Diets of 800 to 1,200 kcal belong under medical supervision: German guideline on obesity (PMC4233761). */
+	static readonly MEDICAL_SUPERVISION_BELOW_KCAL = 1200;
+	/** Rather a typo than a requirement, own estimate. */
+	static readonly UNUSUALLY_HIGH_ABOVE_KCAL = 4000;
 	static readonly MAX_NUTRIENT_VALUE = 20000;
 	static readonly MAX_PORTIONS = 20;
 	static readonly PORTION_OPTIONS = [0.5, 1, 1.5, 2];
@@ -60,6 +74,25 @@ export class CalorieCounterHelper {
 
 	static isValidDailyEnergy(value: unknown): value is number {
 		return CalorieCounterHelper._isNumberBetween(value, CalorieCounterHelper.MIN_DAILY_ENERGY_KCAL, CalorieCounterHelper.MAX_DAILY_ENERGY_KCAL);
+	}
+
+	/** Null when there is nothing to say. The reference intake (null) never gets a notice. */
+	static getDailyEnergyNotice(dailyEnergyKcal: number | null): DailyEnergyNotice | null {
+		if (dailyEnergyKcal === null) {
+			return null;
+		}
+		if (dailyEnergyKcal < CalorieCounterHelper.MEDICAL_SUPERVISION_BELOW_KCAL) {
+			return 'very_low';
+		}
+		if (dailyEnergyKcal < CalorieCounterHelper.GUIDING_ENERGY_KCAL.women) {
+			return 'low';
+		}
+		return dailyEnergyKcal > CalorieCounterHelper.UNUSUALLY_HIGH_ABOVE_KCAL ? 'high' : null;
+	}
+
+	/** The own energy per day only counts while the calorie counter is on, null for the reference intake. */
+	static getActiveDailyEnergy(state: CalorieCounterState): number | null {
+		return state.isEnabled ? state.dailyEnergyKcal : null;
 	}
 
 	/** The amount per day. With an own energy the other nutrients change in the same ratio. */
@@ -133,7 +166,7 @@ export class CalorieCounterHelper {
 		return { ...entry, id: UuidHelper.randomUUID() };
 	}
 
-	static exportToJson(state: CalorieCounterState): string {
+	static exportToJson(state: CalorieCounterData): string {
 		const content: CalorieCounterExport = {
 			format: CalorieCounterHelper.EXPORT_FORMAT,
 			version: CalorieCounterHelper.EXPORT_VERSION,
@@ -144,7 +177,7 @@ export class CalorieCounterHelper {
 	}
 
 	/** For spreadsheets: one line per entry with the amounts eaten, semicolons and decimal commas like a German Excel reads them. */
-	static exportToCsv(state: CalorieCounterState): string {
+	static exportToCsv(state: CalorieCounterData): string {
 		const sorted = [...state.entries].sort((a, b) => a.date.localeCompare(b.date));
 		const rows = sorted.map(entry => [
 			entry.date,
@@ -158,7 +191,7 @@ export class CalorieCounterHelper {
 	}
 
 	/** Reads an exported file. Null when it is no export of the calorie counter or one of its entries is broken. */
-	static parseExport(json: string): CalorieCounterState | null {
+	static parseExport(json: string): CalorieCounterData | null {
 		const content = CalorieCounterHelper._parseJson(json);
 		if (!content || content.format !== CalorieCounterHelper.EXPORT_FORMAT || content.version !== CalorieCounterHelper.EXPORT_VERSION || !Array.isArray(content.entries)) {
 			return null;
@@ -174,7 +207,7 @@ export class CalorieCounterHelper {
 	}
 
 	/** Adds the entries that are not there yet, so importing the same file twice changes nothing. Own settings win. */
-	static merge(current: CalorieCounterState, imported: CalorieCounterState): CalorieCounterState {
+	static merge(current: CalorieCounterState, imported: CalorieCounterData): CalorieCounterState {
 		const knownIds = new Set(current.entries.map(entry => entry.id));
 		const newEntries = imported.entries.filter(entry => {
 			const isNew = !knownIds.has(entry.id);
@@ -182,6 +215,7 @@ export class CalorieCounterHelper {
 			return isNew;
 		});
 		return {
+			...current,
 			entries: [...current.entries, ...newEntries],
 			dailyEnergyKcal: current.dailyEnergyKcal ?? imported.dailyEnergyKcal,
 		};

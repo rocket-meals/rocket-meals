@@ -10338,5 +10338,115 @@
     "ru": "Следующий день",
     "tr": "Sonraki gün",
     "zh": "后一天"
+  },
+  "calorie_counter_start_text": {
+    "de": "Im Kalorienzähler siehst du, was du am Tag gegessen hast. Er ist freiwillig und gibt dir nur einen groben Überblick. Jeder Körper braucht unterschiedlich viel Energie.",
+    "en": "The calorie counter shows what you ate during the day. It is optional and only gives you a rough overview. Every body needs a different amount of energy.",
+    "ar": "يعرض لك عداد السعرات الحرارية ما تناولته خلال اليوم. استخدامه اختياري ويعطيك فكرة تقريبية فقط. كل جسم يحتاج إلى كمية مختلفة من الطاقة.",
+    "es": "El contador de calorías te muestra lo que has comido durante el día. Es voluntario y solo te da una idea aproximada. Cada cuerpo necesita una cantidad distinta de energía.",
+    "fr": "Le compteur de calories te montre ce que tu as mangé dans la journée. Il est facultatif et ne donne qu'un aperçu approximatif. Chaque corps a besoin d'une quantité d'énergie différente.",
+    "ru": "Счётчик калорий показывает, что было съедено за день. Он необязателен и даёт лишь примерное представление. Каждому организму нужно разное количество энергии.",
+    "tr": "Kalori sayacı gün içinde ne yediğini gösterir. İsteğe bağlıdır ve yalnızca kabaca bir fikir verir. Her vücudun enerji ihtiyacı farklıdır.",
+    "zh": "卡路里计数器会显示你当天吃了什么。它是可选功能，只提供大致的参考。每个人的身体所需能量都不同。"
+  },
+  "calorie_counter_turn_on": {
+    "de": "Kalorienzähler einschalten",
+    "en": "Turn on calorie counter",
+    "ar": "تشغيل عداد السعرات الحرارية",
+    "es": "Activar el contador de calorías",
+    "fr": "Activer le compteur de calories",
+    "ru": "Включить счётчик калорий",
+    "tr": "Kalori sayacını aç",
+    "zh": "开启卡路里计数器"
+  },
+  "calorie_counter_turn_off": {
+    "de": "Kalorienzähler ausschalten",
+    "en": "Turn off calorie counter",
+    "ar": "إيقاف عداد السعرات الحرارية",
+    "es": "Desactivar el contador de calorías",
+    "fr": "Désactiver le compteur de calories",
+    "ru": "Выключить счётчик калорий",
+    "tr": "Kalori sayacını kapat",
+    "zh": "关闭卡路里计数器"
+  },
+  "calorie_counter_reference_origin": {
+    "de": "Voreingestellt ist die Referenzmenge für einen durchschnittlichen Erwachsenen (8.400 kJ / 2.000 kcal). Auf diesen Wert beziehen sich auch die Prozentangaben auf Lebensmittelpackungen.",
+    "en": "The default is the reference intake of an average adult (8,400 kJ / 2,000 kcal). The percentages on food packaging are based on this value too.",
+    "ar": "القيمة الافتراضية هي الكمية المرجعية لشخص بالغ متوسط (8400 كيلوجول / 2000 سعرة حرارية). وتعتمد النسب المئوية على عبوات المواد الغذائية على هذه القيمة أيضًا.",
+    "es": "El valor predeterminado es la ingesta de referencia de un adulto medio (8400 kJ / 2000 kcal). Los porcentajes de los envases de alimentos también se basan en este valor.",
+    "fr": "La valeur par défaut est l'apport de référence pour un adulte type (8 400 kJ / 2 000 kcal). Les pourcentages sur les emballages alimentaires se basent aussi sur cette valeur.",
+    "ru": "По умолчанию задана рекомендуемая норма для среднего взрослого (8400 кДж / 2000 ккал). На этом значении основаны и проценты на упаковках продуктов.",
+    "tr": "Varsayılan değer, ortalama bir yetişkinin referans alım miktarıdır (8.400 kJ / 2.000 kcal). Gıda ambalajlarındaki yüzdeler de bu değere dayanır.",
+    "zh": "默认值为普通成年人的参考摄入量（8400 千焦 / 2000 千卡）。食品包装上的百分比也以此数值为准。"
+  },
+  "calorie_counter_notice_low": {
+    "de": "Das liegt unter den Richtwerten der Deutschen Gesellschaft für Ernährung für wenig aktive Erwachsene von 25 bis 50 Jahren: {{women}} für Frauen und {{men}} für Männer. Dein Bedarf hängt auch von Alter, Größe und Bewegung ab.",
+    "en": "This is below the guiding values of the German Nutrition Society for less active adults aged 25 to 50: {{women}} for women and {{men}} for men. Your requirement also depends on age, height and activity.",
+    "ar": "هذا أقل من القيم الإرشادية للجمعية الألمانية للتغذية للبالغين قليلي النشاط من 25 إلى 50 عامًا: {{women}} للنساء و{{men}} للرجال. يعتمد احتياجك أيضًا على العمر والطول والحركة.",
+    "es": "Está por debajo de los valores orientativos de la Sociedad Alemana de Nutrición para adultos poco activos de 25 a 50 años: {{women}} para mujeres y {{men}} para hombres. Tu necesidad también depende de la edad, la altura y la actividad.",
+    "fr": "C'est en dessous des valeurs indicatives de la Société allemande de nutrition pour les adultes peu actifs de 25 à 50 ans : {{women}} pour les femmes et {{men}} pour les hommes. Tes besoins dépendent aussi de l'âge, de la taille et de l'activité.",
+    "ru": "Это ниже ориентировочных значений Немецкого общества питания для малоактивных взрослых от 25 до 50 лет: {{women}} для женщин и {{men}} для мужчин. Твоя норма зависит также от возраста, роста и активности.",
+    "tr": "Bu, Alman Beslenme Derneği'nin 25 ile 50 yaş arası az hareketli yetişkinler için verdiği yol gösterici değerlerin altında: kadınlar için {{women}}, erkekler için {{men}}. İhtiyacın yaşa, boya ve harekete de bağlıdır.",
+    "zh": "这低于德国营养学会对 25 至 50 岁活动较少的成年人的指导值：女性 {{women}}，男性 {{men}}。你的需求还取决于年龄、身高和活动量。"
+  },
+  "calorie_counter_notice_very_low": {
+    "de": "So wenig Energie am Tag reicht den meisten Erwachsenen nicht aus. Eine so niedrige Menge ist nur mit ärztlicher Begleitung sinnvoll.",
+    "en": "This little energy per day is not enough for most adults. Such a low amount only makes sense under medical supervision.",
+    "ar": "هذه الكمية القليلة من الطاقة في اليوم لا تكفي معظم البالغين. ولا تكون مناسبة إلا تحت إشراف طبي.",
+    "es": "Tan poca energía al día no es suficiente para la mayoría de los adultos. Una cantidad tan baja solo tiene sentido con supervisión médica.",
+    "fr": "Si peu d'énergie par jour ne suffit pas à la plupart des adultes. Une quantité aussi faible n'est judicieuse qu'avec un suivi médical.",
+    "ru": "Такого количества энергии в день большинству взрослых недостаточно. Столь низкая норма допустима только под наблюдением врача.",
+    "tr": "Günde bu kadar az enerji çoğu yetişkine yetmez. Bu kadar düşük bir miktar yalnızca doktor gözetiminde uygundur.",
+    "zh": "每天这么少的能量对大多数成年人来说是不够的。如此低的摄入量只有在医生指导下才合适。"
+  },
+  "calorie_counter_notice_high": {
+    "de": "Das ist deutlich mehr, als die meisten Erwachsenen brauchen. Stimmt der Wert?",
+    "en": "This is much more than most adults need. Is the value correct?",
+    "ar": "هذا أكثر بكثير مما يحتاجه معظم البالغين. هل القيمة صحيحة؟",
+    "es": "Es mucho más de lo que necesita la mayoría de los adultos. ¿Es correcto el valor?",
+    "fr": "C'est nettement plus que ce dont la plupart des adultes ont besoin. La valeur est-elle correcte ?",
+    "ru": "Это намного больше, чем нужно большинству взрослых. Значение верное?",
+    "tr": "Bu, çoğu yetişkinin ihtiyacından çok daha fazla. Değer doğru mu?",
+    "zh": "这远远超过大多数成年人的需求。数值正确吗？"
+  },
+  "calorie_counter_helpline": {
+    "de": "Beratungstelefon Essstörungen",
+    "en": "Eating disorder helpline (Germany)",
+    "ar": "خط المساعدة لاضطرابات الأكل (ألمانيا)",
+    "es": "Teléfono de ayuda para trastornos alimentarios (Alemania)",
+    "fr": "Ligne d'aide troubles alimentaires (Allemagne)",
+    "ru": "Телефон помощи при расстройствах питания (Германия)",
+    "tr": "Yeme bozukluğu danışma hattı (Almanya)",
+    "zh": "饮食失调咨询热线（德国）"
+  },
+  "calorie_counter_helpline_hint": {
+    "de": "Wenn dich Essen oder dein Gewicht belastet, kannst du hier mit jemandem darüber sprechen.",
+    "en": "If food or your weight is weighing on you, you can talk to someone here.",
+    "ar": "إذا كان الطعام أو وزنك يسبب لك ضيقًا، يمكنك التحدث مع شخص ما هنا.",
+    "es": "Si la comida o tu peso te preocupa, aquí puedes hablar con alguien.",
+    "fr": "Si la nourriture ou ton poids te pèse, tu peux en parler à quelqu'un ici.",
+    "ru": "Если тебя беспокоит еда или вес, здесь можно с кем-то поговорить.",
+    "tr": "Yemek ya da kilon seni zorluyorsa burada biriyle konuşabilirsin.",
+    "zh": "如果饮食或体重让你感到困扰，你可以在这里找人倾诉。"
+  },
+  "calorie_counter_choose_other_value": {
+    "de": "Anderen Wert wählen",
+    "en": "Choose another value",
+    "ar": "اختيار قيمة أخرى",
+    "es": "Elegir otro valor",
+    "fr": "Choisir une autre valeur",
+    "ru": "Выбрать другое значение",
+    "tr": "Başka bir değer seç",
+    "zh": "选择其他数值"
+  },
+  "calorie_counter_use_anyway": {
+    "de": "Trotzdem übernehmen",
+    "en": "Use anyway",
+    "ar": "استخدام على أي حال",
+    "es": "Usar de todos modos",
+    "fr": "Utiliser quand même",
+    "ru": "Всё равно использовать",
+    "tr": "Yine de kullan",
+    "zh": "仍然使用"
   }
 }
