@@ -43,11 +43,12 @@ const FoodOffersOptionsContent: React.FC<FoodOffersOptionsContentProps> = ({
 	const primaryColor = useAppSelector((state) => state.settings.primaryColor);
 	const foodsAreaColor = useAppSelector((state) => state.settings.appSettings?.foods_area_color) || primaryColor;
 
-	const onPriceGroupClosingSheet = useCallback(() => { closeSheet(); onPriceGroup(); }, [closeSheet, onPriceGroup]);
 	const onEatingHabitsClosingSheet = useCallback(() => { closeSheet(); onEatingHabits(); }, [closeSheet, onEatingHabits]);
 	const sharedRows = useFoodofferSettingsRows({
 		onCanteen,
-		onPriceGroup: onPriceGroupClosingSheet,
+		// Stacked on top of the options like canteen and sort. Closing the options first would let the
+		// close animation that is still starting take the newly opened modal down with it.
+		onPriceGroup,
 		onEatingHabits: onEatingHabitsClosingSheet,
 		onSort,
 	});
