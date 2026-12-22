@@ -1,4 +1,4 @@
-import { aggregate, createItem, deleteItem, deleteItems, DirectusClient, readItem, readItems, readSingleton, RestClient, updateItem, updateItems } from '@directus/sdk';
+import { aggregate, createItem, createItems, deleteItem, deleteItems, DirectusClient, readItem, readItems, readSingleton, RestClient, updateItem, updateItems } from '@directus/sdk';
 import { DatabaseTypes } from 'repo-depkit-common';
 import { ServerAPI } from '@/redux/actions/Auth/Auth';
 import { TenantScope } from '@/helper/TenantScope';
@@ -68,6 +68,10 @@ export class CollectionHelper<CollectionScheme> {
 
 	async createItem(data: Partial<CollectionScheme>): Promise<CollectionScheme> {
 		return this.handleRequest<CollectionScheme>(createItem, data);
+	}
+
+	async createItems(data: Partial<CollectionScheme>[]): Promise<CollectionScheme[]> {
+		return this.handleRequest<CollectionScheme[]>(createItems, data);
 	}
 
 	async updateItem(id: number | string, data: Partial<CollectionScheme>): Promise<CollectionScheme> {

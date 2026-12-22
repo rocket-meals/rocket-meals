@@ -48,6 +48,7 @@ import TextRecognitionWebViewHost from '@/components/TextRecognitionWebView';
 import { ConfigCustomerEnum, getCompanyLogoLocalSaved, getCustomerConfig, getCustomerConfigsDict, getCustomerEnumForConfig } from '@/config';
 import { SET_SELECTED_CUSTOMER } from '@/redux/Types/types';
 import { TenantScope } from '@/helper/TenantScope';
+import { useCalorieCounterSync } from '@/hooks/useCalorieCounterSync';
 import { useLanguageProfileSync } from '@/hooks/useLanguageProfileSync';
 import { useUniversityStatusTracking } from '@/hooks/useUniversityStatusTracking';
 import { SettingsProvider } from 'repo-depkit-common-ui';
@@ -92,6 +93,12 @@ function AppSettingsProvider({ children }: Readonly<{ children: React.ReactNode 
 function LanguageProfileSyncBridge() {
 	useLanguageProfileSync();
 	useUniversityStatusTracking();
+	return null;
+}
+
+// Mounted inside the PersistGate, so it sees the calorie counter stored on the device.
+function CalorieCounterSyncBridge() {
+	useCalorieCounterSync();
 	return null;
 }
 
@@ -285,6 +292,7 @@ export default function Layout() {
 								<ThemeProvider>
 									<ThemeSyncBridge />
 									<LanguageProfileSyncBridge />
+									<CalorieCounterSyncBridge />
 									<DocumentLanguageBridge />
 									{/* ToastProvider wraps the modal layer so toasts render above open bottom sheet modals. */}
 									<ToastProvider>

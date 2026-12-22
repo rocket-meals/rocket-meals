@@ -2,6 +2,7 @@ import { sqliteKeyValueStorage } from '@/redux/storage/sqliteStorage';
 import { Dispatch } from 'redux';
 import {
 	CLEAR_APARTMENTS,
+	CLEAR_CALORIE_COUNTER,
 	CLEAR_CAMPUSES,
 	CLEAR_CANTEENS,
 	CLEAR_CHATS,
@@ -62,6 +63,7 @@ export const performLogout = async (
                 dispatch({ type: CLEAR_PROFILE });
                 dispatch({ type: CLEAR_FRIENDSHIPS });
                 dispatch({ type: CLEAR_CHATS });
+                dispatch({ type: CLEAR_CALORIE_COUNTER });
                 await clearChatReadStatus();
                 clearAppDownloadBannerDismissed();
                 await clearFoodOffersCache();

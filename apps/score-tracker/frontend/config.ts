@@ -148,7 +148,8 @@ export function getVersionPatch() {
 	// 125: common-ui: markdown keeps paragraph gaps on iOS and Android (render engine defaults)
 	// 126: common: BusinessHoursDayHelper
 	// 127: select lists: selected option as filled circle with check
-	return 127;
+	// 128: common-ui: rounded corners of SettingsListProgress, saveJsonToFile accepts a mime type
+	return 128;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates

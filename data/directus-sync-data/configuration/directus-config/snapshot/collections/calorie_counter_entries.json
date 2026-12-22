@@ -1,0 +1,33 @@
+{
+  "collection": "calorie_counter_entries",
+  "meta": {
+    "accountability": null,
+    "archive_app_filter": true,
+    "archive_field": null,
+    "archive_value": null,
+    "collapse": "open",
+    "collection": "calorie_counter_entries",
+    "color": null,
+    "display_template": "{{date}} {{food.alias}} ({{profile.nickname}})",
+    "group": "folder_food",
+    "hidden": false,
+    "icon": "restaurant",
+    "item_duplication_fields": null,
+    "note": "Einzelne Einträge aus dem Kalorienzähler von Personen, die dem Speichern online zugestimmt haben. Können Gesundheitsdaten sein. Für Mitarbeitende der Mensa gibt es die Richtlinie \"Kalorienzähler Auswertung\".",
+    "preview_url": null,
+    "singleton": false,
+    "sort": 20,
+    "sort_field": null,
+    "translations": [
+      {
+        "language": "de-DE",
+        "translation": "Kalorienzähler Einträge"
+      }
+    ],
+    "unarchive_value": null,
+    "versioning": false
+  },
+  "schema": {
+    "name": "calorie_counter_entries"
+  }
+}

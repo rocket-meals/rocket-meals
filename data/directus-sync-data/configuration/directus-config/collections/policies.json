@@ -126,5 +126,16 @@
       }
     ],
     "_syncId": "edf04ec1-3c5f-4ac7-8c88-b7c1a62ea615"
+  },
+  {
+    "enforce_tfa": false,
+    "admin_access": false,
+    "app_access": true,
+    "ip_access": null,
+    "description": "Für Mitarbeitende der Mensa: Einträge aus dem Kalorienzähler mit Profil und die wöchentliche Auswertung ansehen",
+    "icon": "monitoring",
+    "name": "Kalorienzähler Auswertung",
+    "roles": [],
+    "_syncId": "c5bcb9ab-d66a-4aba-8834-df53ffc7e0e1"
   }
 ]

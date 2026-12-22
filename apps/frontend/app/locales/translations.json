@@ -10068,5 +10068,435 @@
     "ru": "Содержит",
     "tr": "İçerir",
     "zh": "包含"
+  },
+  "calorie_counter": {
+    "de": "Kalorienzähler",
+    "en": "Calorie counter",
+    "ar": "عداد السعرات الحرارية",
+    "es": "Contador de calorías",
+    "fr": "Compteur de calories",
+    "ru": "Счётчик калорий",
+    "tr": "Kalori sayacı",
+    "zh": "卡路里计数器"
+  },
+  "calorie_counter_add_food": {
+    "de": "Als gegessen eintragen",
+    "en": "Log as eaten",
+    "ar": "تسجيل كوجبة تم تناولها",
+    "es": "Registrar como comido",
+    "fr": "Noter comme mangé",
+    "ru": "Записать как съеденное",
+    "tr": "Yenildi olarak kaydet",
+    "zh": "记录为已食用"
+  },
+  "calorie_counter_portions": {
+    "de": "Portionen",
+    "en": "Portions",
+    "ar": "الحصص",
+    "es": "Porciones",
+    "fr": "Portions",
+    "ru": "Порции",
+    "tr": "Porsiyon",
+    "zh": "份数"
+  },
+  "calorie_counter_added": {
+    "de": "Im Kalorienzähler eingetragen",
+    "en": "Added to the calorie counter",
+    "ar": "تمت الإضافة إلى عداد السعرات الحرارية",
+    "es": "Añadido al contador de calorías",
+    "fr": "Ajouté au compteur de calories",
+    "ru": "Добавлено в счётчик калорий",
+    "tr": "Kalori sayacına eklendi",
+    "zh": "已添加到卡路里计数器"
+  },
+  "calorie_counter_reference_hint": {
+    "de": "Prozent vom Tagesbedarf pro Portion. Grundlage ist die Referenzmenge für einen durchschnittlichen Erwachsenen (8.400 kJ / 2.000 kcal).",
+    "en": "Percent of the daily intake per portion. Based on the reference intake of an average adult (8,400 kJ / 2,000 kcal).",
+    "ar": "النسبة المئوية من الاحتياج اليومي لكل حصة. الأساس هو الكمية المرجعية لشخص بالغ متوسط (8400 كيلوجول / 2000 سعرة حرارية).",
+    "es": "Porcentaje de la ingesta diaria por porción. Se basa en la ingesta de referencia de un adulto medio (8400 kJ / 2000 kcal).",
+    "fr": "Pourcentage de l'apport quotidien par portion. Basé sur l'apport de référence pour un adulte type (8 400 kJ / 2 000 kcal).",
+    "ru": "Процент от суточной нормы на порцию. Основа: рекомендуемая норма для среднего взрослого (8400 кДж / 2000 ккал).",
+    "tr": "Porsiyon başına günlük ihtiyacın yüzdesi. Ortalama bir yetişkinin referans alım miktarı temel alınır (8.400 kJ / 2.000 kcal).",
+    "zh": "每份占每日需求量的百分比。以普通成年人的参考摄入量为准（8400 千焦 / 2000 千卡）。"
+  },
+  "calorie_counter_own_requirement_hint": {
+    "de": "Prozent von deinem Tagesbedarf ({{amount}}) pro Portion.",
+    "en": "Percent of your daily requirement ({{amount}}) per portion.",
+    "ar": "النسبة المئوية من احتياجك اليومي ({{amount}}) لكل حصة.",
+    "es": "Porcentaje de tu necesidad diaria ({{amount}}) por porción.",
+    "fr": "Pourcentage de tes besoins quotidiens ({{amount}}) par portion.",
+    "ru": "Процент от твоей суточной нормы ({{amount}}) на порцию.",
+    "tr": "Porsiyon başına günlük ihtiyacının ({{amount}}) yüzdesi.",
+    "zh": "每份占你每日需求量（{{amount}}）的百分比。"
+  },
+  "calorie_counter_amount_of_total": {
+    "de": "{{amount}} von {{total}}",
+    "en": "{{amount}} of {{total}}",
+    "ar": "{{amount}} من {{total}}",
+    "es": "{{amount}} de {{total}}",
+    "fr": "{{amount}} sur {{total}}",
+    "ru": "{{amount}} из {{total}}",
+    "tr": "{{amount}} / {{total}}",
+    "zh": "{{amount}} / {{total}}"
+  },
+  "calorie_counter_remaining": {
+    "de": "von {{total}}, noch {{amount}} übrig",
+    "en": "of {{total}}, {{amount}} left",
+    "ar": "من {{total}}، متبقي {{amount}}",
+    "es": "de {{total}}, quedan {{amount}}",
+    "fr": "sur {{total}}, il reste {{amount}}",
+    "ru": "из {{total}}, осталось {{amount}}",
+    "tr": "Toplam {{total}}, kalan {{amount}}",
+    "zh": "共 {{total}}，还剩 {{amount}}"
+  },
+  "calorie_counter_exceeded": {
+    "de": "von {{total}}, {{amount}} mehr als dein Tagesbedarf",
+    "en": "of {{total}}, {{amount}} more than your daily requirement",
+    "ar": "من {{total}}، أكثر من احتياجك اليومي بمقدار {{amount}}",
+    "es": "de {{total}}, {{amount}} más que tu necesidad diaria",
+    "fr": "sur {{total}}, {{amount}} de plus que tes besoins quotidiens",
+    "ru": "из {{total}}, на {{amount}} больше суточной нормы",
+    "tr": "Toplam {{total}}, günlük ihtiyacından {{amount}} fazla",
+    "zh": "共 {{total}}，超出每日需求量 {{amount}}"
+  },
+  "calorie_counter_eaten": {
+    "de": "Gegessen",
+    "en": "Eaten",
+    "ar": "ما تم تناوله",
+    "es": "Comido",
+    "fr": "Mangé",
+    "ru": "Съедено",
+    "tr": "Yenenler",
+    "zh": "已食用"
+  },
+  "calorie_counter_no_entries": {
+    "de": "Noch nichts eingetragen",
+    "en": "Nothing logged yet",
+    "ar": "لم يتم تسجيل أي شيء بعد",
+    "es": "Aún no hay nada registrado",
+    "fr": "Rien n'est encore noté",
+    "ru": "Пока ничего не записано",
+    "tr": "Henüz kayıt yok",
+    "zh": "暂无记录"
+  },
+  "calorie_counter_add_own_entry": {
+    "de": "Eigenen Eintrag hinzufügen",
+    "en": "Add your own entry",
+    "ar": "إضافة إدخال خاص بك",
+    "es": "Añadir una entrada propia",
+    "fr": "Ajouter ta propre entrée",
+    "ru": "Добавить свою запись",
+    "tr": "Kendi kaydını ekle",
+    "zh": "添加自己的记录"
+  },
+  "calorie_counter_entry_name": {
+    "de": "Name, zum Beispiel Müsli",
+    "en": "Name, for example muesli",
+    "ar": "الاسم، مثل الموسلي",
+    "es": "Nombre, por ejemplo muesli",
+    "fr": "Nom, par exemple muesli",
+    "ru": "Название, например мюсли",
+    "tr": "Ad, örneğin müsli",
+    "zh": "名称，例如麦片"
+  },
+  "calorie_counter_nutrients": {
+    "de": "Nährwerte",
+    "en": "Nutrients",
+    "ar": "القيم الغذائية",
+    "es": "Valores nutricionales",
+    "fr": "Valeurs nutritionnelles",
+    "ru": "Пищевая ценность",
+    "tr": "Besin değerleri",
+    "zh": "营养成分"
+  },
+  "calorie_counter_daily_requirement": {
+    "de": "Tagesbedarf",
+    "en": "Daily requirement",
+    "ar": "الاحتياج اليومي",
+    "es": "Necesidad diaria",
+    "fr": "Besoins quotidiens",
+    "ru": "Суточная норма",
+    "tr": "Günlük ihtiyaç",
+    "zh": "每日需求量"
+  },
+  "calorie_counter_energy_per_day": {
+    "de": "Energie pro Tag",
+    "en": "Energy per day",
+    "ar": "الطاقة في اليوم",
+    "es": "Energía por día",
+    "fr": "Énergie par jour",
+    "ru": "Энергия в день",
+    "tr": "Günlük enerji",
+    "zh": "每日能量"
+  },
+  "calorie_counter_daily_requirement_hint": {
+    "de": "Die anderen Nährwerte passen sich im gleichen Verhältnis an. Möglich sind {{min}} bis {{max}}.",
+    "en": "The other nutrients change in the same ratio. Possible values are {{min}} to {{max}}.",
+    "ar": "تتغير القيم الغذائية الأخرى بنفس النسبة. القيم الممكنة من {{min}} إلى {{max}}.",
+    "es": "Los demás nutrientes cambian en la misma proporción. Se puede elegir de {{min}} a {{max}}.",
+    "fr": "Les autres nutriments changent dans la même proportion. Valeurs possibles : de {{min}} à {{max}}.",
+    "ru": "Остальные значения меняются в той же пропорции. Возможно от {{min}} до {{max}}.",
+    "tr": "Diğer besin değerleri aynı oranda değişir. {{min}} ile {{max}} arası mümkündür.",
+    "zh": "其他营养成分按相同比例变化。可设置 {{min}} 至 {{max}}。"
+  },
+  "calorie_counter_my_data": {
+    "de": "Meine Daten",
+    "en": "My data",
+    "ar": "بياناتي",
+    "es": "Mis datos",
+    "fr": "Mes données",
+    "ru": "Мои данные",
+    "tr": "Verilerim",
+    "zh": "我的数据"
+  },
+  "calorie_counter_export": {
+    "de": "Exportieren",
+    "en": "Export",
+    "ar": "تصدير",
+    "es": "Exportar",
+    "fr": "Exporter",
+    "ru": "Экспортировать",
+    "tr": "Dışa aktar",
+    "zh": "导出"
+  },
+  "calorie_counter_exported": {
+    "de": "Export gespeichert",
+    "en": "Export saved",
+    "ar": "تم حفظ الملف المصدّر",
+    "es": "Exportación guardada",
+    "fr": "Export enregistré",
+    "ru": "Экспорт сохранён",
+    "tr": "Dışa aktarım kaydedildi",
+    "zh": "导出已保存"
+  },
+  "calorie_counter_imported": {
+    "de": "Neue Einträge importiert: {{count}}",
+    "en": "New entries imported: {{count}}",
+    "ar": "الإدخالات الجديدة المستوردة: {{count}}",
+    "es": "Entradas nuevas importadas: {{count}}",
+    "fr": "Nouvelles entrées importées : {{count}}",
+    "ru": "Импортировано новых записей: {{count}}",
+    "tr": "İçe aktarılan yeni kayıt: {{count}}",
+    "zh": "已导入新记录：{{count}}"
+  },
+  "calorie_counter_import_invalid": {
+    "de": "Diese Datei ist kein gültiger Export des Kalorienzählers",
+    "en": "This file is not a valid calorie counter export",
+    "ar": "هذا الملف ليس ملف تصدير صالحًا لعداد السعرات الحرارية",
+    "es": "Este archivo no es una exportación válida del contador de calorías",
+    "fr": "Ce fichier n'est pas un export valide du compteur de calories",
+    "ru": "Этот файл не является экспортом счётчика калорий",
+    "tr": "Bu dosya geçerli bir kalori sayacı dışa aktarımı değil",
+    "zh": "此文件不是有效的卡路里计数器导出文件"
+  },
+  "calorie_counter_delete_all": {
+    "de": "Alle Einträge löschen",
+    "en": "Delete all entries",
+    "ar": "حذف جميع الإدخالات",
+    "es": "Eliminar todas las entradas",
+    "fr": "Supprimer toutes les entrées",
+    "ru": "Удалить все записи",
+    "tr": "Tüm kayıtları sil",
+    "zh": "删除所有记录"
+  },
+  "calorie_counter_delete_all_question": {
+    "de": "Alle Einträge und dein Tagesbedarf werden von diesem Gerät gelöscht. Das lässt sich nicht rückgängig machen.",
+    "en": "All entries and your daily requirement are deleted from this device. This cannot be undone.",
+    "ar": "سيتم حذف جميع الإدخالات واحتياجك اليومي من هذا الجهاز. لا يمكن التراجع عن ذلك.",
+    "es": "Se eliminarán de este dispositivo todas las entradas y tu necesidad diaria. Esto no se puede deshacer.",
+    "fr": "Toutes les entrées et tes besoins quotidiens seront supprimés de cet appareil. Cette action est irréversible.",
+    "ru": "Все записи и твоя суточная норма будут удалены с этого устройства. Это нельзя отменить.",
+    "tr": "Tüm kayıtlar ve günlük ihtiyacın bu cihazdan silinir. Bu işlem geri alınamaz.",
+    "zh": "所有记录和你的每日需求量将从此设备中删除，且无法撤销。"
+  },
+  "calorie_counter_privacy_hint": {
+    "de": "Deine Einträge bleiben nur auf diesem Gerät und werden nicht an die Mensa oder an uns gesendet. Beim Abmelden werden sie gelöscht. Mit dem Export kannst du sie sichern oder auf ein anderes Gerät mitnehmen.",
+    "en": "Your entries stay on this device only and are not sent to the canteen or to us. They are deleted when you log out. Use the export to back them up or take them to another device.",
+    "ar": "تبقى إدخالاتك على هذا الجهاز فقط ولا يتم إرسالها إلى المطعم أو إلينا. يتم حذفها عند تسجيل الخروج. يمكنك استخدام التصدير لحفظها أو نقلها إلى جهاز آخر.",
+    "es": "Tus entradas permanecen solo en este dispositivo y no se envían al comedor ni a nosotros. Se eliminan al cerrar sesión. Con la exportación puedes guardarlas o llevarlas a otro dispositivo.",
+    "fr": "Tes entrées restent uniquement sur cet appareil et ne sont envoyées ni au restaurant universitaire ni à nous. Elles sont supprimées à la déconnexion. L'export te permet de les sauvegarder ou de les transférer sur un autre appareil.",
+    "ru": "Твои записи остаются только на этом устройстве и не отправляются ни в столовую, ни нам. При выходе из аккаунта они удаляются. С помощью экспорта их можно сохранить или перенести на другое устройство.",
+    "tr": "Kayıtların yalnızca bu cihazda kalır, yemekhaneye veya bize gönderilmez. Çıkış yaptığında silinir. Dışa aktararak yedekleyebilir veya başka bir cihaza taşıyabilirsin.",
+    "zh": "你的记录仅保存在此设备上，不会发送给食堂或我们。退出登录时会被删除。你可以通过导出进行备份或转移到其他设备。"
+  },
+  "calorie_counter_previous_day": {
+    "de": "Vorheriger Tag",
+    "en": "Previous day",
+    "ar": "اليوم السابق",
+    "es": "Día anterior",
+    "fr": "Jour précédent",
+    "ru": "Предыдущий день",
+    "tr": "Önceki gün",
+    "zh": "前一天"
+  },
+  "calorie_counter_next_day": {
+    "de": "Nächster Tag",
+    "en": "Next day",
+    "ar": "اليوم التالي",
+    "es": "Día siguiente",
+    "fr": "Jour suivant",
+    "ru": "Следующий день",
+    "tr": "Sonraki gün",
+    "zh": "后一天"
+  },
+  "calorie_counter_start_text": {
+    "de": "Im Kalorienzähler siehst du, was du am Tag gegessen hast. Er ist freiwillig und gibt dir nur einen groben Überblick. Jeder Körper braucht unterschiedlich viel Energie.",
+    "en": "The calorie counter shows what you ate during the day. It is optional and only gives you a rough overview. Every body needs a different amount of energy.",
+    "ar": "يعرض لك عداد السعرات الحرارية ما تناولته خلال اليوم. استخدامه اختياري ويعطيك فكرة تقريبية فقط. كل جسم يحتاج إلى كمية مختلفة من الطاقة.",
+    "es": "El contador de calorías te muestra lo que has comido durante el día. Es voluntario y solo te da una idea aproximada. Cada cuerpo necesita una cantidad distinta de energía.",
+    "fr": "Le compteur de calories te montre ce que tu as mangé dans la journée. Il est facultatif et ne donne qu'un aperçu approximatif. Chaque corps a besoin d'une quantité d'énergie différente.",
+    "ru": "Счётчик калорий показывает, что было съедено за день. Он необязателен и даёт лишь примерное представление. Каждому организму нужно разное количество энергии.",
+    "tr": "Kalori sayacı gün içinde ne yediğini gösterir. İsteğe bağlıdır ve yalnızca kabaca bir fikir verir. Her vücudun enerji ihtiyacı farklıdır.",
+    "zh": "卡路里计数器会显示你当天吃了什么。它是可选功能，只提供大致的参考。每个人的身体所需能量都不同。"
+  },
+  "calorie_counter_turn_on": {
+    "de": "Kalorienzähler einschalten",
+    "en": "Turn on calorie counter",
+    "ar": "تشغيل عداد السعرات الحرارية",
+    "es": "Activar el contador de calorías",
+    "fr": "Activer le compteur de calories",
+    "ru": "Включить счётчик калорий",
+    "tr": "Kalori sayacını aç",
+    "zh": "开启卡路里计数器"
+  },
+  "calorie_counter_turn_off": {
+    "de": "Kalorienzähler ausschalten",
+    "en": "Turn off calorie counter",
+    "ar": "إيقاف عداد السعرات الحرارية",
+    "es": "Desactivar el contador de calorías",
+    "fr": "Désactiver le compteur de calories",
+    "ru": "Выключить счётчик калорий",
+    "tr": "Kalori sayacını kapat",
+    "zh": "关闭卡路里计数器"
+  },
+  "calorie_counter_reference_origin": {
+    "de": "Voreingestellt ist die Referenzmenge für einen durchschnittlichen Erwachsenen (8.400 kJ / 2.000 kcal). Auf diesen Wert beziehen sich auch die Prozentangaben auf Lebensmittelpackungen.",
+    "en": "The default is the reference intake of an average adult (8,400 kJ / 2,000 kcal). The percentages on food packaging are based on this value too.",
+    "ar": "القيمة الافتراضية هي الكمية المرجعية لشخص بالغ متوسط (8400 كيلوجول / 2000 سعرة حرارية). وتعتمد النسب المئوية على عبوات المواد الغذائية على هذه القيمة أيضًا.",
+    "es": "El valor predeterminado es la ingesta de referencia de un adulto medio (8400 kJ / 2000 kcal). Los porcentajes de los envases de alimentos también se basan en este valor.",
+    "fr": "La valeur par défaut est l'apport de référence pour un adulte type (8 400 kJ / 2 000 kcal). Les pourcentages sur les emballages alimentaires se basent aussi sur cette valeur.",
+    "ru": "По умолчанию задана рекомендуемая норма для среднего взрослого (8400 кДж / 2000 ккал). На этом значении основаны и проценты на упаковках продуктов.",
+    "tr": "Varsayılan değer, ortalama bir yetişkinin referans alım miktarıdır (8.400 kJ / 2.000 kcal). Gıda ambalajlarındaki yüzdeler de bu değere dayanır.",
+    "zh": "默认值为普通成年人的参考摄入量（8400 千焦 / 2000 千卡）。食品包装上的百分比也以此数值为准。"
+  },
+  "calorie_counter_notice_low": {
+    "de": "Das liegt unter den Richtwerten der Deutschen Gesellschaft für Ernährung für wenig aktive Erwachsene von 25 bis 50 Jahren: {{women}} für Frauen und {{men}} für Männer. Dein Bedarf hängt auch von Alter, Größe und Bewegung ab.",
+    "en": "This is below the guiding values of the German Nutrition Society for less active adults aged 25 to 50: {{women}} for women and {{men}} for men. Your requirement also depends on age, height and activity.",
+    "ar": "هذا أقل من القيم الإرشادية للجمعية الألمانية للتغذية للبالغين قليلي النشاط من 25 إلى 50 عامًا: {{women}} للنساء و{{men}} للرجال. يعتمد احتياجك أيضًا على العمر والطول والحركة.",
+    "es": "Está por debajo de los valores orientativos de la Sociedad Alemana de Nutrición para adultos poco activos de 25 a 50 años: {{women}} para mujeres y {{men}} para hombres. Tu necesidad también depende de la edad, la altura y la actividad.",
+    "fr": "C'est en dessous des valeurs indicatives de la Société allemande de nutrition pour les adultes peu actifs de 25 à 50 ans : {{women}} pour les femmes et {{men}} pour les hommes. Tes besoins dépendent aussi de l'âge, de la taille et de l'activité.",
+    "ru": "Это ниже ориентировочных значений Немецкого общества питания для малоактивных взрослых от 25 до 50 лет: {{women}} для женщин и {{men}} для мужчин. Твоя норма зависит также от возраста, роста и активности.",
+    "tr": "Bu, Alman Beslenme Derneği'nin 25 ile 50 yaş arası az hareketli yetişkinler için verdiği yol gösterici değerlerin altında: kadınlar için {{women}}, erkekler için {{men}}. İhtiyacın yaşa, boya ve harekete de bağlıdır.",
+    "zh": "这低于德国营养学会对 25 至 50 岁活动较少的成年人的指导值：女性 {{women}}，男性 {{men}}。你的需求还取决于年龄、身高和活动量。"
+  },
+  "calorie_counter_notice_very_low": {
+    "de": "So wenig Energie am Tag reicht den meisten Erwachsenen nicht aus. Eine so niedrige Menge ist nur mit ärztlicher Begleitung sinnvoll.",
+    "en": "This little energy per day is not enough for most adults. Such a low amount only makes sense under medical supervision.",
+    "ar": "هذه الكمية القليلة من الطاقة في اليوم لا تكفي معظم البالغين. ولا تكون مناسبة إلا تحت إشراف طبي.",
+    "es": "Tan poca energía al día no es suficiente para la mayoría de los adultos. Una cantidad tan baja solo tiene sentido con supervisión médica.",
+    "fr": "Si peu d'énergie par jour ne suffit pas à la plupart des adultes. Une quantité aussi faible n'est judicieuse qu'avec un suivi médical.",
+    "ru": "Такого количества энергии в день большинству взрослых недостаточно. Столь низкая норма допустима только под наблюдением врача.",
+    "tr": "Günde bu kadar az enerji çoğu yetişkine yetmez. Bu kadar düşük bir miktar yalnızca doktor gözetiminde uygundur.",
+    "zh": "每天这么少的能量对大多数成年人来说是不够的。如此低的摄入量只有在医生指导下才合适。"
+  },
+  "calorie_counter_notice_high": {
+    "de": "Das ist deutlich mehr, als die meisten Erwachsenen brauchen. Stimmt der Wert?",
+    "en": "This is much more than most adults need. Is the value correct?",
+    "ar": "هذا أكثر بكثير مما يحتاجه معظم البالغين. هل القيمة صحيحة؟",
+    "es": "Es mucho más de lo que necesita la mayoría de los adultos. ¿Es correcto el valor?",
+    "fr": "C'est nettement plus que ce dont la plupart des adultes ont besoin. La valeur est-elle correcte ?",
+    "ru": "Это намного больше, чем нужно большинству взрослых. Значение верное?",
+    "tr": "Bu, çoğu yetişkinin ihtiyacından çok daha fazla. Değer doğru mu?",
+    "zh": "这远远超过大多数成年人的需求。数值正确吗？"
+  },
+  "calorie_counter_helpline": {
+    "de": "Beratungstelefon Essstörungen",
+    "en": "Eating disorder helpline (Germany)",
+    "ar": "خط المساعدة لاضطرابات الأكل (ألمانيا)",
+    "es": "Teléfono de ayuda para trastornos alimentarios (Alemania)",
+    "fr": "Ligne d'aide troubles alimentaires (Allemagne)",
+    "ru": "Телефон помощи при расстройствах питания (Германия)",
+    "tr": "Yeme bozukluğu danışma hattı (Almanya)",
+    "zh": "饮食失调咨询热线（德国）"
+  },
+  "calorie_counter_helpline_hint": {
+    "de": "Wenn dich Essen oder dein Gewicht belastet, kannst du hier mit jemandem darüber sprechen.",
+    "en": "If food or your weight is weighing on you, you can talk to someone here.",
+    "ar": "إذا كان الطعام أو وزنك يسبب لك ضيقًا، يمكنك التحدث مع شخص ما هنا.",
+    "es": "Si la comida o tu peso te preocupa, aquí puedes hablar con alguien.",
+    "fr": "Si la nourriture ou ton poids te pèse, tu peux en parler à quelqu'un ici.",
+    "ru": "Если тебя беспокоит еда или вес, здесь можно с кем-то поговорить.",
+    "tr": "Yemek ya da kilon seni zorluyorsa burada biriyle konuşabilirsin.",
+    "zh": "如果饮食或体重让你感到困扰，你可以在这里找人倾诉。"
+  },
+  "calorie_counter_choose_other_value": {
+    "de": "Anderen Wert wählen",
+    "en": "Choose another value",
+    "ar": "اختيار قيمة أخرى",
+    "es": "Elegir otro valor",
+    "fr": "Choisir une autre valeur",
+    "ru": "Выбрать другое значение",
+    "tr": "Başka bir değer seç",
+    "zh": "选择其他数值"
+  },
+  "calorie_counter_use_anyway": {
+    "de": "Trotzdem übernehmen",
+    "en": "Use anyway",
+    "ar": "استخدام على أي حال",
+    "es": "Usar de todos modos",
+    "fr": "Utiliser quand même",
+    "ru": "Всё равно использовать",
+    "tr": "Yine de kullan",
+    "zh": "仍然使用"
+  },
+  "calorie_counter_online": {
+    "de": "Online speichern",
+    "en": "Store online",
+    "ar": "الحفظ عبر الإنترنت",
+    "es": "Guardar en línea",
+    "fr": "Enregistrer en ligne",
+    "ru": "Хранить онлайн",
+    "tr": "Çevrimiçi sakla",
+    "zh": "在线保存"
+  },
+  "calorie_counter_online_consent": {
+    "de": "Deine Einträge und dein Tagesbedarf werden mit deinem Profil auf dem Server gespeichert. So hast du sie auch auf deinen anderen Geräten.\n\nDie Mensa kann alle Einträge einzeln und mit deinem Profil ansehen: was du an welchem Tag gegessen hast, die Mengen und die Nährwerte, auch was du selbst eingetippt hast. Sie wertet damit das Essverhalten aus, um ihr Angebot zu verbessern. Aus den Einträgen lassen sich Rückschlüsse auf deine Gesundheit ziehen, zum Beispiel auf eine Diät.\n\nDas ist freiwillig und du hast keinen Nachteil, wenn du nicht zustimmst. Du kannst es hier jederzeit ausschalten. Dann wird alles auf dem Server gelöscht, auf diesem Gerät bleiben deine Einträge. Zusammengefasste Zahlen von mindestens 10 Personen, in denen dein Profil nicht vorkommt, bleiben erhalten.",
+    "en": "Your entries and your daily requirement are stored on the server together with your profile. This way you also have them on your other devices.\n\nThe canteen can look at each entry together with your profile: what you ate on which day, the amounts and the nutrients, including what you typed in yourself. It uses them to evaluate eating habits and to improve what it offers. The entries can say something about your health, for example about a diet.\n\nThis is voluntary and you have no disadvantage if you do not agree. You can turn it off here at any time. Everything on the server is then deleted, your entries stay on this device. Summarized numbers of at least 10 people that do not contain your profile are kept.",
+    "ar": "يتم حفظ إدخالاتك واحتياجك اليومي على الخادم مع ملفك الشخصي. وبذلك تجدها أيضًا على أجهزتك الأخرى.\n\nيمكن للمطعم الاطلاع على كل إدخال مع ملفك الشخصي: ما تناولته وفي أي يوم والكميات والقيم الغذائية، بما في ذلك ما كتبته بنفسك. ويستخدمها لتقييم العادات الغذائية وتحسين ما يقدمه. ويمكن أن تكشف الإدخالات معلومات عن صحتك، مثل اتباع حمية غذائية.\n\nهذا الأمر اختياري ولن يلحق بك أي ضرر إذا لم توافق. يمكنك إيقافه هنا في أي وقت. عندها يُحذف كل شيء من الخادم وتبقى إدخالاتك على هذا الجهاز. وتبقى الأرقام المجمعة لعشرة أشخاص على الأقل، والتي لا تتضمن ملفك الشخصي.",
+    "es": "Tus entradas y tu necesidad diaria se guardan en el servidor junto con tu perfil. Así también las tienes en tus otros dispositivos.\n\nEl comedor puede ver cada entrada junto con tu perfil: qué comiste y qué día, las cantidades y los valores nutricionales, también lo que has escrito tú. Con ello analiza los hábitos alimentarios para mejorar su oferta. Las entradas pueden revelar algo sobre tu salud, por ejemplo una dieta.\n\nEs voluntario y no tienes ninguna desventaja si no aceptas. Puedes desactivarlo aquí en cualquier momento. Entonces se elimina todo del servidor y tus entradas permanecen en este dispositivo. Se conservan cifras resumidas de al menos 10 personas en las que no aparece tu perfil.",
+    "fr": "Tes entrées et tes besoins quotidiens sont enregistrés sur le serveur avec ton profil. Tu les retrouves ainsi sur tes autres appareils.\n\nLe restaurant universitaire peut consulter chaque entrée avec ton profil : ce que tu as mangé et quel jour, les quantités et les valeurs nutritives, y compris ce que tu as saisi toi-même. Il analyse ainsi les habitudes alimentaires pour améliorer son offre. Les entrées peuvent révéler des informations sur ta santé, par exemple un régime.\n\nC'est facultatif et tu n'as aucun désavantage si tu refuses. Tu peux le désactiver ici à tout moment. Tout est alors supprimé du serveur et tes entrées restent sur cet appareil. Des chiffres regroupés sur au moins 10 personnes, sans ton profil, sont conservés.",
+    "ru": "Твои записи и суточная норма хранятся на сервере вместе с твоим профилем. Так они доступны и на других твоих устройствах.\n\nСтоловая может просматривать каждую запись вместе с твоим профилем: что и в какой день было съедено, количество и пищевую ценность, включая введённое вручную. Так она изучает пищевые привычки, чтобы улучшить своё предложение. По записям можно судить о здоровье, например о диете.\n\nЭто добровольно, и отказ не влечёт никаких минусов. Отключить это можно здесь в любой момент. Тогда на сервере всё удаляется, а на этом устройстве записи остаются. Сводные данные не менее чем по 10 людям, в которых нет твоего профиля, сохраняются.",
+    "tr": "Kayıtların ve günlük ihtiyacın profilinle birlikte sunucuda saklanır. Böylece diğer cihazlarında da bulunur.\n\nYemekhane her kaydı profilinle birlikte görebilir: hangi gün ne yediğini, miktarları ve besin değerlerini, kendin yazdıkların dahil. Bununla yeme alışkanlıklarını değerlendirir ve sunduklarını iyileştirir. Kayıtlar sağlığın hakkında bilgi verebilir, örneğin bir diyet hakkında.\n\nBu isteğe bağlıdır ve kabul etmezsen hiçbir dezavantajın olmaz. Buradan istediğin zaman kapatabilirsin. O zaman sunucudaki her şey silinir, kayıtların bu cihazda kalır. En az 10 kişinin, profilini içermeyen özet sayıları saklanır.",
+    "zh": "你的记录和每日需求量会与你的个人资料一起保存在服务器上，这样你在其他设备上也能看到。\n\n食堂可以逐条查看你的记录以及你的个人资料：你哪天吃了什么、份量和营养值，也包括你自己输入的内容。食堂会借此分析饮食习惯，以改进供应。这些记录可能透露你的健康信息，例如你是否在节食。\n\n此功能完全自愿，不同意也不会有任何不利影响。你可以随时在这里关闭。关闭后服务器上的所有数据都会被删除，你的记录仍保留在此设备上。至少10人的汇总数据会被保留，其中不包含你的个人资料。"
+  },
+  "calorie_counter_agree": {
+    "de": "Zustimmen",
+    "en": "Agree",
+    "ar": "موافقة",
+    "es": "Aceptar",
+    "fr": "Accepter",
+    "ru": "Согласиться",
+    "tr": "Kabul et",
+    "zh": "同意"
+  },
+  "calorie_counter_privacy_hint_online": {
+    "de": "Deine Einträge sind mit deinem Profil auf dem Server gespeichert. Die Mensa darf sie einzeln ansehen und auswerten. Beim Abmelden werden sie nur auf diesem Gerät gelöscht.",
+    "en": "Your entries are stored on the server together with your profile. The canteen may look at each of them and evaluate them. When you log out, they are only deleted on this device.",
+    "ar": "إدخالاتك محفوظة على الخادم مع ملفك الشخصي. ويمكن للمطعم الاطلاع على كل منها وتقييمها. عند تسجيل الخروج يتم حذفها من هذا الجهاز فقط.",
+    "es": "Tus entradas están guardadas en el servidor junto con tu perfil. El comedor puede ver cada una y analizarlas. Al cerrar sesión solo se eliminan de este dispositivo.",
+    "fr": "Tes entrées sont enregistrées sur le serveur avec ton profil. Le restaurant universitaire peut consulter chacune d'elles et les analyser. À la déconnexion, elles ne sont supprimées que de cet appareil.",
+    "ru": "Твои записи хранятся на сервере вместе с твоим профилем. Столовая может просматривать каждую из них и анализировать их. При выходе из аккаунта они удаляются только с этого устройства.",
+    "tr": "Kayıtların profilinle birlikte sunucuda saklanıyor. Yemekhane her birini görebilir ve değerlendirebilir. Çıkış yaptığında yalnızca bu cihazdan silinir.",
+    "zh": "你的记录与个人资料一起保存在服务器上。食堂可以逐条查看并进行分析。退出登录时仅从此设备上删除。"
+  },
+  "calorie_counter_delete_all_question_online": {
+    "de": "Alle Einträge und dein Tagesbedarf werden von diesem Gerät und vom Server gelöscht. Das lässt sich nicht rückgängig machen.",
+    "en": "All entries and your daily requirement are deleted from this device and from the server. This cannot be undone.",
+    "ar": "سيتم حذف جميع الإدخالات واحتياجك اليومي من هذا الجهاز ومن الخادم. لا يمكن التراجع عن ذلك.",
+    "es": "Se eliminarán de este dispositivo y del servidor todas las entradas y tu necesidad diaria. Esto no se puede deshacer.",
+    "fr": "Toutes les entrées et tes besoins quotidiens seront supprimés de cet appareil et du serveur. Cette action est irréversible.",
+    "ru": "Все записи и твоя суточная норма будут удалены с этого устройства и с сервера. Это нельзя отменить.",
+    "tr": "Tüm kayıtlar ve günlük ihtiyacın bu cihazdan ve sunucudan silinir. Bu işlem geri alınamaz.",
+    "zh": "所有记录和你的每日需求量将从此设备和服务器上删除，且无法撤销。"
   }
 }

@@ -1094,6 +1094,14 @@ export default function Layout() {
 				/>
 
 				<Drawer.Screen
+					name="calorie-counter/index"
+					options={{
+						title: translate(TranslationKeys.calorie_counter),
+						header: makeTranslatedStackHeader(TranslationKeys.calorie_counter, 'Calorie Counter'),
+					}}
+				/>
+
+				<Drawer.Screen
 					name="form-categories/index"
 					options={{
 						header: makeTranslatedStackHeader(TranslationKeys.select_a_form_category),

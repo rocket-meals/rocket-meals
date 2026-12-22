@@ -94,6 +94,8 @@ export default SettingsListProgress;
 const styles = StyleSheet.create({
 	wrapper: {
 		width: '100%',
+		// The row inside brings its own background, which would cover the rounded corners
+		overflow: 'hidden',
 	},
 	progressSection: {
 		paddingLeft: PROGRESS_LEFT_OFFSET,

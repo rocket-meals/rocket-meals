@@ -18,6 +18,8 @@ import lastUpdatedReducer from './lastUpdatedReducer';
 import popupEventsHashReducer from './popupEventsHashReducer';
 import chatsReducer from './chatsReducer';
 import friendshipsReducer from './friendshipsReducer';
+import calorieCounterReducer from './calorieCounterReducer';
+import type { CalorieCounterState } from '@/helper/CalorieCounterHelper';
 import { ApartmentsState, AppElementState, AuthState, CampusState, CanteensState, ChatsState, CollectibleEventsState, FoodAttributesState, FoodOffersState, FoodState, FormState, FriendshipsState, LastUpdatedState, ManagementState, NewsState, PopupEventsHashState, SettingsState } from '../Types/stateTypes';
 
 // FoodOffers gets its own persisted item ("persist:foodOffers") instead of living inside
@@ -46,6 +48,7 @@ export const reducer = combineReducers({
 	popup_events_hash: popupEventsHashReducer,
 	chats: chatsReducer,
 	friendships: friendshipsReducer,
+	calorieCounter: calorieCounterReducer,
 });
 
 export type RootState = {
@@ -66,4 +69,5 @@ export type RootState = {
         popup_events_hash: PopupEventsHashState;
         chats: ChatsState;
         friendships: FriendshipsState;
+        calorieCounter: CalorieCounterState;
 };

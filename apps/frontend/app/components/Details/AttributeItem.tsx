@@ -7,6 +7,8 @@ import { formatFoodInformationValue, getImageUrl } from '@/constants/HelperFunct
 import { getFoodAttributesTranslation } from '@/helper/resourceHelper';
 import { useMyContrastColor } from '@/helper/ColorHelper';
 import { useAppSelector } from '@/redux/hooks';
+import { CalorieCounterHelper } from '@/helper/CalorieCounterHelper';
+import { StringHelper } from 'repo-depkit-common';
 
 type GroupPosition = 'top' | 'middle' | 'bottom' | 'single';
 
@@ -29,6 +31,17 @@ function resolveAttributeValue(attr: any, prefix: string, suffix: string): strin
 	return value;
 }
 
+/** "701 kcal  (35 %)": the share of the daily intake, for the nutrients that have one. */
+function addDailyIntakePercent(value: string | undefined, attr: any, dailyEnergyKcal: number | null): string | undefined {
+	const identifier = attr?.food_attribute?.external_identifier;
+	const amount = attr?.number_value;
+	if (!value || typeof amount !== 'number' || !CalorieCounterHelper.isNutrient(identifier)) {
+		return value;
+	}
+	const percent = CalorieCounterHelper.getPercent(identifier, amount, dailyEnergyKcal);
+	return `${value}  (${percent}${StringHelper.NONBREAKING_HALF_SPACE}%)`;
+}
+
 /** Parse a `library:name` icon key (as used for `icon_expo`/`icon_value`) into its icon component and name. */
 function resolveIconFromKey(iconKey: string | undefined): { Icon: any; name: string | undefined } {
 	const [library, name] = iconKey?.split(':') || [];
@@ -39,6 +52,7 @@ function resolveIconFromKey(iconKey: string | undefined): { Icon: any; name: str
 const AttributeItem: React.FC<AttributeItemProps> = ({ attr, groupPosition }) => {
 	const { theme } = useTheme();
 	const { language, selectedTheme: mode } = useAppSelector((state) => state.settings);
+	const dailyEnergyKcal = useAppSelector((state) => CalorieCounterHelper.getActiveDailyEnergy(state.calorieCounter));
 
 	const prefix = attr?.food_attribute?.prefix || '';
 	const suffix = attr?.food_attribute?.suffix || '';
@@ -47,7 +61,7 @@ const AttributeItem: React.FC<AttributeItemProps> = ({ attr, groupPosition }) =>
 	const label = attr?.food_attribute?.translations ? getFoodAttributesTranslation(attr?.food_attribute?.translations, language) : '';
 	const iconColor = useMyContrastColor(backgroundColor, theme, mode === 'dark');
 
-	const value = resolveAttributeValue(attr, prefix, suffix);
+	const value = addDailyIntakePercent(resolveAttributeValue(attr, prefix, suffix), attr, dailyEnergyKcal);
 
 	if (!(label || value) || status !== 'published') {
 		return null;
