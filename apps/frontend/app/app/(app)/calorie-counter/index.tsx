@@ -5,7 +5,7 @@ import { useDispatch } from 'react-redux';
 import { buildJsonExportFilename, pickJsonFromFile, saveJsonToFile, SettingsListProgress } from 'repo-depkit-common-ui';
 import { interpolateTranslation, StringHelper } from 'repo-depkit-common';
 import { formatPortions, PortionOptions } from '@/components/CalorieCounterFoodRows';
-import CalorieCounterOnlineRows from '@/components/CalorieCounterOnlineRows';
+import CalorieCounterOnlineRow from '@/components/CalorieCounterOnlineRow';
 import { useMyScrollViewModal } from '@/components/GlobalModal/useMyScrollViewModal';
 import ProjectButton from '@/components/ProjectButton';
 import { getSettingsGroupPosition } from '@/components/SettingsGroupRows';
@@ -303,7 +303,7 @@ const CalorieCounterOverview = () => {
 
 	const openOwnEntry = () => {
 		const save = (name: string, nutrients: CalorieCounterNutrients) => {
-			dispatch({ type: ADD_CALORIE_COUNTER_ENTRY, payload: CalorieCounterHelper.createEntry({ date: day, name, portions: 1, nutrients }) });
+			dispatch({ type: ADD_CALORIE_COUNTER_ENTRY, payload: CalorieCounterHelper.createEntry({ date: day, name, portions: 1, nutrients, nutrient_sources: CalorieCounterHelper.createNutrientSources(nutrients, nutrient => translate(getNutrientLabelKey(nutrient))) }) });
 			close();
 		};
 		show({ title: translate(TranslationKeys.calorie_counter_add_own_entry), children: <OwnEntryForm onSave={save} /> });
@@ -372,7 +372,6 @@ const CalorieCounterOverview = () => {
 		});
 	};
 
-	const storedOnlineHintKey = online?.evaluationConsentDate ? TranslationKeys.calorie_counter_privacy_hint_shared : TranslationKeys.calorie_counter_privacy_hint_online;
 	const dayNutrients = CALORIE_COUNTER_NUTRIENTS.filter(nutrient => nutrient !== 'calories_kcal');
 
 	return (
@@ -439,13 +438,13 @@ const CalorieCounterOverview = () => {
 				<DailyRequirement dailyEnergyKcal={dailyEnergyKcal} onChange={value => dispatch({ type: SET_CALORIE_COUNTER_DAILY_ENERGY, payload: value })} />
 
 				<SettingsGroupTitle>{translate(TranslationKeys.calorie_counter_my_data)}</SettingsGroupTitle>
-				{profileId ? <CalorieCounterOnlineRows profileId={profileId} /> : null}
+				{profileId ? <CalorieCounterOnlineRow profileId={profileId} /> : null}
 				<SettingsList nativeID="calorie-counter-export-json" title={translate(TranslationKeys.calorie_counter_export)} value="JSON" leftIcon={icon('export-variant')} iconBackgroundColor="transparent" rightIcon={icon('chevron-right')} handleFunction={() => void exportJson()} groupPosition="top" />
 				<SettingsList nativeID="calorie-counter-export-csv" title={translate(TranslationKeys.calorie_counter_export)} value="CSV" leftIcon={icon('file-delimited-outline')} iconBackgroundColor="transparent" rightIcon={icon('chevron-right')} handleFunction={() => void exportCsv()} groupPosition="middle" />
 				<SettingsList nativeID="calorie-counter-import" title={translate(TranslationKeys.import)} value="JSON" leftIcon={icon('import')} iconBackgroundColor="transparent" rightIcon={icon('chevron-right')} handleFunction={() => void importFile()} groupPosition="middle" />
 				<SettingsList nativeID="calorie-counter-turn-off" title={translate(TranslationKeys.calorie_counter_turn_off)} leftIcon={icon('power')} iconBackgroundColor="transparent" handleFunction={() => dispatch({ type: SET_CALORIE_COUNTER_ENABLED, payload: false })} groupPosition="middle" />
 				<SettingsList nativeID="calorie-counter-delete-all" title={translate(TranslationKeys.calorie_counter_delete_all)} leftIcon={icon('trash-can-outline')} iconBackgroundColor="transparent" handleFunction={openDeleteAll} groupPosition="bottom" />
-				<Text style={[styles.hint, { color: theme.screen.text }]}>{translate(online ? storedOnlineHintKey : TranslationKeys.calorie_counter_privacy_hint)}</Text>
+				<Text style={[styles.hint, { color: theme.screen.text }]}>{translate(online ? TranslationKeys.calorie_counter_privacy_hint_online : TranslationKeys.calorie_counter_privacy_hint)}</Text>
 			</View>
 		</ScrollView>
 	);

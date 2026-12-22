@@ -10,14 +10,16 @@
     "field": "food",
     "group": null,
     "hidden": false,
-    "interface": "input",
-    "note": "ID der Speise, leer bei eigenen Einträgen. Keine Relation, damit der Eintrag bleibt, wenn die Speise gelöscht wird.",
+    "interface": "select-dropdown-m2o",
+    "note": "Leer bei eigenen Einträgen",
     "options": null,
     "readonly": false,
     "required": false,
     "searchable": true,
-    "sort": 15,
-    "special": null,
+    "sort": 7,
+    "special": [
+      "m2o"
+    ],
     "translations": null,
     "validation": null,
     "validation_message": null,
@@ -38,7 +40,7 @@
     "is_generated": false,
     "generation_expression": null,
     "has_auto_increment": false,
-    "foreign_key_table": null,
-    "foreign_key_column": null
+    "foreign_key_table": "foods",
+    "foreign_key_column": "id"
   }
 }

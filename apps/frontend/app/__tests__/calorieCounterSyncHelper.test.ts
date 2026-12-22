@@ -4,7 +4,7 @@ import calorieCounterReducer from '../redux/reducer/calorieCounterReducer';
 import { SET_CALORIE_COUNTER_OFFLINE, SET_CALORIE_COUNTER_SYNCED } from '../redux/Types/types';
 
 const entry = (id: string, portions = 1): CalorieCounterEntry => ({ id, date: '2026-12-21', name: id, portions, nutrients: { calories_kcal: 500, salt_g: 1.2 } });
-const CONSENT = { storageConsentDate: '2026-12-20T10:00:00.000Z', evaluationConsentDate: null };
+const CONSENT = { consentDate: '2026-12-20T10:00:00.000Z' };
 const state = (entries: CalorieCounterEntry[], known: CalorieCounterEntry[] | null, dailyEnergyKcal: number | null = null, knownEnergy: number | null = null): CalorieCounterState => ({
 	isEnabled: true,
 	entries,
@@ -56,10 +56,29 @@ describe('CalorieCounterSyncHelper', () => {
 	});
 
 	it('gets the same entry back from the server', () => {
-		const food: CalorieCounterEntry = { ...entry('a', 1.5), food_id: 'food-1', canteen_id: 'canteen-1' };
-		const row = CalorieCounterSyncHelper.toServerEntry(food, 'profile-1');
-		expect(row).toMatchObject({ entry_id: 'a', profile: 'profile-1', settings: 'profile-1', fat_g: null });
-		expect(CalorieCounterSyncHelper.fromServerEntry(row)).toEqual(food);
-		expect(CalorieCounterSyncHelper.fromServerEntry({ ...row, date: null })).toBeNull();
+		const food: CalorieCounterEntry = {
+			...entry('a', 1.5),
+			food_id: 'food-1',
+			foodoffer_id: 'offer-1',
+			canteen_id: 'canteen-1',
+			canteen_name: 'Mensa',
+			nutrient_sources: { calories_kcal: { id: 'attribute-1', name: 'Energie' }, salt_g: { name: 'Salz' } },
+		};
+		const data = CalorieCounterSyncHelper.toServerData(food);
+		expect(data).toEqual({
+			entry_id: 'a',
+			name: 'a',
+			portions: 1.5,
+			food: { id: 'food-1', name: 'a' },
+			foodoffer: { id: 'offer-1' },
+			canteen: { id: 'canteen-1', name: 'Mensa' },
+			values: [
+				{ id: 'attribute-1', key: 'calories_kcal', name: 'Energie', value: 500 },
+				{ id: null, key: 'salt_g', name: 'Salz', value: 1.2 },
+			],
+		});
+		expect(CalorieCounterSyncHelper.fromServerEntry({ date: food.date, data })).toEqual(food);
+		expect(CalorieCounterSyncHelper.fromServerEntry({ date: null, data })).toBeNull();
+		expect(CalorieCounterSyncHelper.fromServerEntry({ date: food.date, data: { name: 'a' } })).toBeNull();
 	});
 });

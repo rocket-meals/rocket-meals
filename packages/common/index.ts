@@ -65,3 +65,4 @@ export * from './src/WeatherHelper';
 export * from './src/FeatureWishHelper';
 export * from './src/AppUsageEventNames';
 export * from './src/translations';
+export * from './src/CalorieCounterEntryData';

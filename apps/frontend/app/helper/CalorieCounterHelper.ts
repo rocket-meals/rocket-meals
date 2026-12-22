@@ -1,9 +1,10 @@
-import { DateHelper, NumberHelper, UuidHelper } from 'repo-depkit-common';
+import { CALORIE_COUNTER_NUTRIENTS, CalorieCounterNutrient, DateHelper, NumberHelper, UuidHelper } from 'repo-depkit-common';
 
-/** The nutrients of the calorie counter. The keys equal `foods_attributes.external_identifier` on the server. */
-export const CALORIE_COUNTER_NUTRIENTS = ['calories_kcal', 'fat_g', 'saturated_fat_g', 'carbohydrate_g', 'sugar_g', 'protein_g', 'salt_g'] as const;
-export type CalorieCounterNutrient = (typeof CALORIE_COUNTER_NUTRIENTS)[number];
+export { CALORIE_COUNTER_NUTRIENTS };
+export type { CalorieCounterNutrient };
 export type CalorieCounterNutrients = Partial<Record<CalorieCounterNutrient, number>>;
+
+export type CalorieCounterNutrientSources = Partial<Record<CalorieCounterNutrient, { id?: string; name?: string }>>;
 
 export type CalorieCounterEntry = {
 	id: string;
@@ -15,8 +16,12 @@ export type CalorieCounterEntry = {
 	nutrients: CalorieCounterNutrients;
 	/** Set for a food of the canteen, missing for an own entry */
 	food_id?: string;
+	foodoffer_id?: string;
 	/** The canteen that offered the food */
 	canteen_id?: string;
+	canteen_name?: string;
+	/** Where the values come from: the name the user saw, and the id of the attribute for a food of the canteen */
+	nutrient_sources?: CalorieCounterNutrientSources;
 };
 
 /** Stays on the device unless the user agrees to store it online, see `helper/CalorieCounterSyncHelper.ts`. */
@@ -28,9 +33,7 @@ export type CalorieCounterData = {
 
 /** Set while the user agrees to store the calorie counter online, with what the server has. */
 export type CalorieCounterOnline = CalorieCounterData & {
-	storageConsentDate: string;
-	/** Set while the canteen may look at the entries and evaluate them */
-	evaluationConsentDate: string | null;
+	consentDate: string;
 };
 
 export type CalorieCounterState = CalorieCounterData & {
@@ -49,7 +52,7 @@ export type CalorieCounterExport = {
 	entries: CalorieCounterEntry[];
 };
 
-type AttributeValueLike = { number_value?: number | null; food_attribute?: { external_identifier?: string | null } | string | null } | null | undefined;
+type AttributeValueLike = { number_value?: number | null; food_attribute?: { id?: string | null; external_identifier?: string | null } | string | null } | null | undefined;
 
 export class CalorieCounterHelper {
 	/** Reference intakes of an average adult: regulation (EU) No 1169/2011, annex XIII part B. */
@@ -127,6 +130,24 @@ export class CalorieCounterHelper {
 			}
 		}
 		return nutrients;
+	}
+
+	/** The ids of the attributes behind the nutrients, by nutrient. */
+	static getAttributeIds(attributes: readonly AttributeValueLike[] | null | undefined): Partial<Record<CalorieCounterNutrient, string>> {
+		const ids: Partial<Record<CalorieCounterNutrient, string>> = {};
+		for (const attribute of attributes ?? []) {
+			const foodAttribute = attribute?.food_attribute;
+			if (typeof foodAttribute === 'object' && foodAttribute?.id && CalorieCounterHelper.isNutrient(foodAttribute.external_identifier)) {
+				ids[foodAttribute.external_identifier] = foodAttribute.id;
+			}
+		}
+		return ids;
+	}
+
+	/** The names the user sees for the nutrients of an entry, with the attribute ids if there are any. */
+	static createNutrientSources(nutrients: CalorieCounterNutrients, getName: (nutrient: CalorieCounterNutrient) => string, attributeIds: Partial<Record<CalorieCounterNutrient, string>> = {}): CalorieCounterNutrientSources {
+		const used = CALORIE_COUNTER_NUTRIENTS.filter(nutrient => nutrients[nutrient] !== undefined);
+		return Object.fromEntries(used.map(nutrient => [nutrient, { ...(attributeIds[nutrient] ? { id: attributeIds[nutrient] } : {}), name: getName(nutrient) }]));
 	}
 
 	static getEntriesOfDay(entries: readonly CalorieCounterEntry[], date: string): CalorieCounterEntry[] {
@@ -266,7 +287,7 @@ export class CalorieCounterHelper {
 		if (typeof value !== 'object' || value === null) {
 			return null;
 		}
-		const { id, date, name, portions, nutrients, food_id, canteen_id } = value as Record<string, unknown>;
+		const { id, date, name, portions, nutrients, nutrient_sources } = value as Record<string, unknown>;
 		const hasValidTexts = typeof id === 'string' && id.length > 0 && typeof name === 'string' && name.length > 0;
 		const hasValidPortions = CalorieCounterHelper._isNumberBetween(portions, 0, CalorieCounterHelper.MAX_PORTIONS) && portions > 0;
 		if (!hasValidTexts || !hasValidPortions || !CalorieCounterHelper._isValidDay(date) || typeof nutrients !== 'object' || nutrients === null) {
@@ -283,7 +304,26 @@ export class CalorieCounterHelper {
 			}
 			parsedNutrients[nutrient] = amount;
 		}
-		return { id, date, name, portions, nutrients: parsedNutrients, ...(typeof food_id === 'string' ? { food_id } : {}), ...(typeof canteen_id === 'string' ? { canteen_id } : {}) };
+		return { id, date, name, portions, nutrients: parsedNutrients, ...CalorieCounterHelper._parseOrigin(value as Record<string, unknown>), ...CalorieCounterHelper._parseNutrientSources(nutrient_sources) };
+	}
+
+	private static _parseOrigin(value: Record<string, unknown>): Pick<CalorieCounterEntry, 'food_id' | 'foodoffer_id' | 'canteen_id' | 'canteen_name'> {
+		const keys = ['food_id', 'foodoffer_id', 'canteen_id', 'canteen_name'] as const;
+		return Object.fromEntries(keys.filter(key => typeof value[key] === 'string').map(key => [key, value[key]]));
+	}
+
+	private static _parseNutrientSources(value: unknown): Pick<CalorieCounterEntry, 'nutrient_sources'> {
+		if (typeof value !== 'object' || value === null) {
+			return {};
+		}
+		const sources: CalorieCounterNutrientSources = {};
+		for (const nutrient of CALORIE_COUNTER_NUTRIENTS) {
+			const source = (value as Record<string, { id?: unknown; name?: unknown } | null | undefined>)[nutrient];
+			if (source) {
+				sources[nutrient] = { ...(typeof source.id === 'string' ? { id: source.id } : {}), ...(typeof source.name === 'string' ? { name: source.name } : {}) };
+			}
+		}
+		return { nutrient_sources: sources };
 	}
 
 	private static _toCsvNumber(value: number): string {

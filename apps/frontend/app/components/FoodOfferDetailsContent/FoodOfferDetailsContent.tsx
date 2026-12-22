@@ -212,13 +212,18 @@ const FoodOfferDetailsContent: React.FC<FoodOfferDetailsContentProps> = ({ offer
         />
     ), [foodDetails, offerId, foodOfferCanteenId, isManagement]);
 
+    // The canteen of the offer itself, the selected one may be another
+    const offerCanteen = foodOfferDetails?.canteen;
+    const eatenCanteenId: string | undefined = (typeof offerCanteen === 'object' ? offerCanteen?.id : offerCanteen) ?? foodOfferCanteenId;
+    const eatenCanteenName = useAppSelector(state => state.canteenReducer.canteens.find((canteen: DatabaseTypes.Canteens) => canteen.id === eatenCanteenId)?.alias);
+
     const DetailsContent = useMemo(() => (
         <Details
             groupedAttributes={groupedAttributes}
             loading={foodAttributesLoading}
-            food={{ id: foodDetails?.id, name: foodDetails?.name, date: foodOfferDetails?.date, canteen_id: foodOfferCanteenId }}
+            food={{ id: foodDetails?.id, name: foodDetails?.name, date: foodOfferDetails?.date, foodoffer_id: offerId ? offerId.toString() : undefined, canteen_id: eatenCanteenId, canteen_name: eatenCanteenName }}
         />
-    ), [groupedAttributes, foodAttributesLoading, foodDetails?.id, foodDetails?.name, foodOfferDetails?.date, foodOfferCanteenId]);
+    ), [groupedAttributes, foodAttributesLoading, foodDetails?.id, foodDetails?.name, foodOfferDetails?.date, offerId, eatenCanteenId, eatenCanteenName]);
 
     const LabelsContent = useMemo(() => (
         <Labels

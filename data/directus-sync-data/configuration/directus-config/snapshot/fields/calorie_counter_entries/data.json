@@ -1,37 +1,39 @@
 {
   "collection": "calorie_counter_entries",
-  "field": "portions",
-  "type": "float",
+  "field": "data",
+  "type": "json",
   "meta": {
     "collection": "calorie_counter_entries",
     "conditions": null,
     "display": null,
     "display_options": null,
-    "field": "portions",
+    "field": "data",
     "group": null,
     "hidden": false,
-    "interface": "input",
-    "note": null,
+    "interface": "input-code",
+    "note": "Kopie zum Zeitpunkt des Eintrags: Name, Portionen, Speise, Angebot, Mensa und die Werte pro Portion mit ID und Name",
     "options": {
-      "step": 0.01
+      "lineWrapping": true
     },
     "readonly": false,
     "required": false,
     "searchable": true,
-    "sort": 7,
-    "special": null,
+    "sort": 9,
+    "special": [
+      "cast-json"
+    ],
     "translations": null,
     "validation": null,
     "validation_message": null,
     "width": "full"
   },
   "schema": {
-    "name": "portions",
+    "name": "data",
     "table": "calorie_counter_entries",
-    "data_type": "real",
+    "data_type": "json",
     "default_value": null,
     "max_length": null,
-    "numeric_precision": 24,
+    "numeric_precision": null,
     "numeric_scale": null,
     "is_nullable": true,
     "is_unique": false,

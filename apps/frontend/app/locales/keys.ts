@@ -1073,11 +1073,8 @@ export const TranslationKeys = {
 	calorie_counter_use_anyway: 'calorie_counter_use_anyway',
 	calorie_counter_online: 'calorie_counter_online',
 	calorie_counter_online_consent: 'calorie_counter_online_consent',
-	calorie_counter_share: 'calorie_counter_share',
-	calorie_counter_share_consent: 'calorie_counter_share_consent',
 	calorie_counter_agree: 'calorie_counter_agree',
 	calorie_counter_privacy_hint_online: 'calorie_counter_privacy_hint_online',
-	calorie_counter_privacy_hint_shared: 'calorie_counter_privacy_hint_shared',
 	calorie_counter_delete_all_question_online: 'calorie_counter_delete_all_question_online',
 } as const;
 

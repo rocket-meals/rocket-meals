@@ -1,5 +1,5 @@
-import type { DatabaseTypes } from 'repo-depkit-common';
-import { CALORIE_COUNTER_NUTRIENTS, CalorieCounterData, CalorieCounterEntry, CalorieCounterNutrients, CalorieCounterOnline, CalorieCounterState } from '@/helper/CalorieCounterHelper';
+import type { CalorieCounterEntryData, DatabaseTypes } from 'repo-depkit-common';
+import { CALORIE_COUNTER_NUTRIENTS, CalorieCounterData, CalorieCounterEntry, CalorieCounterHelper, CalorieCounterNutrients, CalorieCounterNutrientSources, CalorieCounterOnline, CalorieCounterState } from '@/helper/CalorieCounterHelper';
 
 export type CalorieCounterServerEntry = Partial<DatabaseTypes.CalorieCounterEntries>;
 
@@ -25,8 +25,6 @@ export type CalorieCounterSyncResult = {
  * user changes something, also without network, and a change on this device wins.
  */
 export class CalorieCounterSyncHelper {
-	private static readonly MAX_TEXT_LENGTH = 255;
-
 	static hasChanges(state: CalorieCounterState): boolean {
 		if (!state.online) {
 			return false;
@@ -76,36 +74,49 @@ export class CalorieCounterSyncHelper {
 		};
 	}
 
-	static toServerEntry(entry: CalorieCounterEntry, profileId: string): CalorieCounterServerEntry {
-		const nutrients = Object.fromEntries(CALORIE_COUNTER_NUTRIENTS.map(nutrient => [nutrient, entry.nutrients[nutrient] ?? null]));
+	/** The copy of the entry that is stored on the server. */
+	static toServerData(entry: CalorieCounterEntry): CalorieCounterEntryData {
 		return {
 			entry_id: entry.id,
-			profile: profileId,
-			// The entry belongs to the consent of the profile, the database deletes it together with it
-			settings: profileId,
-			date: entry.date,
-			name: entry.name.slice(0, CalorieCounterSyncHelper.MAX_TEXT_LENGTH),
+			name: entry.name,
 			portions: entry.portions,
-			food: entry.food_id ?? null,
-			canteen: entry.canteen_id ?? null,
-			...nutrients,
+			food: entry.food_id ? { id: entry.food_id, name: entry.name } : null,
+			foodoffer: entry.foodoffer_id ? { id: entry.foodoffer_id } : null,
+			canteen: entry.canteen_id ? { id: entry.canteen_id, name: entry.canteen_name ?? null } : null,
+			values: CALORIE_COUNTER_NUTRIENTS.flatMap(key => {
+				const value = entry.nutrients[key];
+				const source = entry.nutrient_sources?.[key];
+				return value === undefined ? [] : [{ id: source?.id ?? null, key, name: source?.name ?? null, value }];
+			}),
 		};
 	}
 
-	/** Null for a row without the values every entry needs. */
+	/** Null for a row that the app did not write like this. */
 	static fromServerEntry(row: CalorieCounterServerEntry): CalorieCounterEntry | null {
-		const { entry_id: id, date, name, portions, food, canteen } = row;
-		if (!id || !date || !name || !portions) {
+		const data = row.data as Partial<CalorieCounterEntryData> | null | undefined;
+		if (!row.date || !data?.entry_id || !data.name || !data.portions || !Array.isArray(data.values)) {
 			return null;
 		}
 		const nutrients: CalorieCounterNutrients = {};
-		for (const nutrient of CALORIE_COUNTER_NUTRIENTS) {
-			const value = row[nutrient];
-			if (typeof value === 'number') {
-				nutrients[nutrient] = value;
+		const sources: CalorieCounterNutrientSources = {};
+		for (const { id, key, name, value } of data.values) {
+			if (CalorieCounterHelper.isNutrient(key) && typeof value === 'number') {
+				nutrients[key] = value;
+				sources[key] = { ...(id ? { id } : {}), ...(name ? { name } : {}) };
 			}
 		}
-		return { id, date: date.slice(0, 10), name, portions, nutrients, ...(food ? { food_id: food } : {}), ...(canteen ? { canteen_id: canteen } : {}) };
+		return {
+			id: data.entry_id,
+			date: row.date.slice(0, 10),
+			name: data.name,
+			portions: data.portions,
+			nutrients,
+			nutrient_sources: sources,
+			...(data.food ? { food_id: data.food.id } : {}),
+			...(data.foodoffer ? { foodoffer_id: data.foodoffer.id } : {}),
+			...(data.canteen ? { canteen_id: data.canteen.id } : {}),
+			...(data.canteen?.name ? { canteen_name: data.canteen.name } : {}),
+		};
 	}
 
 	private static _byId(entries: readonly CalorieCounterEntry[]): Map<string, CalorieCounterEntry> {
@@ -116,7 +127,7 @@ export class CalorieCounterSyncHelper {
 		return b !== undefined && (a === b || CalorieCounterSyncHelper._toComparable(a) === CalorieCounterSyncHelper._toComparable(b));
 	}
 
-	private static _toComparable({ date, name, portions, food_id, canteen_id, nutrients }: CalorieCounterEntry): string {
-		return JSON.stringify([date, name, portions, food_id ?? null, canteen_id ?? null, ...CALORIE_COUNTER_NUTRIENTS.map(nutrient => nutrients[nutrient] ?? null)]);
+	private static _toComparable(entry: CalorieCounterEntry): string {
+		return JSON.stringify([entry.date, CalorieCounterSyncHelper.toServerData(entry)]);
 	}
 }

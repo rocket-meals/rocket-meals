@@ -76,7 +76,7 @@ const Details: React.FC<DetailsProps> = ({ groupedAttributes, loading, food }) =
 									);
 								})}
 							</View>
-							{food && nutrients.calories_kcal !== undefined ? <CalorieCounterFoodRows food={food} nutrients={nutrients} /> : null}
+							{food && nutrients.calories_kcal !== undefined ? <CalorieCounterFoodRows food={food} nutrients={nutrients} attributeIds={CalorieCounterHelper.getAttributeIds(attributeItems)} /> : null}
 						</View>
 					);
 				})

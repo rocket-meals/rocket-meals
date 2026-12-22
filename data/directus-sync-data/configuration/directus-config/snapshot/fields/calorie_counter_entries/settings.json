@@ -16,7 +16,7 @@
     "readonly": false,
     "required": true,
     "searchable": true,
-    "sort": 18,
+    "sort": 10,
     "special": [
       "m2o"
     ],

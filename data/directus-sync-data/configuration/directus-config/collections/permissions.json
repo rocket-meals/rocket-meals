@@ -4028,21 +4028,13 @@
   },
   {
     "fields": [
-      "calories_kcal",
       "canteen",
-      "carbohydrate_g",
+      "data",
       "date",
-      "entry_id",
-      "fat_g",
       "food",
-      "name",
-      "portions",
+      "foodoffer",
       "profile",
-      "protein_g",
-      "salt_g",
-      "saturated_fat_g",
-      "settings",
-      "sugar_g"
+      "settings"
     ],
     "presets": null,
     "validation": {
@@ -4087,24 +4079,16 @@
   },
   {
     "fields": [
-      "calories_kcal",
       "canteen",
-      "carbohydrate_g",
+      "data",
       "date",
       "date_created",
       "date_updated",
-      "entry_id",
-      "fat_g",
       "food",
+      "foodoffer",
       "id",
-      "name",
-      "portions",
       "profile",
-      "protein_g",
-      "salt_g",
-      "saturated_fat_g",
-      "settings",
-      "sugar_g"
+      "settings"
     ],
     "presets": null,
     "validation": null,
@@ -4126,18 +4110,8 @@
   },
   {
     "fields": [
-      "calories_kcal",
-      "canteen",
-      "carbohydrate_g",
-      "date",
-      "fat_g",
-      "food",
-      "name",
-      "portions",
-      "protein_g",
-      "salt_g",
-      "saturated_fat_g",
-      "sugar_g"
+      "data",
+      "date"
     ],
     "presets": null,
     "validation": null,
@@ -4161,7 +4135,6 @@
     "fields": [
       "consent_text_version",
       "daily_energy_kcal",
-      "date_evaluation_consent",
       "date_online_storage_consent",
       "id",
       "profile"
@@ -4212,7 +4185,6 @@
       "consent_text_version",
       "daily_energy_kcal",
       "date_created",
-      "date_evaluation_consent",
       "date_online_storage_consent",
       "date_updated",
       "id",
@@ -4240,7 +4212,6 @@
     "fields": [
       "consent_text_version",
       "daily_energy_kcal",
-      "date_evaluation_consent",
       "date_online_storage_consent"
     ],
     "presets": null,
@@ -4263,43 +4234,19 @@
   },
   {
     "fields": [
-      "calories_kcal",
       "canteen",
-      "carbohydrate_g",
+      "data",
       "date",
       "date_created",
       "date_updated",
-      "fat_g",
       "food",
+      "foodoffer",
       "id",
-      "name",
-      "portions",
-      "profile",
-      "protein_g",
-      "salt_g",
-      "saturated_fat_g",
-      "sugar_g"
+      "profile"
     ],
     "presets": null,
     "validation": null,
-    "permissions": {
-      "_and": [
-        {
-          "settings": {
-            "date_online_storage_consent": {
-              "_nnull": true
-            }
-          }
-        },
-        {
-          "settings": {
-            "date_evaluation_consent": {
-              "_nnull": true
-            }
-          }
-        }
-      ]
-    },
+    "permissions": null,
     "action": "read",
     "collection": "calorie_counter_entries",
     "policy": "c5bcb9ab-d66a-4aba-8834-df53ffc7e0e1",

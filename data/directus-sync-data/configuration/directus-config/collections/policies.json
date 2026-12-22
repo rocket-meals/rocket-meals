@@ -132,7 +132,7 @@
     "admin_access": false,
     "app_access": true,
     "ip_access": null,
-    "description": "Für Mitarbeitende der Mensa: Einträge aus dem Kalorienzähler mit Profil ansehen, nur von Personen mit Einwilligung",
+    "description": "Für Mitarbeitende der Mensa: Einträge aus dem Kalorienzähler mit Profil und die wöchentliche Auswertung ansehen",
     "icon": "monitoring",
     "name": "Kalorienzähler Auswertung",
     "roles": [],

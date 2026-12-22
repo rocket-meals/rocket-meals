@@ -372,22 +372,14 @@ export type BusinesshoursGroupsTranslations = {
 };
 
 export type CalorieCounterEntries = {
-  calories_kcal?: number | null;
-  carbohydrate_g?: number | null;
-  fat_g?: number | null;
-  protein_g?: number | null;
-  salt_g?: number | null;
-  saturated_fat_g?: number | null;
-  sugar_g?: number | null;
-  canteen?: string | null;
+  canteen?: string | Canteens | null;
+  data?: unknown | null;
   date?: string | null;
   date_created?: string | null;
   date_updated?: string | null;
-  entry_id: string;
-  food?: string | null;
+  food?: string | Foods | null;
+  foodoffer?: string | Foodoffers | null;
   id: string;
-  name?: string | null;
-  portions?: number | null;
   profile?: string | Profiles | null;
   settings: string | CalorieCounterSettings;
 };
@@ -413,7 +405,6 @@ export type CalorieCounterSettings = {
   consent_text_version?: number | null;
   daily_energy_kcal?: number | null;
   date_created?: string | null;
-  date_evaluation_consent?: string | null;
   date_online_storage_consent?: string | null;
   date_updated?: string | null;
   id: string;

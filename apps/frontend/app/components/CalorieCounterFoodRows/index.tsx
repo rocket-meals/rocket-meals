@@ -7,7 +7,8 @@ import { interpolateTranslation } from 'repo-depkit-common';
 import { useMyScrollViewModal } from '@/components/GlobalModal/useMyScrollViewModal';
 import { getSettingsGroupPosition } from '@/components/SettingsGroupRows';
 import SettingsList from '@/components/SettingsList';
-import { CalorieCounterHelper, CalorieCounterNutrients } from '@/helper/CalorieCounterHelper';
+import { nutritionLabels } from '@/constants/Constants';
+import { CalorieCounterHelper, CalorieCounterNutrient, CalorieCounterNutrients } from '@/helper/CalorieCounterHelper';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useTheme } from '@/hooks/useTheme';
 import useToast from '@/hooks/useToast';
@@ -42,15 +43,17 @@ export const PortionOptions: React.FC<{ nutrients: CalorieCounterNutrients; sele
 	);
 };
 
-export type CalorieCounterFood = { id?: string; name?: string | null; /** Day of the offer */ date?: string | null; canteen_id?: string | null };
+export type CalorieCounterFood = { id?: string; name?: string | null; /** Day of the offer */ date?: string | null; foodoffer_id?: string | null; canteen_id?: string | null; canteen_name?: string | null };
 
 type CalorieCounterFoodRowsProps = {
 	food: CalorieCounterFood;
 	nutrients: CalorieCounterNutrients;
+	/** The ids of the attributes the nutrients come from */
+	attributeIds: Partial<Record<CalorieCounterNutrient, string>>;
 };
 
 /** Below the nutrients of a food: what the percentages mean and the way to the calorie counter. Adding the food as eaten only once the counter is on. */
-const CalorieCounterFoodRows: React.FC<CalorieCounterFoodRowsProps> = ({ food, nutrients }) => {
+const CalorieCounterFoodRows: React.FC<CalorieCounterFoodRowsProps> = ({ food, nutrients, attributeIds }) => {
 	const { theme } = useTheme();
 	const { translate } = useLanguage();
 	const dispatch = useDispatch();
@@ -78,12 +81,22 @@ const CalorieCounterFoodRows: React.FC<CalorieCounterFoodRowsProps> = ({ food, n
 			}
 			dispatch({
 				type: ADD_CALORIE_COUNTER_ENTRY,
-				payload: CalorieCounterHelper.createEntry({ date: CalorieCounterHelper.getDayForOffer(food.date), name: foodName, portions, nutrients, ...(food.id ? { food_id: food.id } : {}), ...(food.canteen_id ? { canteen_id: food.canteen_id } : {}) }),
+				payload: CalorieCounterHelper.createEntry({
+					date: CalorieCounterHelper.getDayForOffer(food.date),
+					name: foodName,
+					portions,
+					nutrients,
+					nutrient_sources: CalorieCounterHelper.createNutrientSources(nutrients, nutrient => translate(nutritionLabels[nutrient] as TranslationKeys), attributeIds),
+					...(food.id ? { food_id: food.id } : {}),
+					...(food.foodoffer_id ? { foodoffer_id: food.foodoffer_id } : {}),
+					...(food.canteen_id ? { canteen_id: food.canteen_id } : {}),
+					...(food.canteen_name ? { canteen_name: food.canteen_name } : {}),
+				}),
 			});
 			close();
 			toast(translate(TranslationKeys.calorie_counter_added), 'success');
 		},
-		[close, dispatch, food.canteen_id, food.date, food.id, foodName, nutrients, toast, translate]
+		[attributeIds, close, dispatch, food, foodName, nutrients, toast, translate]
 	);
 
 	const openPortions = useCallback(() => {

@@ -6,7 +6,7 @@ import { WorkflowRunContext } from '../helpers/WorkflowRunContext';
 import { WORKFLOW_RUN_STATE } from '../helpers/itemServiceHelpers/WorkflowsRunEnum';
 import { WorkflowScheduleHelper } from '../workflows-runs-hook';
 import { SingleWorkflowRun } from '../workflows-runs-hook/WorkflowRunJobInterface';
-import { CALORIE_COUNTER_ENTRIES_COLLECTION, CALORIE_COUNTER_EVALUATION_WORKFLOW_ID, CALORIE_COUNTER_EVALUATIONS_COLLECTION, CALORIE_COUNTER_SETTINGS_COLLECTION, CalorieCounterEvaluationHelper } from './CalorieCounterEvaluationHelper';
+import { CALORIE_COUNTER_ENTRIES_COLLECTION, CALORIE_COUNTER_EVALUATION_WORKFLOW_ID, CALORIE_COUNTER_EVALUATIONS_COLLECTION, CalorieCounterEvaluationHelper } from './CalorieCounterEvaluationHelper';
 
 const SCHEDULE_NAME = 'calorie-counter-evaluation-schedule';
 
@@ -39,12 +39,10 @@ class CalorieCounterEvaluationWorkflow extends SingleWorkflowRun {
         return context.logger.getFinalLogWithStateAndParams({ state: WORKFLOW_RUN_STATE.SKIPPED });
       }
 
-      const settings = await this.itemsServiceCreator.getItemsService<DatabaseTypes.CalorieCounterSettings>(CALORIE_COUNTER_SETTINGS_COLLECTION);
-      const consents = await settings.readByQuery({ filter: { date_evaluation_consent: { _nnull: true } }, fields: ['profile', 'date_online_storage_consent', 'date_evaluation_consent'], limit: -1 });
       const entriesService = await this.itemsServiceCreator.getItemsService<DatabaseTypes.CalorieCounterEntries>(CALORIE_COUNTER_ENTRIES_COLLECTION);
       const entries = await entriesService.readByQuery({ filter: { _and: [{ date: { _gte: week.start } }, { date: { _lte: week.end } }] }, limit: -1 });
 
-      const rows = CalorieCounterEvaluationHelper.evaluate(week, entries, consents);
+      const rows = CalorieCounterEvaluationHelper.evaluate(week, entries);
       if (rows.length > 0) {
         await evaluations.createMany(rows);
       }

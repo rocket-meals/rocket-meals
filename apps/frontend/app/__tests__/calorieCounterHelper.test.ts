@@ -3,7 +3,7 @@ import calorieCounterReducer from '../redux/reducer/calorieCounterReducer';
 import { ADD_CALORIE_COUNTER_ENTRY, CLEAR_CALORIE_COUNTER, IMPORT_CALORIE_COUNTER, REMOVE_CALORIE_COUNTER_ENTRY, SET_CALORIE_COUNTER_ENABLED, UPDATE_CALORIE_COUNTER_ENTRY } from '../redux/Types/types';
 
 const NNBSP = '\u202F';
-const tortellini: CalorieCounterEntry = { id: 'a', date: '2026-12-21', name: 'Tortellini "Rosso"; scharf', portions: 1.5, nutrients: { calories_kcal: 701, salt_g: 3.7 }, food_id: 'food-1' };
+const tortellini: CalorieCounterEntry = { id: 'a', date: '2026-12-21', name: 'Tortellini "Rosso"; scharf', portions: 1.5, nutrients: { calories_kcal: 701, salt_g: 3.7 }, food_id: 'food-1', foodoffer_id: 'offer-1', canteen_name: 'Mensa', nutrient_sources: { calories_kcal: { id: 'attribute-1', name: 'Energie' } } };
 const muesli: CalorieCounterEntry = { id: 'b', date: '2026-12-20', name: '=Müsli', portions: 1, nutrients: { calories_kcal: 350 } };
 const state: CalorieCounterState = { isEnabled: true, entries: [tortellini, muesli], dailyEnergyKcal: 2500, online: null };
 

@@ -5,18 +5,21 @@ import { CalorieCounterServerEntry, CalorieCounterSyncHelper, CalorieCounterSync
 import { configureStore } from '@/redux/store';
 import { SET_CALORIE_COUNTER_OFFLINE, SET_CALORIE_COUNTER_SYNCED } from '@/redux/Types/types';
 
+/** The server refuses to look for anything else in a uuid column. */
+const isUuid = (id: string | undefined): boolean => /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id ?? '');
+
 /**
  * The calorie counter on the server (collections `calorie_counter_settings` and `calorie_counter_entries`).
  *
- * The settings row holds the two consents. Without it the server takes no entries, and deleting it
- * deletes all entries of the profile. Everything here runs one after the other, so a sync can never
- * overlap with a consent that is just being given or withdrawn.
+ * The settings row holds the consent. Without it the server takes no entries, and deleting it deletes
+ * all entries of the profile. The canteen can look at everything that is stored here. Everything here runs one after the other, so a sync can never
+ * overlap with the consent that is just being given or withdrawn.
  */
 export class CalorieCounterOnlineHelper {
-	/** Raise it when the consent texts say something new, stored with every consent. */
+	/** Raise it when the consent text says something new, stored with every consent. */
 	static readonly CONSENT_TEXT_VERSION = 1;
 
-	private static readonly CREATE_BATCH_SIZE = 100;
+	private static readonly CREATE_BATCH_SIZE = 50;
 	private static queue: Promise<unknown> = Promise.resolve();
 
 	private static readonly settings = new CollectionHelper<DatabaseTypes.CalorieCounterSettings>('calorie_counter_settings');
@@ -51,15 +54,6 @@ export class CalorieCounterOnlineHelper {
 		});
 	}
 
-	/** Whether the canteen may look at the entries and evaluate them. */
-	static setEvaluationAllowed(profileId: string, isAllowed: boolean): Promise<void> {
-		return CalorieCounterOnlineHelper._enqueue(async () => {
-			const consent = isAllowed ? { date_evaluation_consent: new Date().toISOString(), consent_text_version: CalorieCounterOnlineHelper.CONSENT_TEXT_VERSION } : { date_evaluation_consent: null };
-			await CalorieCounterOnlineHelper.settings.updateItem(profileId, consent);
-			await CalorieCounterOnlineHelper._sync(profileId);
-		});
-	}
-
 	private static _enqueue(task: () => Promise<void>): Promise<void> {
 		const run = CalorieCounterOnlineHelper.queue.then(task);
 		CalorieCounterOnlineHelper.queue = run.catch(() => undefined);
@@ -90,20 +84,16 @@ export class CalorieCounterOnlineHelper {
 		if (plan.dailyEnergyKcal !== server.dailyEnergyKcal) {
 			await CalorieCounterOnlineHelper.settings.updateItem(profileId, { daily_energy_kcal: plan.dailyEnergyKcal });
 		}
-		if (plan.deletedIds.length > 0) {
-			await CalorieCounterOnlineHelper.entries.deleteItems({ filter: { _and: [{ profile: { _eq: profileId } }, { entry_id: { _in: plan.deletedIds } }] }, limit: -1 });
+		const findRowIds = (entryId: string) => rows.flatMap(row => (row.id && CalorieCounterSyncHelper.fromServerEntry(row)?.id === entryId ? [row.id] : []));
+		for (const rowId of plan.deletedIds.flatMap(findRowIds)) {
+			await CalorieCounterOnlineHelper.entries.deleteItem(rowId);
 		}
 		for (const entry of plan.updates) {
-			const rowId = rows.find(row => row.entry_id === entry.id)?.id;
-			if (rowId) {
-				const { entry_id: _entryId, profile: _profile, settings: _settings, ...values } = CalorieCounterSyncHelper.toServerEntry(entry, profileId);
-				await CalorieCounterOnlineHelper.entries.updateItem(rowId, values);
+			for (const rowId of findRowIds(entry.id)) {
+				await CalorieCounterOnlineHelper.entries.updateItem(rowId, { date: entry.date, data: CalorieCounterSyncHelper.toServerData(entry) });
 			}
 		}
-		for (const start of Array.from({ length: Math.ceil(plan.creates.length / CalorieCounterOnlineHelper.CREATE_BATCH_SIZE) }, (_, index) => index * CalorieCounterOnlineHelper.CREATE_BATCH_SIZE)) {
-			const batch = plan.creates.slice(start, start + CalorieCounterOnlineHelper.CREATE_BATCH_SIZE);
-			await CalorieCounterOnlineHelper.entries.createItems(batch.map(entry => CalorieCounterSyncHelper.toServerEntry(entry, profileId)));
-		}
+		await CalorieCounterOnlineHelper._createEntries(profileId, plan.creates);
 
 		if (!CalorieCounterOnlineHelper._isCurrentProfile(profileId)) {
 			return;
@@ -112,11 +102,46 @@ export class CalorieCounterOnlineHelper {
 			start: { entries: state.entries, dailyEnergyKcal: state.dailyEnergyKcal },
 			online: {
 				...CalorieCounterSyncHelper.applyPlan(server, plan),
-				storageConsentDate: settings.date_online_storage_consent,
-				evaluationConsentDate: settings.date_evaluation_consent ?? null,
+				consentDate: settings.date_online_storage_consent,
 			},
 		};
 		configureStore.dispatch({ type: SET_CALORIE_COUNTER_SYNCED, payload });
+	}
+
+	private static async _createEntries(profileId: string, entries: readonly CalorieCounterEntry[]): Promise<void> {
+		const { CREATE_BATCH_SIZE } = CalorieCounterOnlineHelper;
+		const starts = Array.from({ length: Math.ceil(entries.length / CREATE_BATCH_SIZE) }, (_, index) => index * CREATE_BATCH_SIZE);
+		for (const start of starts) {
+			const batch = entries.slice(start, start + CREATE_BATCH_SIZE);
+			// An old or imported entry may name something the server does not have any more. The copy in `data` keeps it.
+			const [foodoffers, canteens, foods] = await Promise.all([
+				CalorieCounterOnlineHelper._findExistingIds('foodoffers', batch.map(entry => entry.foodoffer_id).filter(isUuid)),
+				CalorieCounterOnlineHelper._findExistingIds('canteens', batch.map(entry => entry.canteen_id).filter(isUuid)),
+				CalorieCounterOnlineHelper._findExistingIds('foods', batch.map(entry => entry.food_id)),
+			]);
+			const pick = (ids: Set<string>, id: string | undefined) => (id && ids.has(id) ? id : null);
+			await CalorieCounterOnlineHelper.entries.createItems(
+				batch.map(entry => ({
+					profile: profileId,
+					// The entry belongs to the consent of the profile, the database deletes it together with it
+					settings: profileId,
+					foodoffer: pick(foodoffers, entry.foodoffer_id),
+					canteen: pick(canteens, entry.canteen_id),
+					food: pick(foods, entry.food_id),
+					date: entry.date,
+					data: CalorieCounterSyncHelper.toServerData(entry),
+				}))
+			);
+		}
+	}
+
+	private static async _findExistingIds(collection: string, ids: readonly (string | undefined)[]): Promise<Set<string>> {
+		const wanted = [...new Set(ids.filter((id): id is string => Boolean(id)))];
+		if (wanted.length === 0) {
+			return new Set();
+		}
+		const rows = await new CollectionHelper<{ id: string }>(collection).readItems({ filter: { id: { _in: wanted } }, fields: ['id'], limit: -1 });
+		return new Set(rows.map(({ id }) => id));
 	}
 
 	private static async _readSettings(profileId: string): Promise<DatabaseTypes.CalorieCounterSettings | undefined> {
