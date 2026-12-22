@@ -1,12 +1,14 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import LottieView from 'lottie-react-native';
+import { CollectibleAt } from 'repo-depkit-common';
 import animation from '@/assets/animations/priceGroup.json';
 import { replaceLottieColors } from '@/helper/animationHelper';
 import { useMyScrollViewModal } from '@/components/GlobalModal/useMyScrollViewModal';
 import { useLanguage } from '@/hooks/useLanguage';
 import { TranslationKeys } from '@/locales/keys';
 import { useAppSelector } from '@/redux/hooks';
+import CollectibleSpot from '@/components/CollectibleItem/CollectibleSpot';
 import PriceGroupSettingsList from '@/components/PriceGroupSettingsList';
 
 const styles = StyleSheet.create({
@@ -62,6 +64,7 @@ const PriceGroupModalContent: React.FC<{ onClose: () => void }> = ({ onClose }) 
 			<View style={styles.listWrapper}>
 				<PriceGroupSettingsList onSelect={onClose} />
 			</View>
+			<CollectibleSpot collectibleKey={CollectibleAt.collectible_at_price_group_selection} />
 		</View>
 	);
 };
