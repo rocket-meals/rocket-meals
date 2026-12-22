@@ -375,6 +375,11 @@
       },
       {
         "type": "hook",
+        "name": "calorie-counter-evaluation-schedule",
+        "source": "src/calorie-counter-evaluation-schedule/index.ts"
+      },
+      {
+        "type": "hook",
         "name": "workflows-runs-cleanup-schedule",
         "source": "src/workflows-runs-cleanup-schedule/index.ts"
       },

@@ -316,6 +316,7 @@ export const BackendTranslationKeys = {
   // Workflow names, keyed by workflow id in `WorkflowsPageHelper.WORKFLOW_NAME_KEYS`.
   workflow_name_app_reviews_pull: 'workflow_name_app_reviews_pull',
   workflow_name_app_usage_events_cleanup: 'workflow_name_app_usage_events_cleanup',
+  workflow_name_calorie_counter_evaluation: 'workflow_name_calorie_counter_evaluation',
   workflow_name_cashregister_parse: 'workflow_name_cashregister_parse',
   workflow_name_collectible_events_repeat: 'workflow_name_collectible_events_repeat',
   workflow_name_feature_wishes_cleanup: 'workflow_name_feature_wishes_cleanup',

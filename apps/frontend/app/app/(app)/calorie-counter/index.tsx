@@ -5,6 +5,7 @@ import { useDispatch } from 'react-redux';
 import { buildJsonExportFilename, pickJsonFromFile, saveJsonToFile, SettingsListProgress } from 'repo-depkit-common-ui';
 import { interpolateTranslation, StringHelper } from 'repo-depkit-common';
 import { formatPortions, PortionOptions } from '@/components/CalorieCounterFoodRows';
+import CalorieCounterOnlineRows from '@/components/CalorieCounterOnlineRows';
 import { useMyScrollViewModal } from '@/components/GlobalModal/useMyScrollViewModal';
 import ProjectButton from '@/components/ProjectButton';
 import { getSettingsGroupPosition } from '@/components/SettingsGroupRows';
@@ -13,7 +14,9 @@ import SettingsList from '@/components/SettingsList';
 import { SettingsListTextInputField } from '@/components/SettingsListTextInput';
 import { nutritionLabels } from '@/constants/Constants';
 import { CALORIE_COUNTER_NUTRIENTS, CalorieCounterEntry, CalorieCounterHelper, CalorieCounterNutrient, CalorieCounterNutrients, DailyEnergyNotice } from '@/helper/CalorieCounterHelper';
+import { CalorieCounterOnlineHelper } from '@/helper/CalorieCounterOnlineHelper';
 import { CommonSystemActionHelper } from '@/helper/SystemActionHelper';
+import { useCalorieCounterProfileId } from '@/hooks/useCalorieCounterSync';
 import { useLanguage } from '@/hooks/useLanguage';
 import useMyScrollviewModalDatePicker from '@/hooks/useMyScrollviewModalDatePicker';
 import useSetPageTitle from '@/hooks/useSetPageTitle';
@@ -250,7 +253,8 @@ const CalorieCounterOverview = () => {
 	const calorieCounter = useAppSelector(state => state.calorieCounter);
 	const { primaryColor, appSettings } = useAppSelector(state => state.settings);
 	const accentColor = appSettings?.foods_area_color || primaryColor;
-	const { entries, dailyEnergyKcal } = calorieCounter;
+	const { entries, dailyEnergyKcal, online } = calorieCounter;
+	const profileId = useCalorieCounterProfileId();
 
 	// null follows the current day, also when the screen stays open over midnight
 	const [selectedDay, setSelectedDay] = useState<string | null>(null);
@@ -341,16 +345,25 @@ const CalorieCounterOverview = () => {
 	};
 
 	const openDeleteAll = () => {
-		const deleteAll = () => {
-			dispatch({ type: CLEAR_CALORIE_COUNTER });
+		const deleteAll = async () => {
 			close();
+			try {
+				// First on the server, otherwise the next sync would bring everything back
+				if (online && profileId) {
+					await CalorieCounterOnlineHelper.turnOff(profileId);
+				}
+				dispatch({ type: CLEAR_CALORIE_COUNTER });
+			} catch (error) {
+				console.error('Deleting the calorie counter on the server failed:', error);
+				toast(translate(TranslationKeys.somethingWentWrong), 'error');
+			}
 		};
 		show({
 			title: translate(TranslationKeys.calorie_counter_delete_all),
 			children: (
 				<View style={styles.sheet}>
-					<Text style={{ color: theme.sheet.text }}>{translate(TranslationKeys.calorie_counter_delete_all_question)}</Text>
-					<ProjectButton text={translate(TranslationKeys.delete)} onPress={deleteAll} style={{ marginVertical: 0 }} />
+					<Text style={{ color: theme.sheet.text }}>{translate(online ? TranslationKeys.calorie_counter_delete_all_question_online : TranslationKeys.calorie_counter_delete_all_question)}</Text>
+					<ProjectButton text={translate(TranslationKeys.delete)} onPress={() => void deleteAll()} style={{ marginVertical: 0 }} />
 					<TouchableOpacity onPress={close} style={styles.cancel} accessibilityRole="button">
 						<Text style={{ color: theme.sheet.text }}>{translate(TranslationKeys.cancel)}</Text>
 					</TouchableOpacity>
@@ -359,6 +372,7 @@ const CalorieCounterOverview = () => {
 		});
 	};
 
+	const storedOnlineHintKey = online?.evaluationConsentDate ? TranslationKeys.calorie_counter_privacy_hint_shared : TranslationKeys.calorie_counter_privacy_hint_online;
 	const dayNutrients = CALORIE_COUNTER_NUTRIENTS.filter(nutrient => nutrient !== 'calories_kcal');
 
 	return (
@@ -425,12 +439,13 @@ const CalorieCounterOverview = () => {
 				<DailyRequirement dailyEnergyKcal={dailyEnergyKcal} onChange={value => dispatch({ type: SET_CALORIE_COUNTER_DAILY_ENERGY, payload: value })} />
 
 				<SettingsGroupTitle>{translate(TranslationKeys.calorie_counter_my_data)}</SettingsGroupTitle>
+				{profileId ? <CalorieCounterOnlineRows profileId={profileId} /> : null}
 				<SettingsList nativeID="calorie-counter-export-json" title={translate(TranslationKeys.calorie_counter_export)} value="JSON" leftIcon={icon('export-variant')} iconBackgroundColor="transparent" rightIcon={icon('chevron-right')} handleFunction={() => void exportJson()} groupPosition="top" />
 				<SettingsList nativeID="calorie-counter-export-csv" title={translate(TranslationKeys.calorie_counter_export)} value="CSV" leftIcon={icon('file-delimited-outline')} iconBackgroundColor="transparent" rightIcon={icon('chevron-right')} handleFunction={() => void exportCsv()} groupPosition="middle" />
 				<SettingsList nativeID="calorie-counter-import" title={translate(TranslationKeys.import)} value="JSON" leftIcon={icon('import')} iconBackgroundColor="transparent" rightIcon={icon('chevron-right')} handleFunction={() => void importFile()} groupPosition="middle" />
 				<SettingsList nativeID="calorie-counter-turn-off" title={translate(TranslationKeys.calorie_counter_turn_off)} leftIcon={icon('power')} iconBackgroundColor="transparent" handleFunction={() => dispatch({ type: SET_CALORIE_COUNTER_ENABLED, payload: false })} groupPosition="middle" />
 				<SettingsList nativeID="calorie-counter-delete-all" title={translate(TranslationKeys.calorie_counter_delete_all)} leftIcon={icon('trash-can-outline')} iconBackgroundColor="transparent" handleFunction={openDeleteAll} groupPosition="bottom" />
-				<Text style={[styles.hint, { color: theme.screen.text }]}>{translate(TranslationKeys.calorie_counter_privacy_hint)}</Text>
+				<Text style={[styles.hint, { color: theme.screen.text }]}>{translate(online ? storedOnlineHintKey : TranslationKeys.calorie_counter_privacy_hint)}</Text>
 			</View>
 		</ScrollView>
 	);

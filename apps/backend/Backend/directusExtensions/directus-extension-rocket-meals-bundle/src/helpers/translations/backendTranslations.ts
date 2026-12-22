@@ -2884,6 +2884,16 @@ export const backendTranslations: TranslationResources = {
     tr: 'Kullanım olaylarını temizle',
     zh: '清理使用事件',
   },
+  workflow_name_calorie_counter_evaluation: {
+    de: 'Kalorienzähler auswerten',
+    en: 'Evaluate the calorie counter',
+    ar: 'تقييم عداد السعرات الحرارية',
+    es: 'Evaluar el contador de calorías',
+    fr: 'Évaluer le compteur de calories',
+    ru: 'Оценка счётчика калорий',
+    tr: 'Kalori sayacını değerlendir',
+    zh: '评估卡路里计数器',
+  },
   workflow_name_cashregister_parse: {
     de: 'Kassendaten einlesen',
     en: 'Import cash register data',

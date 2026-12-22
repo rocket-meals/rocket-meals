@@ -5,7 +5,7 @@ import { ADD_CALORIE_COUNTER_ENTRY, CLEAR_CALORIE_COUNTER, IMPORT_CALORIE_COUNTE
 const NNBSP = '\u202F';
 const tortellini: CalorieCounterEntry = { id: 'a', date: '2026-12-21', name: 'Tortellini "Rosso"; scharf', portions: 1.5, nutrients: { calories_kcal: 701, salt_g: 3.7 }, food_id: 'food-1' };
 const muesli: CalorieCounterEntry = { id: 'b', date: '2026-12-20', name: '=Müsli', portions: 1, nutrients: { calories_kcal: 350 } };
-const state: CalorieCounterState = { isEnabled: true, entries: [tortellini, muesli], dailyEnergyKcal: 2500 };
+const state: CalorieCounterState = { isEnabled: true, entries: [tortellini, muesli], dailyEnergyKcal: 2500, online: null };
 
 describe('CalorieCounterHelper', () => {
 	it('gives the share of the reference intake', () => {
@@ -110,7 +110,7 @@ describe('calorieCounterReducer', () => {
 		expect(added.entries).toEqual([muesli]);
 		expect(run(added, UPDATE_CALORIE_COUNTER_ENTRY, { id: 'b', portions: 2 }).entries[0]).toEqual({ ...muesli, portions: 2 });
 		expect(run(added, REMOVE_CALORIE_COUNTER_ENTRY, 'b').entries).toEqual([]);
-		expect(run(state, CLEAR_CALORIE_COUNTER)).toEqual({ isEnabled: false, entries: [], dailyEnergyKcal: null });
+		expect(run(state, CLEAR_CALORIE_COUNTER)).toEqual({ isEnabled: false, entries: [], dailyEnergyKcal: null, online: null });
 	});
 
 	it('starts turned off and keeps the entries when turned off again', () => {
@@ -121,7 +121,7 @@ describe('calorieCounterReducer', () => {
 	});
 
 	it('imports each entry once and keeps the own energy per day', () => {
-		const once = run({ isEnabled: true, entries: [muesli], dailyEnergyKcal: 1800 }, IMPORT_CALORIE_COUNTER, state);
+		const once = run({ isEnabled: true, entries: [muesli], dailyEnergyKcal: 1800, online: null }, IMPORT_CALORIE_COUNTER, state);
 		expect(once.entries.map(entry => entry.id)).toEqual(['b', 'a']);
 		expect(once.dailyEnergyKcal).toBe(1800);
 		expect(run(once, IMPORT_CALORIE_COUNTER, state)).toEqual(once);

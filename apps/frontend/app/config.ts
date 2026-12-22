@@ -439,7 +439,8 @@ export function getVersionPatch() {
         // 289: day box design C on phones narrower than 430 pt: short weekday, no clock icon, 14 pt, less padding
         // 290: collectible item in the price group modal, price group opens again from the food offers options
         // 291: calorie counter: share of the daily intake at the nutrients, eaten foods per day, export and import, has to be turned on, with notes for an unusual own requirement
-        return 291;
+        // 292: calorie counter: store it online and share it with the canteen, each only with consent (app_settings.calorie_counter_online_enabled)
+        return 292;
 }
 
 export function getVersionInternalForAppsettingsScreen() {

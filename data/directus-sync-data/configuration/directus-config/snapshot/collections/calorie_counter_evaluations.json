@@ -1,0 +1,33 @@
+{
+  "collection": "calorie_counter_evaluations",
+  "meta": {
+    "accountability": null,
+    "archive_app_filter": true,
+    "archive_field": null,
+    "archive_value": null,
+    "collapse": "open",
+    "collection": "calorie_counter_evaluations",
+    "color": null,
+    "display_template": null,
+    "group": "folder_food",
+    "hidden": false,
+    "icon": "monitoring",
+    "item_duplication_fields": null,
+    "note": "Wöchentliche Auswertung des Kalorienzählers. Nur Personen mit Einwilligung, jede Zahl ab 10 Personen.",
+    "preview_url": null,
+    "singleton": false,
+    "sort": 22,
+    "sort_field": null,
+    "translations": [
+      {
+        "language": "de-DE",
+        "translation": "Kalorienzähler Auswertung"
+      }
+    ],
+    "unarchive_value": null,
+    "versioning": false
+  },
+  "schema": {
+    "name": "calorie_counter_evaluations"
+  }
+}

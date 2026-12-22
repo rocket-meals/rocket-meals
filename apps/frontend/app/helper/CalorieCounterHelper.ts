@@ -15,18 +15,28 @@ export type CalorieCounterEntry = {
 	nutrients: CalorieCounterNutrients;
 	/** Set for a food of the canteen, missing for an own entry */
 	food_id?: string;
+	/** The canteen that offered the food */
+	canteen_id?: string;
 };
 
-/** Stays on the device only, see `redux/reducer/calorieCounterReducer.ts`. */
+/** Stays on the device unless the user agrees to store it online, see `helper/CalorieCounterSyncHelper.ts`. */
 export type CalorieCounterData = {
 	entries: CalorieCounterEntry[];
 	/** Own energy per day, null for the reference intake */
 	dailyEnergyKcal: number | null;
 };
 
+/** Set while the user agrees to store the calorie counter online, with what the server has. */
+export type CalorieCounterOnline = CalorieCounterData & {
+	storageConsentDate: string;
+	/** Set while the canteen may look at the entries and evaluate them */
+	evaluationConsentDate: string | null;
+};
+
 export type CalorieCounterState = CalorieCounterData & {
 	/** Off until the user turns the calorie counter on and has seen the energy per day */
 	isEnabled: boolean;
+	online: CalorieCounterOnline | null;
 };
 
 /** What to tell about an own energy per day, see `CalorieCounterHelper.getDailyEnergyNotice`. */
@@ -256,7 +266,7 @@ export class CalorieCounterHelper {
 		if (typeof value !== 'object' || value === null) {
 			return null;
 		}
-		const { id, date, name, portions, nutrients, food_id } = value as Record<string, unknown>;
+		const { id, date, name, portions, nutrients, food_id, canteen_id } = value as Record<string, unknown>;
 		const hasValidTexts = typeof id === 'string' && id.length > 0 && typeof name === 'string' && name.length > 0;
 		const hasValidPortions = CalorieCounterHelper._isNumberBetween(portions, 0, CalorieCounterHelper.MAX_PORTIONS) && portions > 0;
 		if (!hasValidTexts || !hasValidPortions || !CalorieCounterHelper._isValidDay(date) || typeof nutrients !== 'object' || nutrients === null) {
@@ -273,7 +283,7 @@ export class CalorieCounterHelper {
 			}
 			parsedNutrients[nutrient] = amount;
 		}
-		return { id, date, name, portions, nutrients: parsedNutrients, ...(typeof food_id === 'string' ? { food_id } : {}) };
+		return { id, date, name, portions, nutrients: parsedNutrients, ...(typeof food_id === 'string' ? { food_id } : {}), ...(typeof canteen_id === 'string' ? { canteen_id } : {}) };
 	}
 
 	private static _toCsvNumber(value: number): string {

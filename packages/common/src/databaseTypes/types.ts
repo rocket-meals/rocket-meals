@@ -126,6 +126,7 @@ export type AppSettings = {
   balance_enabled?: boolean | null;
   balance_settings: string;
   balance_translations: any[] | AppSettingsBalanceTranslations[];
+  calorie_counter_online_enabled?: boolean | null;
   campus_area_color?: string | null;
   campus_before_element?: string | AppElements | null;
   campus_enabled?: boolean | null;
@@ -368,6 +369,55 @@ export type BusinesshoursGroupsTranslations = {
   let_be_translated?: boolean | null;
   name?: string | null;
   translation_settings: string;
+};
+
+export type CalorieCounterEntries = {
+  calories_kcal?: number | null;
+  carbohydrate_g?: number | null;
+  fat_g?: number | null;
+  protein_g?: number | null;
+  salt_g?: number | null;
+  saturated_fat_g?: number | null;
+  sugar_g?: number | null;
+  canteen?: string | null;
+  date?: string | null;
+  date_created?: string | null;
+  date_updated?: string | null;
+  entry_id: string;
+  food?: string | null;
+  id: string;
+  name?: string | null;
+  portions?: number | null;
+  profile?: string | Profiles | null;
+  settings: string | CalorieCounterSettings;
+};
+
+export type CalorieCounterEvaluations = {
+  average_calories_kcal?: number | null;
+  average_carbohydrate_g?: number | null;
+  average_fat_g?: number | null;
+  average_protein_g?: number | null;
+  average_salt_g?: number | null;
+  average_saturated_fat_g?: number | null;
+  average_sugar_g?: number | null;
+  canteen?: string | Canteens | null;
+  date_created?: string | null;
+  entries?: number | null;
+  foods?: unknown | null;
+  id: string;
+  persons?: number | null;
+  week_start?: string | null;
+};
+
+export type CalorieCounterSettings = {
+  consent_text_version?: number | null;
+  daily_energy_kcal?: number | null;
+  date_created?: string | null;
+  date_evaluation_consent?: string | null;
+  date_online_storage_consent?: string | null;
+  date_updated?: string | null;
+  id: string;
+  profile?: string | Profiles | null;
 };
 
 export type CanteenFoodFeedbackReportSchedules = {
@@ -2202,6 +2252,9 @@ export type CustomDirectusTypes = {
   businesshours: Businesshours[];
   businesshours_groups: BusinesshoursGroups[];
   businesshours_groups_translations: BusinesshoursGroupsTranslations[];
+  calorie_counter_entries: CalorieCounterEntries[];
+  calorie_counter_evaluations: CalorieCounterEvaluations[];
+  calorie_counter_settings: CalorieCounterSettings[];
   canteen_food_feedback_report_schedules: CanteenFoodFeedbackReportSchedules[];
   canteen_food_feedback_report_schedules_canteens: CanteenFoodFeedbackReportSchedulesCanteens[];
   canteen_food_feedback_report_schedules_report_recipients: CanteenFoodFeedbackReportSchedulesReportRecipients[];

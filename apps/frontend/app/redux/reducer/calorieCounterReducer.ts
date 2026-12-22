@@ -1,14 +1,17 @@
-import { ADD_CALORIE_COUNTER_ENTRY, CLEAR_CALORIE_COUNTER, IMPORT_CALORIE_COUNTER, REMOVE_CALORIE_COUNTER_ENTRY, SET_CALORIE_COUNTER_DAILY_ENERGY, SET_CALORIE_COUNTER_ENABLED, UPDATE_CALORIE_COUNTER_ENTRY } from '@/redux/Types/types';
+import { ADD_CALORIE_COUNTER_ENTRY, CLEAR_CALORIE_COUNTER, IMPORT_CALORIE_COUNTER, REMOVE_CALORIE_COUNTER_ENTRY, SET_CALORIE_COUNTER_DAILY_ENERGY, SET_CALORIE_COUNTER_ENABLED, SET_CALORIE_COUNTER_OFFLINE, SET_CALORIE_COUNTER_SYNCED, UPDATE_CALORIE_COUNTER_ENTRY } from '@/redux/Types/types';
 import { CalorieCounterData, CalorieCounterEntry, CalorieCounterHelper, CalorieCounterState } from '@/helper/CalorieCounterHelper';
+import { CalorieCounterSyncHelper, CalorieCounterSyncResult } from '@/helper/CalorieCounterSyncHelper';
 
 /**
- * What the user ate. This can be health data, so it is only stored on the device and never sent
- * to the server. Cleared on logout like all personal data (see helper/logoutHelper.ts).
+ * What the user ate. This can be health data, so it only leaves the device when the user agrees to
+ * store it online (see helper/CalorieCounterOnlineHelper.ts). Cleared on the device on logout like
+ * all personal data (see helper/logoutHelper.ts), what is stored online stays there.
  */
 const initialState: CalorieCounterState = {
 	isEnabled: false,
 	entries: [],
 	dailyEnergyKcal: null,
+	online: null,
 };
 
 const calorieCounterReducer = (state: CalorieCounterState = initialState, action: any): CalorieCounterState => {
@@ -25,6 +28,10 @@ const calorieCounterReducer = (state: CalorieCounterState = initialState, action
 			return { ...state, dailyEnergyKcal: action.payload };
 		case SET_CALORIE_COUNTER_ENABLED:
 			return { ...state, isEnabled: action.payload };
+		case SET_CALORIE_COUNTER_SYNCED:
+			return CalorieCounterSyncHelper.applyResult(state, action.payload as CalorieCounterSyncResult);
+		case SET_CALORIE_COUNTER_OFFLINE:
+			return { ...state, online: null };
 		case CLEAR_CALORIE_COUNTER:
 			return initialState;
 		default:

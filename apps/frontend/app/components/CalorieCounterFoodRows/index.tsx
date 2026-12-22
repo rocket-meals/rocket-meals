@@ -42,7 +42,7 @@ export const PortionOptions: React.FC<{ nutrients: CalorieCounterNutrients; sele
 	);
 };
 
-export type CalorieCounterFood = { id?: string; name?: string | null; /** Day of the offer */ date?: string | null };
+export type CalorieCounterFood = { id?: string; name?: string | null; /** Day of the offer */ date?: string | null; canteen_id?: string | null };
 
 type CalorieCounterFoodRowsProps = {
 	food: CalorieCounterFood;
@@ -78,12 +78,12 @@ const CalorieCounterFoodRows: React.FC<CalorieCounterFoodRowsProps> = ({ food, n
 			}
 			dispatch({
 				type: ADD_CALORIE_COUNTER_ENTRY,
-				payload: CalorieCounterHelper.createEntry({ date: CalorieCounterHelper.getDayForOffer(food.date), name: foodName, portions, nutrients, ...(food.id ? { food_id: food.id } : {}) }),
+				payload: CalorieCounterHelper.createEntry({ date: CalorieCounterHelper.getDayForOffer(food.date), name: foodName, portions, nutrients, ...(food.id ? { food_id: food.id } : {}), ...(food.canteen_id ? { canteen_id: food.canteen_id } : {}) }),
 			});
 			close();
 			toast(translate(TranslationKeys.calorie_counter_added), 'success');
 		},
-		[close, dispatch, food.date, food.id, foodName, nutrients, toast, translate]
+		[close, dispatch, food.canteen_id, food.date, food.id, foodName, nutrients, toast, translate]
 	);
 
 	const openPortions = useCallback(() => {

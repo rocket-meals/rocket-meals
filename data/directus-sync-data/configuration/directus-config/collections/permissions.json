@@ -4025,5 +4025,296 @@
     "collection": "tenants",
     "policy": "edf04ec1-3c5f-4ac7-8c88-b7c1a62ea615",
     "_syncId": "6f4411c3-bb6f-434f-b9af-b7434007e2bb"
+  },
+  {
+    "fields": [
+      "calories_kcal",
+      "canteen",
+      "carbohydrate_g",
+      "date",
+      "entry_id",
+      "fat_g",
+      "food",
+      "name",
+      "portions",
+      "profile",
+      "protein_g",
+      "salt_g",
+      "saturated_fat_g",
+      "settings",
+      "sugar_g"
+    ],
+    "presets": null,
+    "validation": {
+      "_and": [
+        {
+          "profile": {
+            "_eq": "$CURRENT_USER.profile"
+          }
+        },
+        {
+          "settings": {
+            "_eq": "$CURRENT_USER.profile"
+          }
+        }
+      ]
+    },
+    "permissions": null,
+    "action": "create",
+    "collection": "calorie_counter_entries",
+    "policy": "abe3a726-f85c-4d70-a86c-15e7092e5da2",
+    "_syncId": "668d8bab-bbf6-4f50-bc75-2ffd014d1616"
+  },
+  {
+    "fields": null,
+    "presets": null,
+    "validation": null,
+    "permissions": {
+      "_and": [
+        {
+          "profile": {
+            "id": {
+              "_eq": "$CURRENT_USER.profile"
+            }
+          }
+        }
+      ]
+    },
+    "action": "delete",
+    "collection": "calorie_counter_entries",
+    "policy": "abe3a726-f85c-4d70-a86c-15e7092e5da2",
+    "_syncId": "ffdd6e2c-6afb-4925-8aa6-1f78a7d90cf8"
+  },
+  {
+    "fields": [
+      "calories_kcal",
+      "canteen",
+      "carbohydrate_g",
+      "date",
+      "date_created",
+      "date_updated",
+      "entry_id",
+      "fat_g",
+      "food",
+      "id",
+      "name",
+      "portions",
+      "profile",
+      "protein_g",
+      "salt_g",
+      "saturated_fat_g",
+      "settings",
+      "sugar_g"
+    ],
+    "presets": null,
+    "validation": null,
+    "permissions": {
+      "_and": [
+        {
+          "profile": {
+            "id": {
+              "_eq": "$CURRENT_USER.profile"
+            }
+          }
+        }
+      ]
+    },
+    "action": "read",
+    "collection": "calorie_counter_entries",
+    "policy": "abe3a726-f85c-4d70-a86c-15e7092e5da2",
+    "_syncId": "a1c91f52-4245-49cf-86da-cef5d21168a0"
+  },
+  {
+    "fields": [
+      "calories_kcal",
+      "canteen",
+      "carbohydrate_g",
+      "date",
+      "fat_g",
+      "food",
+      "name",
+      "portions",
+      "protein_g",
+      "salt_g",
+      "saturated_fat_g",
+      "sugar_g"
+    ],
+    "presets": null,
+    "validation": null,
+    "permissions": {
+      "_and": [
+        {
+          "profile": {
+            "id": {
+              "_eq": "$CURRENT_USER.profile"
+            }
+          }
+        }
+      ]
+    },
+    "action": "update",
+    "collection": "calorie_counter_entries",
+    "policy": "abe3a726-f85c-4d70-a86c-15e7092e5da2",
+    "_syncId": "806fbc30-fe66-45a3-8117-1e5b8d9d6646"
+  },
+  {
+    "fields": [
+      "consent_text_version",
+      "daily_energy_kcal",
+      "date_evaluation_consent",
+      "date_online_storage_consent",
+      "id",
+      "profile"
+    ],
+    "presets": null,
+    "validation": {
+      "_and": [
+        {
+          "profile": {
+            "_eq": "$CURRENT_USER.profile"
+          }
+        },
+        {
+          "id": {
+            "_eq": "$CURRENT_USER.profile"
+          }
+        }
+      ]
+    },
+    "permissions": null,
+    "action": "create",
+    "collection": "calorie_counter_settings",
+    "policy": "abe3a726-f85c-4d70-a86c-15e7092e5da2",
+    "_syncId": "f7c0a15a-a95d-492f-84cd-80b2c340744f"
+  },
+  {
+    "fields": null,
+    "presets": null,
+    "validation": null,
+    "permissions": {
+      "_and": [
+        {
+          "profile": {
+            "id": {
+              "_eq": "$CURRENT_USER.profile"
+            }
+          }
+        }
+      ]
+    },
+    "action": "delete",
+    "collection": "calorie_counter_settings",
+    "policy": "abe3a726-f85c-4d70-a86c-15e7092e5da2",
+    "_syncId": "0e6191ac-9d7f-44a4-a12e-f636fba938ef"
+  },
+  {
+    "fields": [
+      "consent_text_version",
+      "daily_energy_kcal",
+      "date_created",
+      "date_evaluation_consent",
+      "date_online_storage_consent",
+      "date_updated",
+      "id",
+      "profile"
+    ],
+    "presets": null,
+    "validation": null,
+    "permissions": {
+      "_and": [
+        {
+          "profile": {
+            "id": {
+              "_eq": "$CURRENT_USER.profile"
+            }
+          }
+        }
+      ]
+    },
+    "action": "read",
+    "collection": "calorie_counter_settings",
+    "policy": "abe3a726-f85c-4d70-a86c-15e7092e5da2",
+    "_syncId": "f0e2d195-936d-4779-b979-2b1c031ff910"
+  },
+  {
+    "fields": [
+      "consent_text_version",
+      "daily_energy_kcal",
+      "date_evaluation_consent",
+      "date_online_storage_consent"
+    ],
+    "presets": null,
+    "validation": null,
+    "permissions": {
+      "_and": [
+        {
+          "profile": {
+            "id": {
+              "_eq": "$CURRENT_USER.profile"
+            }
+          }
+        }
+      ]
+    },
+    "action": "update",
+    "collection": "calorie_counter_settings",
+    "policy": "abe3a726-f85c-4d70-a86c-15e7092e5da2",
+    "_syncId": "78d674de-e1c0-4062-9ea6-220521aba5ee"
+  },
+  {
+    "fields": [
+      "calories_kcal",
+      "canteen",
+      "carbohydrate_g",
+      "date",
+      "date_created",
+      "date_updated",
+      "fat_g",
+      "food",
+      "id",
+      "name",
+      "portions",
+      "profile",
+      "protein_g",
+      "salt_g",
+      "saturated_fat_g",
+      "sugar_g"
+    ],
+    "presets": null,
+    "validation": null,
+    "permissions": {
+      "_and": [
+        {
+          "settings": {
+            "date_online_storage_consent": {
+              "_nnull": true
+            }
+          }
+        },
+        {
+          "settings": {
+            "date_evaluation_consent": {
+              "_nnull": true
+            }
+          }
+        }
+      ]
+    },
+    "action": "read",
+    "collection": "calorie_counter_entries",
+    "policy": "c5bcb9ab-d66a-4aba-8834-df53ffc7e0e1",
+    "_syncId": "96fa94ff-1868-451d-af00-6ab774386df9"
+  },
+  {
+    "fields": [
+      "*"
+    ],
+    "presets": null,
+    "validation": null,
+    "permissions": null,
+    "action": "read",
+    "collection": "calorie_counter_evaluations",
+    "policy": "c5bcb9ab-d66a-4aba-8834-df53ffc7e0e1",
+    "_syncId": "b02758ba-4ae0-4c1e-b27a-b5fe05b7c40f"
   }
 ]

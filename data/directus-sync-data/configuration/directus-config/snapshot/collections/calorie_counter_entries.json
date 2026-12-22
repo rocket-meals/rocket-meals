@@ -1,0 +1,33 @@
+{
+  "collection": "calorie_counter_entries",
+  "meta": {
+    "accountability": null,
+    "archive_app_filter": true,
+    "archive_field": null,
+    "archive_value": null,
+    "collapse": "open",
+    "collection": "calorie_counter_entries",
+    "color": null,
+    "display_template": "{{date}} {{name}} ({{profile.nickname}})",
+    "group": "folder_food",
+    "hidden": false,
+    "icon": "restaurant",
+    "item_duplication_fields": null,
+    "note": "Einzelne Einträge aus dem Kalorienzähler, können Gesundheitsdaten sein. Die Mensa darf sie nur mit der Einwilligung zur Auswertung ansehen (calorie_counter_settings.date_evaluation_consent). Dafür die Richtlinie \"Kalorienzähler Auswertung\" benutzen, sie zeigt nur diese Einträge. Administratoren sehen technisch alle.",
+    "preview_url": null,
+    "singleton": false,
+    "sort": 20,
+    "sort_field": null,
+    "translations": [
+      {
+        "language": "de-DE",
+        "translation": "Kalorienzähler Einträge"
+      }
+    ],
+    "unarchive_value": null,
+    "versioning": false
+  },
+  "schema": {
+    "name": "calorie_counter_entries"
+  }
+}
