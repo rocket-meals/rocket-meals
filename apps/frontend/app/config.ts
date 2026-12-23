@@ -438,7 +438,8 @@ export function getVersionPatch() {
         // 288: playbook DayHeaderDesigns with variants for the day and visits boxes in one line
         // 289: day box design C on phones narrower than 430 pt: short weekday, no clock icon, 14 pt, less padding
         // 290: collectible item in the price group modal, price group opens again from the food offers options
-        return 290;
+        // 291: food offers: five or more days without offers in a row are skipped, a short text names the next day with offers
+        return 291;
 }
 
 export function getVersionInternalForAppsettingsScreen() {
