@@ -439,8 +439,9 @@ export function getVersionPatch() {
         // 289: day box design C on phones narrower than 430 pt: short weekday, no clock icon, 14 pt, less padding
         // 290: collectible item in the price group modal, price group opens again from the food offers options
         // 291: food offers: five or more days without offers in a row are skipped, a short text names the next day with offers
-        // 292: food offers: scrolling up reveals previous week and start date, a further pull reloads
-        return 292;
+        // 292: food offers: the whole run of days without offers counts, also the days before the first shown day
+        // 293: food offers: scrolling up reveals previous week and start date, a further pull reloads
+        return 293;
 }
 
 export function getVersionInternalForAppsettingsScreen() {

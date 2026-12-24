@@ -3,7 +3,7 @@ import { AppState, Dimensions, FlatList, RefreshControl, Text, View } from 'reac
 import LoadingIndicator from '@/components/LoadingIndicator/LoadingIndicator';
 import { addDays, format } from 'date-fns';
 import { useTheme } from '@/hooks/useTheme';
-import { fetchFoodOffersByCanteen, fetchNextFoodOffersDateByCanteen } from '@/redux/actions/FoodOffers/FoodOffers';
+import { fetchFoodOffersByCanteen, fetchNextFoodOffersDateByCanteen, fetchPreviousFoodOffersDateByCanteen } from '@/redux/actions/FoodOffers/FoodOffers';
 import { CollectibleAt, CollectionNames, DatabaseTypes, interpolateTranslation, NewsFoodoffersPositions, sortBySortField } from 'repo-depkit-common';
 import FoodItem from '@/components/FoodItem/FoodItem';
 import CanteenFeedbackLabels from '@/components/CanteenFeedbackLabels/CanteenFeedbackLabels';
@@ -366,7 +366,11 @@ const FoodOffersScrollList: React.FC<FoodOffersScrollListProps> = ({ canteenId, 
 	);
 
 	const loaders = useMemo<FoodOffersEntryLoaders>(
-		() => ({ loadDay, findNextOffersDate: afterDate => fetchNextFoodOffersDateByCanteen(canteenId, afterDate) }),
+		() => ({
+			loadDay,
+			findNextOffersDate: afterDate => fetchNextFoodOffersDateByCanteen(canteenId, afterDate),
+			findPreviousOffersDate: beforeDate => fetchPreviousFoodOffersDateByCanteen(canteenId, beforeDate),
+		}),
 		[canteenId, loadDay]
 	);
 
