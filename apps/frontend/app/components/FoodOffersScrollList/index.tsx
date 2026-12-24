@@ -3,8 +3,8 @@ import { AppState, Dimensions, FlatList, RefreshControl, Text, View } from 'reac
 import LoadingIndicator from '@/components/LoadingIndicator/LoadingIndicator';
 import { addDays, format } from 'date-fns';
 import { useTheme } from '@/hooks/useTheme';
-import { fetchFoodOffersByCanteen } from '@/redux/actions/FoodOffers/FoodOffers';
-import { CollectibleAt, CollectionNames, DatabaseTypes, NewsFoodoffersPositions, sortBySortField } from 'repo-depkit-common';
+import { fetchFoodOffersByCanteen, fetchNextFoodOffersDateByCanteen } from '@/redux/actions/FoodOffers/FoodOffers';
+import { CollectibleAt, CollectionNames, DatabaseTypes, interpolateTranslation, NewsFoodoffersPositions, sortBySortField } from 'repo-depkit-common';
 import FoodItem from '@/components/FoodItem/FoodItem';
 import CanteenFeedbackLabels from '@/components/CanteenFeedbackLabels/CanteenFeedbackLabels';
 import { useLanguage } from '@/hooks/useLanguage';
@@ -35,6 +35,7 @@ import { CanteenVisitsDateRow } from '@/components/CanteenVisitsDateRow';
 import BusinessHoursDayChip from '@/components/BusinessHoursDayChip';
 import FoodOffersLoadingBar from '@/components/FoodOffersLoadingBar';
 import { cacheFoodOffers, getCachedFoodOffers, computeFoodOffersHash, foodOffersMemoryCache, FoodOffersDay } from '@/helper/FoodOffersCacheHelper';
+import { FoodOffersEntryLoaders, getDateAfterEntry, hasSameDays, isSkippedRun, loadFoodOffersEntries, loadFoodOffersEntry } from '@/helper/FoodOffersGapHelper';
 import { subscribeFoodOffersInvalidation } from '@/helper/foodOffersInvalidation';
 
 interface FoodOffersScrollListProps {
@@ -49,13 +50,18 @@ interface DayItem {
 	foodofferInfoItem: DatabaseTypes.FoodoffersInfoItems | null;
 }
 
+/** Entries (days or skipped runs of days without offers) the list starts with. */
+const INITIAL_ENTRY_COUNT = 3;
+
 // Lives in FoodOffersCacheHelper, so logout can clear it (clearFoodOffersCache)
 const daysCache = foodOffersMemoryCache;
 const canteenFeedbackLabelHelper = new CanteenFeedbackLabelHelper();
 
 interface RefreshFoodOffersInBackgroundOptions {
-	datesToLoad: string[];
-	loadDay: (date: string) => Promise<DayData>;
+	startDate: string;
+	/** The cached days on screen; the server is asked for the same span again. */
+	shownDays: DayData[];
+	loaders: FoodOffersEntryLoaders;
 	dayHashesRef: React.MutableRefObject<Record<string, string>>;
 	serverLoadingTimerRef: React.MutableRefObject<ReturnType<typeof setTimeout> | null>;
 	setDays: React.Dispatch<React.SetStateAction<DayData[]>>;
@@ -65,13 +71,14 @@ interface RefreshFoodOffersInBackgroundOptions {
 }
 
 /**
- * Re-fetches the given dates from the server while cached data is already
+ * Re-fetches the shown days from the server while cached data is already
  * shown, updating state only if the server data actually changed (via hash
  * comparison), and manages the "offline hint" timer/flag around the request.
  */
 async function refreshFoodOffersInBackground({
-	datesToLoad,
-	loadDay,
+	startDate,
+	shownDays,
+	loaders,
 	dayHashesRef,
 	serverLoadingTimerRef,
 	setDays,
@@ -86,20 +93,15 @@ async function refreshFoodOffersInBackground({
 		setIsOffline(true);
 	}, 5000);
 	try {
-		const serverDays: DayData[] = [];
-		let anyChanged = false;
-		for (const date of datesToLoad) {
-			const day = await loadDay(date); // NOSONAR S9382 - sequential on purpose: one server request per day, keeps the background refresh light and stops at the first network error
-			serverDays.push(day);
-			const serverHash = computeFoodOffersHash(day.offers);
-			const cachedHash = dayHashesRef.current[date] || '';
-			if (serverHash !== cachedHash) {
-				anyChanged = true;
-			}
-			dayHashesRef.current[date] = serverHash;
-		}
+		const lastShownDate = shownDays[shownDays.length - 1]?.date ?? startDate;
+		const serverDays = await loadFoodOffersEntries(startDate, INITIAL_ENTRY_COUNT, lastShownDate, loaders);
+		const serverHashes = serverDays.map(day => computeFoodOffersHash(day.offers));
+		const anyOffersChanged = serverDays.some((day, index) => serverHashes[index] !== (dayHashesRef.current[day.date] || ''));
+		serverDays.forEach((day, index) => {
+			dayHashesRef.current[day.date] = serverHashes[index];
+		});
 
-		if (anyChanged) {
+		if (anyOffersChanged || !hasSameDays(serverDays, shownDays)) {
 			setDays(serverDays);
 			updateCache(serverDays);
 		}
@@ -119,12 +121,12 @@ async function refreshFoodOffersInBackground({
 }
 
 /**
- * Loads the given dates fully from the server (no cache available yet),
+ * Loads the first days fully from the server (no cache available yet),
  * showing the main loading spinner for the duration of the request.
  */
 async function loadFoodOffersFullyFresh(
-	datesToLoad: string[],
-	loadDay: (date: string) => Promise<DayData>,
+	startDate: string,
+	loaders: FoodOffersEntryLoaders,
 	setDays: React.Dispatch<React.SetStateAction<DayData[]>>,
 	updateCache: (newDays: DayData[]) => void,
 	setLoading: React.Dispatch<React.SetStateAction<boolean>>,
@@ -132,10 +134,7 @@ async function loadFoodOffersFullyFresh(
 ): Promise<void> {
 	setLoading(true);
 	try {
-		const loaded: DayData[] = [];
-		for (const date of datesToLoad) {
-			loaded.push(await loadDay(date)); // NOSONAR S9382 - sequential on purpose: one server request per day, stops at the first network error so the offline state shows right away
-		}
+		const loaded = await loadFoodOffersEntries(startDate, INITIAL_ENTRY_COUNT, startDate, loaders);
 		setDays(loaded);
 		updateCache(loaded);
 	} catch (e) {
@@ -363,6 +362,11 @@ const FoodOffersScrollList: React.FC<FoodOffersScrollListProps> = ({ canteenId, 
 		[canteenId, language]
 	);
 
+	const loaders = useMemo<FoodOffersEntryLoaders>(
+		() => ({ loadDay, findNextOffersDate: afterDate => fetchNextFoodOffersDateByCanteen(canteenId, afterDate) }),
+		[canteenId, loadDay]
+	);
+
 	const loadCachedDay = useCallback(
 		async (date: string): Promise<DayData | null> => {
 			const cached = await getCachedFoodOffers(canteenId, date);
@@ -383,8 +387,9 @@ const FoodOffersScrollList: React.FC<FoodOffersScrollListProps> = ({ canteenId, 
 				// replaces changed offers by new ones with new ids, and an app kept alive in the
 				// background for days would otherwise keep showing - and opening - the old ids.
 				await refreshFoodOffersInBackground({
-					datesToLoad: memoryCachedDays.map(day => day.date),
-					loadDay,
+					startDate,
+					shownDays: memoryCachedDays,
+					loaders,
 					dayHashesRef,
 					serverLoadingTimerRef,
 					setDays,
@@ -417,8 +422,9 @@ const FoodOffersScrollList: React.FC<FoodOffersScrollListProps> = ({ canteenId, 
 
 				// Step 2: Fetch from server in background and update if data changed
 				await refreshFoodOffersInBackground({
-					datesToLoad,
-					loadDay,
+					startDate,
+					shownDays: initialDays,
+					loaders,
 					dayHashesRef,
 					serverLoadingTimerRef,
 					setDays,
@@ -428,10 +434,10 @@ const FoodOffersScrollList: React.FC<FoodOffersScrollListProps> = ({ canteenId, 
 				});
 			} else {
 				// No cached data, do a full load with loading spinner
-				await loadFoodOffersFullyFresh(datesToLoad, loadDay, setDays, updateCache, setLoading, setIsOffline);
+				await loadFoodOffersFullyFresh(startDate, loaders, setDays, updateCache, setLoading, setIsOffline);
 			}
 		},
-		[startDate, loadDay, loadCachedDay, cacheKey, updateCache]
+		[startDate, loaders, loadCachedDay, cacheKey, updateCache]
 	);
 
 	const openManagementSheet = useCallback(
@@ -487,19 +493,27 @@ const FoodOffersScrollList: React.FC<FoodOffersScrollListProps> = ({ canteenId, 
 		return () => subscription?.remove();
 	}, []);
 
+	const loadingNextDateRef = useRef<string | null>(null);
 	const loadNext = async () => {
 		if (!days.length) return;
 		const lastDate = days[days.length - 1].date;
-		const nextDate = format(addDays(parseDateOnly(lastDate), 1), 'yyyy-MM-dd');
+		const nextDate = getDateAfterEntry(days[days.length - 1]);
+		// No more offers known: the list ends here instead of adding empty days forever
+		if (nextDate === null || loadingNextDateRef.current === nextDate) return;
+		loadingNextDateRef.current = nextDate;
 		try {
-			const nextDay = await loadDay(nextDate);
+			const nextDay = await loadFoodOffersEntry(nextDate, loaders);
 			setDays(prev => {
+				// The list changed in the meantime (other start date, reload): the day no longer follows
+				if (prev[prev.length - 1]?.date !== lastDate) return prev;
 				const updated = [...prev, nextDay];
 				updateCache(updated);
 				return updated;
 			});
 		} catch (e) {
 			console.error('Error loading next day food offers', e);
+		} finally {
+			if (loadingNextDateRef.current === nextDate) loadingNextDateRef.current = null;
 		}
 	};
 
@@ -511,6 +525,13 @@ const FoodOffersScrollList: React.FC<FoodOffersScrollListProps> = ({ canteenId, 
 		setRefreshing(true);
 		await init(true);
 		setRefreshing(false);
+	};
+
+	const getNoOffersText = (day: DayData): string => {
+		if (day.nextOffersDate === undefined) return translate(TranslationKeys.no_foodoffers_found_for_selection);
+		if (day.nextOffersDate === null) return translate(TranslationKeys.foodoffers_no_upcoming);
+		const date = parseDateOnly(day.nextOffersDate).toLocaleDateString(language, { day: 'numeric', month: 'long' });
+		return interpolateTranslation(translate(TranslationKeys.foodoffers_next_offers_on), { date });
 	};
 
 	const renderDay = ({ item, index }: { item: DayData; index: number }) => {
@@ -527,17 +548,21 @@ const FoodOffersScrollList: React.FC<FoodOffersScrollListProps> = ({ canteenId, 
 			return <CanteenFeedbackLabels key={`fl-${label.id}`} label={label} date={item.date} groupPosition={groupPosition} isAccountRequired={!user?.id} />;
 		});
 		const dayItems = buildDayItems(item.offers, item.date);
+		// Many days without offers in a row: one short text instead of each day
+		const skippedRun = isSkippedRun(item);
 		const hasInfoItems = dayItems.some(dayItem => dayItem.foodofferInfoItem);
 
 		return (
 			<View style={styles.dayContainer}>
-				<View style={styles.dateHeaderRow}>
-					<View style={styles.dateHeaderLeft}>
-						<BusinessHoursDayChip date={item.date} label={smartReadableDate(parseDateOnly(item.date))} showHours={item.offers.length > 0} />
+				{!skippedRun && (
+					<View style={styles.dateHeaderRow}>
+						<View style={styles.dateHeaderLeft}>
+							<BusinessHoursDayChip date={item.date} label={smartReadableDate(parseDateOnly(item.date))} showHours={item.offers.length > 0} />
+						</View>
+						{item.offers.length > 0 && <CanteenVisitsDateRow canteenId={canteenId} date={item.date} />}
 					</View>
-					{item.offers.length > 0 && <CanteenVisitsDateRow canteenId={canteenId} date={item.date} />}
-				</View>
-				{beforeElement && (
+				)}
+				{!skippedRun && beforeElement && (
 					<View style={styles.elementContainer}>
 						<MyMarkdownProjectColored content={beforeElement?.content || ''} accentColor={foods_area_color} imageWidth={440} imageHeight={293} collapsibleSections />
 					</View>
@@ -606,17 +631,17 @@ const FoodOffersScrollList: React.FC<FoodOffersScrollListProps> = ({ canteenId, 
 						}
 						return null;
 					})}
-					{item.offers.length === 0 && !hasInfoItems && (
-						<Text style={{ color: theme.screen.text }}>{translate(TranslationKeys.no_foodoffers_found_for_selection)}</Text>
+					{item.offers.length === 0 && (skippedRun || !hasInfoItems) && (
+						<Text style={[skippedRun && styles.skippedRunText, { color: theme.screen.text }]}>{getNoOffersText(item)}</Text>
 					)}
 				</View>
-				{afterElement && (
+				{!skippedRun && afterElement && (
 					<View style={styles.elementContainer}>
 						<MyMarkdownProjectColored content={afterElement?.content || ''} accentColor={foods_area_color} imageWidth={440} imageHeight={293} collapsibleSections />
 					</View>
 				)}
 				{index === 0 && <NewsFoodoffersHint canteenId={canteenId} position={NewsFoodoffersPositions.bottom} />}
-				{feedbacks && feedbacks.length > 0 && (
+				{!skippedRun && feedbacks && feedbacks.length > 0 && (
 					<View style={[styles.feebackContainer, { paddingHorizontal: itemGap }]}>
 						<Text style={[styles.feedbackLabelsTitle, { color: theme.screen.text }]}>
 							{translate(TranslationKeys.feedback_labels)}
