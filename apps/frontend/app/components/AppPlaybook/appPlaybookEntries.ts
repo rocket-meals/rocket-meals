@@ -9,6 +9,7 @@ import MapSearchResultsPlaybook from './MapSearchResultsPlaybook';
 import BusinessHoursDayChipPlaybook from './BusinessHoursDayChipPlaybook';
 import DayHeaderDesignsPlaybook from './DayHeaderDesignsPlaybook';
 import SelectOptionSinglePlaybook from './SelectOptionSinglePlaybook';
+import FoodOffersPullHeaderPlaybook from './FoodOffersPullHeaderPlaybook';
 
 /**
  * Playbook pages of the app itself, next to the common-ui components of the registry. They use app
@@ -66,6 +67,11 @@ export const appPlaybookEntries: readonly AppPlaybookEntry[] = [
 		name: 'SelectOptionSingle',
 		description: 'The selected option of a select list as filled circle with check, in the project color and in a dark color.',
 		component: SelectOptionSinglePlaybook,
+	},
+	{
+		name: 'FoodOffersPullHeader',
+		description: 'What scrolling up in the food offers list reveals: previous week, start date and the hint to pull further to reload.',
+		component: FoodOffersPullHeaderPlaybook,
 	},
 ];
 

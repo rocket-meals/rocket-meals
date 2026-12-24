@@ -34,6 +34,8 @@ import CardDimensionHelper from '@/helper/CardDimensionHelper';
 import { CanteenVisitsDateRow } from '@/components/CanteenVisitsDateRow';
 import BusinessHoursDayChip from '@/components/BusinessHoursDayChip';
 import FoodOffersLoadingBar from '@/components/FoodOffersLoadingBar';
+import FoodOffersPullHeader from '@/components/FoodOffersPullHeader';
+import useHiddenListHeader from '@/hooks/useHiddenListHeader';
 import { cacheFoodOffers, getCachedFoodOffers, computeFoodOffersHash, foodOffersMemoryCache, FoodOffersDay } from '@/helper/FoodOffersCacheHelper';
 import { FoodOffersEntryLoaders, getDateAfterEntry, hasSameDays, isSkippedRun, loadFoodOffersEntries, loadFoodOffersEntry } from '@/helper/FoodOffersGapHelper';
 import { subscribeFoodOffersInvalidation } from '@/helper/foodOffersInvalidation';
@@ -161,6 +163,7 @@ const FoodOffersScrollList: React.FC<FoodOffersScrollListProps> = ({ canteenId, 
 	const [days, setDays] = useState<DayData[]>([]);
 	const [loading, setLoading] = useState(false);
 	const [refreshing, setRefreshing] = useState(false);
+	const { hideHeader, resetHeader, onHeaderLayout, contentMinHeight, isContentFilledUp, listProps } = useHiddenListHeader(flatListRef, loading);
 	const [serverLoading, setServerLoading] = useState(false);
 	const [isOffline, setIsOffline] = useState(false);
 	const serverLoadingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -487,9 +490,15 @@ const FoodOffersScrollList: React.FC<FoodOffersScrollListProps> = ({ canteenId, 
 
 	// Scroll to top when the selected date changes so that cached dates (e.g. today)
 	// behave the same as freshly loaded dates which reset scroll via the loading indicator.
+	// The top is the first day: the pull header above it stays hidden until the user scrolls up.
 	useEffect(() => {
-		flatListRef.current?.scrollToOffset({ offset: 0, animated: false });
-	}, [startDate]);
+		hideHeader();
+	}, [startDate, hideHeader]);
+
+	// The loading indicator replaces the list, so the header has to be hidden again afterwards
+	useEffect(() => {
+		if (loading) resetHeader();
+	}, [loading, resetHeader]);
 
 	useEffect(() => {
 		const handleResize = () => setScreenWidth(Dimensions.get('window').width);
@@ -520,6 +529,11 @@ const FoodOffersScrollList: React.FC<FoodOffersScrollListProps> = ({ canteenId, 
 			if (loadingNextDateRef.current === nextDate) loadingNextDateRef.current = null;
 		}
 	};
+
+	// Days without offers are short: keep loading until the list fills the screen by itself
+	useEffect(() => {
+		if (isContentFilledUp()) void loadNext();
+	}, [days, isContentFilledUp]);
 
 	const onEndReached = () => {
 		void loadNext();
@@ -677,6 +691,7 @@ const FoodOffersScrollList: React.FC<FoodOffersScrollListProps> = ({ canteenId, 
 				renderItem={renderDay}
 				ListHeaderComponent={
 					<>
+						<FoodOffersPullHeader startDate={startDate} onLayout={onHeaderLayout} />
 						<NewsFoodoffersHint canteenId={canteenId} position={NewsFoodoffersPositions.top} />
 						<FeatureWishesTile />
 						<FoodFeedbackResponsesHint />
@@ -687,7 +702,8 @@ const FoodOffersScrollList: React.FC<FoodOffersScrollListProps> = ({ canteenId, 
 				refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
 				scrollEventThrottle={16}
 				style={{ flex: 1 }}
-				contentContainerStyle={{ backgroundColor: theme.screen.background }}
+				contentContainerStyle={{ backgroundColor: theme.screen.background, minHeight: contentMinHeight }}
+				{...listProps}
 			/>
 		</>
 	);
