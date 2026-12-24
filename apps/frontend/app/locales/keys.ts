@@ -153,6 +153,8 @@ export const TranslationKeys = {
 	without_account_limitations: 'without_account_limitations',
 	not_useable: 'not_useable',
 	no_foodoffers_found_for_selection: 'no_foodoffers_found_for_selection',
+	foodoffers_next_offers_on: 'foodoffers_next_offers_on',
+	foodoffers_no_upcoming: 'foodoffers_no_upcoming',
 	show_offers_on: 'show_offers_on',
 	no_data_currently_calculating: 'no_data_currently_calculating',
 	food_info: 'food_info',

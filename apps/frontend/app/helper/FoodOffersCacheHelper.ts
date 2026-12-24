@@ -18,6 +18,11 @@ const META_KEY = 'food_offers_cache_meta';
 export interface FoodOffersDay {
     date: string;
     offers: DatabaseTypes.Foodoffers[];
+    /**
+     * Only set when this entry stands for a long run of days without offers, beginning at `date`:
+     * the next day with offers, or `null` when no upcoming offers are known. See FoodOffersGapHelper.
+     */
+    nextOffersDate?: string | null;
 }
 
 /**

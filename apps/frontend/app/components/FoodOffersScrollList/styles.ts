@@ -45,6 +45,13 @@ export default StyleSheet.create({
 		flexWrap: 'wrap',
 		marginTop: 12,
 	},
+	skippedRunText: {
+		width: '100%',
+		textAlign: 'center',
+		fontSize: 16,
+		paddingHorizontal: 20,
+		paddingBottom: 16,
+	},
 	feebackContainer: {
 		width: '100%',
 		marginTop: 20,

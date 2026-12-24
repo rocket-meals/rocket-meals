@@ -1239,6 +1239,26 @@
     "tr": "Teklif bulunamadı veya yemekhane kapalı.",
     "zh": "未找到优惠或食堂已关闭。"
   },
+  "foodoffers_next_offers_on": {
+    "de": "Nächste Angebote am {{date}}",
+    "en": "Next offers on {{date}}",
+    "ar": "العروض القادمة في {{date}}",
+    "es": "Próximas ofertas el {{date}}",
+    "fr": "Prochaines offres le {{date}}",
+    "ru": "Следующие предложения: {{date}}",
+    "tr": "Sonraki teklifler: {{date}}",
+    "zh": "下次供应：{{date}}"
+  },
+  "foodoffers_no_upcoming": {
+    "de": "Aktuell keine weiteren Angebote",
+    "en": "No further offers at the moment",
+    "ar": "لا توجد عروض أخرى حاليًا",
+    "es": "No hay más ofertas por el momento",
+    "fr": "Pas d'autres offres pour le moment",
+    "ru": "Пока нет других предложений",
+    "tr": "Şu anda başka teklif yok",
+    "zh": "目前没有更多供应"
+  },
   "show_offers_on": {
     "de": "Zeige Angebote am",
     "en": "Show offers on",
