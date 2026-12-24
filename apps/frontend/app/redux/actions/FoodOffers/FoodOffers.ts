@@ -155,17 +155,16 @@ export const fetchFoodOffersByCanteen = async (canteenId: string, selected: stri
 	}
 };
 
-/** First date (`yyyy-MM-dd`) after the given one on which the canteen has offers, `null` when there is none. */
-export const fetchNextFoodOffersDateByCanteen = async (canteenId: string, afterDate: string): Promise<string | null> => {
+const fetchClosestFoodOffersDateByCanteen = async (canteenId: string, dateFilter: { _gt: string } | { _lt: string }, sort: 'date' | '-date'): Promise<string | null> => {
 	const response = await fetchWithRetry('/items/foodoffers', {
 		params: {
 			fields: 'date',
 			limit: 1,
-			sort: 'date',
+			sort,
 			filter: {
 				_and: [
 					{ canteen: { _eq: canteenId } },
-					{ date: { _gt: afterDate } },
+					{ date: dateFilter },
 					// Offers of archived foods are not displayed, see filterNonArchivedFoodOffers
 					{ _or: [{ food: { status: { _neq: DirectusItemStatus.ARCHIVED } } }, { food: { status: { _null: true } } }] },
 				],
@@ -175,6 +174,12 @@ export const fetchNextFoodOffersDateByCanteen = async (canteenId: string, afterD
 	const date: string | null | undefined = response.data?.data?.[0]?.date;
 	return date ? date.slice(0, 'yyyy-MM-dd'.length) : null;
 };
+
+/** First date (`yyyy-MM-dd`) after the given one on which the canteen has offers, `null` when there is none. */
+export const fetchNextFoodOffersDateByCanteen = (canteenId: string, afterDate: string): Promise<string | null> => fetchClosestFoodOffersDateByCanteen(canteenId, { _gt: afterDate }, 'date');
+
+/** Last date (`yyyy-MM-dd`) before the given one on which the canteen had offers, `null` when there is none. */
+export const fetchPreviousFoodOffersDateByCanteen = (canteenId: string, beforeDate: string): Promise<string | null> => fetchClosestFoodOffersDateByCanteen(canteenId, { _lt: beforeDate }, '-date');
 
 export const fetchFoodsByCanteen = async (canteenId: string, selected?: string, languageCode?: string) => {
 	try {
