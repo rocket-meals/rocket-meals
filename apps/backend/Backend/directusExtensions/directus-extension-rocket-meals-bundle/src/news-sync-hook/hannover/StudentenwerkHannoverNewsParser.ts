@@ -109,6 +109,7 @@ export class StudentenwerkHannoverNewsParser implements NewsParserInterface {
       void logger.appendLog(`Parsed ${data.length} news items`);
     }
 
+    StudentenwerkHannoverNewsParser.fillMissingDates(data);
     data.reverse(); // latest news are on top
     return data;
   }
@@ -127,20 +128,37 @@ export class StudentenwerkHannoverNewsParser implements NewsParserInterface {
     return undefined;
   }
 
-  static async fetchArticleDate(articleUrl?: string): Promise<string | null> {
-    if (!articleUrl) return null;
+  /**
+   * Some articles show no date on the website. The list is sorted by date (latest first), so such
+   * an article gets the date of the next older one. Articles whose page could not be loaded
+   * (`undefined`) are left alone, their stored date stays.
+   */
+  static fillMissingDates(newsLatestFirst: NewsTypeForParser[]): void {
+    const state: { olderDate: string | null } = { olderDate: null };
+    for (const { basicNews } of [...newsLatestFirst].reverse()) {
+      if (basicNews.date === null && state.olderDate) {
+        basicNews.date = state.olderDate;
+      }
+      state.olderDate = basicNews.date ?? state.olderDate;
+    }
+  }
+
+  /** `null`: the article shows no date. `undefined`: the article could not be loaded or read. */
+  static async fetchArticleDate(articleUrl?: string): Promise<string | null | undefined> {
+    if (!articleUrl) return undefined;
     try {
       let articleResponse = await this.fetchArticlePage(articleUrl);
       const $articleDetails = cheerioLoad(articleResponse);
 
       // .news-list-date > time:nth-child(2)
       let datePublishedText = $articleDetails('.news-list-date').text().trim();
+      if (!datePublishedText) return null;
       let dateAsDate = DateHelper.parseDD_MM_YYYY(datePublishedText);
       dateAsDate.setHours(12, 0, 0, 0);
       return dateAsDate.toISOString();
     } catch (error) {
       console.error('Error fetching article page: ' + articleUrl, error);
-      return null;
+      return undefined;
     }
   }
 
