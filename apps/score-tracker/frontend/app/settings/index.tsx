@@ -12,7 +12,6 @@ import {
 	SettingsListGroupTitle,
 	SettingsListSelectOption,
 	SettingsListSqliteBackup,
-	SettingsListCloudKvBackup,
 	SettingsListDriveSync,
 	SettingsListSqliteStorage,
 	useMyScrollViewModal,
@@ -20,7 +19,6 @@ import {
 	FontHelper,
 } from 'repo-depkit-common-ui';
 import Constants from 'expo-constants';
-import { SCORE_TRACKER_CLOUD_BACKUP_APP, hasScoreTrackerLocalData, scoreTrackerCloudBackupStorage, scoreTrackerCloudBackupTexts } from '../../helpers/CloudBackupStorage';
 import { formatDriveSyncDate, scoreTrackerDriveSync, scoreTrackerDriveSyncTexts } from '../../helpers/DriveSync';
 import { useDispatch, useSelector } from 'react-redux';
 import { setThemeMode } from '../../store/themeSlice';
@@ -172,18 +170,6 @@ export default function SettingsScreen() {
 				/>
 
 				<SettingsListGroupTitle title="Datensicherung" />
-				{scoreTrackerCloudBackupStorage ? (
-					<SettingsListCloudKvBackup
-						storage={scoreTrackerCloudBackupStorage}
-						app={SCORE_TRACKER_CLOUD_BACKUP_APP}
-						hasLocalData={hasScoreTrackerLocalData}
-						texts={scoreTrackerCloudBackupTexts}
-						iconBgColor={PRIMARY_COLOR}
-						iconColor="#ffffff"
-						textColor={theme.screen.text}
-						groupPosition="top"
-					/>
-				) : null}
 				{scoreTrackerDriveSync ? (
 					<SettingsListDriveSync
 						nativeID={ComponentIds.SETTINGS_SYNC_ROW}
@@ -194,12 +180,12 @@ export default function SettingsScreen() {
 						iconColor="#ffffff"
 						textColor={theme.screen.text}
 						formatDate={formatDriveSyncDate}
-						groupPosition={scoreTrackerCloudBackupStorage ? 'middle' : 'top'}
+						groupPosition="top"
 					/>
 				) : null}
 				<SettingsListSqliteBackup
 					appName="score-tracker"
-					groupPositionExport={scoreTrackerCloudBackupStorage || scoreTrackerDriveSync ? 'middle' : 'top'}
+					groupPositionExport={scoreTrackerDriveSync ? 'middle' : 'top'}
 					iconBgColor={PRIMARY_COLOR}
 					iconColor="#ffffff"
 					textColor={theme.screen.text}

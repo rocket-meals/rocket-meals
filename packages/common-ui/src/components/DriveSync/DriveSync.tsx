@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { ActivityIndicator, AppState, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import SettingsList from '../SettingsList';
-import { ModalButton } from '../CloudKvAutoBackup/CloudKvAutoBackup';
 import { useMyScrollViewModal } from '../GlobalModal/useMyScrollViewModal';
 import { getDriveSyncButtonText, getDriveSyncIconName, getDriveSyncStatusText } from '../../helpers/DriveSyncHelper';
 import type { DriveSyncTexts } from '../../helpers/DriveSyncHelper';
@@ -57,6 +56,14 @@ export interface DriveSyncUiProps {
 const defaultFormatDate = (date: Date): string => date.toLocaleString();
 /** Amber instead of red: a problem with the sync never means lost data. */
 const WARNING_COLOR = '#f59e0b';
+
+function ModalButton({ label, color, backgroundColor = 'transparent', onPress }: Readonly<{ label: string; color: string; backgroundColor?: string; onPress: () => void }>) {
+	return (
+		<TouchableOpacity style={[styles.modalButton, { backgroundColor }]} onPress={onPress} activeOpacity={0.8}>
+			<Text style={[styles.modalButtonText, { color }]}>{label}</Text>
+		</TouchableOpacity>
+	);
+}
 
 function DriveSyncSheetContent({ sync, texts = DRIVE_SYNC_FALLBACK_TEXTS, accentColor, textColor, formatDate = defaultFormatDate }: Readonly<DriveSyncUiProps>) {
 	const status = useDriveSyncStatus(sync);
@@ -153,6 +160,16 @@ export function DriveAutoSync({ sync }: Readonly<{ sync: Pick<DriveSyncSource, '
 }
 
 const styles = StyleSheet.create({
+	modalButton: {
+		alignItems: 'center',
+		justifyContent: 'center',
+		paddingVertical: 12,
+		borderRadius: 10,
+	},
+	modalButtonText: {
+		fontSize: 15,
+		fontWeight: '600',
+	},
 	sheet: {
 		paddingVertical: 8,
 		gap: 12,

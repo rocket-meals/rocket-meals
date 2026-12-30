@@ -16,7 +16,6 @@ const {
 	getExpoBuildPropertiesPlugin,
 	getExpoSplashScreenPlugin,
 	getExpoUpdatesPlugin,
-	getICloudBackupPlugin,
 	getPrivacyManifests,
 	getRuntimeVersion,
 	getUpdatesConfig,
@@ -71,7 +70,7 @@ module.exports = function getExpoConfig({ config }: ConfigContext): ExpoConfig {
 			versionCode: buildNumber,
 			// Android Auto Backup copies the app's database to the user's Google Drive and
 			// restores it on reinstall (max 25 MB). Expo's default, set explicitly because
-			// iOS relies on the iCloud backup (getICloudBackupPlugin) for the same purpose.
+			// it works without a sign in. On iOS the user signs in to Google for the sync.
 			allowBackup: true,
 		},
 		web: getWebConfig('./assets/icons/app_icon_source.png'),
@@ -94,7 +93,6 @@ module.exports = function getExpoConfig({ config }: ConfigContext): ExpoConfig {
 			['expo-secure-store', { faceIDPermission: false }],
 			'expo-web-browser',
 			getExpoBuildPropertiesPlugin(),
-			getICloudBackupPlugin(),
 		],
 		experiments: {
 			typedRoutes: true,

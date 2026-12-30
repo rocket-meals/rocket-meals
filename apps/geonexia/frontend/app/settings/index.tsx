@@ -11,9 +11,7 @@ import {
 	SettingsListSelectOption,
 	SettingsListMyMapThemeSelection,
 	SettingsListSqliteBackup,
-	SettingsListCloudKvBackup,
 	SettingsListDriveSync,
-	buildCloudKvBackupTexts,
 	buildDriveSyncTexts,
 	SettingsListSqliteStorage,
 	useMyScrollViewModal,
@@ -76,7 +74,6 @@ import useGeonexiaAlert from '../../hooks/useGeonexiaAlert';
 import { useTranslation } from '../../hooks/useTranslation';
 import { GeonexiaTranslationKeys } from '../../locales/keys';
 import { useRouter } from 'expo-router';
-import { GEONEXIA_CLOUD_BACKUP_APP, geonexiaCloudBackupStorage, hasGeonexiaLocalData } from '../../helpers/CloudBackupStorage';
 import { geonexiaDriveSync } from '../../helpers/DriveSync';
 import { NumberFormatHelper } from '../../helpers/NumberFormatHelper';
 
@@ -489,7 +486,6 @@ export default function SettingsScreen() {
 	const [showDeveloper, setShowDeveloper] = useState(false);
 	const { theme } = useTheme();
 	const { translate, language } = useTranslation();
-	const cloudBackupTexts = useMemo(() => buildCloudKvBackupTexts(translate), [translate]);
 	const driveSyncTexts = useMemo(() => buildDriveSyncTexts(translate), [translate]);
 	const dispatch = useDispatch<AppDispatch>();
 	const selectedTheme = useSelector((state: RootState) => state.theme.selectedMode);
@@ -957,18 +953,6 @@ export default function SettingsScreen() {
 				</Text>
 
 				<SettingsListGroupTitle title={translate(GeonexiaTranslationKeys.settings_group_backup)} />
-				{geonexiaCloudBackupStorage ? (
-					<SettingsListCloudKvBackup
-						storage={geonexiaCloudBackupStorage}
-						app={GEONEXIA_CLOUD_BACKUP_APP}
-						hasLocalData={hasGeonexiaLocalData}
-						texts={cloudBackupTexts}
-						iconBgColor={BACKUP_COLOR}
-						iconColor={WHITE}
-						textColor={theme.screen.text}
-						groupPosition="top"
-					/>
-				) : null}
 				{geonexiaDriveSync ? (
 					<SettingsListDriveSync
 						sync={geonexiaDriveSync}
@@ -978,12 +962,12 @@ export default function SettingsScreen() {
 						iconColor={WHITE}
 						textColor={theme.screen.text}
 						formatDate={(date) => date.toLocaleString(language)}
-						groupPosition={geonexiaCloudBackupStorage ? 'middle' : 'top'}
+						groupPosition="top"
 					/>
 				) : null}
 				<SettingsListSqliteBackup
 					appName="geonexia"
-					groupPositionExport={geonexiaCloudBackupStorage || geonexiaDriveSync ? 'middle' : 'top'}
+					groupPositionExport={geonexiaDriveSync ? 'middle' : 'top'}
 					iconBgColor={BACKUP_COLOR}
 					iconColor={WHITE}
 					textColor={theme.screen.text}

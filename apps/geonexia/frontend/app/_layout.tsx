@@ -5,7 +5,6 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { ThemeProvider, AppDrawer, DrawerItem, ModalProvider, SettingsProvider, useTheme, FontHelper } from 'repo-depkit-common-ui';
-import CloudBackupBridge from '../components/CloudBackupBridge';
 import DriveSyncBridge from '../components/DriveSyncBridge';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { Appearance, ScrollView, TouchableOpacity, View, Text, StyleSheet, KeyboardAvoidingView, Platform, type ColorValue } from 'react-native';
@@ -739,7 +738,6 @@ export default function Layout() {
 					<ThemeSyncBridge />
 					<SettingsProvider primaryColor="#2563eb">
 						<ModalProvider>
-						<CloudBackupBridge />
 						<DriveSyncBridge />
 						<KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.keyboardAvoidingView}>
 						<ThemedDrawerNavigator />

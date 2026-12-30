@@ -442,7 +442,8 @@ export function getVersionPatch() {
         // 292: food offers: the whole run of days without offers counts, also the days before the first shown day
         // 293: food offers: scrolling up reveals previous week and start date, a further pull reloads
         // 294: common/common-ui: sync over Google Drive for Geonexia and Punktlandung, not used here
-        return 294;
+        // 295: common/common-ui: automatic iCloud backup removed, not used here
+        return 295;
 }
 
 export function getVersionInternalForAppsettingsScreen() {
