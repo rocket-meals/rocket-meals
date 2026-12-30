@@ -70,7 +70,7 @@ Die Links werden bei jedem Build-Nummern-Bump automatisch aktualisiert.
 <!-- dev-client:frontend:end -->
 
 <!-- dev-client:score-tracker:start -->
-**Score Tracker Dev Client v0.27.0:** 🤖 [Android APK](https://expo.dev/artifacts/eas/2fPsZNmzY9uaTAERRxXmF0EQxVjuNiXvzoK-pPKeu4U.apk) · 🍏 [iOS (Ad-hoc Install)](https://expo.dev/accounts/baumgartner-software/projects/score-tracker/builds/21021dfa-e9d8-4c21-a287-c64fe1decac2)
+**Score Tracker Dev Client v0.28.0:** 🤖 [Android APK](https://expo.dev/artifacts/eas/ExOVN98mbABF-QZqto8--P6z6f-i2GgDD-_xAU1cssA.apk) · 🍏 [iOS (Ad-hoc Install)](https://expo.dev/accounts/baumgartner-software/projects/score-tracker/builds/51cd413b-d091-48e8-84d7-f9e4d741eb9d)
 <!-- dev-client:score-tracker:end -->
 
 <!-- dev-client:tag-und-jahr:start -->
