@@ -1,9 +1,10 @@
 // small jest test
-import { beforeAll, describe, expect, it } from '@jest/globals';
+import { beforeAll, describe, expect, it, jest } from '@jest/globals';
 import { StudentenwerkHannoverNewsParser } from '../StudentenwerkHannoverNewsParser';
 import path from 'path';
 import fs from 'fs';
 import { FetchHelper } from '../../../helpers/FetchHelper';
+import { NewsTypeForParser } from '../../NewsParserInterface';
 
 // load preloaded html file content from "./HannoverNews.html"
 const htmlNews = fs.readFileSync(path.resolve(__dirname, './News.html'), 'utf8');
@@ -64,11 +65,13 @@ describe('NewsTestHannover', () => {
     if (website.unavailable) return;
     // Take an article that is currently listed instead of a fixed URL: old articles get removed (404) over time.
     let news = await newsParser.getRealNewsItems(undefined, 5);
-    let articleUrl = news.find(newsItem => !!newsItem.basicNews.url)?.basicNews.url ?? undefined;
-    expect(articleUrl).toBeDefined();
+    // Single articles show no date on the website, so it is enough that one of them has one.
+    const articleUrls = news.map(newsItem => newsItem.basicNews.url ?? undefined).filter(url => url !== undefined);
+    expect(articleUrls.length).toBeGreaterThan(0);
 
-    let response = await StudentenwerkHannoverNewsParser.fetchArticleDate(articleUrl);
-    expect(response).not.toBeNull();
+    const dates = await Promise.all(articleUrls.map(url => StudentenwerkHannoverNewsParser.fetchArticleDate(url)));
+    const response = dates.find(date => !!date);
+    expect(response).toBeDefined();
 
     let dateObj = new Date(response as string);
     expect(Number.isNaN(dateObj.getTime())).toBe(false);
@@ -77,6 +80,27 @@ describe('NewsTestHannover', () => {
     expect(dateObj.getHours()).toBe(12);
     expect(dateObj.getMinutes()).toBe(0);
     expect(dateObj.getTime()).toBeLessThanOrEqual(Date.now() + 24 * 60 * 60 * 1000);
+  });
+
+  it('reads the date of an article, or null when the article shows none', async () => {
+    const fetchPage = jest.spyOn(FetchHelper, 'fetchPage');
+    try {
+      fetchPage.mockResolvedValueOnce('<div class="news-list-date"> <time>22.12.2026</time> </div>');
+      const date = await StudentenwerkHannoverNewsParser.fetchArticleDate('https://example.com/a');
+      expect(new Date(date as string).getDate()).toBe(22);
+      fetchPage.mockResolvedValueOnce('<h1>Ohne Datum</h1>');
+      expect(await StudentenwerkHannoverNewsParser.fetchArticleDate('https://example.com/b')).toBeNull();
+      fetchPage.mockRejectedValueOnce(new Error('HTTP status 503'));
+      expect(await StudentenwerkHannoverNewsParser.fetchArticleDate('https://example.com/c')).toBeUndefined();
+    } finally {
+      fetchPage.mockRestore();
+    }
+  });
+
+  it('gives an article without a date the date of the next older one', () => {
+    const news = ['2026-12-10', null, undefined, null, '2026-11-30', null].map(date => ({ basicNews: { date }, translations: {} }) as unknown as NewsTypeForParser);
+    StudentenwerkHannoverNewsParser.fillMissingDates(news);
+    expect(news.map(({ basicNews }) => basicNews.date)).toEqual(['2026-12-10', '2026-11-30', undefined, '2026-11-30', '2026-11-30', null]);
   });
 
   it('real news', async () => {

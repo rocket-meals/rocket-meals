@@ -88,9 +88,13 @@ export class NewsParseSchedule {
     let itemService = this.context.myDatabaseHelper.getNewsHelper();
     const update: Partial<DatabaseTypes.News> = { ...newsJSON.basicNews };
     // Sources without a date (e.g. Darmstadt): the news is dated when it is found first, so the
-    // app can sort it, and later runs keep that date.
-    if (!update.date && !item.date) {
-      update.date = new Date().toISOString();
+    // app can sort it, and later runs keep that date. A missing date must never overwrite a stored one.
+    if (!update.date) {
+      if (item.date) {
+        delete update.date;
+      } else {
+        update.date = item.date_created ?? new Date().toISOString();
+      }
     }
     await itemService.updateOne(item?.id, update);
   }
