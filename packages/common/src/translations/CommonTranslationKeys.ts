@@ -211,22 +211,6 @@ export const CommonTranslationKeys = {
 	previous_month: 'previous_month',
 	next_month: 'next_month',
 
-	// Automatic cloud backup (CloudKvAutoBackup, SettingsListCloudKvBackup in common-ui)
-	cloud_backup_label: 'cloud_backup_label',
-	cloud_backup_last_backup: 'cloud_backup_last_backup',
-	cloud_backup_none: 'cloud_backup_none',
-	cloud_backup_unavailable: 'cloud_backup_unavailable',
-	cloud_backup_saving: 'cloud_backup_saving',
-	cloud_backup_failed: 'cloud_backup_failed',
-	cloud_backup_restore_title: 'cloud_backup_restore_title',
-	cloud_backup_restore_message: 'cloud_backup_restore_message',
-	cloud_backup_restore_button: 'cloud_backup_restore_button',
-	cloud_backup_restore_later: 'cloud_backup_restore_later',
-	cloud_backup_restore_error_title: 'cloud_backup_restore_error_title',
-	cloud_backup_restore_error_message: 'cloud_backup_restore_error_message',
-	restart_required_title: 'restart_required_title',
-	restart_manually_message: 'restart_manually_message',
-
 	// Sync between devices over the user's Google Drive (DriveSyncButton, SettingsListDriveSync in common-ui)
 	drive_sync_label: 'drive_sync_label',
 	drive_sync_button: 'drive_sync_button',

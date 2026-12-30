@@ -5,7 +5,6 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { ThemeProvider, AppDrawer, DriveAutoSync, DrawerItem, ModalProvider, SettingsProvider, ToastProvider, useTheme } from 'repo-depkit-common-ui';
-import CloudBackupBridge from '../components/CloudBackupBridge';
 import { scoreTrackerDriveSync } from '../helpers/DriveSync';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { KeyboardAvoidingView, Platform, StyleSheet, Text, TouchableOpacity, type ColorValue } from 'react-native';
@@ -372,7 +371,6 @@ export default function Layout() {
 								    feedback) render above open bottom-sheet modals. */}
 								<ToastProvider>
 									<ModalProvider>
-										<CloudBackupBridge />
 										{scoreTrackerDriveSync ? <DriveAutoSync sync={scoreTrackerDriveSync} /> : null}
 										<KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.keyboardAvoidingView}>
 											<OnboardingGate>

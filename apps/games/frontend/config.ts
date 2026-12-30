@@ -59,7 +59,8 @@ export function getVersionPatch() {
 	// 31: endless river: steering left, the paddler paddles more on the left (and right on the right)
 	// 32: endless river: camera keeps looking down the river (button to look upstream), the kayak turns and drifts sideways slower like a real one
 	// 33: common/common-ui: sync over Google Drive for Geonexia and Punktlandung, not used here
-	return 33;
+	// 34: common/common-ui: automatic iCloud backup removed, not used here
+	return 34;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates

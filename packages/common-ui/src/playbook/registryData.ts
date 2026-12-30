@@ -331,15 +331,6 @@ export const playbookRegistryData: PlaybookEntryData[] = [
 		},
 	},
 	{
-		name: 'SettingsListCloudKvBackup',
-		description: 'Automatic iCloud backup row with an in-memory demo cloud. Tap it without local data to see the restore question.',
-		knobs: {
-			cloudState: { type: 'select', defaultValue: 'saved', options: ['saved', 'none', 'unavailable'], passAsProp: false },
-			hasLocalData: { type: 'boolean', defaultValue: true, passAsProp: false },
-			language: { type: 'select', defaultValue: 'de', options: ['de', 'en'], passAsProp: false },
-		},
-	},
-	{
 		name: 'DriveSync',
 		description: 'Button for the start screen and settings row of the sync over Google Drive, with a demo sync. Nothing is sent. Tap one of them to see the sheet.',
 		knobs: {

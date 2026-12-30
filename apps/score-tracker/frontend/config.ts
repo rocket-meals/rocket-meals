@@ -27,7 +27,8 @@ export function getBuildNumber() {
 	//    screens of the iPhone Duo instead of sitting letterboxed)
 	// 27: react-native-cloud-storage (iCloud Drive container for the automatic backup)
 	// 28: expo-secure-store and expo-web-browser (sign in for the sync over Google Drive)
-	return 28;
+	// 29: react-native-cloud-storage and the iCloud container removed, the sync over Google Drive replaces it
+	return 29;
 }
 
 // DO NOT CHANGE THE NAME OF THIS FUNCTION: getMajorVersion
@@ -158,7 +159,8 @@ export function getVersionPatch() {
 	// 126: common: BusinessHoursDayHelper
 	// 127: select lists: selected option as filled circle with check
 	// 128: sync of friends, games and matches between devices over the user's Google Drive
-	return 128;
+	// 129: automatic iCloud backup removed, the sync over Google Drive replaces it
+	return 129;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates

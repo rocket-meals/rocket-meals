@@ -120,7 +120,7 @@ function createScoreTrackerDriveSync(): DriveSyncController | null {
 /** Null as long as there is no client id in config.ts, and on Android and web. */
 export const scoreTrackerDriveSync = createScoreTrackerDriveSync();
 
-/** German like the whole interface of Punktlandung, see CloudBackupStorage. */
+/** German like the whole interface of Punktlandung, the texts come from the shared catalogue. */
 export const scoreTrackerDriveSyncTexts: DriveSyncTexts = buildDriveSyncTexts(createTranslator<CommonTranslationKeys>({ resources: commonTranslations, language: TranslationLanguage.DE }));
 
 export function formatDriveSyncDate(date: Date): string {

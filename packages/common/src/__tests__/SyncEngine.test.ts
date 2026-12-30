@@ -275,7 +275,7 @@ describe('SyncEngine', () => {
 
 	it('joins two devices that already hold different versions of the same entry', async () => {
 		const { a, b } = setup();
-		// Both restored from the same iCloud backup, no common sync state, no marks.
+		// Both restored from the same exported backup, no common sync state, no marks.
 		a.items.set('x', JSON.stringify({ id: 'x', rating: 4, note: null }));
 		b.items.set('x', JSON.stringify({ id: 'x', rating: null, note: 'sun' }));
 		await a.sync();

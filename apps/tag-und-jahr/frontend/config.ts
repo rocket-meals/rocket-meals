@@ -130,7 +130,8 @@ export function getVersionPatch() {
 	// 109: common: CountUpBuffer and CollectibleEventStatsHelper
 	// 110: common: BusinessHoursDayHelper
 	// 111: common: sync over Google Drive for Geonexia and Punktlandung, not used here
-	return 111;
+	// 112: common/common-ui: automatic iCloud backup removed, not used here
+	return 112;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates

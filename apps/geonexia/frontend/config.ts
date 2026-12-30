@@ -27,7 +27,8 @@ export function getBuildNumber() {
 	// 23: Expo SDK 58 (React Native 0.88, built with Xcode 27.1 - fills the
 	//    screens of the iPhone Duo instead of sitting letterboxed)
 	// 24: react-native-cloud-storage (iCloud Drive container for the automatic backup)
-	return 24;
+	// 25: react-native-cloud-storage and the iCloud container removed, the sync over Google Drive replaces it
+	return 25;
 }
 
 // DO NOT CHANGE THE NAME OF THIS FUNCTION: getMajorVersion
@@ -192,7 +193,8 @@ export function getVersionPatch() {
 	// 153: common: BusinessHoursDayHelper
 	// 154: select lists: selected option as filled circle with check
 	// 155: sync of activities and routes between devices over the user's Google Drive
-	return 155;
+	// 156: automatic iCloud backup removed, the sync over Google Drive replaces it
+	return 156;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates
