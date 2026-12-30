@@ -1,0 +1,89 @@
+import { Ionicons } from '@expo/vector-icons';
+import { Drawer, type DrawerContentComponentProps } from 'expo-router/drawer';
+import { StatusBar } from 'expo-status-bar';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+// Deep imports: only the drawer and the theme of the shared UI package, without the
+// barrel file (it would pull native peer dependencies this app does not need).
+import AppDrawer from 'repo-depkit-common-ui/src/components/AppDrawer';
+import type { DrawerItem } from 'repo-depkit-common-ui/src/components/AppDrawer';
+import { ThemeProvider, useTheme } from 'repo-depkit-common-ui/src/context/ThemeContext';
+
+import { getVersionInternalForAppsettingsScreen } from '../config';
+import { TranslationKeys, translate } from '../locales/translations';
+
+const PRIMARY = '#4da3ff';
+
+function DrawerContent(props: DrawerContentComponentProps) {
+  const activeKey = props.state.routes[props.state.index]?.name;
+  const items: DrawerItem[] = [
+    {
+      key: 'index',
+      label: translate(TranslationKeys.nav_scan),
+      renderIcon: (_, color) => <Ionicons name="scan-outline" size={24} color={color} />,
+      onPress: () => props.navigation.navigate('index'),
+    },
+    {
+      key: 'photos',
+      label: translate(TranslationKeys.nav_photos),
+      renderIcon: (_, color) => <Ionicons name="images-outline" size={24} color={color} />,
+      onPress: () => props.navigation.navigate('photos'),
+    },
+    {
+      key: 'live',
+      label: translate(TranslationKeys.nav_live),
+      renderIcon: (_, color) => <Ionicons name="happy-outline" size={24} color={color} />,
+      onPress: () => props.navigation.navigate('live'),
+    },
+  ];
+  return (
+    <AppDrawer
+      logoSource={require('../assets/icon.png')}
+      title="Bart Scan"
+      items={items}
+      activeKey={activeKey}
+      primaryColor={PRIMARY}
+      onLogoPress={() => props.navigation.navigate('index')}
+      version={getVersionInternalForAppsettingsScreen()}
+    />
+  );
+}
+
+const renderDrawerContent = (props: DrawerContentComponentProps) => <DrawerContent {...props} />;
+
+function Navigator() {
+  const { theme } = useTheme();
+  return (
+    <>
+      <StatusBar style="auto" />
+      <Drawer
+        drawerContent={renderDrawerContent}
+        screenOptions={{
+          drawerType: 'front',
+          headerStyle: { backgroundColor: theme.header.background },
+          headerTintColor: theme.header.text,
+          headerTitleStyle: { fontWeight: '700' },
+          sceneStyle: { backgroundColor: theme.screen.background },
+          // The camera screens must not be swiped away by accident
+          swipeEnabled: false,
+        }}
+      >
+        <Drawer.Screen name="index" options={{ title: translate(TranslationKeys.nav_scan) }} />
+        <Drawer.Screen name="photos" options={{ title: translate(TranslationKeys.nav_photos) }} />
+        <Drawer.Screen name="live" options={{ title: translate(TranslationKeys.nav_live) }} />
+      </Drawer>
+    </>
+  );
+}
+
+export default function RootLayout() {
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <ThemeProvider>
+          <Navigator />
+        </ThemeProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
+  );
+}

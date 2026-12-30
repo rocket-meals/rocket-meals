@@ -1,6 +1,7 @@
 import ExpoModulesCore
 import ARKit
 import SceneKit
+import CoreImage
 
 /// Eine Aufnahme: Tiefenpunkte und ARKit Gesichtsnetz, beides im Kopf-Koordinatensystem (Meter).
 /// Kopf-Koordinatensystem = ARFaceAnchor: Ursprung etwa Kopfmitte hinter der Nase,
@@ -26,6 +27,16 @@ class FaceDepthScanView: ExpoView, ARSCNViewDelegate, ARSessionDelegate {
   private var latestDepthFrame: ARFrame?
   private var lastPoseEmit: TimeInterval = 0
   private let work = DispatchQueue(label: "de.baumgartner.facedepthscan", qos: .userInitiated)
+  private let ciContext = CIContext()
+  /// 3D Lage der 76 Vision Gesichtspunkte im Kopfsystem, aus der ersten Frontal Aufnahme.
+  private var landmarks3D: [SIMD3<Float>?]?
+  private var landmarksPending = false
+
+  // Anzeige: "scan" (Drahtgitter) oder "beard" (Bartlinie aus dem Profil)
+  private var mode = "scan"
+  private var faceRoot: SCNNode?
+  private var faceGeoNode: SCNNode?
+  private var overlayNode: SCNNode?
 
   // Filter für Punkte relativ zum Kopf (Meter)
   private static let maxRadius: Float = 0.24
@@ -69,11 +80,20 @@ class FaceDepthScanView: ExpoView, ARSCNViewDelegate, ARSessionDelegate {
     geo.firstMaterial?.fillMode = .lines
     geo.firstMaterial?.lightingModel = .constant
     geo.firstMaterial?.diffuse.contents = UIColor(red: 0.30, green: 0.64, blue: 1.0, alpha: 0.55)
-    return SCNNode(geometry: geo)
+    let root = SCNNode()
+    let geoNode = SCNNode(geometry: geo)
+    root.addChildNode(geoNode)
+    DispatchQueue.main.async {
+      self.faceRoot = root
+      self.faceGeoNode = geoNode
+      self.applyMode()
+    }
+    return root
   }
 
   func renderer(_ renderer: SCNSceneRenderer, didUpdate node: SCNNode, for anchor: ARAnchor) {
-    guard let face = anchor as? ARFaceAnchor, let geo = node.geometry as? ARSCNFaceGeometry else { return }
+    guard let face = anchor as? ARFaceAnchor,
+          let geo = node.childNodes.first?.geometry as? ARSCNFaceGeometry else { return }
     geo.update(from: face.geometry)
   }
 
@@ -128,15 +148,24 @@ class FaceDepthScanView: ExpoView, ARSCNViewDelegate, ARSessionDelegate {
     latestDepthFrame = nil // dieselbe Aufnahme nicht doppelt verwenden
     if faceIndices.isEmpty { faceIndices = face.geometry.triangleIndices }
     let angles = Self.pose(face: face.transform, camera: frame.camera.transform)
+    let wantLandmarks = pose == "frontal" && landmarks3D == nil && !landmarksPending
+    if wantLandmarks { landmarksPending = true }
+    let ctx = ciContext
     work.async {
       let result = self.process(frame: frame, face: face, pose: pose, yaw: angles.yaw, pitch: angles.pitch)
+      let lms = wantLandmarks ? Self.computeLandmarks(frame: frame, face: face, context: ctx) : nil
       DispatchQueue.main.async {
         guard let cap = result else {
           promise.reject("E_PROCESS", "Tiefenbild konnte nicht gelesen werden")
           return
         }
         self.captures.append(cap)
-        promise.resolve(["points": cap.points.count, "captures": self.captures.count])
+        if wantLandmarks {
+          self.landmarksPending = false
+          if let l = lms, l.compactMap({ $0 }).count >= 20 { self.landmarks3D = l }
+        }
+        promise.resolve(["points": cap.points.count, "captures": self.captures.count,
+                         "landmarks": self.landmarks3D?.compactMap({ $0 }).count ?? 0])
       }
     }
   }
@@ -212,13 +241,120 @@ class FaceDepthScanView: ExpoView, ARSCNViewDelegate, ARSessionDelegate {
 
   func reset() {
     captures.removeAll()
+    landmarks3D = nil
+    landmarksPending = false
+  }
+
+  /// Vision Gesichtspunkte im Kamerabild finden und über das Tiefenbild ins Kopfsystem heben.
+  nonisolated private static func computeLandmarks(frame: ARFrame, face: ARFaceAnchor, context: CIContext) -> [SIMD3<Float>?]? {
+    guard let raw = frame.capturedDepthData,
+          let pts2D = FaceLandmarkDetector.detectInCameraBuffer(frame.capturedImage, context: context) else { return nil }
+    let depth = raw.depthDataType == kCVPixelFormatType_DepthFloat32
+      ? raw : raw.converting(toDepthDataType: kCVPixelFormatType_DepthFloat32)
+    let dm = depth.depthDataMap
+    CVPixelBufferLockBaseAddress(dm, .readOnly)
+    defer { CVPixelBufferUnlockBaseAddress(dm, .readOnly) }
+    guard let base = CVPixelBufferGetBaseAddress(dm) else { return nil }
+    let dw = CVPixelBufferGetWidth(dm), dh = CVPixelBufferGetHeight(dm), row = CVPixelBufferGetBytesPerRow(dm)
+    let res = frame.camera.imageResolution
+    let sx = Float(dw) / Float(res.width), sy = Float(dh) / Float(res.height)
+    let K = frame.camera.intrinsics
+    let fx = K[0][0] * sx, fy = K[1][1] * sy, cx = K[2][0] * sx, cy = K[2][1] * sy
+    let camToHead = face.transform.inverse * frame.camera.transform
+    return pts2D.map { p -> SIMD3<Float>? in
+      let u = Float(p.x) * sx, v = Float(p.y) * sy
+      // Median der gültigen Tiefen in 5x5 Umgebung
+      var ds: [Float] = []
+      for dy in -2...2 {
+        for dx in -2...2 {
+          let x = Int(u) + dx, y = Int(v) + dy
+          guard x >= 0, y >= 0, x < dw, y < dh else { continue }
+          let d = (base + y * row).assumingMemoryBound(to: Float32.self)[x]
+          if d.isFinite, d > 0.1, d < 1.2 { ds.append(d) }
+        }
+      }
+      guard ds.count >= 5 else { return nil }
+      ds.sort()
+      let d = ds[ds.count / 2]
+      let xc = (u - cx) * d / fx, yc = (v - cy) * d / fy
+      let ph = camToHead * SIMD4<Float>(xc, -yc, -d, 1)
+      return SIMD3<Float>(ph.x, ph.y, ph.z)
+    }
+  }
+
+  // MARK: Anzeige Modus
+
+  func setMode(_ newMode: String) {
+    mode = newMode
+    applyMode()
+  }
+
+  private func applyMode() {
+    guard let root = faceRoot, let geoNode = faceGeoNode, let mat = geoNode.geometry?.firstMaterial else { return }
+    overlayNode?.removeFromParentNode()
+    overlayNode = nil
+    if mode == "beard" {
+      // Gesichtsnetz unsichtbar, verdeckt aber Punkte auf der abgewandten Kopfseite
+      mat.fillMode = .fill
+      mat.colorBufferWriteMask = []
+      geoNode.renderingOrder = -1
+      let pointsNode = SCNNode()
+      overlayNode = pointsNode
+      root.addChildNode(pointsNode)
+      work.async {
+        let geo = Self.buildOverlayGeometry()
+        DispatchQueue.main.async {
+          guard self.overlayNode === pointsNode else { return }
+          pointsNode.geometry = geo
+          self.onStatus(["status": "running", "overlayPoints": geo?.sources.first?.vectorCount ?? 0])
+        }
+      }
+    } else {
+      mat.fillMode = .lines
+      mat.colorBufferWriteMask = .all
+      geoNode.renderingOrder = 0
+    }
+  }
+
+  /// Punkte aus dem Profil: rot = muss weg, gelb = Grenzlinie. Bleibender Bart wird nicht gezeichnet.
+  nonisolated private static func buildOverlayGeometry() -> SCNGeometry? {
+    let profile = BeardProfile.shared
+    profile.loadIfNeeded()
+    let cls = profile.targetClasses()
+    let pts = profile.points
+    var verts: [SCNVector3] = []
+    var cols: [SIMD4<Float>] = []
+    for i in 0..<min(pts.count, cls.count) where cls[i] == 2 || cls[i] == 3 {
+      let p = pts[i]
+      verts.append(SCNVector3(p.x, p.y, p.z))
+      cols.append(cls[i] == 3 ? SIMD4<Float>(1, 0.85, 0.1, 1) : SIMD4<Float>(1, 0.15, 0.15, 0.55))
+    }
+    guard !verts.isEmpty else { return nil }
+    let vSrc = SCNGeometrySource(vertices: verts)
+    let cData = cols.withUnsafeBufferPointer { Data(buffer: $0) }
+    let cSrc = SCNGeometrySource(data: cData, semantic: .color, vectorCount: cols.count, usesFloatComponents: true,
+                                 componentsPerVector: 4, bytesPerComponent: MemoryLayout<Float>.size,
+                                 dataOffset: 0, dataStride: MemoryLayout<SIMD4<Float>>.stride)
+    let idx = (0..<Int32(verts.count)).map { $0 }
+    let element = SCNGeometryElement(indices: idx, primitiveType: .point)
+    element.pointSize = 4
+    element.minimumPointScreenSpaceRadius = 1.5
+    element.maximumPointScreenSpaceRadius = 5
+    let geo = SCNGeometry(sources: [vSrc, cSrc], elements: [element])
+    let m = SCNMaterial()
+    m.lightingModel = .constant
+    m.diffuse.contents = UIColor.white
+    m.writesToDepthBuffer = false
+    m.blendMode = .alpha
+    geo.materials = [m]
+    return geo
   }
 
   // MARK: Export
 
   /// Schreibt kopf_punkte.ply, gesicht_mesh.obj und scan.json (alles in Millimetern).
   func finish(promise: Promise) {
-    let caps = captures, indices = faceIndices
+    let caps = captures, indices = faceIndices, landmarks = landmarks3D
     let device = UIDevice.current.model + " iOS " + UIDevice.current.systemVersion
     guard !caps.isEmpty else {
       promise.reject("E_EMPTY", "Keine Aufnahmen vorhanden")
@@ -233,7 +369,10 @@ class FaceDepthScanView: ExpoView, ARSCNViewDelegate, ARSessionDelegate {
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
 
         let ply = dir.appendingPathComponent("kopf_punkte.ply")
-        let n = try self.writeMergedPLY(caps, to: ply)
+        let merged = self.mergeVoxels(caps)
+        let n = try self.writeMergedPLY(merged, to: ply)
+        let lms = landmarks ?? []
+        try BeardProfile.shared.saveScan(points: merged.map { $0.p }, colors: merged.map { $0.c }, landmarks: lms)
 
         let obj = dir.appendingPathComponent("gesicht_mesh.obj")
         let ref = caps.first(where: { $0.pose == "frontal" }) ?? caps[0]
@@ -253,13 +392,14 @@ class FaceDepthScanView: ExpoView, ARSCNViewDelegate, ARSessionDelegate {
   }
 
   private struct Voxel { var p = SIMD3<Float>(repeating: 0); var c = SIMD3<Float>(repeating: 0); var n: Float = 0 }
+  struct MergedPoint { let p: SIMD3<Float>; let c: SIMD3<UInt8>; let hits: UInt8 }
 
-  /// Alle Aufnahmen in ein Voxelgitter mitteln (glättet das Rauschen der TrueDepth Kamera).
-  nonisolated private func writeMergedPLY(_ caps: [ScanCapture], to url: URL) throws -> Int {
+  /// Alle Aufnahmen in ein Voxelgitter mitteln (glättet das Rauschen der TrueDepth Kamera). Meter.
+  nonisolated private func mergeVoxels(_ caps: [ScanCapture]) -> [MergedPoint] {
     var grid: [SIMD3<Int32>: Voxel] = [:]
+    let vs = Self.voxel
     for cap in caps {
       for (i, p) in cap.points.enumerated() {
-        let vs = Self.voxel
         let k = SIMD3<Int32>(Int32((p.x / vs).rounded(.down)), Int32((p.y / vs).rounded(.down)),
                              Int32((p.z / vs).rounded(.down)))
         var vx = grid[k] ?? Voxel()
@@ -272,8 +412,14 @@ class FaceDepthScanView: ExpoView, ARSCNViewDelegate, ARSessionDelegate {
     }
     // Einzelne Ausreißer-Voxel (nur 1 Messung) verwerfen, wenn genug Aufnahmen da sind
     let minHits: Float = caps.count >= 6 ? 2 : 1
-    let kept = grid.values.filter { $0.n >= minHits }
+    return grid.values.filter { $0.n >= minHits }.map { vx in
+      let c = vx.c / vx.n
+      return MergedPoint(p: vx.p / vx.n, c: SIMD3<UInt8>(Self.clamp8(c.x), Self.clamp8(c.y), Self.clamp8(c.z)),
+                         hits: UInt8(min(255, vx.n)))
+    }
+  }
 
+  nonisolated private func writeMergedPLY(_ kept: [MergedPoint], to url: URL) throws -> Int {
     var data = Data()
     let header = """
     ply
@@ -292,11 +438,10 @@ class FaceDepthScanView: ExpoView, ARSCNViewDelegate, ARSessionDelegate {
     """
     data.append(header.data(using: .ascii)!)
     data.reserveCapacity(header.count + kept.count * 16)
-    for vx in kept {
-      let p = vx.p / vx.n * 1000
-      let c = vx.c / vx.n
+    for m in kept {
+      let p = m.p * 1000
       for f in [p.x, p.y, p.z] { withUnsafeBytes(of: f.bitPattern.littleEndian) { data.append(contentsOf: $0) } }
-      data.append(contentsOf: [Self.clamp8(c.x), Self.clamp8(c.y), Self.clamp8(c.z), UInt8(min(255, vx.n))])
+      data.append(contentsOf: [m.c.x, m.c.y, m.c.z, m.hits])
     }
     try data.write(to: url)
     return kept.count

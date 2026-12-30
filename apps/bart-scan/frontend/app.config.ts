@@ -54,7 +54,18 @@ module.exports = function getExpoConfig({ config }: ConfigContext): ExpoConfig {
 			package: 'de.baumgartnersoftware.bartscan',
 			versionCode: buildNumber,
 		},
-		plugins: [getExpoBuildPropertiesPlugin()],
+		plugins: [
+			'expo-router',
+			[
+				'expo-image-picker',
+				{
+					photosPermission: 'Fotos deines Wunschbarts werden nur auf dem Gerät ausgewertet.',
+					cameraPermission: false,
+					microphonePermission: false,
+				},
+			],
+			getExpoBuildPropertiesPlugin(),
+		],
 		extra: {
 		},
 	};

@@ -3,7 +3,8 @@
 // whether a new native build is due.
 export function getBuildNumber() {
 	// 1: first build - TrueDepth head scan (ARKit face tracking + depth frames)
-	return 1;
+	// 2: drawer menu (expo-router), photo import (expo-image-picker), AR beard line
+	return 2;
 }
 
 export function getMajorVersion() {

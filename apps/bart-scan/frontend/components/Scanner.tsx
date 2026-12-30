@@ -1,15 +1,14 @@
-import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import FaceDepthScanModule, {
   FaceDepthScanView,
   type FaceDepthScanViewRef,
   type FinishResult,
   type PoseEvent,
-} from './modules/face-depth-scan';
-import { TranslationKeys, translate } from './locales/translations';
+} from '../modules/face-depth-scan';
+import { TranslationKeys, translate } from '../locales/translations';
 
 type Pose = { id: string; text: TranslationKeys; yaw: number; pitch: number };
 
@@ -30,17 +29,8 @@ const HOLD_MS = 600;
 
 type Phase = 'intro' | 'scan' | 'saving' | 'done';
 
-export default function App() {
-  return (
-    <SafeAreaProvider>
-      <StatusBar style="light" />
-      <Scanner />
-    </SafeAreaProvider>
-  );
-}
-
-function Scanner() {
-  const insets = useSafeAreaInsets();
+export default function Scanner() {
+  const insets = { top: 0, bottom: useSafeAreaInsets().bottom };
   const ref = useRef<FaceDepthScanViewRef>(null);
   const [phase, setPhase] = useState<Phase>('intro');
   const [pose, setPose] = useState<PoseEvent>({ tracked: false });
@@ -130,12 +120,13 @@ function Scanner() {
         style={StyleSheet.absoluteFill}
         onPose={(e) => setPose(e.nativeEvent)}
         onStatus={(e) => {
-          if (e.nativeEvent.status !== 'running') setError(e.nativeEvent.message ?? e.nativeEvent.status);
+          if (e.nativeEvent.status !== 'running') {
+            setError(e.nativeEvent.message ?? e.nativeEvent.status);
+          }
         }}
       />
 
       <View style={[styles.top, { paddingTop: insets.top + 8 }]}>
-        <Text style={styles.title}>{translate(TranslationKeys.app_title)}</Text>
         <View style={styles.steps}>
           {POSES.map((p, i) => (
             <View
@@ -186,6 +177,7 @@ function Scanner() {
           <>
             <Text style={styles.instr}>{translate(TranslationKeys.scan_done)}</Text>
             <Text style={styles.small}>{translate(TranslationKeys.points_files, { points: result.points })}</Text>
+            <Text style={styles.small}>{translate(TranslationKeys.profile_saved)}</Text>
             <Btn label={translate(TranslationKeys.share_files)} onPress={() => ref.current?.share(result.files)} />
             <Btn label={translate(TranslationKeys.scan_again)} onPress={start} secondary />
           </>
