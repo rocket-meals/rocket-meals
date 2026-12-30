@@ -12,7 +12,9 @@ import {
 	SettingsListMyMapThemeSelection,
 	SettingsListSqliteBackup,
 	SettingsListCloudKvBackup,
+	SettingsListDriveSync,
 	buildCloudKvBackupTexts,
+	buildDriveSyncTexts,
 	SettingsListSqliteStorage,
 	useMyScrollViewModal,
 	useTheme,
@@ -75,6 +77,7 @@ import { useTranslation } from '../../hooks/useTranslation';
 import { GeonexiaTranslationKeys } from '../../locales/keys';
 import { useRouter } from 'expo-router';
 import { GEONEXIA_CLOUD_BACKUP_APP, geonexiaCloudBackupStorage, hasGeonexiaLocalData } from '../../helpers/CloudBackupStorage';
+import { geonexiaDriveSync } from '../../helpers/DriveSync';
 import { NumberFormatHelper } from '../../helpers/NumberFormatHelper';
 
 type Translate = ReturnType<typeof useTranslation>['translate'];
@@ -485,8 +488,9 @@ export default function SettingsScreen() {
 	const [notifications, setNotifications] = useState(true);
 	const [showDeveloper, setShowDeveloper] = useState(false);
 	const { theme } = useTheme();
-	const { translate } = useTranslation();
+	const { translate, language } = useTranslation();
 	const cloudBackupTexts = useMemo(() => buildCloudKvBackupTexts(translate), [translate]);
+	const driveSyncTexts = useMemo(() => buildDriveSyncTexts(translate), [translate]);
 	const dispatch = useDispatch<AppDispatch>();
 	const selectedTheme = useSelector((state: RootState) => state.theme.selectedMode);
 	const selectedGpsInterval = useSelector((state: RootState) => state.gpsInterval.intervalSeconds);
@@ -600,7 +604,11 @@ export default function SettingsScreen() {
 			children: (
 				<ResetConfirmContent
 					onConfirm={() => {
-						void deleteAllActivities();
+						// Disconnected first: the copy in the user's Google Drive stays untouched.
+						void (async () => {
+							await geonexiaDriveSync?.disconnect().catch((err) => console.warn('[Settings] Failed to end the sync:', err));
+							await deleteAllActivities();
+						})();
 						dispatch(loadPersistedState({}));
 						dispatch(loadWalkedEdgesState([]));
 						dispatch(loadWalkedEdgesRedLineState([]));
@@ -961,9 +969,21 @@ export default function SettingsScreen() {
 						groupPosition="top"
 					/>
 				) : null}
+				{geonexiaDriveSync ? (
+					<SettingsListDriveSync
+						sync={geonexiaDriveSync}
+						texts={driveSyncTexts}
+						accentColor={BACKUP_COLOR}
+						iconBgColor={BACKUP_COLOR}
+						iconColor={WHITE}
+						textColor={theme.screen.text}
+						formatDate={(date) => date.toLocaleString(language)}
+						groupPosition={geonexiaCloudBackupStorage ? 'middle' : 'top'}
+					/>
+				) : null}
 				<SettingsListSqliteBackup
 					appName="geonexia"
-					groupPositionExport={geonexiaCloudBackupStorage ? 'middle' : 'top'}
+					groupPositionExport={geonexiaCloudBackupStorage || geonexiaDriveSync ? 'middle' : 'top'}
 					iconBgColor={BACKUP_COLOR}
 					iconColor={WHITE}
 					textColor={theme.screen.text}

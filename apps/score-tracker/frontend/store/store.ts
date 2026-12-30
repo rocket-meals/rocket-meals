@@ -13,6 +13,8 @@ import { saveFriends } from '../helpers/FriendsStorage';
 import { saveGameTypes } from '../helpers/GameTypesStorage';
 import { saveAppSettings } from '../helpers/AppSettingsStorage';
 import { saveDebugState } from '../helpers/DebugStorage';
+import { SyncMarkTracker } from '../helpers/SyncMarkTracker';
+import type { SyncedLists } from '../helpers/SyncMarkTracker';
 import type { ThemeMode } from './themeSlice';
 import type { GameSliceState } from './gameSlice';
 import type { FriendsSliceState } from './friendsSlice';
@@ -22,6 +24,10 @@ import type { AppSettingsSliceState } from './appSettingsSlice';
 import type { DebugSliceState } from './debugSlice';
 
 // ─── Store ────────────────────────────────────────────────────────────────────
+
+function selectSyncedLists(state: { friends: FriendsSliceState; gameTypes: GameTypesSliceState; gameHistory: GameHistorySliceState }): SyncedLists {
+	return { friends: state.friends.friends, gameTypes: state.gameTypes.gameTypes, history: state.gameHistory.entries };
+}
 
 export const store = configureStore({
 	reducer: {
@@ -33,6 +39,7 @@ export const store = configureStore({
 		appSettings: appSettingsReducer,
 		debug: debugReducer,
 	},
+	middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(SyncMarkTracker.createMiddleware<{ friends: FriendsSliceState; gameTypes: GameTypesSliceState; gameHistory: GameHistorySliceState }>(selectSyncedLists)),
 });
 
 // ─── Auto-persist ─────────────────────────────────────────────────────────────

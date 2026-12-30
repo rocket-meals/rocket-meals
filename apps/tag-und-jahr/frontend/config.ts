@@ -129,7 +129,8 @@ export function getVersionPatch() {
 	// 107: common: AiConnectHelper one time code paths and texts
 	// 109: common: CountUpBuffer and CollectibleEventStatsHelper
 	// 110: common: BusinessHoursDayHelper
-	return 110;
+	// 111: common: sync over Google Drive for Geonexia and Punktlandung, not used here
+	return 111;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates

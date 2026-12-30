@@ -43,6 +43,7 @@ import { startRun, markVisited, markEnclosed, addWalkedEdges } from '../../store
 import { useDebugMode } from '../../hooks/useDebugMode';
 import useGeonexiaAlert from '../../hooks/useGeonexiaAlert';
 import { getAppLanguage, useTranslation } from '../../hooks/useTranslation';
+import { useSyncRevision } from '../../helpers/SyncRevision';
 import { GeonexiaTranslationKeys } from '../../locales/keys';
 import DetailHeroCard, { DetailHeroAction, DetailHeroActionRow, formatHeroDate, getSportHeroIcon, splitDistance, splitDuration, type DetailHeroStat } from '../../components/DetailHeroCard';
 import EmptyState from '../../components/EmptyState';
@@ -443,6 +444,7 @@ export default function RouteDetailScreen() {
 	const { id } = useLocalSearchParams<{ id: string }>();
 	const { theme } = useTheme();
 	const { translate } = useTranslation();
+	const syncRevision = useSyncRevision();
 	const router = useRouter();
 	const navigation = useNavigation();
 	const mapRef = useRef<MyMapHandle>(null);
@@ -565,7 +567,7 @@ export default function RouteDetailScreen() {
 				setRoute(r);
 			})
 			.catch(() => setNotFound(true));
-	}, [id]);
+	}, [id, syncRevision]);
 
 	// Load activities for this route
 	useEffect(() => {
@@ -575,7 +577,7 @@ export default function RouteDetailScreen() {
 			filtered.sort((a, b) => b.startedAt - a.startedAt);
 			setRouteActivities(filtered);
 		}).catch(() => setRouteActivities([]));
-	}, [id]);
+	}, [id, syncRevision]);
 
 	// Migration: compute walkedEdgesRedLine from the first activity's routePoints
 	// when the field is absent (older saves that pre-date this feature) or when

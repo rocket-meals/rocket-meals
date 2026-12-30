@@ -340,6 +340,14 @@ export const playbookRegistryData: PlaybookEntryData[] = [
 		},
 	},
 	{
+		name: 'DriveSync',
+		description: 'Button for the start screen and settings row of the sync over Google Drive, with a demo sync. Nothing is sent. Tap one of them to see the sheet.',
+		knobs: {
+			state: { type: 'select', defaultValue: 'synced', options: ['off', 'synced', 'running', 'offline', 'login'], passAsProp: false },
+			language: { type: 'select', defaultValue: 'de', options: ['de', 'en'], passAsProp: false },
+		},
+	},
+	{
 		name: 'MyScrollViewModal',
 		description: 'Global scroll-view modal opened via useMyScrollViewModal.',
 		knobs: {

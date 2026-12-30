@@ -23,6 +23,8 @@ import { useFocusEffect, useNavigation, useRouter } from 'expo-router';
 import { useDispatch, useSelector } from 'react-redux';
 import { GEONEXIA_GREEN } from '../components/StartupLoader';
 import MapControlButton, { MAP_CONTROL_BACKGROUND, MAP_CONTROL_ICON_COLOR, MAP_CONTROL_ICON_SIZE, mapControlStyles } from '../components/MapControlButton';
+import DriveSyncMapButton from '../components/DriveSyncMapButton';
+import { geonexiaDriveSync } from '../helpers/DriveSync';
 import { MapLocationButton, MyMap, MyMapHandle, QrCode, useTheme, useMyScrollViewModal, SettingsListSelectOptionSingle, SettingsListGroupTitle, SettingsList, SettingsListTextInput, SettingsListBoolean, SettingsListNumberInput, MapStyleKey, FontHelper, MyMapLastViewStore } from 'repo-depkit-common-ui';
 import { MathHelper, fetchWeatherAtCoordinates } from 'repo-depkit-common';
 import type { MapOverlayIdentity } from 'repo-depkit-common';
@@ -4182,6 +4184,7 @@ function MapOverlayButtons({
 				active={searchState !== null && searchState.enabledKeys.length > 0}
 				onPress={() => { void openSearchModal(); }}
 			/>
+			{geonexiaDriveSync && !isRecording ? <DriveSyncMapButton sync={geonexiaDriveSync} /> : null}
 			{isDebugMode && !isRecording && (
 				<>
 					<MapControlButton

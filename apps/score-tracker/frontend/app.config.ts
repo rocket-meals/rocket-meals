@@ -90,6 +90,9 @@ module.exports = function getExpoConfig({ config }: ConfigContext): ExpoConfig {
 					cameraPermission: 'Erlaube den Zugriff auf die Kamera, um ein Bild für ein Spiel aufzunehmen.',
 				},
 			],
+			// Sign in for the sync over Google Drive. The token is read without Face ID.
+			['expo-secure-store', { faceIDPermission: false }],
+			'expo-web-browser',
 			getExpoBuildPropertiesPlugin(),
 			getICloudBackupPlugin(),
 		],

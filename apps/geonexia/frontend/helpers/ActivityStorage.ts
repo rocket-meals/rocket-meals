@@ -1,7 +1,7 @@
-import { getStorageItem, setStorageItem, removeStorageItem } from 'repo-depkit-common-ui';
+import { getStorageItem, setStorageItem } from 'repo-depkit-common-ui';
 import type { RedLineRouteFields, RecordingSessionFields } from './ActivityRouteSharedTypes';
 import type { GpsRoutePoint, SpeedStats as CommonSpeedStats } from 'repo-depkit-common';
-import { DevDataSpace } from './DevDataSpace';
+import { SyncedItemStorage } from './SyncedItemStorage';
 
 // ─── Weather & Rating types ───────────────────────────────────────────────────
 
@@ -177,37 +177,18 @@ export function getEffectiveEnclosedHexTiles(activity: { enclosedHexTiles?: stri
 // (mirrors the old one-file-per-activity directory layout, since the sqlite kv
 // store has no directory-listing equivalent).
 // Keys live in the current data space (see DevDataSpace): real or dev mode.
-const ACTIVITIES_INDEX_NAME = 'activities-index.json';
 const CONSENT_KEY = 'geonexia-osm-consent.json';
 
-function getActivityKey(id: string): Promise<string> {
-	return DevDataSpace.key(`activity-${id}.json`);
-}
+export const activityStorage = new SyncedItemStorage<SavedActivity>('activities', 'activity');
 
-function getActivitiesIndexKey(): Promise<string> {
-	return DevDataSpace.key(ACTIVITIES_INDEX_NAME);
-}
-
-export async function getActivityIds(): Promise<string[]> {
-	try {
-		const raw = await getStorageItem(await getActivitiesIndexKey());
-		if (raw === null) return [];
-		const ids = JSON.parse(raw);
-		return Array.isArray(ids) ? ids : [];
-	} catch {
-		return [];
-	}
+export function getActivityIds(): Promise<string[]> {
+	return activityStorage.getIds();
 }
 
 // ─── Activity persistence ─────────────────────────────────────────────────────
 
-export async function saveActivity(activity: SavedActivity): Promise<void> {
-	await setStorageItem(await getActivityKey(activity.id), JSON.stringify(activity));
-	const ids = await getActivityIds();
-	if (!ids.includes(activity.id)) {
-		ids.push(activity.id);
-		await setStorageItem(await getActivitiesIndexKey(), JSON.stringify(ids));
-	}
+export function saveActivity(activity: SavedActivity): Promise<void> {
+	return activityStorage.save(activity);
 }
 
 export async function loadActivities(): Promise<SavedActivity[]> {
@@ -215,7 +196,7 @@ export async function loadActivities(): Promise<SavedActivity[]> {
 	const activities: SavedActivity[] = [];
 	for (const id of ids) {
 		try {
-			const raw = await getStorageItem(await getActivityKey(id)); // NOSONAR S9382 - sequential on purpose: expo-sqlite runs all queries over one shared connection anyway, and the loop keeps the existing per-item error handling
+			const raw = await activityStorage.readRaw(id); // NOSONAR S9382 - sequential on purpose: expo-sqlite runs all queries over one shared connection anyway, and the loop keeps the existing per-item error handling
 			if (raw === null) continue;
 			activities.push(JSON.parse(raw) as SavedActivity);
 		} catch {
@@ -229,7 +210,7 @@ export async function loadActivities(): Promise<SavedActivity[]> {
 
 export async function loadActivity(id: string): Promise<SavedActivity | null> {
 	try {
-		const raw = await getStorageItem(await getActivityKey(id));
+		const raw = await activityStorage.readRaw(id);
 		if (raw === null) return null;
 		return JSON.parse(raw) as SavedActivity;
 	} catch {
@@ -239,24 +220,16 @@ export async function loadActivity(id: string): Promise<SavedActivity | null> {
 
 export async function deleteActivity(id: string): Promise<void> {
 	try {
-		await removeStorageItem(await getActivityKey(id));
-		const ids = await getActivityIds();
-		const filtered = ids.filter((existingId) => existingId !== id);
-		if (filtered.length !== ids.length) {
-			await setStorageItem(await getActivitiesIndexKey(), JSON.stringify(filtered));
-		}
+		await activityStorage.delete(id);
 	} catch {
 		// Ignore errors
 	}
 }
 
+/** Empties this device only: the sync does not pass it on to the user's other devices. */
 export async function deleteAllActivities(): Promise<void> {
 	try {
-		const ids = await getActivityIds();
-		for (const id of ids) {
-			await removeStorageItem(await getActivityKey(id)); // NOSONAR S9382 - sequential on purpose: expo-sqlite runs all queries over one shared connection anyway, and the loop keeps the existing per-item error handling
-		}
-		await removeStorageItem(await getActivitiesIndexKey());
+		await activityStorage.deleteAll({ onAllDevices: false });
 	} catch {
 		// Ignore errors
 	}

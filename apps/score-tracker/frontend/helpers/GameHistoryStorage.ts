@@ -96,12 +96,17 @@ export function buildHistoryEntry(game: GameState, params: { id: string; endedAt
 
 const HISTORY_KEY = 'score-tracker-history.json';
 
+/** Like `saveGameHistory`, but throws when it fails. */
+export function writeGameHistory(entries: GameHistoryEntry[]): Promise<void> {
+	return setStorageItem(HISTORY_KEY, JSON.stringify({ entries }));
+}
+
 /**
  * Persist the game history to disk.
  */
 export async function saveGameHistory(entries: GameHistoryEntry[]): Promise<void> {
 	try {
-		await setStorageItem(HISTORY_KEY, JSON.stringify({ entries }));
+		await writeGameHistory(entries);
 	} catch (err) {
 		console.warn('[GameHistoryStorage] Failed to save game history:', err);
 	}

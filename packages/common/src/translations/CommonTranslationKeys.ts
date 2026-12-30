@@ -226,6 +226,28 @@ export const CommonTranslationKeys = {
 	cloud_backup_restore_error_message: 'cloud_backup_restore_error_message',
 	restart_required_title: 'restart_required_title',
 	restart_manually_message: 'restart_manually_message',
+
+	// Sync between devices over the user's Google Drive (DriveSyncButton, SettingsListDriveSync in common-ui)
+	drive_sync_label: 'drive_sync_label',
+	drive_sync_button: 'drive_sync_button',
+	drive_sync_description: 'drive_sync_description',
+	drive_sync_delete_hint: 'drive_sync_delete_hint',
+	drive_sync_connect: 'drive_sync_connect',
+	drive_sync_now: 'drive_sync_now',
+	drive_sync_disconnect: 'drive_sync_disconnect',
+	drive_sync_disconnect_hint: 'drive_sync_disconnect_hint',
+	drive_sync_synced: 'drive_sync_synced',
+	drive_sync_off: 'drive_sync_off',
+	drive_sync_connected: 'drive_sync_connected',
+	drive_sync_running: 'drive_sync_running',
+	drive_sync_last: 'drive_sync_last',
+	drive_sync_skipped: 'drive_sync_skipped',
+	drive_sync_error_login: 'drive_sync_error_login',
+	drive_sync_error_denied: 'drive_sync_error_denied',
+	drive_sync_error_offline: 'drive_sync_error_offline',
+	drive_sync_error_newer: 'drive_sync_error_newer',
+	drive_sync_error_quota: 'drive_sync_error_quota',
+	drive_sync_error_other: 'drive_sync_error_other',
 } as const;
 
 export type CommonTranslationKeys = (typeof CommonTranslationKeys)[keyof typeof CommonTranslationKeys];

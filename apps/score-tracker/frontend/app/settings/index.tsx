@@ -13,6 +13,7 @@ import {
 	SettingsListSelectOption,
 	SettingsListSqliteBackup,
 	SettingsListCloudKvBackup,
+	SettingsListDriveSync,
 	SettingsListSqliteStorage,
 	useMyScrollViewModal,
 	useTheme,
@@ -20,6 +21,7 @@ import {
 } from 'repo-depkit-common-ui';
 import Constants from 'expo-constants';
 import { SCORE_TRACKER_CLOUD_BACKUP_APP, hasScoreTrackerLocalData, scoreTrackerCloudBackupStorage, scoreTrackerCloudBackupTexts } from '../../helpers/CloudBackupStorage';
+import { formatDriveSyncDate, scoreTrackerDriveSync, scoreTrackerDriveSyncTexts } from '../../helpers/DriveSync';
 import { useDispatch, useSelector } from 'react-redux';
 import { setThemeMode } from '../../store/themeSlice';
 import type { ThemeMode } from '../../store/themeSlice';
@@ -182,9 +184,22 @@ export default function SettingsScreen() {
 						groupPosition="top"
 					/>
 				) : null}
+				{scoreTrackerDriveSync ? (
+					<SettingsListDriveSync
+						nativeID={ComponentIds.SETTINGS_SYNC_ROW}
+						sync={scoreTrackerDriveSync}
+						texts={scoreTrackerDriveSyncTexts}
+						accentColor={PRIMARY_COLOR}
+						iconBgColor={PRIMARY_COLOR}
+						iconColor="#ffffff"
+						textColor={theme.screen.text}
+						formatDate={formatDriveSyncDate}
+						groupPosition={scoreTrackerCloudBackupStorage ? 'middle' : 'top'}
+					/>
+				) : null}
 				<SettingsListSqliteBackup
 					appName="score-tracker"
-					groupPositionExport={scoreTrackerCloudBackupStorage ? 'middle' : 'top'}
+					groupPositionExport={scoreTrackerCloudBackupStorage || scoreTrackerDriveSync ? 'middle' : 'top'}
 					iconBgColor={PRIMARY_COLOR}
 					iconColor="#ffffff"
 					textColor={theme.screen.text}
@@ -216,7 +231,7 @@ export default function SettingsScreen() {
 					iconBgColor="#6b7280"
 					leftIcon={<Ionicons name="shield-checkmark-outline" size={22} color="#ffffff" />}
 					label="Datenschutzerklärung"
-					value="Alle Daten bleiben auf deinem Gerät"
+					value="Was mit deinen Daten passiert"
 					rightIcon={<Ionicons name="chevron-forward" size={20} color="#9ca3af" />}
 					handleFunction={handleOpenPrivacyPolicy}
 					groupPosition="middle"

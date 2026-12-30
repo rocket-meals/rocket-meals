@@ -16,12 +16,17 @@ export type FriendsState = {
 
 const FRIENDS_KEY = 'score-tracker-friends.json';
 
+/** Like `saveFriends`, but throws when it fails. */
+export function writeFriends(friends: Friend[]): Promise<void> {
+	return setStorageItem(FRIENDS_KEY, JSON.stringify({ friends }));
+}
+
 /**
  * Persist the friends roster to disk.
  */
 export async function saveFriends(friends: Friend[]): Promise<void> {
 	try {
-		await setStorageItem(FRIENDS_KEY, JSON.stringify({ friends }));
+		await writeFriends(friends);
 	} catch (err) {
 		console.warn('[FriendsStorage] Failed to save friends:', err);
 	}

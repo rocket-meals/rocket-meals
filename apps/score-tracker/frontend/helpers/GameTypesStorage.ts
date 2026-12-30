@@ -30,12 +30,17 @@ export type GameTypesState = {
 	gameTypes: GameType[];
 };
 
+/** Like `saveGameTypes`, but throws when it fails. */
+export function writeGameTypes(gameTypes: GameType[]): Promise<void> {
+	return setStorageItem(GAME_TYPES_KEY, JSON.stringify({ gameTypes }));
+}
+
 /**
  * Persist the game types (kinds of games, e.g. "Skat", "Phase 10") to disk.
  */
 export async function saveGameTypes(gameTypes: GameType[]): Promise<void> {
 	try {
-		await setStorageItem(GAME_TYPES_KEY, JSON.stringify({ gameTypes }));
+		await writeGameTypes(gameTypes);
 	} catch (err) {
 		console.warn('[GameTypesStorage] Failed to save game types:', err);
 	}

@@ -32,6 +32,7 @@ import { AppDispatch, store } from '../../store/store';
 import useGeonexiaAlert from '../../hooks/useGeonexiaAlert';
 import EmptyState from '../../components/EmptyState';
 import { useTranslation } from '../../hooks/useTranslation';
+import { useSyncRevision } from '../../helpers/SyncRevision';
 import { GeonexiaTranslationKeys } from '../../locales/keys';
 import { findMatchingRoutes } from '../../helpers/RouteMatchingHelper';
 import { buildJsonExportFilename, pickJsonFromFile, saveJsonToFile } from '../../helpers/JsonFileTransferHelper';
@@ -567,6 +568,7 @@ function resolveRouteForImportedActivity(
 export default function ActivitiesScreen() {
 	const { theme } = useTheme();
 	const { translate, language } = useTranslation();
+	const syncRevision = useSyncRevision();
 	const router = useRouter();
 	const navigation = useNavigation();
 	const dispatch = useDispatch<AppDispatch>();
@@ -586,7 +588,7 @@ export default function ActivitiesScreen() {
 				setRoutes(rts);
 			})
 			.finally(() => setLoading(false));
-	}, []);
+	}, [syncRevision]);
 
 	// Reload when screen comes into focus (e.g. after returning from detail or record)
 	useFocusEffect(loadData);

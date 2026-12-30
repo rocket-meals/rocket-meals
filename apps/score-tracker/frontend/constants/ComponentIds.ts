@@ -23,6 +23,7 @@ export const ComponentIds = {
 
 	// Start screen (home, shown after onboarding)
 	START_SCREEN_GREETING: 'start-screen-greeting',
+	START_SCREEN_SYNC_BUTTON: 'start-screen-sync-button',
 	START_SCREEN_NEW_MATCH_ROW: 'start-screen-new-match-row',
 	START_SCREEN_LAST_MATCH_ROW: 'start-screen-last-match-row',
 	START_SCREEN_QUICK_MATCH_ROW: 'start-screen-quick-match-row',
@@ -262,6 +263,7 @@ export const ComponentIds = {
 	TOOLS_LINK_ROW_PREFIX: 'tools-link-row-',
 
 	// Settings screen: database backup (export/import of the whole kv storage)
+	SETTINGS_SYNC_ROW: 'settings-sync-row',
 	SETTINGS_EXPORT_DATA_ROW: 'settings-export-data-row',
 	SETTINGS_IMPORT_DATA_ROW: 'settings-import-data-row',
 

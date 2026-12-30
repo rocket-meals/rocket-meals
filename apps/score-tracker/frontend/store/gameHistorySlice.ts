@@ -41,8 +41,19 @@ const gameHistorySlice = createSlice({
 		removeGameFromHistory(state, action: PayloadAction<string>) {
 			state.entries = state.entries.filter((entry) => entry.id !== action.payload);
 		},
+
+		/** Take over an entry from the sync with another device, `null` removes it. */
+		applySyncedGame(state, action: PayloadAction<{ id: string; value: GameHistoryEntry | null }>) {
+			const { id, value } = action.payload;
+			const index = state.entries.findIndex((entry) => entry.id === id);
+			if (index === -1) {
+				if (value) state.entries.push(value);
+			} else {
+				state.entries.splice(index, 1, ...(value ? [value] : []));
+			}
+		},
 	},
 });
 
-export const { loadGameHistory, archiveGame, removeGameFromHistory } = gameHistorySlice.actions;
+export const { loadGameHistory, archiveGame, removeGameFromHistory, applySyncedGame } = gameHistorySlice.actions;
 export default gameHistorySlice.reducer;

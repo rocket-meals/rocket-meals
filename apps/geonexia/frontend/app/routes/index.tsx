@@ -10,11 +10,13 @@ import RouteMapSnapshotRenderer from '../../components/RouteMapSnapshotRenderer'
 import useGeonexiaAlert from '../../hooks/useGeonexiaAlert';
 import EmptyState from '../../components/EmptyState';
 import { useTranslation } from '../../hooks/useTranslation';
+import { useSyncRevision } from '../../helpers/SyncRevision';
 import { GeonexiaTranslationKeys } from '../../locales/keys';
 
 export default function RoutesScreen() {
 	const { theme } = useTheme();
 	const { translate } = useTranslation();
+	const syncRevision = useSyncRevision();
 	const { showAlert } = useGeonexiaAlert();
 	const router = useRouter();
 	const [routes, setRoutes] = useState<SavedRoute[]>([]);
@@ -49,7 +51,7 @@ export default function RoutesScreen() {
 	useFocusEffect(
 		useCallback(() => {
 			refreshRoutes();
-		}, [refreshRoutes]),
+		}, [refreshRoutes, syncRevision]),
 	);
 
 	const handleDeleteAll = useCallback(() => {

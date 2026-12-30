@@ -334,6 +334,17 @@ const gameTypesSlice = createSlice({
 		removeGameType(state, action: PayloadAction<string>) {
 			state.gameTypes = state.gameTypes.filter((g) => g.id !== action.payload);
 		},
+
+		/** Take over an entry from the sync with another device, `null` removes it. */
+		applySyncedGameType(state, action: PayloadAction<{ id: string; value: GameType | null }>) {
+			const { id, value } = action.payload;
+			const index = state.gameTypes.findIndex((entry) => entry.id === id);
+			if (index === -1) {
+				if (value) state.gameTypes.push(value);
+			} else {
+				state.gameTypes.splice(index, 1, ...(value ? [value] : []));
+			}
+		},
 	},
 });
 
@@ -366,5 +377,6 @@ export const {
 	removeGameCategoryOption,
 	updateGameTypeFromPreset,
 	removeGameType,
+	applySyncedGameType,
 } = gameTypesSlice.actions;
 export default gameTypesSlice.reducer;

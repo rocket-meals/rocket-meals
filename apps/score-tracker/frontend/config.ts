@@ -5,6 +5,14 @@ import type { CustomerConfigBase } from 'repo-depkit-common/appconfig/expoAppCon
 // react-native's image source type.
 export type CustomerConfig = CustomerConfigBase<ImageSourcePropType>;
 
+/**
+ * OAuth client id (type "iOS") for the sync over the user's own Google Drive, created in the
+ * Google Cloud project for the bundle id de.baumgartner-software.score-tracker. It is
+ * not a secret. Empty: the sync is switched off and nothing of it is visible. No URL scheme is needed in app.config.ts, the login window
+ * of iOS (ASWebAuthenticationSession) hands the answer straight back to the app.
+ */
+export const GOOGLE_DRIVE_SYNC_IOS_CLIENT_ID: string = '313565920247-1h8fetf6ofp2pq899bh4pcvld3u1l9p2.apps.googleusercontent.com';
+
 // DO NOT CHANGE THE NAME OF THIS FUNCTION: getBuildNumber
 // The workflow action check-build-number-online will use this function to determine the build number
 // and will fail if the function is not present or does not return a number.
@@ -18,7 +26,8 @@ export function getBuildNumber() {
 	// 26: Expo SDK 58 (React Native 0.88, built with Xcode 27.1 - fills the
 	//    screens of the iPhone Duo instead of sitting letterboxed)
 	// 27: react-native-cloud-storage (iCloud Drive container for the automatic backup)
-	return 27;
+	// 28: expo-secure-store and expo-web-browser (sign in for the sync over Google Drive)
+	return 28;
 }
 
 // DO NOT CHANGE THE NAME OF THIS FUNCTION: getMajorVersion
@@ -148,7 +157,8 @@ export function getVersionPatch() {
 	// 125: common-ui: markdown keeps paragraph gaps on iOS and Android (render engine defaults)
 	// 126: common: BusinessHoursDayHelper
 	// 127: select lists: selected option as filled circle with check
-	return 127;
+	// 128: sync of friends, games and matches between devices over the user's Google Drive
+	return 128;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates

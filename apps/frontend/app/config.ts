@@ -441,7 +441,8 @@ export function getVersionPatch() {
         // 291: food offers: five or more days without offers in a row are skipped, a short text names the next day with offers
         // 292: food offers: the whole run of days without offers counts, also the days before the first shown day
         // 293: food offers: scrolling up reveals previous week and start date, a further pull reloads
-        return 293;
+        // 294: common/common-ui: sync over Google Drive for Geonexia and Punktlandung, not used here
+        return 294;
 }
 
 export function getVersionInternalForAppsettingsScreen() {
