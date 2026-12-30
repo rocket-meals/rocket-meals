@@ -231,7 +231,7 @@ export default function SettingsScreen() {
 					iconBgColor="#6b7280"
 					leftIcon={<Ionicons name="shield-checkmark-outline" size={22} color="#ffffff" />}
 					label="Datenschutzerklärung"
-					value="Alle Daten bleiben auf deinem Gerät"
+					value="Was mit deinen Daten passiert"
 					rightIcon={<Ionicons name="chevron-forward" size={20} color="#9ca3af" />}
 					handleFunction={handleOpenPrivacyPolicy}
 					groupPosition="middle"
