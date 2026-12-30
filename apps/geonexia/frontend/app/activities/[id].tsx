@@ -39,6 +39,7 @@ import DetailHeroCard, { DetailHeroAction, DetailHeroActionRow, formatHeroDate, 
 import EmptyState from '../../components/EmptyState';
 import { GEONEXIA_BLUE, GEONEXIA_GREEN, LoadingDots } from '../../components/StartupLoader';
 import { getAppLanguage, useTranslation } from '../../hooks/useTranslation';
+import { useSyncRevision } from '../../helpers/SyncRevision';
 import { GeonexiaTranslationKeys } from '../../locales/keys';
 import { NumberFormatHelper } from '../../helpers/NumberFormatHelper';
 import { MapLoadingOverlay } from '../../components/MapLoadingOverlay';
@@ -1018,6 +1019,7 @@ export default function ActivityDetailScreen() {
 	const { id } = useLocalSearchParams<{ id: string }>();
 	const { theme } = useTheme();
 	const { translate } = useTranslation();
+	const syncRevision = useSyncRevision();
 	const router = useRouter();
 	const navigation = useNavigation();
 	const { show: showShareModal, close: closeModal } = useMyScrollViewModal();
@@ -1179,7 +1181,7 @@ export default function ActivityDetailScreen() {
 	// they are stable references from their hooks, and the route-modal is guarded by
 	// `routeModalShownRef.current` so it must only run once per screen mount.
 	// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [id]);
+	}, [id, syncRevision]);
 
 	// Build speed-colored segments from route points and send along with the speed
 	// boxplot's median/band, so the map can color each segment the same way the

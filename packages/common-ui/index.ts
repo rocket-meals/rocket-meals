@@ -23,6 +23,10 @@ export {
 	clearStorage,
 	getAllStorageEntries,
 	replaceAllStorageEntries,
+	setStorageItems,
+	getStorageEntriesByPrefix,
+	getStorageKeysByPrefix,
+	replaceStorageItemIfUnchanged,
 } from './src/helpers/SqliteKeyValueStorage';
 export type { SqliteStorageKeyUsage } from './src/helpers/SqliteKeyValueStorage';
 export {
@@ -221,6 +225,15 @@ export type { CollapsibleSectionProps } from './src/components/Collapsible/Colla
 
 export { default as SettingsListSqliteStorage } from './src/components/SettingsListSqliteStorage';
 export { default as SettingsListSqliteBackup } from './src/components/SettingsListSqliteBackup';
+export { DRIVE_SYNC_FALLBACK_TEXTS, DriveAutoSync, DriveSyncButton, SettingsListDriveSync, useDriveSyncSheet, useDriveSyncStatus } from './src/components/DriveSync';
+export type { DriveSyncSource, DriveSyncUiProps, SettingsListDriveSyncProps } from './src/components/DriveSync';
+export { buildDriveSyncTexts, createDriveSync, getDriveSyncButtonText, getDriveSyncIconName, isDriveSynced, getDriveSyncStatusText } from './src/helpers/DriveSyncHelper';
+export type { CreateDriveSyncOptions, DriveSyncIconName, DriveSyncTexts } from './src/helpers/DriveSyncHelper';
+export { DriveSyncController } from './src/helpers/DriveSyncController';
+export type { DriveSyncStatus } from './src/helpers/DriveSyncController';
+export { KvSyncMarkStore } from './src/helpers/KvSyncStorage';
+export type { KvEntry } from './src/helpers/KvSyncStorage';
+
 export { default as CloudKvAutoBackup, CLOUD_KV_BACKUP_FALLBACK_TEXTS, useCloudKvRestorePrompt } from './src/components/CloudKvAutoBackup';
 export type { CloudKvAutoBackupProps, CloudKvBackupTexts, CloudKvRestorePromptOptions } from './src/components/CloudKvAutoBackup';
 export { default as SettingsListCloudKvBackup, SETTINGS_LIST_CLOUD_KV_BACKUP_FALLBACK_TEXTS } from './src/components/SettingsListCloudKvBackup';

@@ -2,7 +2,7 @@ import React, { useCallback, useMemo } from 'react';
 import { View, Text, ScrollView, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { SettingsList, SettingsListGroupTitle, useMyScrollViewModal, useTheme } from 'repo-depkit-common-ui';
+import { DriveSyncButton, SettingsList, SettingsListGroupTitle, useMyScrollViewModal, useTheme } from 'repo-depkit-common-ui';
 import { useDispatch, useSelector } from 'react-redux';
 import { router } from 'expo-router';
 import { loadMatch, resetScores, setGameType } from '../store/gameSlice';
@@ -15,6 +15,7 @@ import { ComponentIds } from '../constants/ComponentIds';
 import GameTypeIcon from '../components/GameTypeIcon';
 import ShareImportContent from '../components/ShareImportContent';
 import { countLabel } from '../helpers/CountLabel';
+import { formatDriveSyncDate, scoreTrackerDriveSync, scoreTrackerDriveSyncTexts } from '../helpers/DriveSync';
 
 const PRIMARY_COLOR = '#2563eb';
 const SUCCESS_COLOR = '#16a34a';
@@ -228,6 +229,11 @@ export default function StartScreen() {
 					<Text style={[styles.greetingTitle, { color: theme.screen.text }]}>{greeting.title}</Text>
 					<Text style={[styles.greetingSubtitle, { color: theme.screen.placeholder }]}>{greeting.subtitle}</Text>
 				</View>
+				{scoreTrackerDriveSync ? (
+					<View style={styles.syncWrap}>
+						<DriveSyncButton nativeID={ComponentIds.START_SCREEN_SYNC_BUTTON} sync={scoreTrackerDriveSync} texts={scoreTrackerDriveSyncTexts} accentColor={PRIMARY_COLOR} textColor={theme.screen.text} formatDate={formatDriveSyncDate} />
+					</View>
+				) : null}
 
 				{matchRowCount > 0 && (
 					<>
@@ -363,6 +369,11 @@ const styles = StyleSheet.create({
 		paddingTop: 16,
 		paddingBottom: 8,
 		gap: 6,
+	},
+	syncWrap: {
+		alignItems: 'flex-start',
+		paddingHorizontal: 4,
+		paddingBottom: 8,
 	},
 	greetingTitle: {
 		fontSize: 28,

@@ -7,6 +7,14 @@ export type CustomerConfig = {
 	};
 };
 
+/**
+ * OAuth client id (type "iOS") for the sync over the user's own Google Drive, created in the
+ * Google Cloud project for the bundle id de.baumgartner-software.geonexia. It is
+ * not a secret. Empty: the sync is switched off and nothing of it is visible. No URL scheme is needed in app.config.ts, the login window
+ * of iOS (ASWebAuthenticationSession) hands the answer straight back to the app.
+ */
+export const GOOGLE_DRIVE_SYNC_IOS_CLIENT_ID: string = '313565920247-22c669j73c3m25ldv9asb442lm1cp5lg.apps.googleusercontent.com';
+
 // DO NOT CHANGE THE NAME OF THIS FUNCTION: getBuildNumber
 // The workflow action check-build-number-online will use this function to determine the build number
 // and will fail if the function is not present or does not return a number.
@@ -183,7 +191,8 @@ export function getVersionPatch() {
 	// 152: common-ui: markdown keeps paragraph gaps on iOS and Android (render engine defaults)
 	// 153: common: BusinessHoursDayHelper
 	// 154: select lists: selected option as filled circle with check
-	return 154;
+	// 155: sync of activities and routes between devices over the user's Google Drive
+	return 155;
 }
 
 // Version used for app.config.ts (`version`, and thus the expo-updates

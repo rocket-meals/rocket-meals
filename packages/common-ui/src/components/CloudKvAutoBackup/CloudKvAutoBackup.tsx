@@ -53,7 +53,7 @@ class CloudKvAutoBackupSession {
 
 const defaultFormatDate = (date: Date): string => date.toLocaleString();
 
-function ModalButton({ label, color, backgroundColor, onPress }: Readonly<{ label: string; color: string; backgroundColor?: string; onPress: () => void }>) {
+export function ModalButton({ label, color, backgroundColor, onPress }: Readonly<{ label: string; color: string; backgroundColor?: string; onPress: () => void }>) {
   return (
     <TouchableOpacity style={[styles.modalButton, backgroundColor ? { backgroundColor } : styles.modalButtonPlain]} onPress={onPress} activeOpacity={0.8}>
       <Text style={[styles.modalButtonText, { color }]}>{label}</Text>

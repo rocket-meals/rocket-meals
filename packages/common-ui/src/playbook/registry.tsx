@@ -17,10 +17,14 @@
 import React, { useMemo } from 'react';
 import { commonTranslations, createTranslator, TranslationLanguage } from 'repo-depkit-common';
 import type { CommonTranslationKeys } from 'repo-depkit-common';
-import { Text } from 'react-native';
+import { Text, View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTheme } from '../context/ThemeContext';
+import { DriveSyncButton, SettingsListDriveSync } from '../components/DriveSync';
+import type { DriveSyncSource } from '../components/DriveSync';
+import { buildDriveSyncTexts } from '../helpers/DriveSyncHelper';
+import type { DriveSyncStatus } from '../helpers/DriveSyncController';
 import SettingsList from '../components/SettingsList';
 import SettingsListBoolean from '../components/SettingsListBoolean';
 import SettingsListTriState from '../components/SettingsListTriState';
@@ -190,6 +194,39 @@ const CloudKvBackupDemo: React.FC<{ cloudState: string; hasLocalData: boolean; l
 	);
 };
 
+const DRIVE_SYNC_DEMO_STATUS: DriveSyncStatus = { isReady: true, isConnected: true, isRunning: false, lastSyncAt: CLOUD_BACKUP_DEMO_DATE.getTime(), error: null, skipped: 0, hasPendingChanges: false };
+
+/** Start screen button and settings row of the sync. Shows fixed states, nothing is sent. */
+const DriveSyncDemo: React.FC<{ state: string; language: string }> = ({ state, language }) => {
+	const { theme } = useTheme();
+	const sync = useMemo<DriveSyncSource>(() => {
+		const changes: Record<string, Partial<DriveSyncStatus>> = {
+			off: { isConnected: false, lastSyncAt: null },
+			running: { isRunning: true },
+			offline: { error: 'offline' },
+			login: { error: 'login' },
+		};
+		const status = { ...DRIVE_SYNC_DEMO_STATUS, ...changes[state] };
+		const nothing = async () => undefined;
+		return { subscribe: () => () => undefined, getStatus: () => status, initialize: nothing, connect: nothing, disconnect: nothing, sync: nothing };
+	}, [state]);
+	const shared = {
+		sync,
+		texts: useMemo(() => buildDriveSyncTexts(createTranslator<CommonTranslationKeys>({ resources: commonTranslations, language: language === 'en' ? TranslationLanguage.EN : TranslationLanguage.DE })), [language]),
+		accentColor: '#2563eb',
+		textColor: theme.screen.text,
+		formatDate: (date: Date) => date.toLocaleString(language === 'en' ? 'en-GB' : 'de-DE'),
+	};
+	return (
+		<View style={{ gap: 16 }}>
+			<View style={{ alignItems: 'flex-start' }}>
+				<DriveSyncButton {...shared} />
+			</View>
+			<SettingsListDriveSync {...shared} iconBgColor="#2563eb" iconColor="#ffffff" />
+		</View>
+	);
+};
+
 const runtimeByName: Record<string, PlaybookEntryRuntime> = {
 	SettingsList: {
 		component: SettingsList,
@@ -356,6 +393,13 @@ const runtimeByName: Record<string, PlaybookEntryRuntime> = {
 		bindProps: (values) => ({
 			cloudState: String(values.cloudState ?? 'saved'),
 			hasLocalData: values.hasLocalData !== false,
+			language: String(values.language ?? 'de'),
+		}),
+	},
+	DriveSync: {
+		component: DriveSyncDemo,
+		bindProps: (values) => ({
+			state: String(values.state ?? 'synced'),
 			language: String(values.language ?? 'de'),
 		}),
 	},

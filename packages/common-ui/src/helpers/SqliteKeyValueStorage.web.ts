@@ -124,3 +124,36 @@ export function clearStorage(dbName?: string): Promise<void> {
 	}
 	return Promise.resolve();
 }
+
+// Building blocks for the sync between devices, same contract as the native module.
+// localStorage is synchronous, so each function runs without anything in between.
+
+export function setStorageItems(entries: readonly (readonly [key: string, value: string])[], dbName?: string): Promise<void> {
+	const storage = getLocalStorage();
+	if (!storage) return Promise.resolve();
+	for (const [key, value] of entries) {
+		storage.setItem(keyPrefix(dbName) + key, value);
+	}
+	return Promise.resolve();
+}
+
+export async function getStorageEntriesByPrefix(prefix: string, dbName?: string): Promise<Record<string, string>> {
+	return Object.fromEntries(Object.entries(await getAllStorageEntries(dbName)).filter(([key]) => key.startsWith(prefix)));
+}
+
+export async function getStorageKeysByPrefix(prefix: string, dbName?: string): Promise<string[]> {
+	return Object.keys(await getStorageEntriesByPrefix(prefix, dbName));
+}
+
+export function replaceStorageItemIfUnchanged(key: string, expected: string | null, value: string | null, dbName?: string): Promise<boolean> {
+	const storage = getLocalStorage();
+	if (!storage) return Promise.resolve(false);
+	const fullKey = keyPrefix(dbName) + key;
+	if (storage.getItem(fullKey) !== expected) return Promise.resolve(false);
+	if (value === null) {
+		storage.removeItem(fullKey);
+	} else {
+		storage.setItem(fullKey, value);
+	}
+	return Promise.resolve(true);
+}

@@ -64,4 +64,5 @@ export * from './src/CompressionHelper';
 export * from './src/WeatherHelper';
 export * from './src/FeatureWishHelper';
 export * from './src/AppUsageEventNames';
+export * from './src/sync';
 export * from './src/translations';

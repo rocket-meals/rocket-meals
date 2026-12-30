@@ -94,6 +94,17 @@ const friendsSlice = createSlice({
 				}
 			}
 		},
+
+		/** Take over an entry from the sync with another device, `null` removes it. */
+		applySyncedFriend(state, action: PayloadAction<{ id: string; value: Friend | null }>) {
+			const { id, value } = action.payload;
+			const index = state.friends.findIndex((entry) => entry.id === id);
+			if (index === -1) {
+				if (value) state.friends.push(value);
+			} else {
+				state.friends.splice(index, 1, ...(value ? [value] : []));
+			}
+		},
 	},
 });
 
@@ -106,5 +117,6 @@ export const {
 	setFriendAvatar,
 	removeFriend,
 	importFriends,
+	applySyncedFriend,
 } = friendsSlice.actions;
 export default friendsSlice.reducer;
