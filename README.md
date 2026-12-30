@@ -27,7 +27,7 @@ https://github.com/rocket-meals/studi-futter
 <!-- android-preview-apk:frontend:end -->
 
 <!-- android-preview-apk:score-tracker:start -->
-**Score Tracker:** 📱 [Neueste Android Preview APK herunterladen](https://expo.dev/artifacts/eas/mdQSjgnXPL32HNGbSqGMb_Aq3QaVecc9fRtmwFBE2y0.apk)
+**Score Tracker:** 📱 [Neueste Android Preview APK herunterladen](https://expo.dev/artifacts/eas/5wG8MFaQd95YpqseqWBtB0fy2XgbVNumQm3rgNubSuw.apk)
 <!-- android-preview-apk:score-tracker:end -->
 
 <!-- android-preview-apk:tag-und-jahr:start -->
@@ -35,7 +35,7 @@ https://github.com/rocket-meals/studi-futter
 <!-- android-preview-apk:tag-und-jahr:end -->
 
 <!-- android-preview-apk:geonexia:start -->
-**Geonexia:** 📱 [Neueste Android Preview APK herunterladen](https://expo.dev/artifacts/eas/eQrUAi9DNBjtwTp17l7VZk34r_0A5aNRjwhD3FxvKTg.apk)
+**Geonexia:** 📱 [Neueste Android Preview APK herunterladen](https://expo.dev/artifacts/eas/8EGHA_FB6ZUuEnNcoQYslU2rjJK7l42DD5wcFrq40Xk.apk)
 <!-- android-preview-apk:geonexia:end -->
 
 ## 🍏 iOS Preview (Ad-hoc)

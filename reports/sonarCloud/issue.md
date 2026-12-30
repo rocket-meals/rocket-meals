@@ -5,10 +5,10 @@
 | Category | Total Issues | Shown |
 |----------|-------------|-------|
 | 🔒 Security | 26 | 26 |
-| 🐛 Reliability | 193 | 24 |
-| 🔧 Maintainability | 1032 | 0 |
+| 🐛 Reliability | 187 | 24 |
+| 🔧 Maintainability | 1025 | 0 |
 
-**Total issues:** 1251 (showing top 50 prioritized by: Security > Reliability > Maintainability)
+**Total issues:** 1238 (showing top 50 prioritized by: Security > Reliability > Maintainability)
 
 ---
 
@@ -118,7 +118,7 @@
   apps/scripts/store-screenshots-load.ts:55
   https://github.com/rocket-meals/rocket-meals/blob/master/apps/scripts/store-screenshots-load.ts#L55
 
-## 🐛 Reliability (24/193)
+## 🐛 Reliability (24/187)
 
 - **Prefer `String#codePointAt()` over `String#charCodeAt()`.**
   apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/ai-connect-endpoint/index.ts:102
