@@ -1,6 +1,6 @@
 {
   "report_version": "^0.1.103",
-  "report_timestamp": "2026-12-30T17:09:37.669Z",
+  "report_timestamp": "2026-12-30T21:55:24.347Z",
   "target_language": "typescript",
   "report_summary": {
     "additional": {
@@ -13,10 +13,10 @@
           "amountKeys": 31
         },
         "invertedParameterToMethods": {
-          "median": 1,
+          "median": 1.5,
           "maximum": 122,
-          "average": 2.2965828497743392,
-          "amountSavedValuesForKeys": 3562,
+          "average": 2.2957474226804124,
+          "amountSavedValuesForKeys": 3563,
           "amountKeys": 31
         },
         "invertedParameterToClasses": {
@@ -28,19 +28,19 @@
         }
       },
       "timer_information": {
-        "ast_generation_time_ms": 4757,
-        "detection_time_ms": 149,
+        "ast_generation_time_ms": 6238,
+        "detection_time_ms": 218,
         "machine_information": {
           "os": "Linux",
           "os_release": "7.0.0-1024-azure",
           "os_platform": "linux",
           "os_arch": "x64",
-          "os_uptime": 135.67,
-          "os_memory_free": 14143934464,
-          "os_memory_total": 16759398400,
+          "os_uptime": 164.16,
+          "os_memory_free": 14202306560,
+          "os_memory_total": 16758362112,
           "os_cpu_cores": 4,
-          "os_cpu_model": "AMD EPYC 9V74 80-Core Processor",
-          "os_cpu_speed": 0
+          "os_cpu_model": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+          "os_cpu_speed": 3438
         }
       }
     },
@@ -55,18 +55,18 @@
   "project_info": {
     "project_url": "https://github.com/rocket-meals/rocket-meals",
     "project_name": "rocket-meals",
-    "project_version": "a8b5b9b99a90150f5d29911d9baea846fc1d12d1",
-    "project_commit_hash": "a8b5b9b99a90150f5d29911d9baea846fc1d12d1",
+    "project_version": "e41d3fa61c765467a6a637ee5e92fa439241d010",
+    "project_commit_hash": "e41d3fa61c765467a6a637ee5e92fa439241d010",
     "project_tag": null,
-    "project_commit_date": "1798650430",
+    "project_commit_date": "1798667554",
     "additional": {
       "relative_path_to_source_folder_in_project": ""
     },
     "number_of_files": 953,
     "number_of_classes_or_interfaces": 2292,
-    "number_of_methods": 2963,
+    "number_of_methods": 2964,
     "number_of_data_fields": 6922,
-    "number_of_method_parameters": 3562
+    "number_of_method_parameters": 3563
   },
   "detector": {
     "name": "data-clumps-doctor",
