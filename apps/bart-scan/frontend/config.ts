@@ -1,0 +1,24 @@
+// DO NOT CHANGE THE NAME OF THIS FUNCTION: getBuildNumber
+// The workflow action check-build-number-online uses this function to decide
+// whether a new native build is due.
+export function getBuildNumber() {
+	// 1: first build - TrueDepth head scan (ARKit face tracking + depth frames)
+	return 1;
+}
+
+export function getMajorVersion() {
+	return 0;
+}
+
+export function getVersionPatch() {
+	// Never decrease the visible patch version.
+	return 0;
+}
+
+export function getVersion() {
+	return getMajorVersion() + '.' + getBuildNumber() + '.' + 0;
+}
+
+export function getVersionInternalForAppsettingsScreen() {
+	return getMajorVersion() + '.' + getBuildNumber() + '.' + getVersionPatch();
+}

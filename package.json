@@ -41,6 +41,7 @@
     "apps/score-tracker/frontend",
     "apps/tag-und-jahr/frontend",
     "apps/games/frontend",
+    "apps/bart-scan/frontend",
     "apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle",
     "apps/scripts",
     "apps/*",

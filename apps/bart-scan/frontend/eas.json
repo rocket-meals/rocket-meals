@@ -1,0 +1,17 @@
+{
+  "cli": {
+    "appVersionSource": "local"
+  },
+  "build": {
+    "previewIos": {
+      "distribution": "internal",
+      "node": "22.16.0",
+      "channel": "preview"
+    },
+    "production": {
+      "autoIncrement": false,
+      "channel": "production",
+      "node": "22.16.0"
+    }
+  }
+}
