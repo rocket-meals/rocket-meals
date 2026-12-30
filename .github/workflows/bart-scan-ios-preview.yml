@@ -77,4 +77,7 @@ jobs:
           update-readme: 'false'
       - name: "🔗 Install link"
         if: steps.build.outputs.ios-build-page-url != ''
-        run: echo "### Bart Scan iOS Preview: ${{ steps.build.outputs.ios-build-page-url }}" >> "$GITHUB_STEP_SUMMARY"
+        env:
+          URL: ${{ steps.build.outputs.ios-build-page-url }}
+        run: |
+          echo "### Bart Scan iOS Preview: $URL" >> "$GITHUB_STEP_SUMMARY"
