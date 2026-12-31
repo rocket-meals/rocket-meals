@@ -84,3 +84,16 @@ export function averageMeshes(list: Mesh[]): Mesh | null {
   });
   return { vertices: sum.map(v => v / list.length), triangles: first.triangles };
 }
+
+/** Files of finished scans and raw recordings, so they can be shared later. Newest first. */
+export type Recording = { kind: 'scan' | 'recording'; files: string[]; frames: number; bytes: number; at: number };
+
+export function loadRecordings(): Recording[] {
+  return readJson<Recording[]>('bartscan.recordings.v1') ?? [];
+}
+
+export function addRecording(r: Recording): Recording[] {
+  const next = [r, ...loadRecordings()].slice(0, 20);
+  writeJson('bartscan.recordings.v1', next);
+  return next;
+}

@@ -39,6 +39,12 @@ function DrawerContent(props: DrawerContentComponentProps) {
       renderIcon: (_, color) => <Ionicons name="happy-outline" size={24} color={color} />,
       onPress: () => props.navigation.navigate('live'),
     },
+    {
+      key: 'debug',
+      label: translate(TranslationKeys.nav_debug),
+      renderIcon: (_, color) => <Ionicons name="bug-outline" size={24} color={color} />,
+      onPress: () => props.navigation.navigate('debug'),
+    },
   ];
   return (
     <AppDrawer
@@ -79,6 +85,7 @@ function Navigator() {
         <Drawer.Screen name="index" options={{ title: translate(TranslationKeys.nav_scan) }} />
         <Drawer.Screen name="head" options={{ title: translate(TranslationKeys.nav_head) }} />
         <Drawer.Screen name="live" options={{ title: translate(TranslationKeys.nav_live) }} />
+        <Drawer.Screen name="debug" options={{ title: translate(TranslationKeys.nav_debug) }} />
       </Drawer>
     </View>
   );
