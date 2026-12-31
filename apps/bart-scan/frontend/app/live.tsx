@@ -4,7 +4,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useScreenFocused } from '../components/useScreenFocused';
 import { SCAN_CONFIG } from '../components/scanConfig';
-import { CHEEK_LINE, SKIN_REF, ZONE_CHEEK, neckFromMesh } from '../components/beardTarget';
+import { buildBeardGeometry, mirrorMap, type BeardGeometry, type Mesh } from '../components/beardGeometry';
+import { loadParams } from '../components/headStore';
 import {
   FaceDepthScanView,
   type FaceDepthScanViewRef,
@@ -15,31 +16,23 @@ import { TranslationKeys, translate } from '../locales/translations';
 
 /**
  * Live filter: the target beard line sits on the face like a camera filter and the shaving zones show
- * where hair is still left (red) or already clean (green). Everything here is JavaScript, so lines,
- * colors and thresholds can change with an OTA update. Native code only draws points and measures colors.
+ * where hair is still left (red) or already clean (green). Lines and zones come from the live face mesh
+ * and the beard parameters set in "My head". Points that are hidden (facing away or covered, checked with
+ * the depth image) are not drawn. Everything here is JavaScript and changes with OTA updates.
  */
 const FILTER = {
-  probeIntervalS: 0.2,
-  // A zone point counts as hair when it is clearly darker than the skin reference (forehead).
-  hairRatio: 0.78,
-  // Smoothing over time, 0..1 (higher reacts faster)
+  probeIntervalS: 0.12,
+  hairRatio: 0.78, // a zone point counts as hair when it is clearly darker than the forehead
   smoothing: 0.35,
   lineColor: [1, 0.85, 0.1, 1],
   hairColor: [1, 0.2, 0.2, 0.9],
   cleanColor: [0.25, 1, 0.45, 0.35],
-  hiddenColor: [0, 0, 0, 0],
+  hidden: [0, 0, 0, 0],
   lineSizeM: 0.0016,
   zoneSizeM: 0.0028,
 };
 
-const N_CHEEK = ZONE_CHEEK.length / 7;
-const N_REF = SKIN_REF.length / 7;
-
-function median(v: number[]): number {
-  if (v.length === 0) return 0;
-  const s = [...v].sort((a, b) => a - b);
-  return s[Math.floor(s.length / 2)]!;
-}
+type Layout = { geo: BeardGeometry; n: { cl: number; nl: number; cz: number; nz: number; ref: number } };
 
 export default function LiveScreen() {
   const insets = useSafeAreaInsets();
@@ -47,79 +40,102 @@ export default function LiveScreen() {
   const ref = useRef<FaceDepthScanViewRef>(null);
   const [tracked, setTracked] = useState(false);
   const [showZones, setShowZones] = useState(true);
-  const [stats, setStats] = useState<{ hair: number; seen: number } | null>(null);
-  // Neck line and zone, computed once from the live face mesh (no personal data stored in the app)
-  const [neck, setNeck] = useState<{ line: number[]; zone: number[] } | null>(null);
-  const nNeck = neck ? neck.zone.length / 7 : 0;
-  // Smoothed "hair" score per zone point (0 clean .. 1 hair), -1 = not seen yet
+  const [stats, setStats] = useState<{ hair: number } | null>(null);
+  const [mesh, setMesh] = useState<Mesh | null>(null);
+  const [params, setParams] = useState(() => loadParams());
+  // Smoothed hair score per zone point (0 clean .. 1 hair), -1 = not seen yet
   const score = useRef<number[]>([]);
 
   useEffect(() => {
-    if (!tracked || neck) return;
+    if (focused) setParams(loadParams());
+  }, [focused]);
+
+  // Face mesh topology for the generator, taken once from the live tracking
+  useEffect(() => {
+    if (!tracked || mesh) return;
     const timer = setTimeout(() => {
       ref.current
         ?.getFaceMesh()
-        .then(m => setNeck(neckFromMesh(m.vertices)))
+        .then(m => setMesh({ vertices: m.vertices, triangles: m.triangles }))
         .catch(() => undefined);
     }, 800);
     return () => clearTimeout(timer);
-  }, [tracked, neck]);
+  }, [tracked, mesh]);
+
+  const layout = useMemo<Layout | null>(() => {
+    if (!mesh) return null;
+    const geo = buildBeardGeometry(mesh, params, mirrorMap(mesh));
+    const c = (a: number[]) => a.length / 7;
+    return { geo, n: { cl: c(geo.cheekLine), nl: c(geo.neckLine), cz: c(geo.cheekZone), nz: c(geo.neckZone), ref: c(geo.skinRef) } };
+  }, [mesh, params]);
 
   useEffect(() => {
-    score.current = Array(N_CHEEK + nNeck).fill(-1);
-  }, [nNeck]);
+    score.current = layout ? Array(layout.n.cz + layout.n.nz).fill(-1) : [];
+  }, [layout]);
 
+  // Everything starts hidden and becomes visible once the probe confirms it is on the visible skin
   const layers = useMemo<FaceLayer[]>(() => {
-    const base: FaceLayer[] = [
-      { id: 'cheekLine', pts: CHEEK_LINE, colors: FILTER.lineColor, sizeM: FILTER.lineSizeM, maxPx: 4 },
-      ...(neck ? [{ id: 'neckLine', pts: neck.line, colors: FILTER.lineColor, sizeM: FILTER.lineSizeM, maxPx: 4, onTop: true }] : []),
-    ];
-    if (!showZones) return base;
+    if (!layout) return [];
+    const { geo } = layout;
+    const zones: FaceLayer[] = showZones
+      ? [
+          { id: 'cheekZone', pts: geo.cheekZone, colors: FILTER.hidden, sizeM: FILTER.zoneSizeM, maxPx: 7, onTop: true },
+          { id: 'neckZone', pts: geo.neckZone, colors: FILTER.hidden, sizeM: FILTER.zoneSizeM, maxPx: 7, onTop: true },
+        ]
+      : [];
     return [
-      { id: 'zoneCheek', pts: ZONE_CHEEK, colors: FILTER.hiddenColor, sizeM: FILTER.zoneSizeM, maxPx: 7 },
-      ...(neck ? [{ id: 'zoneNeck', pts: neck.zone, colors: FILTER.hiddenColor, sizeM: FILTER.zoneSizeM, maxPx: 7, onTop: true }] : []),
-      ...base,
+      ...zones,
+      { id: 'cheekLine', pts: geo.cheekLine, colors: FILTER.hidden, sizeM: FILTER.lineSizeM, maxPx: 4, onTop: true },
+      { id: 'neckLine', pts: geo.neckLine, colors: FILTER.hidden, sizeM: FILTER.lineSizeM, maxPx: 4, onTop: true },
     ];
-  }, [showZones, neck]);
+  }, [layout, showZones]);
 
-  const probe = useMemo(
-    () => ({ pts: [...ZONE_CHEEK, ...(neck?.zone ?? []), ...SKIN_REF], intervalS: showZones ? FILTER.probeIntervalS : 0 }),
-    [showZones, neck],
-  );
+  // Probe order: cheek line, neck line, cheek zone, neck zone, skin reference
+  const probe = useMemo(() => {
+    if (!layout) return { pts: [], intervalS: 0 };
+    const { geo } = layout;
+    return {
+      pts: [...geo.cheekLine, ...geo.neckLine, ...geo.cheekZone, ...geo.neckZone, ...geo.skinRef],
+      intervalS: FILTER.probeIntervalS,
+    };
+  }, [layout]);
 
-  const onProbe = useCallback((e: { nativeEvent: ProbeEvent }) => {
-    const { y, vis } = e.nativeEvent;
-    const refY = median(
-      Array.from({ length: N_REF }, (_, k) => N_CHEEK + nNeck + k)
+  const onProbe = useCallback(
+    (e: { nativeEvent: ProbeEvent }) => {
+      if (!layout) return;
+      const { y, vis } = e.nativeEvent;
+      const { cl, nl, cz, nz, ref: nRef } = layout.n;
+      if (y.length !== cl + nl + cz + nz + nRef) return;
+      const lineColors = (from: number, count: number) =>
+        Array.from({ length: count }, (_, k) => (vis[from + k] === 1 ? FILTER.lineColor : FILTER.hidden)).flat();
+      ref.current?.setLayerColors('cheekLine', lineColors(0, cl));
+      ref.current?.setLayerColors('neckLine', lineColors(cl, nl));
+      if (!showZones) return;
+      const refVals = Array.from({ length: nRef }, (_, k) => cl + nl + cz + nz + k)
         .filter(i => vis[i] === 1)
-        .map(i => y[i]!),
-    );
-    if (refY < 30) {
-      setStats(null);
-      return;
-    }
-    const s = score.current;
-    if (s.length !== N_CHEEK + nNeck || y.length !== N_CHEEK + nNeck + N_REF) return;
-    const colors = { cheek: [] as number[], neck: [] as number[] };
-    const counts = { hair: 0, seen: 0 };
-    Array.from({ length: N_CHEEK + nNeck }, (_, i) => i).forEach(i => {
-      const visible = vis[i] === 1;
-      if (visible) {
-        const hair = y[i]! < refY * FILTER.hairRatio ? 1 : 0;
-        s[i] = s[i]! < 0 ? hair : s[i]! + (hair - s[i]!) * FILTER.smoothing;
+        .map(i => y[i]!)
+        .sort((a, b) => a - b);
+      const refY = refVals[Math.floor(refVals.length / 2)] ?? 0;
+      if (refY < 30) {
+        setStats(null);
+        return;
       }
-      const known = s[i]! >= 0;
-      if (known) {
-        counts.seen += 1;
+      const s = score.current;
+      const counts = { hair: 0 };
+      const zoneColors = Array.from({ length: cz + nz }, (_, i) => {
+        const j = cl + nl + i;
+        if (vis[j] !== 1) return FILTER.hidden;
+        const hair = y[j]! < refY * FILTER.hairRatio ? 1 : 0;
+        s[i] = (s[i] ?? -1) < 0 ? hair : s[i]! + (hair - s[i]!) * FILTER.smoothing;
         if (s[i]! > 0.5) counts.hair += 1;
-      }
-      const c = !known ? FILTER.hiddenColor : s[i]! > 0.5 ? FILTER.hairColor : FILTER.cleanColor;
-      (i < N_CHEEK ? colors.cheek : colors.neck).push(...c);
-    });
-    ref.current?.setLayerColors('zoneCheek', colors.cheek);
-    if (nNeck > 0) ref.current?.setLayerColors('zoneNeck', colors.neck);
-    setStats(counts);
-  }, [nNeck]);
+        return s[i]! > 0.5 ? FILTER.hairColor : FILTER.cleanColor;
+      });
+      ref.current?.setLayerColors('cheekZone', zoneColors.slice(0, cz).flat());
+      ref.current?.setLayerColors('neckZone', zoneColors.slice(cz).flat());
+      setStats(counts);
+    },
+    [layout, showZones],
+  );
 
   const statusText = (() => {
     if (!tracked) return translate(TranslationKeys.no_face);
@@ -159,6 +175,7 @@ export default function LiveScreen() {
             </>
           )}
         </View>
+        <Text style={styles.small}>{translate(TranslationKeys.live_adjust_hint)}</Text>
         <Pressable style={styles.btn} onPress={() => setShowZones(!showZones)}>
           <Text style={styles.btnText}>
             {translate(showZones ? TranslationKeys.live_zones_off : TranslationKeys.live_zones_on)}
@@ -175,7 +192,7 @@ const styles = StyleSheet.create({
   text: { color: '#e8ecf1', fontSize: 17, lineHeight: 23, fontWeight: '600' },
   legend: { flexDirection: 'row', alignItems: 'center', marginTop: 10, flexWrap: 'wrap' },
   dot: { width: 12, height: 12, borderRadius: 6, marginRight: 6 },
-  small: { color: '#8b95a3', fontSize: 13 },
+  small: { color: '#8b95a3', fontSize: 13, marginTop: 4 },
   btn: { backgroundColor: '#262d37', borderRadius: 10, paddingVertical: 12, alignItems: 'center', marginTop: 12 },
   btnText: { color: '#fff', fontWeight: '600', fontSize: 15 },
 });

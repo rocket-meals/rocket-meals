@@ -32,7 +32,7 @@ export const RECORDING_SECONDS = 10;
 
 /**
  * Guided head recording: the target ring follows this path and the user follows it with the nose.
- * t in seconds, yaw > 0 means head turned to the left (as seen by the person), pitch > 0 means chin up.
+ * t in seconds, yaw > 0 means head turned to the right (as seen by the person), pitch > 0 means chin up.
  */
 export const HEAD_PATH: { t: number; yaw: number; pitch: number }[] = [
 	{ t: 0, yaw: 0, pitch: 0 },

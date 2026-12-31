@@ -34,6 +34,12 @@ function DrawerContent(props: DrawerContentComponentProps) {
       onPress: () => props.navigation.navigate('photos'),
     },
     {
+      key: 'head',
+      label: translate(TranslationKeys.nav_head),
+      renderIcon: (_, color) => <Ionicons name="person-circle-outline" size={24} color={color} />,
+      onPress: () => props.navigation.navigate('head'),
+    },
+    {
       key: 'live',
       label: translate(TranslationKeys.nav_live),
       renderIcon: (_, color) => <Ionicons name="happy-outline" size={24} color={color} />,
@@ -78,6 +84,7 @@ function Navigator() {
       >
         <Drawer.Screen name="index" options={{ title: translate(TranslationKeys.nav_scan) }} />
         <Drawer.Screen name="photos" options={{ title: translate(TranslationKeys.nav_photos) }} />
+        <Drawer.Screen name="head" options={{ title: translate(TranslationKeys.nav_head) }} />
         <Drawer.Screen name="live" options={{ title: translate(TranslationKeys.nav_live) }} />
       </Drawer>
     </View>
