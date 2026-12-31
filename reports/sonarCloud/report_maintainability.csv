@@ -1,6 +1,12 @@
 Key,Message,Component,Line
-"AaLL2oMNGGFWNrtU43MW","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/app/live.tsx",69
-"AaLL2oMNGGFWNrtU43MX","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/bart-scan/frontend/app/live.tsx",116
+"AaLL7fXeoTmZjbzPzIsL","Refactor this code to not nest functions more than 5 levels deep.","rocket-meals_rocket-meals:apps/bart-scan/frontend/app/head.tsx",215
+"AaLL7fXeoTmZjbzPzIsN","Use a stable ID as key, because the index changes when the list changes.","rocket-meals_rocket-meals:apps/bart-scan/frontend/app/head.tsx",329
+"AaLL7fXeoTmZjbzPzIsO","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/bart-scan/frontend/app/head.tsx",349
+"AaLL7fXeoTmZjbzPzIsP","Mark the props of the component as read-only.","rocket-meals_rocket-meals:apps/bart-scan/frontend/app/head.tsx",394
+"AaLL7fXeoTmZjbzPzIsQ","Mark the props of the component as read-only.","rocket-meals_rocket-meals:apps/bart-scan/frontend/app/head.tsx",402
+"AaLL7fW1oTmZjbzPzIsK","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/app/live.tsx",73
+"AaLL7fXwoTmZjbzPzIsS","Merge these Array#push() calls into a single call with multiple arguments.","rocket-meals_rocket-meals:apps/bart-scan/frontend/components/beardGeometry.ts",178
+"AaLL7fXnoTmZjbzPzIsR","The empty object is useless.","rocket-meals_rocket-meals:apps/bart-scan/frontend/components/headStore.ts",59
 "AaLL2oMzGGFWNrtU43MY","Mark the props of the component as read-only.","rocket-meals_rocket-meals:apps/bart-scan/frontend/components/NewBuildBanner.tsx",26
 "AaLL2oM6GGFWNrtU43MZ","Declare each variable on a separate line.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/FaceOverlay.swift",13
 "AaLL2oM6GGFWNrtU43Ma","Declare each variable on a separate line.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/FaceOverlay.swift",13

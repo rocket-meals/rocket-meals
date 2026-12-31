@@ -1,15 +1,15 @@
 {
   "report_version": "^0.1.103",
-  "report_timestamp": "2026-12-31T11:23:56.684Z",
+  "report_timestamp": "2026-12-31T11:46:18.818Z",
   "target_language": "typescript",
   "report_summary": {
     "additional": {
       "invertedIndexSoftwareProjectStatistics": {
         "invertedFieldToClasses": {
-          "median": 1.5,
+          "median": 1,
           "maximum": 158,
-          "average": 1.5064822817631807,
-          "amountSavedValuesForKeys": 6972,
+          "average": 1.5067727370457966,
+          "amountSavedValuesForKeys": 7008,
           "amountKeys": 31
         },
         "invertedParameterToMethods": {
@@ -20,52 +20,52 @@
           "amountKeys": 31
         },
         "invertedParameterToClasses": {
-          "median": 1,
+          "median": 1.5,
           "maximum": 158,
-          "average": 1.5212742744926904,
-          "amountSavedValuesForKeys": 6972,
+          "average": 1.5214937038645244,
+          "amountSavedValuesForKeys": 7008,
           "amountKeys": 33
         }
       },
       "timer_information": {
-        "ast_generation_time_ms": 5003,
-        "detection_time_ms": 158,
+        "ast_generation_time_ms": 4671,
+        "detection_time_ms": 168,
         "machine_information": {
           "os": "Linux",
           "os_release": "7.0.0-1024-azure",
           "os_platform": "linux",
           "os_arch": "x64",
-          "os_uptime": 127.94,
-          "os_memory_free": 14156795904,
-          "os_memory_total": 16759402496,
+          "os_uptime": 312.78,
+          "os_memory_free": 14576607232,
+          "os_memory_total": 16758358016,
           "os_cpu_cores": 4,
-          "os_cpu_model": "AMD EPYC 9V74 80-Core Processor",
-          "os_cpu_speed": 0
+          "os_cpu_model": "Intel(R) Xeon(R) 6973P-C",
+          "os_cpu_speed": 3592
         }
       }
     },
-    "amount_classes_or_interfaces_with_data_clumps": 37,
-    "amount_files_with_data_clumps": 33,
+    "amount_classes_or_interfaces_with_data_clumps": 39,
+    "amount_files_with_data_clumps": 35,
     "amount_methods_with_data_clumps": 19,
-    "fields_to_fields_data_clump": 36,
+    "fields_to_fields_data_clump": 38,
     "parameters_to_fields_data_clump": 0,
     "parameters_to_parameters_data_clump": 40,
-    "amount_data_clumps": 76
+    "amount_data_clumps": 78
   },
   "project_info": {
     "project_url": "https://github.com/rocket-meals/rocket-meals",
     "project_name": "rocket-meals",
-    "project_version": "5e8955bf55dacf7df660abdd257cbd785b37bcaa",
-    "project_commit_hash": "5e8955bf55dacf7df660abdd257cbd785b37bcaa",
+    "project_version": "2a5e6b706d3592527e0ec3f2080fe6440b016129",
+    "project_commit_hash": "2a5e6b706d3592527e0ec3f2080fe6440b016129",
     "project_tag": null,
-    "project_commit_date": "1798716100",
+    "project_commit_date": "1798717446",
     "additional": {
       "relative_path_to_source_folder_in_project": ""
     },
-    "number_of_files": 955,
-    "number_of_classes_or_interfaces": 2298,
+    "number_of_files": 960,
+    "number_of_classes_or_interfaces": 2310,
     "number_of_methods": 2955,
-    "number_of_data_fields": 6972,
+    "number_of_data_fields": 7008,
     "number_of_method_parameters": 3549
   },
   "detector": {
@@ -4653,6 +4653,350 @@
         "cluster_type": 2
       }
     },
+    "fields_to_fields_data_clump-apps/bart-scan/frontend/components/headStore.ts-apps/bart-scan/frontend/components/headStore.ts/interface/PhotoPose-apps/bart-scan/frontend/components/softRender.ts/interface/View3D-yawpitchrollscaledxdy": {
+      "type": "data_clump",
+      "key": "fields_to_fields_data_clump-apps/bart-scan/frontend/components/headStore.ts-apps/bart-scan/frontend/components/headStore.ts/interface/PhotoPose-apps/bart-scan/frontend/components/softRender.ts/interface/View3D-yawpitchrollscaledxdy",
+      "probability": 1,
+      "from_file_path": "apps/bart-scan/frontend/components/headStore.ts",
+      "from_class_or_interface_key": "apps/bart-scan/frontend/components/headStore.ts/interface/PhotoPose",
+      "from_class_or_interface_name": "PhotoPose",
+      "from_method_name": null,
+      "from_method_key": null,
+      "to_file_path": "apps/bart-scan/frontend/components/softRender.ts",
+      "to_class_or_interface_key": "apps/bart-scan/frontend/components/softRender.ts/interface/View3D",
+      "to_class_or_interface_name": "View3D",
+      "to_method_key": null,
+      "to_method_name": null,
+      "data_clump_type": "fields_to_fields_data_clump",
+      "data_clump_data": {
+        "apps/bart-scan/frontend/components/headStore.ts/interface/PhotoPose/memberField/yaw": {
+          "key": "apps/bart-scan/frontend/components/headStore.ts/interface/PhotoPose/memberField/yaw",
+          "name": "yaw",
+          "type": "number",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "apps/bart-scan/frontend/components/softRender.ts/interface/View3D/memberField/yaw",
+            "name": "yaw",
+            "type": "number",
+            "modifiers": [],
+            "position": {
+              "startLine": 8,
+              "startColumn": 24,
+              "endLine": 8,
+              "endColumn": 36
+            }
+          },
+          "position": {
+            "startLine": 12,
+            "startColumn": 3,
+            "endLine": 12,
+            "endColumn": 15
+          }
+        },
+        "apps/bart-scan/frontend/components/headStore.ts/interface/PhotoPose/memberField/pitch": {
+          "key": "apps/bart-scan/frontend/components/headStore.ts/interface/PhotoPose/memberField/pitch",
+          "name": "pitch",
+          "type": "number",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "apps/bart-scan/frontend/components/softRender.ts/interface/View3D/memberField/pitch",
+            "name": "pitch",
+            "type": "number",
+            "modifiers": [],
+            "position": {
+              "startLine": 8,
+              "startColumn": 37,
+              "endLine": 8,
+              "endColumn": 51
+            }
+          },
+          "position": {
+            "startLine": 13,
+            "startColumn": 3,
+            "endLine": 13,
+            "endColumn": 17
+          }
+        },
+        "apps/bart-scan/frontend/components/headStore.ts/interface/PhotoPose/memberField/roll": {
+          "key": "apps/bart-scan/frontend/components/headStore.ts/interface/PhotoPose/memberField/roll",
+          "name": "roll",
+          "type": "number",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "apps/bart-scan/frontend/components/softRender.ts/interface/View3D/memberField/roll",
+            "name": "roll",
+            "type": "number",
+            "modifiers": [],
+            "position": {
+              "startLine": 8,
+              "startColumn": 52,
+              "endLine": 8,
+              "endColumn": 65
+            }
+          },
+          "position": {
+            "startLine": 14,
+            "startColumn": 3,
+            "endLine": 14,
+            "endColumn": 16
+          }
+        },
+        "apps/bart-scan/frontend/components/headStore.ts/interface/PhotoPose/memberField/scale": {
+          "key": "apps/bart-scan/frontend/components/headStore.ts/interface/PhotoPose/memberField/scale",
+          "name": "scale",
+          "type": "number",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "apps/bart-scan/frontend/components/softRender.ts/interface/View3D/memberField/scale",
+            "name": "scale",
+            "type": "number",
+            "modifiers": [],
+            "position": {
+              "startLine": 8,
+              "startColumn": 66,
+              "endLine": 8,
+              "endColumn": 80
+            }
+          },
+          "position": {
+            "startLine": 15,
+            "startColumn": 3,
+            "endLine": 15,
+            "endColumn": 17
+          }
+        },
+        "apps/bart-scan/frontend/components/headStore.ts/interface/PhotoPose/memberField/dx": {
+          "key": "apps/bart-scan/frontend/components/headStore.ts/interface/PhotoPose/memberField/dx",
+          "name": "dx",
+          "type": "number",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "apps/bart-scan/frontend/components/softRender.ts/interface/View3D/memberField/dx",
+            "name": "dx",
+            "type": "number",
+            "modifiers": [],
+            "position": {
+              "startLine": 8,
+              "startColumn": 81,
+              "endLine": 8,
+              "endColumn": 92
+            }
+          },
+          "position": {
+            "startLine": 16,
+            "startColumn": 3,
+            "endLine": 16,
+            "endColumn": 14
+          }
+        },
+        "apps/bart-scan/frontend/components/headStore.ts/interface/PhotoPose/memberField/dy": {
+          "key": "apps/bart-scan/frontend/components/headStore.ts/interface/PhotoPose/memberField/dy",
+          "name": "dy",
+          "type": "number",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "apps/bart-scan/frontend/components/softRender.ts/interface/View3D/memberField/dy",
+            "name": "dy",
+            "type": "number",
+            "modifiers": [],
+            "position": {
+              "startLine": 8,
+              "startColumn": 93,
+              "endLine": 8,
+              "endColumn": 103
+            }
+          },
+          "position": {
+            "startLine": 17,
+            "startColumn": 3,
+            "endLine": 17,
+            "endColumn": 14
+          }
+        }
+      },
+      "data_clump_type_additional": {
+        "cluster_id": 8,
+        "cluster_type": 2
+      }
+    },
+    "fields_to_fields_data_clump-apps/bart-scan/frontend/components/softRender.ts-apps/bart-scan/frontend/components/softRender.ts/interface/View3D-apps/bart-scan/frontend/components/headStore.ts/interface/PhotoPose-yawpitchrollscaledxdy": {
+      "type": "data_clump",
+      "key": "fields_to_fields_data_clump-apps/bart-scan/frontend/components/softRender.ts-apps/bart-scan/frontend/components/softRender.ts/interface/View3D-apps/bart-scan/frontend/components/headStore.ts/interface/PhotoPose-yawpitchrollscaledxdy",
+      "probability": 1,
+      "from_file_path": "apps/bart-scan/frontend/components/softRender.ts",
+      "from_class_or_interface_key": "apps/bart-scan/frontend/components/softRender.ts/interface/View3D",
+      "from_class_or_interface_name": "View3D",
+      "from_method_name": null,
+      "from_method_key": null,
+      "to_file_path": "apps/bart-scan/frontend/components/headStore.ts",
+      "to_class_or_interface_key": "apps/bart-scan/frontend/components/headStore.ts/interface/PhotoPose",
+      "to_class_or_interface_name": "PhotoPose",
+      "to_method_key": null,
+      "to_method_name": null,
+      "data_clump_type": "fields_to_fields_data_clump",
+      "data_clump_data": {
+        "apps/bart-scan/frontend/components/softRender.ts/interface/View3D/memberField/yaw": {
+          "key": "apps/bart-scan/frontend/components/softRender.ts/interface/View3D/memberField/yaw",
+          "name": "yaw",
+          "type": "number",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "apps/bart-scan/frontend/components/headStore.ts/interface/PhotoPose/memberField/yaw",
+            "name": "yaw",
+            "type": "number",
+            "modifiers": [],
+            "position": {
+              "startLine": 12,
+              "startColumn": 3,
+              "endLine": 12,
+              "endColumn": 15
+            }
+          },
+          "position": {
+            "startLine": 8,
+            "startColumn": 24,
+            "endLine": 8,
+            "endColumn": 36
+          }
+        },
+        "apps/bart-scan/frontend/components/softRender.ts/interface/View3D/memberField/pitch": {
+          "key": "apps/bart-scan/frontend/components/softRender.ts/interface/View3D/memberField/pitch",
+          "name": "pitch",
+          "type": "number",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "apps/bart-scan/frontend/components/headStore.ts/interface/PhotoPose/memberField/pitch",
+            "name": "pitch",
+            "type": "number",
+            "modifiers": [],
+            "position": {
+              "startLine": 13,
+              "startColumn": 3,
+              "endLine": 13,
+              "endColumn": 17
+            }
+          },
+          "position": {
+            "startLine": 8,
+            "startColumn": 37,
+            "endLine": 8,
+            "endColumn": 51
+          }
+        },
+        "apps/bart-scan/frontend/components/softRender.ts/interface/View3D/memberField/roll": {
+          "key": "apps/bart-scan/frontend/components/softRender.ts/interface/View3D/memberField/roll",
+          "name": "roll",
+          "type": "number",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "apps/bart-scan/frontend/components/headStore.ts/interface/PhotoPose/memberField/roll",
+            "name": "roll",
+            "type": "number",
+            "modifiers": [],
+            "position": {
+              "startLine": 14,
+              "startColumn": 3,
+              "endLine": 14,
+              "endColumn": 16
+            }
+          },
+          "position": {
+            "startLine": 8,
+            "startColumn": 52,
+            "endLine": 8,
+            "endColumn": 65
+          }
+        },
+        "apps/bart-scan/frontend/components/softRender.ts/interface/View3D/memberField/scale": {
+          "key": "apps/bart-scan/frontend/components/softRender.ts/interface/View3D/memberField/scale",
+          "name": "scale",
+          "type": "number",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "apps/bart-scan/frontend/components/headStore.ts/interface/PhotoPose/memberField/scale",
+            "name": "scale",
+            "type": "number",
+            "modifiers": [],
+            "position": {
+              "startLine": 15,
+              "startColumn": 3,
+              "endLine": 15,
+              "endColumn": 17
+            }
+          },
+          "position": {
+            "startLine": 8,
+            "startColumn": 66,
+            "endLine": 8,
+            "endColumn": 80
+          }
+        },
+        "apps/bart-scan/frontend/components/softRender.ts/interface/View3D/memberField/dx": {
+          "key": "apps/bart-scan/frontend/components/softRender.ts/interface/View3D/memberField/dx",
+          "name": "dx",
+          "type": "number",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "apps/bart-scan/frontend/components/headStore.ts/interface/PhotoPose/memberField/dx",
+            "name": "dx",
+            "type": "number",
+            "modifiers": [],
+            "position": {
+              "startLine": 16,
+              "startColumn": 3,
+              "endLine": 16,
+              "endColumn": 14
+            }
+          },
+          "position": {
+            "startLine": 8,
+            "startColumn": 81,
+            "endLine": 8,
+            "endColumn": 92
+          }
+        },
+        "apps/bart-scan/frontend/components/softRender.ts/interface/View3D/memberField/dy": {
+          "key": "apps/bart-scan/frontend/components/softRender.ts/interface/View3D/memberField/dy",
+          "name": "dy",
+          "type": "number",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "apps/bart-scan/frontend/components/headStore.ts/interface/PhotoPose/memberField/dy",
+            "name": "dy",
+            "type": "number",
+            "modifiers": [],
+            "position": {
+              "startLine": 17,
+              "startColumn": 3,
+              "endLine": 17,
+              "endColumn": 14
+            }
+          },
+          "position": {
+            "startLine": 8,
+            "startColumn": 93,
+            "endLine": 8,
+            "endColumn": 103
+          }
+        }
+      },
+      "data_clump_type_additional": {
+        "cluster_id": 8,
+        "cluster_type": 2
+      }
+    },
     "fields_to_fields_data_clump-apps/frontend/app/components/AppPlaybook/DayHeaderDesignsPlaybook.tsx-apps/frontend/app/components/AppPlaybook/DayHeaderDesignsPlaybook.tsx/interface/Sizes-apps/frontend/app/hooks/useDayHeaderSize.ts/interface/DayHeaderSize-fontSizeiconSizepaddingHorizontal": {
       "type": "data_clump",
       "key": "fields_to_fields_data_clump-apps/frontend/app/components/AppPlaybook/DayHeaderDesignsPlaybook.tsx-apps/frontend/app/components/AppPlaybook/DayHeaderDesignsPlaybook.tsx/interface/Sizes-apps/frontend/app/hooks/useDayHeaderSize.ts/interface/DayHeaderSize-fontSizeiconSizepaddingHorizontal",
@@ -4746,7 +5090,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 8,
+        "cluster_id": 9,
         "cluster_type": 2
       }
     },
@@ -4843,7 +5187,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 9,
+        "cluster_id": 10,
         "cluster_type": 2
       }
     },
@@ -4940,7 +5284,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 8,
+        "cluster_id": 9,
         "cluster_type": 2
       }
     },
@@ -5037,7 +5381,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 9,
+        "cluster_id": 10,
         "cluster_type": 2
       }
     },
@@ -5134,7 +5478,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 10,
+        "cluster_id": 11,
         "cluster_type": 3
       }
     },
@@ -5256,7 +5600,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 10,
+        "cluster_id": 11,
         "cluster_type": 3
       }
     },
@@ -5353,7 +5697,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 11,
+        "cluster_id": 12,
         "cluster_type": 2
       }
     },
@@ -5450,7 +5794,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 11,
+        "cluster_id": 12,
         "cluster_type": 2
       }
     },
@@ -5547,7 +5891,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 12,
+        "cluster_id": 13,
         "cluster_type": 2
       }
     },
@@ -5644,7 +5988,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 12,
+        "cluster_id": 13,
         "cluster_type": 2
       }
     },
@@ -5766,7 +6110,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 13,
+        "cluster_id": 14,
         "cluster_type": 3
       }
     },
@@ -5863,7 +6207,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 13,
+        "cluster_id": 14,
         "cluster_type": 3
       }
     },
@@ -5985,7 +6329,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 13,
+        "cluster_id": 14,
         "cluster_type": 3
       }
     },
@@ -6082,7 +6426,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 14,
+        "cluster_id": 15,
         "cluster_type": 2
       }
     },
@@ -6179,7 +6523,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 14,
+        "cluster_id": 15,
         "cluster_type": 2
       }
     },
@@ -6301,7 +6645,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 15,
+        "cluster_id": 16,
         "cluster_type": 2
       }
     },
@@ -6423,7 +6767,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 15,
+        "cluster_id": 16,
         "cluster_type": 2
       }
     },
@@ -6520,7 +6864,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 10,
+        "cluster_id": 11,
         "cluster_type": 3
       }
     },
@@ -6617,7 +6961,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 10,
+        "cluster_id": 11,
         "cluster_type": 3
       }
     },
@@ -6714,7 +7058,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 16,
+        "cluster_id": 17,
         "cluster_type": 2
       }
     },
@@ -6811,7 +7155,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 10,
+        "cluster_id": 11,
         "cluster_type": 3
       }
     },
@@ -6933,7 +7277,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 10,
+        "cluster_id": 11,
         "cluster_type": 3
       }
     },
@@ -7030,7 +7374,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 16,
+        "cluster_id": 17,
         "cluster_type": 2
       }
     },
@@ -7127,7 +7471,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 17,
+        "cluster_id": 18,
         "cluster_type": 2
       }
     },
@@ -7224,7 +7568,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 17,
+        "cluster_id": 18,
         "cluster_type": 2
       }
     },
@@ -7321,7 +7665,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 13,
+        "cluster_id": 14,
         "cluster_type": 3
       }
     },
@@ -7662,7 +8006,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 18,
+        "cluster_id": 19,
         "cluster_type": 2
       }
     },
@@ -7759,7 +8103,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 18,
+        "cluster_id": 19,
         "cluster_type": 2
       }
     }
