@@ -114,6 +114,8 @@ export default function Scanner() {
 
   return (
     <View style={styles.root}>
+      {/* Die Kamera startet erst mit dem Scan, nicht schon beim Öffnen der App */}
+      {phase !== 'intro' && (
       <FaceDepthScanView
         ref={ref}
         fallbackText={translate(TranslationKeys.only_iphone)}
@@ -125,6 +127,7 @@ export default function Scanner() {
           }
         }}
       />
+      )}
 
       <View style={[styles.top, { paddingTop: insets.top + 8 }]}>
         <View style={styles.steps}>
