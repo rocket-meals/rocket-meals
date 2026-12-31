@@ -68,7 +68,6 @@ class FaceDepthScanView: ExpoView, ARSessionDelegate {
   private var recFrames: [[String: Any]] = []
   private var recData = Data()
   private var recColor = Data()
-  private lazy var ciContext = CIContext(options: [.cacheIntermediates: false])
   private var recW = 0
   private var recH = 0
   private var recPromise: Promise?
