@@ -29,7 +29,28 @@ export type CaptureResult = { points: number; captures: number; landmarks: numbe
 export type RecordingResult = { files: string[]; frames: number; bytes: number };
 export type FinishResult = { directory: string; points: number; files: string[] };
 
+/**
+ * A point on the face, 7 numbers: [type, a, b, c, d, e, f].
+ * type 1: on the ARKit face mesh, vertex indices a b c with weights d e f (deforms with the face).
+ * type 0: fixed in head anchor space, x y z = a b c in metres.
+ */
+export type FaceLayer = {
+  id: string;
+  pts: number[];
+  /** RGBA 0..1, either one color (4 numbers) or one per point. */
+  colors: number[];
+  sizeM?: number;
+  maxPx?: number;
+  offsetM?: number;
+  onTop?: boolean;
+};
+export type ProbeConfig = { pts: number[]; intervalS: number };
+export type ProbeEvent = { y: number[]; cb: number[]; cr: number[]; vis: number[]; light: number; t: number };
+export type FaceMesh = { vertices: number[]; uvs: number[]; triangles: number[] };
+
 export type FaceDepthScanViewRef = {
+  setLayerColors: (id: string, colors: number[]) => Promise<void>;
+  getFaceMesh: () => Promise<FaceMesh>;
   capture: (pose: string) => Promise<CaptureResult>;
   reset: () => Promise<void>;
   finish: () => Promise<FinishResult>;
@@ -42,7 +63,10 @@ export type PhotoEntry = { id: string; preview: string; points: number; mirrored
 export type ProfileInfo = { hasScan: boolean; points: number; landmarks: number; photos: PhotoEntry[] };
 
 export type FaceDepthScanViewProps = {
-  mode?: 'scan' | 'beard';
+  mode?: 'scan' | 'beard' | 'overlay';
+  faceLayers?: FaceLayer[];
+  probe?: ProbeConfig;
+  onProbe?: (event: { nativeEvent: ProbeEvent }) => void;
   depthPreview?: 'small' | 'large' | 'off';
   depthRangeCm?: number[];
   scanConfig?: Record<string, number>;

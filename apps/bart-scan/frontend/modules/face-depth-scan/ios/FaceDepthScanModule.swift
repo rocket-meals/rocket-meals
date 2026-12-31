@@ -39,7 +39,7 @@ public class FaceDepthScanModule: Module {
     }
 
     View(FaceDepthScanView.self) {
-      Events("onPose", "onStatus")
+      Events("onPose", "onStatus", "onProbe")
 
       Prop("mode") { (view: FaceDepthScanView, mode: String?) in
         view.setMode(mode ?? "scan")
@@ -55,6 +55,24 @@ public class FaceDepthScanModule: Module {
 
       Prop("depthRangeCm") { (view: FaceDepthScanView, value: [Double]?) in
         view.setDepthRange(value ?? [20, 80])
+      }
+
+      /// Punktschichten auf dem Gesicht (Format siehe FaceOverlay.swift), nur im Modus "overlay" sichtbar.
+      Prop("faceLayers") { (view: FaceDepthScanView, value: [[String: Any]]?) in
+        view.setFaceLayers(value ?? [])
+      }
+
+      /// Farbmessung an Gesichtspunkten: { pts: [...], intervalS: 0.2 }, Ergebnis kommt als onProbe.
+      Prop("probe") { (view: FaceDepthScanView, value: [String: Any]?) in
+        view.setProbe(value ?? [:])
+      }
+
+      AsyncFunction("setLayerColors") { (view: FaceDepthScanView, id: String, colors: [Double]) in
+        view.setLayerColors(id: id, colors: colors)
+      }
+
+      AsyncFunction("getFaceMesh") { (view: FaceDepthScanView, promise: Promise) in
+        view.faceMesh(promise: promise)
       }
 
       AsyncFunction("startRecording") { (view: FaceDepthScanView, seconds: Double, promise: Promise) in
