@@ -1,4 +1,5 @@
 Key,Message,Component,Line
+"AaLNGNokiCIiGgWl91An","Verify the origin of the received message.","rocket-meals_rocket-meals:apps/bart-scan/frontend/components/HeadScanView/index.web.tsx",21
 "AaKLojGiS-BaHh0iBwXB","""npx"" can install packages on-demand and run their lifecycle scripts.","rocket-meals_rocket-meals:.github/workflows/games-endless-river.yml",40
 "AaKLojGiS-BaHh0iBwXC","Define exact package version to avoid installing unverified releases.","rocket-meals_rocket-meals:.github/workflows/games-endless-river.yml",40
 "AaKLojGiS-BaHh0iBwXD","Omitting ""--ignore-scripts"" allows lifecycle scripts to run during package installation.","rocket-meals_rocket-meals:.github/workflows/games-endless-river.yml",45

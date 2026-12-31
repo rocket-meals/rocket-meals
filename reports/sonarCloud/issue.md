@@ -4,15 +4,15 @@
 
 | Category | Total Issues | Shown |
 |----------|-------------|-------|
-| 🔒 Security | 26 | 26 |
-| 🐛 Reliability | 197 | 24 |
-| 🔧 Maintainability | 1148 | 0 |
+| 🔒 Security | 27 | 27 |
+| 🐛 Reliability | 232 | 23 |
+| 🔧 Maintainability | 1194 | 0 |
 
-**Total issues:** 1371 (showing top 50 prioritized by: Security > Reliability > Maintainability)
+**Total issues:** 1453 (showing top 50 prioritized by: Security > Reliability > Maintainability)
 
 ---
 
-## 🔒 Security (26/26)
+## 🔒 Security (27/27)
 
 - **"npx" can install packages on-demand and run their lifecycle scripts.**
   .github/workflows/frontend-accessibility.yml:46
@@ -49,6 +49,10 @@
 - **This image might run with "root" as the default user. Make sure it is safe here.**
   apps/backend/dockerOffsiteBackup/Dockerfile:6
   https://github.com/rocket-meals/rocket-meals/blob/master/apps/backend/dockerOffsiteBackup/Dockerfile#L6
+
+- **Verify the origin of the received message.**
+  apps/bart-scan/frontend/components/HeadScanView/index.web.tsx:21
+  https://github.com/rocket-meals/rocket-meals/blob/master/apps/bart-scan/frontend/components/HeadScanView/index.web.tsx#L21
 
 - **Make sure the "PATH" variable only contains fixed, unwriteable directories.**
   apps/frontend/app/scripts/export-web-tenants.js:68
@@ -118,7 +122,7 @@
   apps/scripts/store-screenshots-load.ts:55
   https://github.com/rocket-meals/rocket-meals/blob/master/apps/scripts/store-screenshots-load.ts#L55
 
-## 🐛 Reliability (24/197)
+## 🐛 Reliability (23/232)
 
 - **Prefer `String#codePointAt()` over `String#charCodeAt()`.**
   apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/ai-connect-endpoint/index.ts:102
@@ -211,8 +215,4 @@
 - **Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.**
   apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/rocket-meals-module/mcp-instruction/mcp-instruction-page.vue:149
   https://github.com/rocket-meals/rocket-meals/blob/master/apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/rocket-meals-module/mcp-instruction/mcp-instruction-page.vue#L149
-
-- **Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.**
-  apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/rocket-meals-module/profiles/profile-push-page.vue:125
-  https://github.com/rocket-meals/rocket-meals/blob/master/apps/backend/Backend/directusExtensions/directus-extension-rocket-meals-bundle/src/rocket-meals-module/profiles/profile-push-page.vue#L125
 
