@@ -22,6 +22,12 @@ function DrawerContent(props: DrawerContentComponentProps) {
   const activeKey = props.state.routes[props.state.index]?.name;
   const items: DrawerItem[] = [
     {
+      key: 'photo',
+      label: translate(TranslationKeys.nav_photo),
+      renderIcon: (_, color) => <Ionicons name="camera-outline" size={24} color={color} />,
+      onPress: () => props.navigation.navigate('photo'),
+    },
+    {
       key: 'index',
       label: translate(TranslationKeys.nav_scan),
       renderIcon: (_, color) => <Ionicons name="scan-outline" size={24} color={color} />,
@@ -85,6 +91,7 @@ function Navigator() {
         <Drawer.Screen name="index" options={{ title: translate(TranslationKeys.nav_scan) }} />
         <Drawer.Screen name="head" options={{ title: translate(TranslationKeys.nav_head) }} />
         <Drawer.Screen name="live" options={{ title: translate(TranslationKeys.nav_live) }} />
+        <Drawer.Screen name="photo" options={{ title: translate(TranslationKeys.nav_photo) }} />
         <Drawer.Screen name="debug" options={{ title: translate(TranslationKeys.nav_debug) }} />
       </Drawer>
     </View>

@@ -13,7 +13,8 @@ export function getBuildNumber() {
 	// 9: raw recording with color JPEG per frame, full depth resolution, guided head recording
 	// 10: generic face overlay (points on the face mesh) and color probes, all logic in JavaScript
 	// 11: raw data for JavaScript (point cloud with near and far, still image with projection), filled areas
-	return 11;
+	// 12: WebView (react-native-webview) and expo-camera for the photo head scan, the scan itself is a web page in the JavaScript bundle
+	return 12;
 }
 
 export function getMajorVersion() {
@@ -22,7 +23,7 @@ export function getMajorVersion() {
 
 export function getVersionPatch() {
 	// Never decrease the visible patch version.
-	return 1;
+	return 2;
 }
 
 export function getVersion() {

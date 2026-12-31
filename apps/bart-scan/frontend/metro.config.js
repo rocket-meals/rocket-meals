@@ -10,5 +10,10 @@ module.exports = (() => {
 	// (e.g. packages/common) and their assets are picked up correctly.
 	config.watchFolders = [monorepoRoot];
 
+	// Engine files of the head scan (public/scan/engine). `.webviewjs` is JavaScript that
+	// Metro must ship as a file rather than compile, same as in apps/frontend/app.
+	const engineAssetExts = ['wasm', 'task', 'tflite', 'webviewjs'];
+	config.resolver.assetExts = [...new Set([...config.resolver.assetExts, ...engineAssetExts])];
+
 	return config;
 })();
