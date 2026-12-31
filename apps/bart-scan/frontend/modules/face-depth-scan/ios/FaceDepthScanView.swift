@@ -24,6 +24,15 @@ class FaceDepthScanView: ExpoView, ARSessionDelegate {
   let sceneView = ARSCNView()
   let onPose = EventDispatcher()
   let onStatus = EventDispatcher()
+  let onProbe = EventDispatcher()
+
+  // Allgemeines Overlay (Punkte und Linien auf dem Gesicht) und Farbmessung, beides aus JavaScript gesteuert
+  let overlayStore = FaceOverlayStore()
+  private var overlayNodes: [SCNNode] = []
+  private var probePoints: [FacePoint] = []
+  private var probeIntervalS: Double = 0
+  private var lastProbe: TimeInterval = 0
+  private var lastFaceGeometry: ARFaceGeometry?
 
   private(set) var captures: [ScanCapture] = []
   private var faceIndices: [Int16] = []
@@ -86,7 +95,7 @@ class FaceDepthScanView: ExpoView, ARSessionDelegate {
     backgroundColor = .black
     sceneView.frame = bounds
     sceneView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-    let sd = FaceSceneDelegate(device: sceneView.device)
+    let sd = FaceSceneDelegate(device: sceneView.device, overlay: overlayStore)
     sd.owner = self
     sceneDelegate = sd
     sceneView.delegate = sd
@@ -297,7 +306,37 @@ class FaceDepthScanView: ExpoView, ARSessionDelegate {
   func attachFaceNodes(root: SCNNode, geoNode: SCNNode) {
     faceRoot = root
     faceGeoNode = geoNode
+    for n in overlayNodes { root.addChildNode(n) }
     applyMode()
+  }
+
+  // MARK: Overlay und Farbmessung (Daten kommen aus JavaScript)
+
+  func setFaceLayers(_ specs: [[String: Any]]) {
+    let r = overlayStore.replace(with: specs)
+    for n in r.old { n.removeFromParentNode() }
+    overlayNodes = r.new
+    for n in r.new {
+      n.isHidden = mode != "overlay"
+      faceRoot?.addChildNode(n)
+    }
+  }
+
+  func setLayerColors(id: String, colors: [Double]) {
+    overlayStore.setColors(id: id, values: colors)
+  }
+
+  func setProbe(_ value: [String: Any]) {
+    probePoints = FacePoints.parse((value["pts"] as? [Double]) ?? [])
+    probeIntervalS = (value["intervalS"] as? Double) ?? 0
+  }
+
+  func faceMesh(promise: Promise) {
+    guard let g = lastFaceGeometry else {
+      promise.reject("E_NO_FACE", "Noch kein Gesicht erkannt")
+      return
+    }
+    promise.resolve(FaceProbe.mesh(g))
   }
 
   // MARK: Pose an JavaScript melden
@@ -305,6 +344,15 @@ class FaceDepthScanView: ExpoView, ARSessionDelegate {
   func session(_ session: ARSession, didUpdate frame: ARFrame) {
     let face = frame.anchors.compactMap { $0 as? ARFaceAnchor }.first
     frameCount += 1
+    if let f = face, f.isTracked {
+      lastFaceGeometry = f.geometry
+      if probeIntervalS > 0, !probePoints.isEmpty, frame.capturedDepthData != nil,
+         frame.timestamp - lastProbe >= probeIntervalS,
+         let r = FaceProbe.sample(points: probePoints, frame: frame, face: f) {
+        lastProbe = frame.timestamp
+        onProbe(r)
+      }
+    }
     lastFaceTracked = face?.isTracked == true
     switch frame.camera.trackingState {
     case .normal: lastTrackingState = "normal"
@@ -591,7 +639,13 @@ class FaceDepthScanView: ExpoView, ARSessionDelegate {
     guard let root = faceRoot, let geoNode = faceGeoNode, let mat = geoNode.geometry?.firstMaterial else { return }
     overlayNode?.removeFromParentNode()
     overlayNode = nil
-    if mode == "beard" {
+    for n in overlayNodes { n.isHidden = mode != "overlay" }
+    if mode == "overlay" {
+      // Gesichtsnetz unsichtbar, verdeckt aber Punkte auf der abgewandten Seite
+      mat.fillMode = .fill
+      mat.colorBufferWriteMask = []
+      geoNode.renderingOrder = -1
+    } else if mode == "beard" {
       // Gesichtsnetz unsichtbar, verdeckt aber Punkte auf der abgewandten Kopfseite
       mat.fillMode = .fill
       mat.colorBufferWriteMask = []
@@ -800,10 +854,12 @@ class FaceDepthScanView: ExpoView, ARSessionDelegate {
 /// Ansicht (die an den Haupt Thread gebunden ist), sonst beendet iOS die App beim ersten Bild.
 final class FaceSceneDelegate: NSObject, ARSCNViewDelegate, @unchecked Sendable {
   private let device: MTLDevice?
+  private let overlay: FaceOverlayStore
   weak var owner: FaceDepthScanView?
 
-  init(device: MTLDevice?) {
+  init(device: MTLDevice?, overlay: FaceOverlayStore) {
     self.device = device
+    self.overlay = overlay
     super.init()
   }
 
@@ -826,6 +882,7 @@ final class FaceSceneDelegate: NSObject, ARSCNViewDelegate, @unchecked Sendable 
     guard let face = anchor as? ARFaceAnchor,
           let geo = node.childNodes.first?.geometry as? ARSCNFaceGeometry else { return }
     geo.update(from: face.geometry)
+    if !overlay.isEmpty { overlay.update(with: face.geometry) }
   }
 }
 

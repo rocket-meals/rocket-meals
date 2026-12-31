@@ -11,7 +11,8 @@ export function getBuildNumber() {
 	// 7: raw depth recording, adjustable depth range, fixed large depth preview
 	// 8: scan parameters come from JS (scanConfig prop), changeable by OTA
 	// 9: raw recording with color JPEG per frame, full depth resolution, guided head recording
-	return 9;
+	// 10: generic face overlay (points on the face mesh) and color probes, all logic in JavaScript
+	return 10;
 }
 
 export function getMajorVersion() {

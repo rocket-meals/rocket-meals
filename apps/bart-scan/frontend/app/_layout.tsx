@@ -9,6 +9,10 @@ import AppDrawer from 'repo-depkit-common-ui/src/components/AppDrawer';
 import type { DrawerItem } from 'repo-depkit-common-ui/src/components/AppDrawer';
 import { ThemeProvider, useTheme } from 'repo-depkit-common-ui/src/context/ThemeContext';
 
+import { useState } from 'react';
+import { View } from 'react-native';
+
+import NewBuildBanner from '../components/NewBuildBanner';
 import { getVersionInternalForAppsettingsScreen } from '../config';
 import { TranslationKeys, translate } from '../locales/translations';
 
@@ -53,9 +57,12 @@ const renderDrawerContent = (props: DrawerContentComponentProps) => <DrawerConte
 
 function Navigator() {
   const { theme } = useTheme();
+  // The banner already covers the status bar area, the header must not add it a second time
+  const [bannerVisible, setBannerVisible] = useState(false);
   return (
-    <>
+    <View style={{ flex: 1 }}>
       <StatusBar style="auto" />
+      <NewBuildBanner onVisibleChange={setBannerVisible} />
       <Drawer
         drawerContent={renderDrawerContent}
         screenOptions={{
@@ -66,13 +73,14 @@ function Navigator() {
           sceneStyle: { backgroundColor: theme.screen.background },
           // The camera screens must not be swiped away by accident
           swipeEnabled: false,
+          ...(bannerVisible ? { headerStatusBarHeight: 0 } : {}),
         }}
       >
         <Drawer.Screen name="index" options={{ title: translate(TranslationKeys.nav_scan) }} />
         <Drawer.Screen name="photos" options={{ title: translate(TranslationKeys.nav_photos) }} />
         <Drawer.Screen name="live" options={{ title: translate(TranslationKeys.nav_live) }} />
       </Drawer>
-    </>
+    </View>
   );
 }
 
