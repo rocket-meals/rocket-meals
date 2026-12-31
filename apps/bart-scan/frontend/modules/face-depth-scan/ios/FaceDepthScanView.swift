@@ -331,6 +331,110 @@ class FaceDepthScanView: ExpoView, ARSessionDelegate {
     probeIntervalS = (value["intervalS"] as? Double) ?? 0
   }
 
+  // MARK: Rohdaten für JavaScript (Punktwolke, Standbild). Die Auswertung passiert in JS.
+
+  nonisolated static func cloudPayload(points: [SIMD3<Float>], colors: [SIMD3<UInt8>], maxPoints: Int) -> [String: Any] {
+    let n = min(points.count, colors.count)
+    let stride = max(1, maxPoints > 0 ? Int((Double(n) / Double(maxPoints)).rounded(.up)) : 1)
+    var pos = [Float]()
+    var col = [UInt8]()
+    pos.reserveCapacity(n / stride * 3 + 3)
+    col.reserveCapacity(n / stride * 3 + 3)
+    var i = 0
+    while i < n {
+      let p = points[i], c = colors[i]
+      pos.append(p.x); pos.append(p.y); pos.append(p.z)
+      col.append(c.x); col.append(c.y); col.append(c.z)
+      i += stride
+    }
+    return ["count": pos.count / 3,
+            "positions": pos.withUnsafeBufferPointer { Data(buffer: $0) }.base64EncodedString(),
+            "colors": Data(col).base64EncodedString(),
+            "format": "positions: float32 little endian xyz in Metern (Kopfanker), colors: uint8 rgb, beides base64"]
+  }
+
+  /// Punktwolke des aktuellen Tiefenbilds im Kopfanker System. Optionen: nearM, farM, headRadiusM, maxPoints.
+  func captureCloud(options: [String: Double], promise: Promise) {
+    guard let frame = latestDepthFrame ?? sceneView.session.currentFrame,
+          let face = frame.anchors.compactMap({ $0 as? ARFaceAnchor }).first, face.isTracked else {
+      promise.reject("E_NO_FACE", "Kein Tiefenbild mit erkanntem Gesicht")
+      return
+    }
+    var cfg = config
+    if let v = options["nearM"] { cfg.scanMinM = Float(v) }
+    if let v = options["farM"] { cfg.scanMaxM = Float(v) }
+    if let v = options["headRadiusM"] { cfg.headRadiusM = Float(v) }
+    if let v = options["neckMinYM"] { cfg.neckMinYM = Float(v) }
+    let maxPoints = Int(options["maxPoints"] ?? 0)
+    let angles = Self.pose(face: face.transform, camera: frame.camera.transform)
+    func mat(_ m: simd_float4x4) -> [Double] {
+      [m.columns.0, m.columns.1, m.columns.2, m.columns.3].flatMap { [Double($0.x), Double($0.y), Double($0.z), Double($0.w)] }
+    }
+    let ft = mat(face.transform), ct = mat(frame.camera.transform)
+    work.async {
+      guard let cap = self.process(frame: frame, face: face, pose: "cloud", yaw: angles.yaw, pitch: angles.pitch, cfg: cfg) else {
+        DispatchQueue.main.async { promise.reject("E_PROCESS", "Tiefenbild konnte nicht gelesen werden") }
+        return
+      }
+      var r = Self.cloudPayload(points: cap.points, colors: cap.colors, maxPoints: maxPoints)
+      r["yaw"] = angles.yaw
+      r["pitch"] = angles.pitch
+      r["face_transform"] = ft
+      r["camera_transform"] = ct
+      r["vertices"] = cap.faceVertices.flatMap { [Double($0.x), Double($0.y), Double($0.z)] }
+      DispatchQueue.main.async { promise.resolve(r) }
+    }
+  }
+
+  /// Standbild der Kameraansicht (ohne Overlay) plus Projektion Kopfanker -> Bild, damit JS darauf zeichnen kann.
+  func snapshot(promise: Promise) {
+    guard let root = faceRoot, let g = lastFaceGeometry, let pov = sceneView.pointOfView, let cam = pov.camera else {
+      promise.reject("E_NO_FACE", "Noch kein Gesicht erkannt")
+      return
+    }
+    let hidden = overlayNodes.map { $0.isHidden }
+    let geoHidden = faceGeoNode?.isHidden ?? false
+    overlayNodes.forEach { $0.isHidden = true }
+    overlayNode?.isHidden = true
+    faceGeoNode?.isHidden = true
+    let image = sceneView.snapshot()
+    for (k, n) in overlayNodes.enumerated() { n.isHidden = hidden[k] }
+    overlayNode?.isHidden = false
+    faceGeoNode?.isHidden = geoHidden
+    let mvp = simd_float4x4(cam.projectionTransform) * pov.simdWorldTransform.inverse * root.simdWorldTransform
+    let w = Double(sceneView.bounds.width), h = Double(sceneView.bounds.height)
+    var v2 = [Double]()
+    for v in g.vertices {
+      let wp = root.simdConvertPosition(v, to: nil)
+      let sp = sceneView.projectPoint(SCNVector3(wp.x, wp.y, wp.z))
+      v2.append(Double(sp.x) / w)
+      v2.append(Double(sp.y) / h)
+    }
+    let mesh = FaceProbe.mesh(g)
+    let m = [mvp.columns.0, mvp.columns.1, mvp.columns.2, mvp.columns.3].flatMap { [Double($0.x), Double($0.y), Double($0.z), Double($0.w)] }
+    work.async {
+      guard let jpg = image.jpegData(compressionQuality: 0.85) else {
+        DispatchQueue.main.async { promise.reject("E_IMAGE", "Standbild konnte nicht erzeugt werden") }
+        return
+      }
+      let url = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+        .appendingPathComponent("bart-standbild-\(Int(Date().timeIntervalSince1970)).jpg")
+      do { try jpg.write(to: url) } catch {
+        DispatchQueue.main.async { promise.reject("E_WRITE", error.localizedDescription) }
+        return
+      }
+      DispatchQueue.main.async {
+        promise.resolve([
+          "uri": url.absoluteString, "aspect": w / h,
+          // Spaltenweise 4x4: Kopfanker (Meter) -> Clip. u = (x/w+1)/2, v = (1-y/w)/2 im Bild (0..1, v nach unten)
+          "mvp": m,
+          "vertices": mesh["vertices"] ?? [], "triangles": mesh["triangles"] ?? [],
+          "vertices2d": v2,
+        ])
+      }
+    }
+  }
+
   func faceMesh(promise: Promise) {
     guard let g = lastFaceGeometry else {
       promise.reject("E_NO_FACE", "Noch kein Gesicht erkannt")

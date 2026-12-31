@@ -43,12 +43,24 @@ export type FaceLayer = {
   maxPx?: number;
   offsetM?: number;
   onTop?: boolean;
+  /** 'triangles': every three points form a filled triangle (needs native build 11). */
+  primitive?: 'points' | 'triangles';
+  /** Triangles only: also draw the back side (default false, so the far side of the face stays hidden). */
+  doubleSided?: boolean;
 };
 export type ProbeConfig = { pts: number[]; intervalS: number };
 export type ProbeEvent = { y: number[]; cb: number[]; cr: number[]; vis: number[]; light: number; t: number };
 export type FaceMesh = { vertices: number[]; uvs: number[]; triangles: number[] };
 
+/** Raw point cloud: positions float32 xyz (metres, head anchor) and colors uint8 rgb, both base64. */
+export type CloudData = { count: number; positions: string; colors: string };
+export type CapturedCloud = CloudData & { yaw: number; pitch: number; face_transform: number[]; camera_transform: number[]; vertices: number[] };
+/** Still image of the camera view. mvp: column major 4x4, head anchor -> clip space of the image. */
+export type Snapshot = { uri: string; aspect: number; mvp: number[]; vertices: number[]; triangles: number[]; vertices2d: number[] };
+
 export type FaceDepthScanViewRef = {
+  captureCloud: (options: Record<string, number>) => Promise<CapturedCloud>;
+  snapshot: () => Promise<Snapshot>;
   setLayerColors: (id: string, colors: number[]) => Promise<void>;
   getFaceMesh: () => Promise<FaceMesh>;
   capture: (pose: string) => Promise<CaptureResult>;
