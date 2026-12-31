@@ -15,6 +15,8 @@ const {
 // Bart Scan: internal tool app. Scans head, chin and neck with the TrueDepth
 // (Face ID) camera for the beard stencil project. Everything stays on the
 // device, results are only shared by the user through the share sheet.
+const CAMERA_USAGE = 'Die TrueDepth Kamera wird für den 3D Kopfscan genutzt. Die Bilder verlassen das Gerät nicht.';
+
 const BART_SCAN_PRIVACY = {
 	accessedApiTypes: [
 		PrivacyAccessedApi.UserDefaults,
@@ -44,8 +46,7 @@ module.exports = function getExpoConfig({ config }: ConfigContext): ExpoConfig {
 				usesNonExemptEncryption: false,
 			},
 			infoPlist: {
-				NSCameraUsageDescription:
-					'Die TrueDepth Kamera wird für den 3D Kopfscan genutzt. Die Bilder verlassen das Gerät nicht.',
+				NSCameraUsageDescription: CAMERA_USAGE,
 				UIRequiredDeviceCapabilities: ['arkit'],
 			},
 			privacyManifests: getPrivacyManifests(BART_SCAN_PRIVACY),
@@ -60,7 +61,9 @@ module.exports = function getExpoConfig({ config }: ConfigContext): ExpoConfig {
 				'expo-image-picker',
 				{
 					photosPermission: 'Fotos deines Wunschbarts werden nur auf dem Gerät ausgewertet.',
-					cameraPermission: false,
+					// Nicht auf false setzen: das Plugin löscht dann NSCameraUsageDescription,
+					// und iOS beendet die App beim Start der TrueDepth Kamera.
+					cameraPermission: CAMERA_USAGE,
 					microphonePermission: false,
 				},
 			],
