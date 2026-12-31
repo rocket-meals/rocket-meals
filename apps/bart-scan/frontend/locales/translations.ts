@@ -32,6 +32,10 @@ export const TranslationKeys = {
 	dir_farther: 'dir_farther',
 	pose_target_hint: 'pose_target_hint',
 	head_start: 'head_start',
+	new_build_title: 'new_build_title',
+	new_build_subtitle: 'new_build_subtitle',
+	new_build_install: 'new_build_install',
+	new_build_dismiss: 'new_build_dismiss',
 	live_filter_hint: 'live_filter_hint',
 	live_need_light: 'live_need_light',
 	live_clean: 'live_clean',
@@ -152,6 +156,10 @@ const resources: TranslationResources = {
 	live_legend_clean: { de: 'Sauber', en: 'Clean' },
 	live_zones_on: { de: 'Rasierzonen anzeigen', en: 'Show shaving zones' },
 	live_zones_off: { de: 'Nur die Linie anzeigen', en: 'Show only the line' },
+	new_build_title: { de: 'Neue App Version verfügbar (Build {{n}})', en: 'New app version available (build {{n}})' },
+	new_build_subtitle: { de: 'Installiert ist Build {{n}}. Für neue Funktionen bitte neu installieren.', en: 'Build {{n}} is installed. Please reinstall to get the new features.' },
+	new_build_install: { de: 'Installieren', en: 'Install' },
+	new_build_dismiss: { de: 'Hinweis schließen', en: 'Close notice' },
 	only_iphone: { de: 'Der Tiefenscan geht nur auf einem iPhone mit Face ID.', en: 'The depth scan only works on an iPhone with Face ID.' },
 };
 

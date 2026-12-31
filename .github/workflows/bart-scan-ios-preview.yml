@@ -2,8 +2,12 @@ name: "🧔 Bart Scan iOS Preview"
 
 # Builds the Bart Scan app (TrueDepth head scan for the beard stencil project)
 # as an ad-hoc iOS preview build that installs directly on the registered team
-# devices. Runs on pull requests and master pushes that touch the app, and on
-# demand. Uses the same headless credential setup as the other apps: the EAS
+# devices. Every build costs money, so native builds only run when the build
+# number in config.ts is new (no finished EAS build with that number yet):
+#   pull request: at most one simulator build per build number, no ad-hoc build
+#   master push:  ad-hoc build for a new build number, OTA update always
+#   manual run:   ad-hoc build always
+# JavaScript only changes reach installed builds through the OTA update. Uses the same headless credential setup as the other apps: the EAS
 # project is created by eas init on the first run, the iOS credentials are
 # bootstrapped with the App Store Connect API key.
 
@@ -58,13 +62,32 @@ jobs:
         with:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
           working-directory: ./apps/bart-scan/frontend
+      - name: "🔢 Simulator build needed?"
+        id: sim
+        uses: ./.github/actions/check-build-number-online
+        with:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          working-directory: ./apps/bart-scan/frontend
+          platform: ios
+          build-profile: simulator
       # Simulator build (no signing needed) to test the app in an Expo cloud simulator.
       - name: "📱 Start Bart Scan iOS simulator build"
+        if: steps.sim.outputs.should-build == 'true'
         run: eas build --platform ios --profile simulator --non-interactive --no-wait
         working-directory: ./apps/bart-scan/frontend
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      - name: "🔢 Ad-hoc build needed?"
+        id: adhoc
+        if: github.event_name == 'push'
+        uses: ./.github/actions/check-build-number-online
+        with:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          working-directory: ./apps/bart-scan/frontend
+          platform: ios
+          build-profile: previewIos
       - name: "🔐 Ensure Bart Scan iOS build credentials"
+        if: github.event_name == 'workflow_dispatch' || steps.adhoc.outputs.should-build == 'true'
         uses: ./.github/actions/eas-ios-build-credentials
         with:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
@@ -72,6 +95,7 @@ jobs:
           build-profile: previewIos
       - name: "🧪 Build Bart Scan iOS Preview"
         id: build
+        if: github.event_name == 'workflow_dispatch' || steps.adhoc.outputs.should-build == 'true'
         uses: ./.github/actions/build-ios-preview
         with:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
@@ -82,7 +106,7 @@ jobs:
           app-label: "Bart Scan"
           update-readme: 'false'
       - name: "🔗 Install link"
-        if: steps.build.outputs.ios-build-page-url != ''
+        if: steps.build.outcome == 'success' && steps.build.outputs.ios-build-page-url != ''
         env:
           URL: ${{ steps.build.outputs.ios-build-page-url }}
         run: |
