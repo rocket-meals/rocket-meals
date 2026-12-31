@@ -24,6 +24,9 @@ export const TranslationKeys = {
 	pose_chin_up_a: 'pose_chin_up_a',
 	pose_chin_up_b: 'pose_chin_up_b',
 	only_iphone: 'only_iphone',
+	depth_small: 'depth_small',
+	depth_large: 'depth_large',
+	depth_off: 'depth_off',
 	profile_saved: 'profile_saved',
 	nav_scan: 'nav_scan',
 	nav_live: 'nav_live',
@@ -94,6 +97,9 @@ const resources: TranslationResources = {
 	photos_error_other: { de: 'Fehler bei der Auswertung', en: 'Error during analysis' },
 	photos_mirrored: { de: 'gespiegelt', en: 'mirrored' },
 	photos_points: { de: '{{points}} Punkte bewertet', en: '{{points}} points rated' },
+	depth_small: { de: 'Tiefe klein', en: 'Depth small' },
+	depth_large: { de: 'Tiefe groß', en: 'Depth large' },
+	depth_off: { de: 'Tiefe aus', en: 'Depth off' },
 	only_iphone: { de: 'Der Tiefenscan geht nur auf einem iPhone mit Face ID.', en: 'The depth scan only works on an iPhone with Face ID.' },
 };
 

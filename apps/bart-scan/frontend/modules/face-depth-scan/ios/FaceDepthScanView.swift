@@ -49,6 +49,11 @@ class FaceDepthScanView: ExpoView, ARSessionDelegate {
   private var lastDebug: TimeInterval = 0
   private var lastTrackingState = "unbekannt"
   private var lastFaceTracked = false
+  private var depthPreview = "small" // small, large, off
+  private var lastDepthValid: Double = -1
+  private var lastCenterCm: Int = -1
+  private var lastDepthImageOk = false
+  private var lastDepthSize = "-"
 
   // Filter für Punkte relativ zum Kopf (Meter)
   nonisolated private static let maxRadius: Float = 0.24
@@ -70,10 +75,10 @@ class FaceDepthScanView: ExpoView, ARSessionDelegate {
     sceneView.automaticallyUpdatesLighting = true
     addSubview(sceneView)
     depthView.contentMode = .scaleAspectFit
-    depthView.backgroundColor = UIColor(white: 0, alpha: 0.4)
+    depthView.backgroundColor = UIColor(red: 0.1, green: 0.1, blue: 0.2, alpha: 0.85)
     depthView.layer.cornerRadius = 8
-    depthView.layer.borderColor = UIColor(white: 1, alpha: 0.5).cgColor
-    depthView.layer.borderWidth = 1
+    depthView.layer.borderColor = UIColor(red: 0.3, green: 0.64, blue: 1, alpha: 1).cgColor
+    depthView.layer.borderWidth = 2
     depthView.clipsToBounds = true
     addSubview(depthView)
   }
@@ -82,9 +87,27 @@ class FaceDepthScanView: ExpoView, ARSessionDelegate {
     super.layoutSubviews()
     // Fabric setzt nur unseren Rahmen, die AR Ansicht muss ihm selbst folgen
     sceneView.frame = bounds
-    let w: CGFloat = 120, h: CGFloat = 160
-    depthView.frame = CGRect(x: bounds.width - w - 12, y: 64, width: w, height: h)
-    depthView.isHidden = mode != "scan"
+    layoutDepthView()
+  }
+
+  private func layoutDepthView() {
+    if depthPreview == "large" {
+      depthView.frame = bounds
+      depthView.layer.cornerRadius = 0
+      depthView.layer.borderWidth = 0
+    } else {
+      let w: CGFloat = 150, h: CGFloat = 200
+      depthView.frame = CGRect(x: bounds.width - w - 12, y: 56, width: w, height: h)
+      depthView.layer.cornerRadius = 8
+      depthView.layer.borderWidth = 2
+    }
+    depthView.isHidden = mode != "scan" || depthPreview == "off"
+    bringSubviewToFront(depthView)
+  }
+
+  func setDepthPreview(_ value: String) {
+    depthPreview = value
+    layoutDepthView()
   }
 
   override func didMoveToWindow() {
@@ -134,9 +157,13 @@ class FaceDepthScanView: ExpoView, ARSessionDelegate {
         let map = depth.depthDataType == kCVPixelFormatType_DepthFloat32
           ? depth.depthDataMap : depth.converting(toDepthDataType: kCVPixelFormatType_DepthFloat32).depthDataMap
         work.async {
-          let img = Self.renderDepth(map)
+          let r = Self.renderDepth(map)
           DispatchQueue.main.async {
-            self.depthView.image = img
+            self.depthView.image = r.image
+            self.lastDepthImageOk = r.image != nil
+            self.lastDepthValid = r.valid
+            self.lastCenterCm = r.centerCm
+            self.lastDepthSize = r.size
             self.depthBusy = false
           }
         }
@@ -148,6 +175,8 @@ class FaceDepthScanView: ExpoView, ARSessionDelegate {
       onStatus(["status": "debug", "fps": Int(Double(frameCount) / dt), "depthFps": Int(Double(depthCount) / dt),
                 "tracking": lastTrackingState, "face": lastFaceTracked,
                 "light": Int(frame.lightEstimate?.ambientIntensity ?? -1),
+                "depthValid": Int(lastDepthValid * 100), "centerCm": lastCenterCm,
+                "depthImage": lastDepthImageOk, "depthSize": lastDepthSize,
                 "view": "\(Int(bounds.width))x\(Int(bounds.height))",
                 "scene": "\(Int(sceneView.bounds.width))x\(Int(sceneView.bounds.height))"])
       frameCount = 0
@@ -174,11 +203,16 @@ class FaceDepthScanView: ExpoView, ARSessionDelegate {
   }
 
   /// Tiefenbild als Falschfarben: nah = warm, fern = kalt, ungültig = transparent.
-  nonisolated private static func renderDepth(_ map: CVPixelBuffer) -> UIImage? {
+  nonisolated private static func renderDepth(_ map: CVPixelBuffer) -> (image: UIImage?, valid: Double, centerCm: Int, size: String) {
     CVPixelBufferLockBaseAddress(map, .readOnly)
     defer { CVPixelBufferUnlockBaseAddress(map, .readOnly) }
-    guard let base = CVPixelBufferGetBaseAddress(map) else { return nil }
     let w = CVPixelBufferGetWidth(map), h = CVPixelBufferGetHeight(map), row = CVPixelBufferGetBytesPerRow(map)
+    let size = "\(w)x\(h)"
+    guard let base = CVPixelBufferGetBaseAddress(map) else { return (nil, 0, -1, size) }
+    var validCount = 0
+    let cline = (base + (h / 2) * row).assumingMemoryBound(to: Float32.self)
+    let cd = cline[w / 2]
+    let centerCm = cd.isFinite && cd > 0 ? Int(cd * 100) : -1
     let step = 2
     let ow = w / step, oh = h / step
     var px = [UInt8](repeating: 0, count: ow * oh * 4)
@@ -187,6 +221,7 @@ class FaceDepthScanView: ExpoView, ARSessionDelegate {
       for x in 0..<ow {
         let d = line[x * step]
         guard d.isFinite, d > 0.1, d < 1.5 else { continue }
+        validCount += 1
         let t = max(0, min(1, (d - 0.2) / 0.6)) // 20 cm bis 80 cm
         let o = (y * ow + x) * 4
         px[o] = UInt8(255 * (1 - t))
@@ -195,14 +230,17 @@ class FaceDepthScanView: ExpoView, ARSessionDelegate {
         px[o + 3] = 255
       }
     }
+    let valid = Double(validCount) / Double(max(1, ow * oh))
     let provider = CGDataProvider(data: Data(px) as CFData)
     guard let p = provider,
           let cg = CGImage(width: ow, height: oh, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: ow * 4,
                            space: CGColorSpaceCreateDeviceRGB(),
-                           bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.last.rawValue),
-                           provider: p, decode: nil, shouldInterpolate: false, intent: .defaultIntent) else { return nil }
+                           bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue),
+                           provider: p, decode: nil, shouldInterpolate: false, intent: .defaultIntent) else {
+      return (nil, valid, centerCm, size)
+    }
     // Sensorbild liegt quer, für das Hochformat drehen und wie ein Spiegel anzeigen
-    return UIImage(cgImage: cg, scale: 1, orientation: .leftMirrored)
+    return (UIImage(cgImage: cg, scale: 1, orientation: .leftMirrored), valid, centerCm, size)
   }
 
   func session(_ session: ARSession, didFailWithError error: Error) {
@@ -380,7 +418,7 @@ class FaceDepthScanView: ExpoView, ARSessionDelegate {
   }
 
   private func applyMode() {
-    depthView.isHidden = mode != "scan"
+    layoutDepthView()
     guard let root = faceRoot, let geoNode = faceGeoNode, let mat = geoNode.geometry?.firstMaterial else { return }
     overlayNode?.removeFromParentNode()
     overlayNode = nil

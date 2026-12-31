@@ -45,6 +45,10 @@ public class FaceDepthScanModule: Module {
         view.setMode(mode ?? "scan")
       }
 
+      Prop("depthPreview") { (view: FaceDepthScanView, value: String?) in
+        view.setDepthPreview(value ?? "small")
+      }
+
       AsyncFunction("capture") { (view: FaceDepthScanView, pose: String, promise: Promise) in
         view.capture(pose: pose, promise: promise)
       }

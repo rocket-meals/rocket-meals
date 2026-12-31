@@ -39,6 +39,7 @@ export default function Scanner() {
   const [result, setResult] = useState<FinishResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [debug, setDebug] = useState<string | null>(null);
+  const [depthPreview, setDepthPreview] = useState<'small' | 'large' | 'off'>('small');
   const holdSince = useRef(0);
   const busy = useRef(false);
 
@@ -119,6 +120,7 @@ export default function Scanner() {
       {phase !== 'intro' && (
       <FaceDepthScanView
         ref={ref}
+        depthPreview={depthPreview}
         fallbackText={translate(TranslationKeys.only_iphone)}
         style={StyleSheet.absoluteFill}
         onPose={(e) => setPose(e.nativeEvent)}
@@ -126,7 +128,7 @@ export default function Scanner() {
           const ev = e.nativeEvent;
           if (ev.status === 'debug') {
             // Technische Diagnosezeile (keine Übersetzung, nur Messwerte)
-            setDebug(`AR ${ev.fps} fps · depth ${ev.depthFps} fps · ${ev.tracking} · face ${ev.face ? 'yes' : 'no'} · light ${ev.light} · ${ev.view}/${ev.scene}`);
+            setDebug(`AR ${ev.fps} fps · depth ${ev.depthFps} fps ${ev.depthSize} · valid ${ev.depthValid}% · center ${ev.centerCm} cm · img ${ev.depthImage ? 'ok' : 'none'} · ${ev.tracking} · face ${ev.face ? 'yes' : 'no'} · light ${ev.light} · ${ev.view}/${ev.scene}`);
           } else if (ev.status === 'running') {
             setError(null);
           } else {
@@ -137,6 +139,16 @@ export default function Scanner() {
       )}
 
       <View style={[styles.top, { paddingTop: insets.top + 8 }]}>
+        {phase !== 'intro' && (
+          <Pressable
+            style={styles.depthBtn}
+            onPress={() => setDepthPreview(depthPreview === 'small' ? 'large' : depthPreview === 'large' ? 'off' : 'small')}
+          >
+            <Text style={styles.depthBtnText}>
+              {translate(depthPreview === 'small' ? TranslationKeys.depth_small : depthPreview === 'large' ? TranslationKeys.depth_large : TranslationKeys.depth_off)}
+            </Text>
+          </Pressable>
+        )}
         <View style={styles.steps}>
           {POSES.map((p, i) => (
             <View
@@ -243,7 +255,9 @@ const styles = StyleSheet.create({
   instr: { color: '#e8ecf1', fontSize: 18, fontWeight: '600' },
   small: { color: '#8b95a3', fontSize: 12, marginTop: 4 },
   warn: { color: '#ff6b6b', marginBottom: 8 },
-  debug: { color: '#5c6672', fontSize: 10, marginTop: 8 },
+  debug: { color: '#8b95a3', fontSize: 10, marginTop: 8 },
+  depthBtn: { alignSelf: 'flex-end', backgroundColor: 'rgba(77,163,255,0.9)', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6, marginBottom: 6 },
+  depthBtnText: { color: '#fff', fontWeight: '600', fontSize: 13 },
   track: { height: 10, borderRadius: 5, backgroundColor: 'rgba(255,255,255,0.18)', marginTop: 6 },
   tgt: { position: 'absolute', top: -3, width: 18, height: 16, marginLeft: -9, borderWidth: 2, borderColor: '#ffb347', borderRadius: 5 },
   cur: { position: 'absolute', top: -2, width: 14, height: 14, marginLeft: -7, borderRadius: 7, backgroundColor: '#4da3ff' },
