@@ -21,7 +21,6 @@
  * Usage:
  *   node ./scripts/deploy-gh-pages.js                  # deploy the site to the branch root
  *   node ./scripts/deploy-gh-pages.js --dest pr-1234   # deploy a PR preview
- *   node ./scripts/deploy-gh-pages.js --dest bart-scan --dir <dist>   # deploy another small web app
  */
 const fs = require('node:fs');
 const path = require('node:path');
@@ -59,18 +58,7 @@ function parseDest(argv) {
   return dest;
 }
 
-// Other small web apps of this repo that live in their own directory of the site
-// (deployed with --dest <dir> --dir <their dist>). The root deploy keeps them.
-const KEEP_DIRS = ['bart-scan'];
-
-function parseDir(argv) {
-  const index = argv.indexOf('--dir');
-  return index === -1 || !argv[index + 1] ? path.resolve(__dirname, '..', 'dist') : path.resolve(argv[index + 1]);
-}
-
 const dest = parseDest(process.argv.slice(2));
-const sourceDir = parseDir(process.argv.slice(2));
-const isPreviewDeploy = PREVIEW_DIR_REGEX.test(dest);
 const isRootDeploy = dest === '.';
 
 const options = {
@@ -78,9 +66,9 @@ const options = {
   nojekyll: true,
   // Root deploy: replace the site, but leave the PR previews alone.
   // Preview deploy: the default, which is scoped to `dest` anyway.
-  remove: isRootDeploy ? ['**/*', `!${PREVIEW_DIR_GLOB}/**`, ...KEEP_DIRS.map((dir) => `!${dir}/**`)] : '.',
+  remove: isRootDeploy ? ['**/*', `!${PREVIEW_DIR_GLOB}/**`] : '.',
   message: isRootDeploy ? 'Updates' : `Deploy web preview for ${dest}`,
-  beforeAdd: !isPreviewDeploy
+  beforeAdd: isRootDeploy
     ? undefined
     : async (git) => {
         const existingDirs = fs
@@ -95,7 +83,7 @@ const options = {
       },
 };
 
-ghpages.publish(sourceDir, options, (err) => {
+ghpages.publish(path.resolve(__dirname, '..', 'dist'), options, (err) => {
   if (err) {
     console.error(err.message);
     process.exit(1);

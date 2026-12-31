@@ -69,6 +69,8 @@ const params = new URLSearchParams(location.search);
 const ATLAS_W = 2560;
 const ATLAS_H = 1024;
 const DEPTH = 512;
+// Largest mean distance (head units, about metres) between fitted head and landmarks for a frame to be used.
+const MAX_FIT_ERROR = 0.006;
 
 // ---------- small math helpers (row major 3x3) ----------
 
@@ -212,7 +214,8 @@ const rotYX = (yaw, pitch) => {
 // ---------- head model ----------
 
 const loadHead = async () => {
-	const raw = await (await fetch('head.json')).json();
+	// Inside the app the page is one packed HTML string and the head comes with it.
+	const raw = window.HEAD_JSON || (await (await fetch('head.json')).json());
 	const V = b64(raw.V, Float32Array);
 	const rv = b64(raw.rv, Uint16Array);
 	const uv = b64(raw.uv, Float32Array);
@@ -711,6 +714,8 @@ const main = async () => {
 		segm: null,
 		stream: null,
 		fast: false,
+		resid: 0,
+		residLog: [],
 	};
 	window.__scan = st;
 
@@ -899,15 +904,31 @@ const main = async () => {
 		}
 		st.fitW = wv;
 
-		if (st.stable < 2 || now - st.lastPaint < 110) {
+		// How well the fitted head matches the landmarks of this frame. Right after a fast move the
+		// tracker lags behind the picture, painting then would put the picture in the wrong place.
+		const fit = { sum: 0, w: 0 };
+		const tmpFit = new Float32Array(3);
+		for (const i of Array(468).keys()) {
+			apply(pose, st.shape, i, tmpFit, 0);
+			fit.sum += wv[i] * ((tmpFit[0] - L[i * 3]) ** 2 + (tmpFit[1] - L[i * 3 + 1]) ** 2);
+			fit.w += wv[i];
+		}
+		st.resid = Math.sqrt(fit.sum / fit.w) / pose.s;
+		st.residLog.push([Math.round(yaw), +(st.resid * 1000).toFixed(2), st.stable]);
+		if (st.residLog.length > 200) st.residLog.shift();
+		if (st.resid > MAX_FIT_ERROR) st.stable = 0;
+
+		if (st.stable < 3 || now - st.lastPaint < 110) {
 			if (st.fast) setHint(T.slow, '');
 			return null;
 		}
 		st.lastPaint = now;
 		const bucket = `${Math.round(yaw / 12)},${Math.round(pitch / 12)}`;
 		if (!st.buckets.has(bucket)) {
+			// A new direction first improves the head shape. The next frame is fitted to it and painted.
 			st.buckets.add(bucket);
 			updateShape(L, wv);
+			return null;
 		}
 		const result = st.segm.segmentForVideo(video, now);
 		const mask = result.categoryMask;

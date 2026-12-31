@@ -1,45 +1,45 @@
 import { createElement } from 'react';
-import { Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
-import Constants from 'expo-constants';
+import { Platform, StyleSheet, View } from 'react-native';
+import { WebView } from 'react-native-webview';
 
-import { TranslationKeys, translate } from '../locales/translations';
+import { SCAN_PAGE_HTML } from '../components/scanPageHtml';
+import { useScreenFocused } from '../components/useScreenFocused';
 
 /**
- * Photo scan: the head scan without the depth camera. It is a plain web page (public/scan) that fits a
- * clean generic head to the camera picture and fills it live. On the web it runs inside this screen,
- * the iOS app opens it in the browser, so it needs no native build.
+ * Head scan without the depth camera. The scan is a web page (public/scan, packed into scanPageHtml.ts):
+ * an empty generic 3D head that fills live with the camera picture while the user turns the head.
+ * Native only provides the WebView with camera access, everything else can change by OTA update.
  */
-const WEB_URL = 'https://rocket-meals.de/rocket-meals/bart-scan/scan/index.html';
-
 export default function PhotoScreen() {
+  const focused = useScreenFocused();
+  if (!focused) return <View style={styles.root} />;
   if (Platform.OS === 'web') {
-    const base = Constants.expoConfig?.experiments?.baseUrl ?? '';
     return (
       <View style={styles.root}>
-        {createElement('iframe', {
-          src: `${base}/scan/index.html`,
-          allow: 'camera',
-          style: { border: 0, width: '100%', height: '100%' },
-        })}
+        {createElement('iframe', { srcDoc: SCAN_PAGE_HTML, allow: 'camera', style: { border: 0, width: '100%', height: '100%' } })}
       </View>
     );
   }
   return (
-    <View style={[styles.root, styles.center]}>
-      <Text style={styles.title}>{translate(TranslationKeys.photo_title)}</Text>
-      <Text style={styles.text}>{translate(TranslationKeys.photo_text)}</Text>
-      <Pressable style={styles.btn} onPress={() => Linking.openURL(WEB_URL)}>
-        <Text style={styles.btnText}>{translate(TranslationKeys.photo_open)}</Text>
-      </Pressable>
+    <View style={styles.root}>
+      <WebView
+        style={styles.web}
+        originWhitelist={['*']}
+        // An https base makes the page a secure context, which the camera needs.
+        source={{ html: SCAN_PAGE_HTML, baseUrl: 'https://bart-scan.local/' }}
+        javaScriptEnabled
+        domStorageEnabled
+        allowsInlineMediaPlayback
+        mediaPlaybackRequiresUserAction={false}
+        mediaCapturePermissionGrantType="grant"
+        bounces={false}
+        scrollEnabled={false}
+      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#0e1116' },
-  center: { justifyContent: 'center', padding: 28, gap: 14 },
-  title: { color: '#eef1f5', fontSize: 26, fontWeight: '700' },
-  text: { color: '#9aa4b2', fontSize: 16, lineHeight: 23 },
-  btn: { backgroundColor: '#3ddc97', borderRadius: 12, minHeight: 48, alignItems: 'center', justifyContent: 'center', marginTop: 10 },
-  btnText: { color: '#06281a', fontSize: 16, fontWeight: '700' },
+  web: { flex: 1, backgroundColor: '#0e1116' },
 });
