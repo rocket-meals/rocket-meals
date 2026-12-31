@@ -38,6 +38,7 @@ export default function Scanner() {
   const [shots, setShots] = useState(0);
   const [result, setResult] = useState<FinishResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [debug, setDebug] = useState<string | null>(null);
   const holdSince = useRef(0);
   const busy = useRef(false);
 
@@ -122,8 +123,14 @@ export default function Scanner() {
         style={StyleSheet.absoluteFill}
         onPose={(e) => setPose(e.nativeEvent)}
         onStatus={(e) => {
-          if (e.nativeEvent.status !== 'running') {
-            setError(e.nativeEvent.message ?? e.nativeEvent.status);
+          const ev = e.nativeEvent;
+          if (ev.status === 'debug') {
+            // Technische Diagnosezeile (keine Übersetzung, nur Messwerte)
+            setDebug(`AR ${ev.fps} fps · depth ${ev.depthFps} fps · ${ev.tracking} · face ${ev.face ? 'yes' : 'no'} · light ${ev.light} · ${ev.view}/${ev.scene}`);
+          } else if (ev.status === 'running') {
+            setError(null);
+          } else {
+            setError(ev.message ?? ev.status);
           }
         }}
       />
@@ -175,6 +182,8 @@ export default function Scanner() {
         )}
 
         {phase === 'saving' && <Text style={styles.instr}>{translate(TranslationKeys.computing)}</Text>}
+
+        {debug && phase !== 'intro' && <Text style={styles.debug}>{debug}</Text>}
 
         {phase === 'done' && result && (
           <>
@@ -234,6 +243,7 @@ const styles = StyleSheet.create({
   instr: { color: '#e8ecf1', fontSize: 18, fontWeight: '600' },
   small: { color: '#8b95a3', fontSize: 12, marginTop: 4 },
   warn: { color: '#ff6b6b', marginBottom: 8 },
+  debug: { color: '#5c6672', fontSize: 10, marginTop: 8 },
   track: { height: 10, borderRadius: 5, backgroundColor: 'rgba(255,255,255,0.18)', marginTop: 6 },
   tgt: { position: 'absolute', top: -3, width: 18, height: 16, marginLeft: -9, borderWidth: 2, borderColor: '#ffb347', borderRadius: 5 },
   cur: { position: 'absolute', top: -2, width: 14, height: 14, marginLeft: -7, borderRadius: 7, backgroundColor: '#4da3ff' },

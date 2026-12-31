@@ -4,7 +4,19 @@ export type PoseEvent =
   | { tracked: false }
   | { tracked: true; yaw: number; pitch: number; distance: number; depthAge: number };
 
-export type StatusEvent = { status: 'running' | 'unsupported' | 'error'; message?: string; overlayPoints?: number };
+export type StatusEvent = {
+  status: 'running' | 'unsupported' | 'error' | 'debug';
+  message?: string;
+  overlayPoints?: number;
+  // Diagnose, einmal pro Sekunde
+  fps?: number;
+  depthFps?: number;
+  tracking?: string;
+  face?: boolean;
+  light?: number;
+  view?: string;
+  scene?: string;
+};
 
 export type CaptureResult = { points: number; captures: number; landmarks: number };
 export type FinishResult = { directory: string; points: number; files: string[] };

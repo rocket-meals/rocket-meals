@@ -6,7 +6,8 @@ export function getBuildNumber() {
 	// 2: drawer menu (expo-router), photo import (expo-image-picker), AR beard line
 	// 3: React only once in the bundle (no workspace hoisting limit), fixes the crash on start
 	// 4: SceneKit render callbacks off the main actor view, camera only starts with the scan
-	return 4;
+	// 5: depth preview, AR view follows the Fabric frame, diagnostics, expo-updates (OTA)
+	return 5;
 }
 
 export function getMajorVersion() {

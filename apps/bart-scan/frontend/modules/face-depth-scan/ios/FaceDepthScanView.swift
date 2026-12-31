@@ -40,6 +40,16 @@ class FaceDepthScanView: ExpoView, ARSessionDelegate {
   private var overlayNode: SCNNode?
   private var sceneDelegate: FaceSceneDelegate?
 
+  // Live Vorschau des Tiefenbilds (TrueDepth) und Diagnose
+  private let depthView = UIImageView()
+  private var depthBusy = false
+  private var lastDepthRender: TimeInterval = 0
+  private var frameCount = 0
+  private var depthCount = 0
+  private var lastDebug: TimeInterval = 0
+  private var lastTrackingState = "unbekannt"
+  private var lastFaceTracked = false
+
   // Filter für Punkte relativ zum Kopf (Meter)
   nonisolated private static let maxRadius: Float = 0.24
   nonisolated private static let minY: Float = -0.24
@@ -59,6 +69,22 @@ class FaceDepthScanView: ExpoView, ARSessionDelegate {
     sceneView.session.delegateQueue = .main
     sceneView.automaticallyUpdatesLighting = true
     addSubview(sceneView)
+    depthView.contentMode = .scaleAspectFit
+    depthView.backgroundColor = UIColor(white: 0, alpha: 0.4)
+    depthView.layer.cornerRadius = 8
+    depthView.layer.borderColor = UIColor(white: 1, alpha: 0.5).cgColor
+    depthView.layer.borderWidth = 1
+    depthView.clipsToBounds = true
+    addSubview(depthView)
+  }
+
+  override func layoutSubviews() {
+    super.layoutSubviews()
+    // Fabric setzt nur unseren Rahmen, die AR Ansicht muss ihm selbst folgen
+    sceneView.frame = bounds
+    let w: CGFloat = 120, h: CGFloat = 160
+    depthView.frame = CGRect(x: bounds.width - w - 12, y: 64, width: w, height: h)
+    depthView.isHidden = mode != "scan"
   }
 
   override func didMoveToWindow() {
@@ -90,8 +116,42 @@ class FaceDepthScanView: ExpoView, ARSessionDelegate {
 
   func session(_ session: ARSession, didUpdate frame: ARFrame) {
     let face = frame.anchors.compactMap { $0 as? ARFaceAnchor }.first
-    if frame.capturedDepthData != nil, face?.isTracked == true {
-      latestDepthFrame = frame // nur das jeweils letzte Tiefenbild behalten
+    frameCount += 1
+    lastFaceTracked = face?.isTracked == true
+    switch frame.camera.trackingState {
+    case .normal: lastTrackingState = "normal"
+    case .notAvailable: lastTrackingState = "nicht verfügbar"
+    case .limited(let reason): lastTrackingState = "eingeschränkt (\(reason))"
+    }
+    if let depth = frame.capturedDepthData {
+      depthCount += 1
+      if face?.isTracked == true {
+        latestDepthFrame = frame // nur das jeweils letzte Tiefenbild behalten
+      }
+      if mode == "scan", !depthBusy, frame.timestamp - lastDepthRender > 0.15 {
+        depthBusy = true
+        lastDepthRender = frame.timestamp
+        let map = depth.depthDataType == kCVPixelFormatType_DepthFloat32
+          ? depth.depthDataMap : depth.converting(toDepthDataType: kCVPixelFormatType_DepthFloat32).depthDataMap
+        work.async {
+          let img = Self.renderDepth(map)
+          DispatchQueue.main.async {
+            self.depthView.image = img
+            self.depthBusy = false
+          }
+        }
+      }
+    }
+    if frame.timestamp - lastDebug > 1 {
+      let dt = lastDebug == 0 ? 1 : frame.timestamp - lastDebug
+      lastDebug = frame.timestamp
+      onStatus(["status": "debug", "fps": Int(Double(frameCount) / dt), "depthFps": Int(Double(depthCount) / dt),
+                "tracking": lastTrackingState, "face": lastFaceTracked,
+                "light": Int(frame.lightEstimate?.ambientIntensity ?? -1),
+                "view": "\(Int(bounds.width))x\(Int(bounds.height))",
+                "scene": "\(Int(sceneView.bounds.width))x\(Int(sceneView.bounds.height))"])
+      frameCount = 0
+      depthCount = 0
     }
     guard frame.timestamp - lastPoseEmit > 0.066 else { return }
     lastPoseEmit = frame.timestamp
@@ -102,6 +162,47 @@ class FaceDepthScanView: ExpoView, ARSessionDelegate {
     let p = Self.pose(face: f.transform, camera: frame.camera.transform)
     onPose(["tracked": true, "yaw": p.yaw, "pitch": p.pitch, "distance": p.distance,
             "depthAge": latestDepthFrame.map { frame.timestamp - $0.timestamp } ?? -1])
+  }
+
+  func sessionWasInterrupted(_ session: ARSession) {
+    onStatus(["status": "error", "message": "AR Sitzung unterbrochen"])
+  }
+
+  func sessionInterruptionEnded(_ session: ARSession) {
+    onStatus(["status": "running"])
+    start()
+  }
+
+  /// Tiefenbild als Falschfarben: nah = warm, fern = kalt, ungültig = transparent.
+  nonisolated private static func renderDepth(_ map: CVPixelBuffer) -> UIImage? {
+    CVPixelBufferLockBaseAddress(map, .readOnly)
+    defer { CVPixelBufferUnlockBaseAddress(map, .readOnly) }
+    guard let base = CVPixelBufferGetBaseAddress(map) else { return nil }
+    let w = CVPixelBufferGetWidth(map), h = CVPixelBufferGetHeight(map), row = CVPixelBufferGetBytesPerRow(map)
+    let step = 2
+    let ow = w / step, oh = h / step
+    var px = [UInt8](repeating: 0, count: ow * oh * 4)
+    for y in 0..<oh {
+      let line = (base + y * step * row).assumingMemoryBound(to: Float32.self)
+      for x in 0..<ow {
+        let d = line[x * step]
+        guard d.isFinite, d > 0.1, d < 1.5 else { continue }
+        let t = max(0, min(1, (d - 0.2) / 0.6)) // 20 cm bis 80 cm
+        let o = (y * ow + x) * 4
+        px[o] = UInt8(255 * (1 - t))
+        px[o + 1] = UInt8(255 * (1 - abs(t - 0.5) * 2) * 0.9)
+        px[o + 2] = UInt8(255 * t)
+        px[o + 3] = 255
+      }
+    }
+    let provider = CGDataProvider(data: Data(px) as CFData)
+    guard let p = provider,
+          let cg = CGImage(width: ow, height: oh, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: ow * 4,
+                           space: CGColorSpaceCreateDeviceRGB(),
+                           bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.last.rawValue),
+                           provider: p, decode: nil, shouldInterpolate: false, intent: .defaultIntent) else { return nil }
+    // Sensorbild liegt quer, für das Hochformat drehen und wie ein Spiegel anzeigen
+    return UIImage(cgImage: cg, scale: 1, orientation: .leftMirrored)
   }
 
   func session(_ session: ARSession, didFailWithError error: Error) {
@@ -279,6 +380,7 @@ class FaceDepthScanView: ExpoView, ARSessionDelegate {
   }
 
   private func applyMode() {
+    depthView.isHidden = mode != "scan"
     guard let root = faceRoot, let geoNode = faceGeoNode, let mat = geoNode.geometry?.firstMaterial else { return }
     overlayNode?.removeFromParentNode()
     overlayNode = nil
