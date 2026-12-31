@@ -59,6 +59,10 @@ Die Links werden wie die Android Preview APKs bei jedem Build-Nummern-Bump auf `
 **Geonexia:** Wird nach dem nächsten iOS-Preview-Build auf `master` automatisch aktualisiert.
 <!-- ios-preview:geonexia:end -->
 
+<!-- ios-preview:bart-scan:start -->
+**Bart Scan:** 🍏 [Neueste iOS Preview installieren (Ad-hoc)](https://expo.dev/accounts/baumgartner-software/projects/bart-scan/builds/21bcba8b-8f54-41ad-a095-54af33d5a059)
+<!-- ios-preview:bart-scan:end -->
+
 ## 🧑‍💻 Dev Client Builds
 
 Development Builds (expo-dev-client) zum Testen von PR-Previews und Dev-Servern auf echten Geräten -
