@@ -16,6 +16,10 @@ export type StatusEvent = {
   light?: number;
   view?: string;
   scene?: string;
+  depthValid?: number;
+  centerCm?: number;
+  depthImage?: boolean;
+  depthSize?: string;
 };
 
 export type CaptureResult = { points: number; captures: number; landmarks: number };
@@ -33,6 +37,7 @@ export type ProfileInfo = { hasScan: boolean; points: number; landmarks: number;
 
 export type FaceDepthScanViewProps = {
   mode?: 'scan' | 'beard';
+  depthPreview?: 'small' | 'large' | 'off';
   onPose?: (event: { nativeEvent: PoseEvent }) => void;
   onStatus?: (event: { nativeEvent: StatusEvent }) => void;
   style?: StyleProp<ViewStyle>;

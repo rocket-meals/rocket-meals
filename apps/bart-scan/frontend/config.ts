@@ -7,7 +7,8 @@ export function getBuildNumber() {
 	// 3: React only once in the bundle (no workspace hoisting limit), fixes the crash on start
 	// 4: SceneKit render callbacks off the main actor view, camera only starts with the scan
 	// 5: depth preview, AR view follows the Fabric frame, diagnostics, expo-updates (OTA)
-	return 5;
+	// 6: large depth preview toggle, depth statistics in the diagnostics line
+	return 6;
 }
 
 export function getMajorVersion() {
