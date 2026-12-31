@@ -79,6 +79,8 @@ module.exports = function getExpoConfig({ config }: ConfigContext): ExpoConfig {
 			getExpoUpdatesPlugin(),
 			getExpoBuildPropertiesPlugin(),
 		],
+		// Only for the web export on GitHub Pages (bart-scan-web workflow), empty everywhere else.
+		experiments: { baseUrl: process.env.BART_SCAN_BASE_URL ?? '' },
 		extra: {
 			eas: {
 				projectId: EAS_PROJECT_ID,

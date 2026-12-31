@@ -22,7 +22,7 @@ export function getMajorVersion() {
 
 export function getVersionPatch() {
 	// Never decrease the visible patch version.
-	return 1;
+	return 2;
 }
 
 export function getVersion() {
