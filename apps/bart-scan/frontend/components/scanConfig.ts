@@ -35,19 +35,19 @@ export const RECORDING_SECONDS = 10;
  * t in seconds, yaw > 0 means head turned to the right (as seen by the person), pitch > 0 means chin up.
  */
 export const HEAD_PATH: { t: number; yaw: number; pitch: number }[] = [
+	// One slow round: front, right, up over the top, left, down under the chin, back to the front
 	{ t: 0, yaw: 0, pitch: 0 },
 	{ t: 2.5, yaw: 0, pitch: 0 },
-	{ t: 7, yaw: 65, pitch: 0 },
-	{ t: 9, yaw: 65, pitch: 0 },
-	{ t: 17, yaw: -65, pitch: 0 },
-	{ t: 19, yaw: -65, pitch: 0 },
-	{ t: 22, yaw: 0, pitch: 0 },
-	{ t: 24.5, yaw: 0, pitch: 25 },
-	{ t: 28, yaw: 45, pitch: 20 },
-	{ t: 34, yaw: -45, pitch: 20 },
-	{ t: 37, yaw: 0, pitch: 25 },
-	{ t: 39.5, yaw: 0, pitch: -12 },
-	{ t: 41, yaw: 0, pitch: -12 },
+	{ t: 7, yaw: 55, pitch: 0 },
+	{ t: 11, yaw: 40, pitch: 22 },
+	{ t: 15, yaw: 0, pitch: 28 },
+	{ t: 19, yaw: -40, pitch: 22 },
+	{ t: 23, yaw: -55, pitch: 0 },
+	{ t: 27, yaw: -35, pitch: -12 },
+	{ t: 30, yaw: 0, pitch: -14 },
+	{ t: 33, yaw: 35, pitch: -12 },
+	{ t: 36, yaw: 0, pitch: 0 },
+	{ t: 38, yaw: 0, pitch: 0 },
 ];
 
 export function headPathAt(t: number): { yaw: number; pitch: number } {

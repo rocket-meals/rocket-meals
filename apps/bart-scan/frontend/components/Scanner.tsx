@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View, Share } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 
-import { saveHead } from './headStore';
+import { addRecording, loadRecordings, saveHead, type Recording } from './headStore';
 
 import FaceDepthScanModule, {
   FaceDepthScanView,
@@ -20,15 +20,16 @@ type Pose = { id: string; text: TranslationKeys; yaw: number; pitch: number };
 
 // Gleiche Posen wie auf der Web-Scan-Seite. Auf dem Gerät geprüft (Rückmeldung vom 31.12.2026):
 // yaw > 0 heißt Kopf nach rechts gedreht (aus Sicht der Person), pitch > 0 heißt Kinn hoch.
+// One round instead of jumping between left and right: front, right, up over the top, left, back.
 const POSES: Pose[] = [
   { id: 'frontal', text: TranslationKeys.pose_frontal, yaw: 0, pitch: 0 },
   { id: 'seite_a_30', text: TranslationKeys.pose_side_a_small, yaw: 25, pitch: 0 },
-  { id: 'seite_b_30', text: TranslationKeys.pose_side_b_small, yaw: -25, pitch: 0 },
   { id: 'seite_a_50', text: TranslationKeys.pose_side_a_large, yaw: 48, pitch: 0 },
-  { id: 'seite_b_50', text: TranslationKeys.pose_side_b_large, yaw: -48, pitch: 0 },
-  { id: 'kinn_hoch', text: TranslationKeys.pose_chin_up, yaw: 0, pitch: 22 },
   { id: 'kinn_hoch_a', text: TranslationKeys.pose_chin_up_a, yaw: 32, pitch: 18 },
+  { id: 'kinn_hoch', text: TranslationKeys.pose_chin_up, yaw: 0, pitch: 22 },
   { id: 'kinn_hoch_b', text: TranslationKeys.pose_chin_up_b, yaw: -32, pitch: 18 },
+  { id: 'seite_b_50', text: TranslationKeys.pose_side_b_large, yaw: -48, pitch: 0 },
+  { id: 'seite_b_30', text: TranslationKeys.pose_side_b_small, yaw: -25, pitch: 0 },
 ];
 const FRAMES_PER_POSE = 2;
 const TOL = 7;
@@ -37,7 +38,10 @@ const HOLD_MS = 600;
 type Phase = 'intro' | 'scan' | 'saving' | 'done' | 'record' | 'head' | 'recorded';
 const REC_SECONDS = RECORDING_SECONDS;
 
-export default function Scanner() {
+export default function Scanner(props: { debug?: boolean }) {
+  const debugMode = props.debug === true;
+  const [recordings, setRecordings] = useState<Recording[]>(() => loadRecordings());
+  const keep = (kind: Recording['kind'], files: string[], frames: number, bytes: number) => setRecordings(addRecording({ kind, files, frames, bytes, at: Date.now() }));
   const insets = { top: 0, bottom: useSafeAreaInsets().bottom };
   const ref = useRef<FaceDepthScanViewRef>(null);
   const [phase, setPhase] = useState<Phase>('intro');
@@ -47,9 +51,9 @@ export default function Scanner() {
   const [result, setResult] = useState<FinishResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [debug, setDebug] = useState<string | null>(null);
-  const [depthPreview, setDepthPreview] = useState<'small' | 'large' | 'off'>('off');
+  const [depthPreview, setDepthPreview] = useState<'small' | 'large' | 'off'>(props.debug ? 'small' : 'off');
   // Expert tools (depth preview, near and far, raw recordings, debug line) stay out of the normal flow
-  const [expert, setExpert] = useState(false);
+  const [expert, setExpert] = useState(props.debug === true);
   const [range, setRange] = useState<[number, number]>([20, 80]);
   const [rec, setRec] = useState<{ elapsed: number; frames: number } | null>(null);
   const [recResult, setRecResult] = useState<RecordingResult | null>(null);
@@ -70,6 +74,7 @@ export default function Scanner() {
     try {
       const r = await ref.current!.finish();
       setResult(r);
+      keep('scan', r.files, POSES.length * FRAMES_PER_POSE, 0);
       setPhase('done');
     } catch (e) {
       setError(String(e));
@@ -131,6 +136,7 @@ export default function Scanner() {
         ?.startRecording(REC_SECONDS)
         .then(r => {
           setRecResult(r);
+          keep('recording', r.files, r.frames, r.bytes);
           setPhase('recorded');
         })
         .catch(e => {
@@ -153,6 +159,7 @@ export default function Scanner() {
         ?.startRecording(HEAD_SECONDS)
         .then(r => {
           setRecResult(r);
+          keep('recording', r.files, r.frames, r.bytes);
           setPhase('recorded');
         })
         .catch(e => {
@@ -211,7 +218,7 @@ export default function Scanner() {
   return (
     <View style={styles.root}>
       {/* Die Kamera startet erst mit dem Scan, nicht schon beim Öffnen der App */}
-      {phase !== 'intro' && (
+      {(phase !== 'intro' || debugMode) && (
       <FaceDepthScanView
         ref={ref}
         depthPreview={depthPreview}
@@ -290,22 +297,29 @@ export default function Scanner() {
         {phase === 'intro' && (
           <>
             <Text style={styles.text}>{translate(TranslationKeys.intro)}</Text>
-            <Btn label={translate(TranslationKeys.start_scan)} onPress={start} disabled={!supported} />
-            {expert && (
+            {!debugMode && <Btn label={translate(TranslationKeys.start_scan)} onPress={start} disabled={!supported} />}
+            {debugMode && (
               <>
-                <Btn label={translate(TranslationKeys.head_start)} onPress={startHead} disabled={!supported} secondary />
+                <Text style={styles.small}>{translate(TranslationKeys.debug_intro)}</Text>
+                <Btn label={translate(TranslationKeys.head_start)} onPress={startHead} disabled={!supported} />
                 <Btn label={translate(TranslationKeys.rec_start)} onPress={startRecording} disabled={!supported} secondary />
               </>
             )}
-            <Pressable
-              onPress={() => {
-                setExpert(!expert);
-                setDepthPreview(expert ? 'off' : 'small');
-              }}
-              hitSlop={8}
-            >
-              <Text style={styles.link}>{translate(expert ? TranslationKeys.scan_expert_off : TranslationKeys.scan_expert_on)}</Text>
-            </Pressable>
+            {recordings.length > 0 && <Text style={styles.listTitle}>{translate(TranslationKeys.rec_list_title)}</Text>}
+            {recordings.slice(0, debugMode ? 6 : 2).map(r => (
+              <View key={r.at} style={styles.listRow}>
+                <Text style={styles.listText}>
+                  {translate(r.kind === 'scan' ? TranslationKeys.rec_kind_scan : TranslationKeys.rec_kind_recording)}{' '}
+                  {new Date(r.at).toLocaleString()} {r.bytes > 0 ? `· ${(r.bytes / 1e6).toFixed(0)} MB` : ''}
+                </Text>
+                <Pressable
+                  style={styles.shareBtn}
+                  onPress={() => (ref.current ? ref.current.share(r.files) : Share.share({ url: r.files[0] ?? '' }))}
+                >
+                  <Text style={styles.btnText}>{translate(TranslationKeys.share_short)}</Text>
+                </Pressable>
+              </View>
+            ))}
           </>
         )}
 
@@ -520,6 +534,10 @@ const styles = StyleSheet.create({
   text: { color: '#e8ecf1', fontSize: 15, lineHeight: 21 },
   instr: { color: '#e8ecf1', fontSize: 18, fontWeight: '600' },
   small: { color: '#8b95a3', fontSize: 12, marginTop: 4 },
+  listTitle: { color: '#e8ecf1', fontSize: 14, fontWeight: '700', marginTop: 14 },
+  listRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 },
+  listText: { color: '#c3cad4', fontSize: 13, flex: 1 },
+  shareBtn: { backgroundColor: '#262d37', borderRadius: 8, paddingHorizontal: 14, paddingVertical: 8 },
   link: { color: '#8b95a3', fontSize: 13, marginTop: 14, textAlign: 'center', textDecorationLine: 'underline' },
   warn: { color: '#ff6b6b', marginBottom: 8 },
   debug: { color: '#8b95a3', fontSize: 10, marginTop: 8 },
