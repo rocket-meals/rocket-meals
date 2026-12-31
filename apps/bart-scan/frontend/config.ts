@@ -14,12 +14,12 @@ export function getBuildNumber() {
 }
 
 export function getMajorVersion() {
-	return 0;
+	return 1;
 }
 
 export function getVersionPatch() {
 	// Never decrease the visible patch version.
-	return 0;
+	return 1;
 }
 
 export function getVersion() {
