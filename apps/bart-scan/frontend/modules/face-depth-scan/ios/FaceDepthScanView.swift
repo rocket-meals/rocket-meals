@@ -1,6 +1,7 @@
 import ExpoModulesCore
 import ARKit
 import SceneKit
+import Metal
 import CoreImage
 
 /// Eine Aufnahme: Tiefenpunkte und ARKit Gesichtsnetz, beides im Kopf-Koordinatensystem (Meter).
@@ -17,7 +18,7 @@ struct ScanCapture: @unchecked Sendable {
   let faceVertices: [SIMD3<Float>]
 }
 
-class FaceDepthScanView: ExpoView, ARSCNViewDelegate, ARSessionDelegate {
+class FaceDepthScanView: ExpoView, ARSessionDelegate {
   let sceneView = ARSCNView()
   let onPose = EventDispatcher()
   let onStatus = EventDispatcher()
@@ -37,6 +38,7 @@ class FaceDepthScanView: ExpoView, ARSCNViewDelegate, ARSessionDelegate {
   private var faceRoot: SCNNode?
   private var faceGeoNode: SCNNode?
   private var overlayNode: SCNNode?
+  private var sceneDelegate: FaceSceneDelegate?
 
   // Filter für Punkte relativ zum Kopf (Meter)
   nonisolated private static let maxRadius: Float = 0.24
@@ -49,8 +51,12 @@ class FaceDepthScanView: ExpoView, ARSCNViewDelegate, ARSessionDelegate {
     backgroundColor = .black
     sceneView.frame = bounds
     sceneView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-    sceneView.delegate = self
+    let sd = FaceSceneDelegate(device: sceneView.device)
+    sd.owner = self
+    sceneDelegate = sd
+    sceneView.delegate = sd
     sceneView.session.delegate = self
+    sceneView.session.delegateQueue = .main
     sceneView.automaticallyUpdatesLighting = true
     addSubview(sceneView)
   }
@@ -72,29 +78,12 @@ class FaceDepthScanView: ExpoView, ARSCNViewDelegate, ARSessionDelegate {
     onStatus(["status": "running"])
   }
 
-  // MARK: Gesichtsnetz als Drahtgitter anzeigen
+  // MARK: Gesichtsnetz (Knoten kommen vom FaceSceneDelegate auf dem Render Thread)
 
-  func renderer(_ renderer: SCNSceneRenderer, nodeFor anchor: ARAnchor) -> SCNNode? {
-    guard anchor is ARFaceAnchor, let device = sceneView.device,
-          let geo = ARSCNFaceGeometry(device: device) else { return nil }
-    geo.firstMaterial?.fillMode = .lines
-    geo.firstMaterial?.lightingModel = .constant
-    geo.firstMaterial?.diffuse.contents = UIColor(red: 0.30, green: 0.64, blue: 1.0, alpha: 0.55)
-    let root = SCNNode()
-    let geoNode = SCNNode(geometry: geo)
-    root.addChildNode(geoNode)
-    DispatchQueue.main.async {
-      self.faceRoot = root
-      self.faceGeoNode = geoNode
-      self.applyMode()
-    }
-    return root
-  }
-
-  func renderer(_ renderer: SCNSceneRenderer, didUpdate node: SCNNode, for anchor: ARAnchor) {
-    guard let face = anchor as? ARFaceAnchor,
-          let geo = node.childNodes.first?.geometry as? ARSCNFaceGeometry else { return }
-    geo.update(from: face.geometry)
+  func attachFaceNodes(root: SCNNode, geoNode: SCNNode) {
+    faceRoot = root
+    faceGeoNode = geoNode
+    applyMode()
   }
 
   // MARK: Pose an JavaScript melden
@@ -493,5 +482,39 @@ class FaceDepthScanView: ExpoView, ARSCNViewDelegate, ARSessionDelegate {
     vc.popoverPresentationController?.sourceView = self
     vc.popoverPresentationController?.sourceRect = CGRect(x: bounds.midX, y: bounds.maxY - 40, width: 1, height: 1)
     host.present(vc, animated: true)
+  }
+}
+
+
+/// SceneKit ruft diese Methoden auf seinem Render Thread auf. Deshalb hängen sie nicht an der
+/// Ansicht (die an den Haupt Thread gebunden ist), sonst beendet iOS die App beim ersten Bild.
+final class FaceSceneDelegate: NSObject, ARSCNViewDelegate, @unchecked Sendable {
+  private let device: MTLDevice?
+  weak var owner: FaceDepthScanView?
+
+  init(device: MTLDevice?) {
+    self.device = device
+    super.init()
+  }
+
+  nonisolated func renderer(_ renderer: SCNSceneRenderer, nodeFor anchor: ARAnchor) -> SCNNode? {
+    guard anchor is ARFaceAnchor, let device = device ?? renderer.device,
+          let geo = ARSCNFaceGeometry(device: device) else { return nil }
+    geo.firstMaterial?.fillMode = .lines
+    geo.firstMaterial?.lightingModel = .constant
+    geo.firstMaterial?.diffuse.contents = UIColor(red: 0.30, green: 0.64, blue: 1.0, alpha: 0.55)
+    let root = SCNNode()
+    let geoNode = SCNNode(geometry: geo)
+    root.addChildNode(geoNode)
+    DispatchQueue.main.async { [weak self] in
+      self?.owner?.attachFaceNodes(root: root, geoNode: geoNode)
+    }
+    return root
+  }
+
+  nonisolated func renderer(_ renderer: SCNSceneRenderer, didUpdate node: SCNNode, for anchor: ARAnchor) {
+    guard let face = anchor as? ARFaceAnchor,
+          let geo = node.childNodes.first?.geometry as? ARSCNFaceGeometry else { return }
+    geo.update(from: face.geometry)
   }
 }

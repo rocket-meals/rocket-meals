@@ -5,7 +5,8 @@ export function getBuildNumber() {
 	// 1: first build - TrueDepth head scan (ARKit face tracking + depth frames)
 	// 2: drawer menu (expo-router), photo import (expo-image-picker), AR beard line
 	// 3: React only once in the bundle (no workspace hoisting limit), fixes the crash on start
-	return 3;
+	// 4: SceneKit render callbacks off the main actor view, camera only starts with the scan
+	return 4;
 }
 
 export function getMajorVersion() {
