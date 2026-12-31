@@ -2,6 +2,7 @@ import ExpoModulesCore
 import ARKit
 import SceneKit
 import Metal
+import AVFoundation
 import CoreImage
 
 /// Eine Aufnahme: Tiefenpunkte und ARKit Gesichtsnetz, beides im Kopf-Koordinatensystem (Meter).
@@ -54,11 +55,28 @@ class FaceDepthScanView: ExpoView, ARSessionDelegate {
   private var lastCenterCm: Int = -1
   private var lastDepthImageOk = false
   private var lastDepthSize = "-"
+  private let depthLargeView = UIImageView()
+  private var depthMinM: Float = 0.2
+  private var depthMaxM: Float = 0.8
+
+  // Tiefen Aufnahme (ohne Gesichtserkennung, auch im Dunkeln)
+  private var recording = false
+  private var recStart: TimeInterval = 0
+  private var recDuration: TimeInterval = 10
+  private var recLast: TimeInterval = 0
+  private var recFrames: [[String: Any]] = []
+  private var recData = Data()
+  private var recW = 0
+  private var recH = 0
+  private var recPromise: Promise?
 
   // Filter für Punkte relativ zum Kopf (Meter)
-  nonisolated private static let maxRadius: Float = 0.24
-  nonisolated private static let minY: Float = -0.24
-  nonisolated private static let voxel: Float = 0.0015
+  /// Alle Scan Parameter kommen per Prop aus JavaScript (per OTA änderbar), hier nur die Vorgaben.
+  private(set) var config = ScanConfig()
+
+  func setConfig(_ dict: [String: Double]) {
+    config = ScanConfig(dict)
+  }
 
   required init(appContext: AppContext? = nil) {
     super.init(appContext: appContext)
@@ -81,6 +99,10 @@ class FaceDepthScanView: ExpoView, ARSessionDelegate {
     depthView.layer.borderWidth = 2
     depthView.clipsToBounds = true
     addSubview(depthView)
+    depthLargeView.contentMode = .scaleAspectFit
+    depthLargeView.backgroundColor = UIColor(red: 0.05, green: 0.05, blue: 0.1, alpha: 1)
+    depthLargeView.isHidden = true
+    addSubview(depthLargeView)
   }
 
   override func layoutSubviews() {
@@ -91,18 +113,123 @@ class FaceDepthScanView: ExpoView, ARSessionDelegate {
   }
 
   private func layoutDepthView() {
-    if depthPreview == "large" {
-      depthView.frame = bounds
-      depthView.layer.cornerRadius = 0
-      depthView.layer.borderWidth = 0
-    } else {
-      let w: CGFloat = 150, h: CGFloat = 200
-      depthView.frame = CGRect(x: bounds.width - w - 12, y: 56, width: w, height: h)
-      depthView.layer.cornerRadius = 8
-      depthView.layer.borderWidth = 2
-    }
-    depthView.isHidden = mode != "scan" || depthPreview == "off"
+    // Zwei getrennte Ansichten statt eine umzuformen: das Vollbild bleibt immer formatfüllend
+    let w: CGFloat = 150, h: CGFloat = 200
+    depthView.frame = CGRect(x: bounds.width - w - 12, y: 56, width: w, height: h)
+    depthLargeView.frame = CGRect(origin: .zero, size: bounds.size)
+    let visible = mode == "scan"
+    depthView.isHidden = !(visible && depthPreview == "small")
+    depthLargeView.isHidden = !(visible && depthPreview == "large")
+    bringSubviewToFront(depthLargeView)
     bringSubviewToFront(depthView)
+  }
+
+  func setDepthRange(_ cm: [Double]) {
+    guard cm.count == 2, cm[1] > cm[0] else { return }
+    depthMinM = Float(cm[0]) / 100
+    depthMaxM = Float(cm[1]) / 100
+  }
+
+  // MARK: Tiefen Aufnahme
+
+  func startRecording(seconds: Double, promise: Promise) {
+    guard !recording else { promise.reject("E_BUSY", "Aufnahme läuft schon"); return }
+    recording = true
+    recStart = 0
+    recLast = 0
+    recDuration = max(2, min(60, seconds))
+    recFrames = []
+    recData = Data()
+    recPromise = promise
+  }
+
+  func stopRecording() {
+    if recording { finishRecording() }
+  }
+
+  private func recordFrame(_ frame: ARFrame, depth: AVDepthData) {
+    if recStart == 0 { recStart = frame.timestamp }
+    let elapsed = frame.timestamp - recStart
+    if elapsed >= recDuration { finishRecording(); return }
+    guard frame.timestamp - recLast >= config.recIntervalS else { return }
+    recLast = frame.timestamp
+    let d32 = depth.depthDataType == kCVPixelFormatType_DepthFloat32
+      ? depth : depth.converting(toDepthDataType: kCVPixelFormatType_DepthFloat32)
+    let map = d32.depthDataMap
+    CVPixelBufferLockBaseAddress(map, .readOnly)
+    defer { CVPixelBufferUnlockBaseAddress(map, .readOnly) }
+    guard let base = CVPixelBufferGetBaseAddress(map) else { return }
+    let w = CVPixelBufferGetWidth(map), h = CVPixelBufferGetHeight(map), row = CVPixelBufferGetBytesPerRow(map)
+    let step = config.recStep
+    let ow = w / step, oh = h / step
+    recW = ow
+    recH = oh
+    var mm = [UInt16](repeating: 0, count: ow * oh)
+    for y in 0..<oh {
+      let line = (base + y * step * row).assumingMemoryBound(to: Float32.self)
+      for x in 0..<ow {
+        let d = line[x * step]
+        if d.isFinite, d > config.recMinM, d < config.recMaxM { mm[y * ow + x] = UInt16(d * 1000) }
+      }
+    }
+    mm.withUnsafeBufferPointer { recData.append(Data(buffer: $0)) }
+    // Intrinsik auf die Aufnahme Auflösung skalieren
+    let K = frame.camera.intrinsics, res = frame.camera.imageResolution
+    let sx = Float(ow) / Float(res.width), sy = Float(oh) / Float(res.height)
+    func mat(_ m: simd_float4x4) -> [Double] {
+      [m.columns.0, m.columns.1, m.columns.2, m.columns.3].flatMap { [Double($0.x), Double($0.y), Double($0.z), Double($0.w)] }
+    }
+    var entry: [String: Any] = [
+      "t": elapsed, "fx": Double(K[0][0] * sx), "fy": Double(K[1][1] * sy),
+      "cx": Double(K[2][0] * sx), "cy": Double(K[2][1] * sy),
+      "camera_transform": mat(frame.camera.transform),
+    ]
+    if let face = frame.anchors.compactMap({ $0 as? ARFaceAnchor }).first, face.isTracked {
+      entry["face_transform"] = mat(face.transform)
+    }
+    recFrames.append(entry)
+    onStatus(["status": "recording", "elapsed": elapsed, "duration": recDuration, "frames": recFrames.count])
+  }
+
+  private func finishRecording() {
+    recording = false
+    let frames = recFrames, data = recData, w = recW, h = recH
+    let promise = recPromise
+    recPromise = nil
+    recFrames = []
+    recData = Data()
+    guard let p = promise else { return }
+    guard !frames.isEmpty else { p.reject("E_EMPTY", "Keine Tiefenbilder aufgenommen"); return }
+    work.async {
+      do {
+        let fmt = DateFormatter()
+        fmt.dateFormat = "yyyy-MM-dd_HH-mm-ss"
+        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        let dir = docs.appendingPathComponent("depth-recordings", isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let name = "bart-tiefe_\(fmt.string(from: Date()))"
+        let bin = dir.appendingPathComponent(name + ".bin")
+        let packed = (try? (data as NSData).compressed(using: .zlib) as Data) ?? data
+        try packed.write(to: bin)
+        let meta: [String: Any] = [
+          "format": "bart-depth-recording-v1",
+          "created": ISO8601DateFormatter().string(from: Date()),
+          "device": "iPhone TrueDepth",
+          "width": w, "height": h,
+          "data_file": bin.lastPathComponent,
+          "data_encoding": packed.count == data.count ? "uint16le_mm" : "zlib_raw_deflate(uint16le_mm)",
+          "units": "Tiefe in Millimeter pro Pixel, 0 = ungültig. Intrinsik in Pixeln dieser Auflösung. Matrizen spaltenweise, Meter, ARKit Welt.",
+          "frames": frames,
+        ]
+        let json = dir.appendingPathComponent(name + ".json")
+        try JSONSerialization.data(withJSONObject: meta, options: [.prettyPrinted]).write(to: json)
+        DispatchQueue.main.async {
+          p.resolve(["files": [json.path, bin.path], "frames": frames.count, "bytes": packed.count])
+        }
+      } catch {
+        DispatchQueue.main.async { p.reject("E_WRITE", error.localizedDescription) }
+      }
+    }
   }
 
   func setDepthPreview(_ value: String) {
@@ -151,15 +278,18 @@ class FaceDepthScanView: ExpoView, ARSessionDelegate {
       if face?.isTracked == true {
         latestDepthFrame = frame // nur das jeweils letzte Tiefenbild behalten
       }
-      if mode == "scan", !depthBusy, frame.timestamp - lastDepthRender > 0.15 {
+      if recording { recordFrame(frame, depth: depth) }
+      if mode == "scan", !depthBusy, frame.timestamp - lastDepthRender > config.previewIntervalS {
         depthBusy = true
         lastDepthRender = frame.timestamp
+        let lo = depthMinM, hi = depthMaxM, pstep = config.previewStep
         let map = depth.depthDataType == kCVPixelFormatType_DepthFloat32
           ? depth.depthDataMap : depth.converting(toDepthDataType: kCVPixelFormatType_DepthFloat32).depthDataMap
         work.async {
-          let r = Self.renderDepth(map)
+          let r = Self.renderDepth(map, near: lo, far: hi, step: pstep)
           DispatchQueue.main.async {
             self.depthView.image = r.image
+            self.depthLargeView.image = r.image
             self.lastDepthImageOk = r.image != nil
             self.lastDepthValid = r.valid
             self.lastCenterCm = r.centerCm
@@ -203,7 +333,7 @@ class FaceDepthScanView: ExpoView, ARSessionDelegate {
   }
 
   /// Tiefenbild als Falschfarben: nah = warm, fern = kalt, ungültig = transparent.
-  nonisolated private static func renderDepth(_ map: CVPixelBuffer) -> (image: UIImage?, valid: Double, centerCm: Int, size: String) {
+  nonisolated private static func renderDepth(_ map: CVPixelBuffer, near: Float, far: Float, step: Int) -> (image: UIImage?, valid: Double, centerCm: Int, size: String) {
     CVPixelBufferLockBaseAddress(map, .readOnly)
     defer { CVPixelBufferUnlockBaseAddress(map, .readOnly) }
     let w = CVPixelBufferGetWidth(map), h = CVPixelBufferGetHeight(map), row = CVPixelBufferGetBytesPerRow(map)
@@ -213,16 +343,16 @@ class FaceDepthScanView: ExpoView, ARSessionDelegate {
     let cline = (base + (h / 2) * row).assumingMemoryBound(to: Float32.self)
     let cd = cline[w / 2]
     let centerCm = cd.isFinite && cd > 0 ? Int(cd * 100) : -1
-    let step = 2
     let ow = w / step, oh = h / step
     var px = [UInt8](repeating: 0, count: ow * oh * 4)
     for y in 0..<oh {
       let line = (base + y * step * row).assumingMemoryBound(to: Float32.self)
       for x in 0..<ow {
         let d = line[x * step]
-        guard d.isFinite, d > 0.1, d < 1.5 else { continue }
+        guard d.isFinite, d > 0.05, d < 3 else { continue }
         validCount += 1
-        let t = max(0, min(1, (d - 0.2) / 0.6)) // 20 cm bis 80 cm
+        guard d >= near - 0.02, d <= far + 0.02 else { continue } // außerhalb des Bereichs ausblenden
+        let t = max(0, min(1, (d - near) / max(0.01, far - near)))
         let o = (y * ow + x) * 4
         px[o] = UInt8(255 * (1 - t))
         px[o + 1] = UInt8(255 * (1 - abs(t - 0.5) * 2) * 0.9)
@@ -269,7 +399,7 @@ class FaceDepthScanView: ExpoView, ARSessionDelegate {
       promise.reject("E_NO_DEPTH", "Noch kein Tiefenbild mit erkanntem Gesicht")
       return
     }
-    if let now = sceneView.session.currentFrame?.timestamp, now - frame.timestamp > 0.3 {
+    if let now = sceneView.session.currentFrame?.timestamp, now - frame.timestamp > config.staleS {
       promise.reject("E_STALE", "Tiefenbild zu alt, kurz still halten")
       return
     }
@@ -279,8 +409,9 @@ class FaceDepthScanView: ExpoView, ARSessionDelegate {
     let wantLandmarks = pose == "frontal" && landmarks3D == nil && !landmarksPending
     if wantLandmarks { landmarksPending = true }
     let ctx = ciContext
+    let cfg = config
     work.async {
-      let result = self.process(frame: frame, face: face, pose: pose, yaw: angles.yaw, pitch: angles.pitch)
+      let result = self.process(frame: frame, face: face, pose: pose, yaw: angles.yaw, pitch: angles.pitch, cfg: cfg)
       let lms = wantLandmarks ? Self.computeLandmarks(frame: frame, face: face, context: ctx) : nil
       DispatchQueue.main.async {
         guard let cap = result else {
@@ -298,7 +429,7 @@ class FaceDepthScanView: ExpoView, ARSessionDelegate {
     }
   }
 
-  nonisolated private func process(frame: ARFrame, face: ARFaceAnchor, pose: String, yaw: Double, pitch: Double) -> ScanCapture? {
+  nonisolated private func process(frame: ARFrame, face: ARFaceAnchor, pose: String, yaw: Double, pitch: Double, cfg: ScanConfig) -> ScanCapture? {
     guard let raw = frame.capturedDepthData else { return nil }
     let depth = raw.depthDataType == kCVPixelFormatType_DepthFloat32
       ? raw : raw.converting(toDepthDataType: kCVPixelFormatType_DepthFloat32)
@@ -342,13 +473,13 @@ class FaceDepthScanView: ExpoView, ARSessionDelegate {
       let row = (dBase + v * dRow).assumingMemoryBound(to: Float32.self)
       for u in 0..<dw {
         let d = row[u]
-        guard d.isFinite, d > 0.1, d < 1.2 else { continue }
+        guard d.isFinite, d > cfg.scanMinM, d < cfg.scanMaxM else { continue }
         // Bildkoordinaten (x rechts, y unten, z vorne) -> ARKit Kamera (x rechts, y oben, z hinten)
         let xc = (Float(u) + 0.5 - cx) * d / fx
         let yc = (Float(v) + 0.5 - cy) * d / fy
         let ph = camToHead * SIMD4<Float>(xc, -yc, -d, 1)
         let p = SIMD3<Float>(ph.x, ph.y, ph.z)
-        guard simd_length(p) < Self.maxRadius, p.y > Self.minY else { continue }
+        guard simd_length(p) < cfg.headRadiusM, p.y > cfg.neckMinYM else { continue }
 
         let ix = min(iw - 1, Int((Float(u) + 0.5) * imgScaleX))
         let iy = min(ih - 1, Int((Float(v) + 0.5) * imgScaleY))
@@ -483,7 +614,7 @@ class FaceDepthScanView: ExpoView, ARSessionDelegate {
 
   /// Schreibt kopf_punkte.ply, gesicht_mesh.obj und scan.json (alles in Millimetern).
   func finish(promise: Promise) {
-    let caps = captures, indices = faceIndices, landmarks = landmarks3D
+    let caps = captures, indices = faceIndices, landmarks = landmarks3D, cfg = config
     let device = UIDevice.current.model + " iOS " + UIDevice.current.systemVersion
     guard !caps.isEmpty else {
       promise.reject("E_EMPTY", "Keine Aufnahmen vorhanden")
@@ -498,7 +629,7 @@ class FaceDepthScanView: ExpoView, ARSessionDelegate {
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
 
         let ply = dir.appendingPathComponent("kopf_punkte.ply")
-        let merged = self.mergeVoxels(caps)
+        let merged = self.mergeVoxels(caps, cfg: cfg)
         let n = try self.writeMergedPLY(merged, to: ply)
         let lms = landmarks ?? []
         try BeardProfile.shared.saveScan(points: merged.map { $0.p }, colors: merged.map { $0.c }, landmarks: lms)
@@ -508,7 +639,7 @@ class FaceDepthScanView: ExpoView, ARSessionDelegate {
         try self.writeOBJ(vertices: ref.faceVertices, indices: indices, to: obj)
 
         let json = dir.appendingPathComponent("scan.json")
-        try self.writeJSON(caps, mergedPoints: n, indices: indices, device: device, to: json)
+        try self.writeJSON(caps, mergedPoints: n, indices: indices, device: device, cfg: cfg, to: json)
 
         DispatchQueue.main.async {
           promise.resolve(["directory": dir.path, "points": n,
@@ -524,9 +655,9 @@ class FaceDepthScanView: ExpoView, ARSessionDelegate {
   struct MergedPoint { let p: SIMD3<Float>; let c: SIMD3<UInt8>; let hits: UInt8 }
 
   /// Alle Aufnahmen in ein Voxelgitter mitteln (glättet das Rauschen der TrueDepth Kamera). Meter.
-  nonisolated private func mergeVoxels(_ caps: [ScanCapture]) -> [MergedPoint] {
+  nonisolated private func mergeVoxels(_ caps: [ScanCapture], cfg: ScanConfig) -> [MergedPoint] {
     var grid: [SIMD3<Int32>: Voxel] = [:]
-    let vs = Self.voxel
+    let vs = cfg.voxelM
     for cap in caps {
       for (i, p) in cap.points.enumerated() {
         let k = SIMD3<Int32>(Int32((p.x / vs).rounded(.down)), Int32((p.y / vs).rounded(.down)),
@@ -540,7 +671,7 @@ class FaceDepthScanView: ExpoView, ARSessionDelegate {
       }
     }
     // Einzelne Ausreißer-Voxel (nur 1 Messung) verwerfen, wenn genug Aufnahmen da sind
-    let minHits: Float = caps.count >= 6 ? 2 : 1
+    let minHits: Float = caps.count >= cfg.minHitsCaptures ? cfg.minHits : 1
     return grid.values.filter { $0.n >= minHits }.map { vx in
       let c = vx.c / vx.n
       return MergedPoint(p: vx.p / vx.n, c: SIMD3<UInt8>(Self.clamp8(c.x), Self.clamp8(c.y), Self.clamp8(c.z)),
@@ -588,7 +719,7 @@ class FaceDepthScanView: ExpoView, ARSessionDelegate {
     try s.write(to: url, atomically: true, encoding: .utf8)
   }
 
-  nonisolated private func writeJSON(_ caps: [ScanCapture], mergedPoints: Int, indices: [Int16], device: String, to url: URL) throws {
+  nonisolated private func writeJSON(_ caps: [ScanCapture], mergedPoints: Int, indices: [Int16], device: String, cfg: ScanConfig, to url: URL) throws {
     func mat(_ m: simd_float4x4) -> [Double] {
       [m.columns.0, m.columns.1, m.columns.2, m.columns.3].flatMap { [Double($0.x), Double($0.y), Double($0.z), Double($0.w)] }
     }
@@ -598,7 +729,8 @@ class FaceDepthScanView: ExpoView, ARSessionDelegate {
       "device": device,
       "units": "Millimeter (Punkte, Netz). Matrizen spaltenweise in Metern (ARKit Welt).",
       "merged_points": mergedPoints,
-      "voxel_mm": Double(Self.voxel * 1000),
+      "voxel_mm": Double(cfg.voxelM * 1000),
+      "config": cfg.dictionary,
       "face_triangle_indices": indices.map { Int($0) },
       "captures": caps.map { c in [
         "pose": c.pose, "yaw": c.yaw, "pitch": c.pitch, "points": c.points.count,
@@ -656,5 +788,54 @@ final class FaceSceneDelegate: NSObject, ARSCNViewDelegate, @unchecked Sendable 
     guard let face = anchor as? ARFaceAnchor,
           let geo = node.childNodes.first?.geometry as? ARSCNFaceGeometry else { return }
     geo.update(from: face.geometry)
+  }
+}
+
+
+/// Scan Parameter. Vorgaben hier, überschreibbar per Prop "scanConfig" (Zahlenwerte aus JavaScript).
+struct ScanConfig: Sendable {
+  var headRadiusM: Float = 0.24       // Punkte weiter als das vom Kopfmittelpunkt werden verworfen
+  var neckMinYM: Float = -0.24        // tiefste Höhe (Hals) relativ zum Kopfmittelpunkt
+  var scanMinM: Float = 0.1           // gültige Tiefe beim Pose Scan
+  var scanMaxM: Float = 1.2
+  var voxelM: Float = 0.0015          // Rastergröße beim Mitteln der Punktwolke
+  var minHits: Float = 2              // so oft muss ein Voxel getroffen sein ...
+  var minHitsCaptures: Int = 6        // ... wenn mindestens so viele Aufnahmen da sind
+  var staleS: Double = 0.3            // maximales Alter des Tiefenbilds bei einer Aufnahme
+  var recIntervalS: Double = 0.2      // Abstand der Bilder bei der Tiefenaufnahme
+  var recStep: Int = 2                // Verkleinerung der Tiefenaufnahme (2 = 320x240)
+  var recMinM: Float = 0.05
+  var recMaxM: Float = 3
+  var previewIntervalS: Double = 0.15 // Aktualisierung der Tiefenvorschau
+  var previewStep: Int = 2
+
+  init() {}
+
+  init(_ d: [String: Double]) {
+    func f(_ k: String, _ v: Float) -> Float { d[k].map { Float($0) } ?? v }
+    func dd(_ k: String, _ v: Double) -> Double { d[k] ?? v }
+    func i(_ k: String, _ v: Int) -> Int { d[k].map { max(1, Int($0)) } ?? v }
+    headRadiusM = f("headRadiusM", headRadiusM)
+    neckMinYM = f("neckMinYM", neckMinYM)
+    scanMinM = f("scanMinM", scanMinM)
+    scanMaxM = f("scanMaxM", scanMaxM)
+    voxelM = max(0.0005, f("voxelM", voxelM))
+    minHits = f("minHits", minHits)
+    minHitsCaptures = i("minHitsCaptures", minHitsCaptures)
+    staleS = dd("staleS", staleS)
+    recIntervalS = max(0.05, dd("recIntervalS", recIntervalS))
+    recStep = i("recStep", recStep)
+    recMinM = f("recMinM", recMinM)
+    recMaxM = f("recMaxM", recMaxM)
+    previewIntervalS = max(0.05, dd("previewIntervalS", previewIntervalS))
+    previewStep = i("previewStep", previewStep)
+  }
+
+  var dictionary: [String: Double] {
+    ["headRadiusM": Double(headRadiusM), "neckMinYM": Double(neckMinYM), "scanMinM": Double(scanMinM),
+     "scanMaxM": Double(scanMaxM), "voxelM": Double(voxelM), "minHits": Double(minHits),
+     "minHitsCaptures": Double(minHitsCaptures), "staleS": staleS, "recIntervalS": recIntervalS,
+     "recStep": Double(recStep), "recMinM": Double(recMinM), "recMaxM": Double(recMaxM),
+     "previewIntervalS": previewIntervalS, "previewStep": Double(previewStep)]
   }
 }

@@ -8,7 +8,9 @@ export function getBuildNumber() {
 	// 4: SceneKit render callbacks off the main actor view, camera only starts with the scan
 	// 5: depth preview, AR view follows the Fabric frame, diagnostics, expo-updates (OTA)
 	// 6: large depth preview toggle, depth statistics in the diagnostics line
-	return 6;
+	// 7: raw depth recording, adjustable depth range, fixed large depth preview
+	// 8: scan parameters come from JS (scanConfig prop), changeable by OTA
+	return 8;
 }
 
 export function getMajorVersion() {
