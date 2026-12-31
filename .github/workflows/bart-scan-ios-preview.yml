@@ -58,6 +58,12 @@ jobs:
         with:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
           working-directory: ./apps/bart-scan/frontend
+      # Simulator build (no signing needed) to test the app in an Expo cloud simulator.
+      - name: "📱 Start Bart Scan iOS simulator build"
+        run: eas build --platform ios --profile simulator --non-interactive --no-wait
+        working-directory: ./apps/bart-scan/frontend
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
       - name: "🔐 Ensure Bart Scan iOS build credentials"
         uses: ./.github/actions/eas-ios-build-credentials
         with:
