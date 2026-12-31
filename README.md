@@ -60,7 +60,7 @@ Die Links werden wie die Android Preview APKs bei jedem Build-Nummern-Bump auf `
 <!-- ios-preview:geonexia:end -->
 
 <!-- ios-preview:bart-scan:start -->
-**Bart Scan:** 🍏 [Neueste iOS Preview installieren (Ad-hoc)](https://expo.dev/accounts/baumgartner-software/projects/bart-scan/builds/d52611e8-9ffa-4225-9465-60c171e9749d)
+**Bart Scan:** 🍏 [Neueste iOS Preview installieren (Ad-hoc)](https://expo.dev/accounts/baumgartner-software/projects/bart-scan/builds/81d11176-7d8b-4a11-8da3-29be816b5762)
 <!-- ios-preview:bart-scan:end -->
 
 ## 🧑‍💻 Dev Client Builds
