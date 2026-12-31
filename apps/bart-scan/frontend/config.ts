@@ -4,7 +4,8 @@
 export function getBuildNumber() {
 	// 1: first build - TrueDepth head scan (ARKit face tracking + depth frames)
 	// 2: drawer menu (expo-router), photo import (expo-image-picker), AR beard line
-	return 2;
+	// 3: React only once in the bundle (no workspace hoisting limit), fixes the crash on start
+	return 3;
 }
 
 export function getMajorVersion() {
