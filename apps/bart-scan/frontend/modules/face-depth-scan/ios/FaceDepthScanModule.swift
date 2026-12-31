@@ -49,6 +49,18 @@ public class FaceDepthScanModule: Module {
         view.setDepthPreview(value ?? "small")
       }
 
+      Prop("depthRangeCm") { (view: FaceDepthScanView, value: [Double]?) in
+        view.setDepthRange(value ?? [20, 80])
+      }
+
+      AsyncFunction("startRecording") { (view: FaceDepthScanView, seconds: Double, promise: Promise) in
+        view.startRecording(seconds: seconds, promise: promise)
+      }
+
+      AsyncFunction("stopRecording") { (view: FaceDepthScanView) in
+        view.stopRecording()
+      }
+
       AsyncFunction("capture") { (view: FaceDepthScanView, pose: String, promise: Promise) in
         view.capture(pose: pose, promise: promise)
       }

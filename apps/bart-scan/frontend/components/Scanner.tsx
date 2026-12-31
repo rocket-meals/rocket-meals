@@ -6,6 +6,7 @@ import FaceDepthScanModule, {
   FaceDepthScanView,
   type FaceDepthScanViewRef,
   type FinishResult,
+  type RecordingResult,
   type PoseEvent,
 } from '../modules/face-depth-scan';
 import { TranslationKeys, translate } from '../locales/translations';
@@ -27,7 +28,8 @@ const FRAMES_PER_POSE = 2;
 const TOL = 7;
 const HOLD_MS = 600;
 
-type Phase = 'intro' | 'scan' | 'saving' | 'done';
+type Phase = 'intro' | 'scan' | 'saving' | 'done' | 'record' | 'recorded';
+const REC_SECONDS = 10;
 
 export default function Scanner() {
   const insets = { top: 0, bottom: useSafeAreaInsets().bottom };
@@ -40,6 +42,9 @@ export default function Scanner() {
   const [error, setError] = useState<string | null>(null);
   const [debug, setDebug] = useState<string | null>(null);
   const [depthPreview, setDepthPreview] = useState<'small' | 'large' | 'off'>('small');
+  const [range, setRange] = useState<[number, number]>([20, 80]);
+  const [rec, setRec] = useState<{ elapsed: number; frames: number } | null>(null);
+  const [recResult, setRecResult] = useState<RecordingResult | null>(null);
   const holdSince = useRef(0);
   const busy = useRef(false);
 
@@ -104,6 +109,42 @@ export default function Scanner() {
       });
   }, [pose, phase, ok, target.id, shots, poseIdx, finish]);
 
+  // Tiefen Aufnahme starten, sobald die Kameraansicht da ist
+  useEffect(() => {
+    if (phase !== 'record') {
+      return;
+    }
+    const timer = setTimeout(() => {
+      ref.current
+        ?.startRecording(REC_SECONDS)
+        .then(r => {
+          setRecResult(r);
+          setPhase('recorded');
+        })
+        .catch(e => {
+          setError(String(e));
+          setPhase('intro');
+        });
+    }, 800);
+    return () => clearTimeout(timer);
+  }, [phase]);
+
+  const startRecording = () => {
+    setError(null);
+    setRec(null);
+    setRecResult(null);
+    setDepthPreview('large');
+    setPhase('record');
+  };
+
+  const stepRange = (index: 0 | 1, delta: number) => {
+    const next: [number, number] = [...range];
+    next[index] = Math.max(5, Math.min(200, next[index] + delta));
+    if (next[1] - next[0] >= 5) {
+      setRange(next);
+    }
+  };
+
   const start = async () => {
     setError(null);
     setResult(null);
@@ -121,6 +162,7 @@ export default function Scanner() {
       <FaceDepthScanView
         ref={ref}
         depthPreview={depthPreview}
+        depthRangeCm={range}
         fallbackText={translate(TranslationKeys.only_iphone)}
         style={StyleSheet.absoluteFill}
         onPose={(e) => setPose(e.nativeEvent)}
@@ -129,6 +171,8 @@ export default function Scanner() {
           if (ev.status === 'debug') {
             // Technische Diagnosezeile (keine Übersetzung, nur Messwerte)
             setDebug(`AR ${ev.fps} fps · depth ${ev.depthFps} fps ${ev.depthSize} · valid ${ev.depthValid}% · center ${ev.centerCm} cm · img ${ev.depthImage ? 'ok' : 'none'} · ${ev.tracking} · face ${ev.face ? 'yes' : 'no'} · light ${ev.light} · ${ev.view}/${ev.scene}`);
+          } else if (ev.status === 'recording') {
+            setRec({ elapsed: ev.elapsed ?? 0, frames: ev.frames ?? 0 });
           } else if (ev.status === 'running') {
             setError(null);
           } else {
@@ -167,7 +211,35 @@ export default function Scanner() {
           <>
             <Text style={styles.text}>{translate(TranslationKeys.intro)}</Text>
             <Btn label={translate(TranslationKeys.start_scan)} onPress={start} disabled={!supported} />
+            <Btn label={translate(TranslationKeys.rec_start)} onPress={startRecording} disabled={!supported} secondary />
           </>
+        )}
+
+        {phase === 'record' && (
+          <>
+            <Text style={styles.instr}>{translate(TranslationKeys.rec_hint)}</Text>
+            <Text style={styles.small}>
+              {translate(TranslationKeys.rec_progress, { seconds: Math.round(rec?.elapsed ?? 0), frames: rec?.frames ?? 0 })}
+            </Text>
+          </>
+        )}
+
+        {phase === 'recorded' && recResult && (
+          <>
+            <Text style={styles.text}>
+              {translate(TranslationKeys.rec_done, { frames: recResult.frames, mb: (recResult.bytes / 1e6).toFixed(1) })}
+            </Text>
+            <Btn label={translate(TranslationKeys.share_files)} onPress={() => ref.current?.share(recResult.files)} />
+            <Btn label={translate(TranslationKeys.rec_start)} onPress={startRecording} secondary />
+            <Btn label={translate(TranslationKeys.start_scan)} onPress={start} secondary />
+          </>
+        )}
+
+        {(phase === 'scan' || phase === 'record') && depthPreview !== 'off' && (
+          <View style={styles.rangeRow}>
+            <Stepper label={translate(TranslationKeys.range_near, { cm: range[0] })} onMinus={() => stepRange(0, -5)} onPlus={() => stepRange(0, 5)} />
+            <Stepper label={translate(TranslationKeys.range_far, { cm: range[1] })} onMinus={() => stepRange(1, -5)} onPlus={() => stepRange(1, 5)} />
+          </View>
         )}
 
         {phase === 'scan' && (
@@ -208,6 +280,20 @@ export default function Scanner() {
         )}
         {phase === 'done' && !result && <Btn label={translate(TranslationKeys.scan_again)} onPress={start} />}
       </View>
+    </View>
+  );
+}
+
+function Stepper(props: { label: string; onMinus: () => void; onPlus: () => void }) {
+  return (
+    <View style={styles.stepper}>
+      <Pressable onPress={props.onMinus} style={styles.stepBtn}>
+        <Text style={styles.btnText}>−</Text>
+      </Pressable>
+      <Text style={styles.stepLabel}>{props.label}</Text>
+      <Pressable onPress={props.onPlus} style={styles.stepBtn}>
+        <Text style={styles.btnText}>+</Text>
+      </Pressable>
     </View>
   );
 }
@@ -257,6 +343,10 @@ const styles = StyleSheet.create({
   warn: { color: '#ff6b6b', marginBottom: 8 },
   debug: { color: '#8b95a3', fontSize: 10, marginTop: 8 },
   depthBtn: { alignSelf: 'flex-end', backgroundColor: 'rgba(77,163,255,0.9)', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6, marginBottom: 6 },
+  rangeRow: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 10, gap: 8 },
+  stepper: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: '#1c222b', borderRadius: 10, padding: 4 },
+  stepBtn: { width: 36, height: 36, borderRadius: 8, backgroundColor: '#2f3845', alignItems: 'center', justifyContent: 'center' },
+  stepLabel: { color: '#e8ecf1', fontSize: 13 },
   depthBtnText: { color: '#fff', fontWeight: '600', fontSize: 13 },
   track: { height: 10, borderRadius: 5, backgroundColor: 'rgba(255,255,255,0.18)', marginTop: 6 },
   tgt: { position: 'absolute', top: -3, width: 18, height: 16, marginLeft: -9, borderWidth: 2, borderColor: '#ffb347', borderRadius: 5 },

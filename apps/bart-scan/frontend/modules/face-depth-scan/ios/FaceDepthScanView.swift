@@ -2,6 +2,7 @@ import ExpoModulesCore
 import ARKit
 import SceneKit
 import Metal
+import AVFoundation
 import CoreImage
 
 /// Eine Aufnahme: Tiefenpunkte und ARKit Gesichtsnetz, beides im Kopf-Koordinatensystem (Meter).
@@ -54,6 +55,20 @@ class FaceDepthScanView: ExpoView, ARSessionDelegate {
   private var lastCenterCm: Int = -1
   private var lastDepthImageOk = false
   private var lastDepthSize = "-"
+  private let depthLargeView = UIImageView()
+  private var depthMinM: Float = 0.2
+  private var depthMaxM: Float = 0.8
+
+  // Tiefen Aufnahme (ohne Gesichtserkennung, auch im Dunkeln)
+  private var recording = false
+  private var recStart: TimeInterval = 0
+  private var recDuration: TimeInterval = 10
+  private var recLast: TimeInterval = 0
+  private var recFrames: [[String: Any]] = []
+  private var recData = Data()
+  private var recW = 0
+  private var recH = 0
+  private var recPromise: Promise?
 
   // Filter für Punkte relativ zum Kopf (Meter)
   nonisolated private static let maxRadius: Float = 0.24
@@ -81,6 +96,10 @@ class FaceDepthScanView: ExpoView, ARSessionDelegate {
     depthView.layer.borderWidth = 2
     depthView.clipsToBounds = true
     addSubview(depthView)
+    depthLargeView.contentMode = .scaleAspectFit
+    depthLargeView.backgroundColor = UIColor(red: 0.05, green: 0.05, blue: 0.1, alpha: 1)
+    depthLargeView.isHidden = true
+    addSubview(depthLargeView)
   }
 
   override func layoutSubviews() {
@@ -91,18 +110,123 @@ class FaceDepthScanView: ExpoView, ARSessionDelegate {
   }
 
   private func layoutDepthView() {
-    if depthPreview == "large" {
-      depthView.frame = bounds
-      depthView.layer.cornerRadius = 0
-      depthView.layer.borderWidth = 0
-    } else {
-      let w: CGFloat = 150, h: CGFloat = 200
-      depthView.frame = CGRect(x: bounds.width - w - 12, y: 56, width: w, height: h)
-      depthView.layer.cornerRadius = 8
-      depthView.layer.borderWidth = 2
-    }
-    depthView.isHidden = mode != "scan" || depthPreview == "off"
+    // Zwei getrennte Ansichten statt eine umzuformen: das Vollbild bleibt immer formatfüllend
+    let w: CGFloat = 150, h: CGFloat = 200
+    depthView.frame = CGRect(x: bounds.width - w - 12, y: 56, width: w, height: h)
+    depthLargeView.frame = CGRect(origin: .zero, size: bounds.size)
+    let visible = mode == "scan"
+    depthView.isHidden = !(visible && depthPreview == "small")
+    depthLargeView.isHidden = !(visible && depthPreview == "large")
+    bringSubviewToFront(depthLargeView)
     bringSubviewToFront(depthView)
+  }
+
+  func setDepthRange(_ cm: [Double]) {
+    guard cm.count == 2, cm[1] > cm[0] else { return }
+    depthMinM = Float(cm[0]) / 100
+    depthMaxM = Float(cm[1]) / 100
+  }
+
+  // MARK: Tiefen Aufnahme
+
+  func startRecording(seconds: Double, promise: Promise) {
+    guard !recording else { promise.reject("E_BUSY", "Aufnahme läuft schon"); return }
+    recording = true
+    recStart = 0
+    recLast = 0
+    recDuration = max(2, min(60, seconds))
+    recFrames = []
+    recData = Data()
+    recPromise = promise
+  }
+
+  func stopRecording() {
+    if recording { finishRecording() }
+  }
+
+  private func recordFrame(_ frame: ARFrame, depth: AVDepthData) {
+    if recStart == 0 { recStart = frame.timestamp }
+    let elapsed = frame.timestamp - recStart
+    if elapsed >= recDuration { finishRecording(); return }
+    guard frame.timestamp - recLast >= 0.2 else { return } // 5 Bilder pro Sekunde
+    recLast = frame.timestamp
+    let d32 = depth.depthDataType == kCVPixelFormatType_DepthFloat32
+      ? depth : depth.converting(toDepthDataType: kCVPixelFormatType_DepthFloat32)
+    let map = d32.depthDataMap
+    CVPixelBufferLockBaseAddress(map, .readOnly)
+    defer { CVPixelBufferUnlockBaseAddress(map, .readOnly) }
+    guard let base = CVPixelBufferGetBaseAddress(map) else { return }
+    let w = CVPixelBufferGetWidth(map), h = CVPixelBufferGetHeight(map), row = CVPixelBufferGetBytesPerRow(map)
+    let step = 2
+    let ow = w / step, oh = h / step
+    recW = ow
+    recH = oh
+    var mm = [UInt16](repeating: 0, count: ow * oh)
+    for y in 0..<oh {
+      let line = (base + y * step * row).assumingMemoryBound(to: Float32.self)
+      for x in 0..<ow {
+        let d = line[x * step]
+        if d.isFinite, d > 0.05, d < 3 { mm[y * ow + x] = UInt16(d * 1000) }
+      }
+    }
+    mm.withUnsafeBufferPointer { recData.append(Data(buffer: $0)) }
+    // Intrinsik auf die Aufnahme Auflösung skalieren
+    let K = frame.camera.intrinsics, res = frame.camera.imageResolution
+    let sx = Float(ow) / Float(res.width), sy = Float(oh) / Float(res.height)
+    func mat(_ m: simd_float4x4) -> [Double] {
+      [m.columns.0, m.columns.1, m.columns.2, m.columns.3].flatMap { [Double($0.x), Double($0.y), Double($0.z), Double($0.w)] }
+    }
+    var entry: [String: Any] = [
+      "t": elapsed, "fx": Double(K[0][0] * sx), "fy": Double(K[1][1] * sy),
+      "cx": Double(K[2][0] * sx), "cy": Double(K[2][1] * sy),
+      "camera_transform": mat(frame.camera.transform),
+    ]
+    if let face = frame.anchors.compactMap({ $0 as? ARFaceAnchor }).first, face.isTracked {
+      entry["face_transform"] = mat(face.transform)
+    }
+    recFrames.append(entry)
+    onStatus(["status": "recording", "elapsed": elapsed, "duration": recDuration, "frames": recFrames.count])
+  }
+
+  private func finishRecording() {
+    recording = false
+    let frames = recFrames, data = recData, w = recW, h = recH
+    let promise = recPromise
+    recPromise = nil
+    recFrames = []
+    recData = Data()
+    guard let p = promise else { return }
+    guard !frames.isEmpty else { p.reject("E_EMPTY", "Keine Tiefenbilder aufgenommen"); return }
+    work.async {
+      do {
+        let fmt = DateFormatter()
+        fmt.dateFormat = "yyyy-MM-dd_HH-mm-ss"
+        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        let dir = docs.appendingPathComponent("depth-recordings", isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let name = "bart-tiefe_\(fmt.string(from: Date()))"
+        let bin = dir.appendingPathComponent(name + ".bin")
+        let packed = (try? (data as NSData).compressed(using: .zlib) as Data) ?? data
+        try packed.write(to: bin)
+        let meta: [String: Any] = [
+          "format": "bart-depth-recording-v1",
+          "created": ISO8601DateFormatter().string(from: Date()),
+          "device": "iPhone TrueDepth",
+          "width": w, "height": h,
+          "data_file": bin.lastPathComponent,
+          "data_encoding": packed.count == data.count ? "uint16le_mm" : "zlib_raw_deflate(uint16le_mm)",
+          "units": "Tiefe in Millimeter pro Pixel, 0 = ungültig. Intrinsik in Pixeln dieser Auflösung. Matrizen spaltenweise, Meter, ARKit Welt.",
+          "frames": frames,
+        ]
+        let json = dir.appendingPathComponent(name + ".json")
+        try JSONSerialization.data(withJSONObject: meta, options: [.prettyPrinted]).write(to: json)
+        DispatchQueue.main.async {
+          p.resolve(["files": [json.path, bin.path], "frames": frames.count, "bytes": packed.count])
+        }
+      } catch {
+        DispatchQueue.main.async { p.reject("E_WRITE", error.localizedDescription) }
+      }
+    }
   }
 
   func setDepthPreview(_ value: String) {
@@ -151,15 +275,18 @@ class FaceDepthScanView: ExpoView, ARSessionDelegate {
       if face?.isTracked == true {
         latestDepthFrame = frame // nur das jeweils letzte Tiefenbild behalten
       }
+      if recording { recordFrame(frame, depth: depth) }
       if mode == "scan", !depthBusy, frame.timestamp - lastDepthRender > 0.15 {
         depthBusy = true
         lastDepthRender = frame.timestamp
+        let lo = depthMinM, hi = depthMaxM
         let map = depth.depthDataType == kCVPixelFormatType_DepthFloat32
           ? depth.depthDataMap : depth.converting(toDepthDataType: kCVPixelFormatType_DepthFloat32).depthDataMap
         work.async {
-          let r = Self.renderDepth(map)
+          let r = Self.renderDepth(map, near: lo, far: hi)
           DispatchQueue.main.async {
             self.depthView.image = r.image
+            self.depthLargeView.image = r.image
             self.lastDepthImageOk = r.image != nil
             self.lastDepthValid = r.valid
             self.lastCenterCm = r.centerCm
@@ -203,7 +330,7 @@ class FaceDepthScanView: ExpoView, ARSessionDelegate {
   }
 
   /// Tiefenbild als Falschfarben: nah = warm, fern = kalt, ungültig = transparent.
-  nonisolated private static func renderDepth(_ map: CVPixelBuffer) -> (image: UIImage?, valid: Double, centerCm: Int, size: String) {
+  nonisolated private static func renderDepth(_ map: CVPixelBuffer, near: Float, far: Float) -> (image: UIImage?, valid: Double, centerCm: Int, size: String) {
     CVPixelBufferLockBaseAddress(map, .readOnly)
     defer { CVPixelBufferUnlockBaseAddress(map, .readOnly) }
     let w = CVPixelBufferGetWidth(map), h = CVPixelBufferGetHeight(map), row = CVPixelBufferGetBytesPerRow(map)
@@ -220,9 +347,10 @@ class FaceDepthScanView: ExpoView, ARSessionDelegate {
       let line = (base + y * step * row).assumingMemoryBound(to: Float32.self)
       for x in 0..<ow {
         let d = line[x * step]
-        guard d.isFinite, d > 0.1, d < 1.5 else { continue }
+        guard d.isFinite, d > 0.05, d < 3 else { continue }
         validCount += 1
-        let t = max(0, min(1, (d - 0.2) / 0.6)) // 20 cm bis 80 cm
+        guard d >= near - 0.02, d <= far + 0.02 else { continue } // außerhalb des Bereichs ausblenden
+        let t = max(0, min(1, (d - near) / max(0.01, far - near)))
         let o = (y * ow + x) * 4
         px[o] = UInt8(255 * (1 - t))
         px[o + 1] = UInt8(255 * (1 - abs(t - 0.5) * 2) * 0.9)

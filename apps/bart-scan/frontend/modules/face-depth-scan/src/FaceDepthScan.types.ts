@@ -5,7 +5,10 @@ export type PoseEvent =
   | { tracked: true; yaw: number; pitch: number; distance: number; depthAge: number };
 
 export type StatusEvent = {
-  status: 'running' | 'unsupported' | 'error' | 'debug';
+  status: 'running' | 'unsupported' | 'error' | 'debug' | 'recording';
+  elapsed?: number;
+  duration?: number;
+  frames?: number;
   message?: string;
   overlayPoints?: number;
   // Diagnose, einmal pro Sekunde
@@ -23,6 +26,7 @@ export type StatusEvent = {
 };
 
 export type CaptureResult = { points: number; captures: number; landmarks: number };
+export type RecordingResult = { files: string[]; frames: number; bytes: number };
 export type FinishResult = { directory: string; points: number; files: string[] };
 
 export type FaceDepthScanViewRef = {
@@ -30,6 +34,8 @@ export type FaceDepthScanViewRef = {
   reset: () => Promise<void>;
   finish: () => Promise<FinishResult>;
   share: (paths: string[]) => Promise<void>;
+  startRecording: (seconds: number) => Promise<RecordingResult>;
+  stopRecording: () => Promise<void>;
 };
 
 export type PhotoEntry = { id: string; preview: string; points: number; mirrored: boolean; fit: number; date: string };
@@ -38,6 +44,7 @@ export type ProfileInfo = { hasScan: boolean; points: number; landmarks: number;
 export type FaceDepthScanViewProps = {
   mode?: 'scan' | 'beard';
   depthPreview?: 'small' | 'large' | 'off';
+  depthRangeCm?: number[];
   onPose?: (event: { nativeEvent: PoseEvent }) => void;
   onStatus?: (event: { nativeEvent: StatusEvent }) => void;
   style?: StyleProp<ViewStyle>;
