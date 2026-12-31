@@ -4,20 +4,28 @@
 // part of the head that the camera sees well is painted with the picture.
 // Nothing leaves the device: the result is stored in IndexedDB only.
 
-const LIB = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0';
-const FACE_MODEL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
-const SEG_MODEL = 'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite';
+// The engine (MediaPipe) is part of the app, nothing is fetched from a third party.
+// In the browser the page loads the files from its own folder. Inside the app the
+// page has no folder, so the app hands the same files over in pieces.
+const ENGINE_FILES = {
+	library: { name: 'vision_bundle.webviewjs', type: 'text/javascript' },
+	loader: { name: 'vision_wasm_internal.webviewjs', type: 'text/javascript' },
+	wasm: { name: 'vision_wasm_internal.wasm', type: 'application/wasm' },
+	face: { name: 'face_landmarker.task', type: 'application/octet-stream' },
+	person: { name: 'selfie_multiclass.tflite', type: 'application/octet-stream' },
+};
 
 const TEXTS = {
 	de: {
 		title: 'Kopf scannen',
 		introA: 'Du siehst gleich einen leeren 3D Kopf. Dreh deinen Kopf langsam, dann füllt er sich live mit deinem Bild.',
 		introB: 'Bitte Brille absetzen und für gleichmäßiges Licht sorgen.',
-		introC: 'Die Bilder bleiben auf diesem Gerät. Geladen werden nur die Erkennungsmodelle.',
+		introC: 'Alles läuft auf diesem Gerät. Die Bilder werden nirgendwohin geschickt.',
 		start: 'Kamera starten',
 		show: 'Letzten Scan ansehen',
-		loading: 'Modelle werden geladen',
+		loading: 'Erkennung wird geladen',
 		noCamera: 'Kamera nicht verfügbar',
+		noEngine: 'Die Erkennung konnte nicht geladen werden',
 		noFace: 'Gesicht nicht erkannt',
 		noFaceSub: 'Halte das Handy auf Armlänge vor dein Gesicht',
 		front: 'Schau gerade in die Kamera',
@@ -39,11 +47,12 @@ const TEXTS = {
 		title: 'Scan your head',
 		introA: 'You will see an empty 3D head. Turn your head slowly and it fills live with your picture.',
 		introB: 'Please take off your glasses and use even light.',
-		introC: 'The pictures stay on this device. Only the detection models are loaded.',
+		introC: 'Everything runs on this device. The pictures are not sent anywhere.',
 		start: 'Start camera',
 		show: 'Show last scan',
-		loading: 'Loading models',
+		loading: 'Loading detection',
 		noCamera: 'Camera not available',
+		noEngine: 'The detection could not be loaded',
 		noFace: 'No face found',
 		noFaceSub: 'Hold the phone at arm length in front of your face',
 		front: 'Look straight into the camera',
@@ -71,6 +80,142 @@ const ATLAS_H = 1024;
 const DEPTH = 512;
 // Largest mean distance (head units, about metres) between fitted head and landmarks for a frame to be used.
 const MAX_FIT_ERROR = 0.006;
+
+// ---------- app bridge ----------
+
+// Messages to the host: the WebView in the app, the surrounding page in the browser.
+const post = message => {
+	const text = JSON.stringify(message);
+	if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(text);
+	else if (window.parent !== window) window.parent.postMessage(text, location.origin);
+};
+const inApp = () => Boolean(window.ReactNativeWebView);
+
+const toBytes = text => Uint8Array.from(atob(text), c => c.charCodeAt(0));
+
+const incoming = { files: {}, waiting: {}, onFrame: null };
+window.__bartScan = {
+	// One piece of an engine file, base64. The pieces arrive in order.
+	file: (key, index, total, piece) => {
+		const parts = incoming.files[key] || [];
+		incoming.files[key] = parts;
+		parts[index] = toBytes(piece);
+		if (index === total - 1 && incoming.waiting[key]) incoming.waiting[key].resolve(new Blob(parts, { type: ENGINE_FILES[key].type }));
+	},
+	engineFailed: message => Object.values(incoming.waiting).forEach(w => w.reject(new Error(message))),
+	// One camera picture from the app, base64 JPEG.
+	frame: picture => {
+		if (incoming.onFrame) incoming.onFrame(picture);
+	},
+	framesFailed: () => {
+		if (incoming.onFrame) incoming.onFrame(null);
+	},
+};
+window.addEventListener('message', e => {
+	if (e.origin !== location.origin || e.source !== window.parent || typeof e.data !== 'object' || !e.data) return;
+	if (e.data.type === 'frame') window.__bartScan.frame(e.data.picture);
+	if (e.data.type === 'frames-failed') window.__bartScan.framesFailed();
+});
+
+const loadEngineFiles = async () => {
+	const keys = Object.keys(ENGINE_FILES);
+	if (inApp()) {
+		incoming.files = {};
+		const all = Promise.all(keys.map(key => new Promise((resolve, reject) => {
+			incoming.waiting[key] = { resolve, reject };
+		})));
+		post({ type: 'need-engine' });
+		const blobs = await all;
+		incoming.files = {};
+		return Object.fromEntries(keys.map((key, i) => [key, blobs[i]]));
+	}
+	const blobs = await Promise.all(keys.map(async key => {
+		const res = await fetch(`engine/${ENGINE_FILES[key].name}`);
+		if (!res.ok) throw new Error(`${ENGINE_FILES[key].name}: ${res.status}`);
+		return new Blob([await res.arrayBuffer()], { type: ENGINE_FILES[key].type });
+	}));
+	return Object.fromEntries(keys.map((key, i) => [key, blobs[i]]));
+};
+
+// ---------- camera ----------
+
+// Mode 1: live video of the page itself.
+const openVideo = async () => {
+	const stream = await navigator.mediaDevices.getUserMedia({
+		audio: false,
+		video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
+	});
+	const el = $('cam');
+	el.srcObject = stream;
+	await el.play();
+	// The video keeps running while a picture is worked on. Landmarks, mask and texture must come
+	// from the very same picture, so every picture is copied once and only the copy is used.
+	const still = document.createElement('canvas');
+	const pen = still.getContext('2d');
+	return {
+		mode: 'video',
+		el,
+		grab: () => {
+			if (still.width !== el.videoWidth || still.height !== el.videoHeight) {
+				still.width = el.videoWidth;
+				still.height = el.videoHeight;
+			}
+			pen.drawImage(el, 0, 0);
+			return still;
+		},
+		size: () => [still.width, still.height],
+		stamp: () => (el.readyState >= 2 ? el.currentTime : -1),
+		stop: () => stream.getTracks().forEach(t => t.stop()),
+	};
+};
+
+// Mode 2: single pictures from the camera of the app (expo-camera), for a WebView without camera access.
+const openFrames = async () => {
+	const el = $('camFrames');
+	const state = { stamp: -1, on: true };
+	await new Promise((resolve, reject) => {
+		incoming.onFrame = async picture => {
+			if (!picture) return reject(new Error('no camera'));
+			const bitmap = await createImageBitmap(new Blob([toBytes(picture)], { type: 'image/jpeg' })).catch(() => null);
+			if (!state.on) return null;
+			if (bitmap) {
+				const scale = Math.min(1, 1280 / Math.max(bitmap.width, bitmap.height));
+				el.width = Math.round(bitmap.width * scale);
+				el.height = Math.round(bitmap.height * scale);
+				el.getContext('2d').drawImage(bitmap, 0, 0, el.width, el.height);
+				bitmap.close();
+				state.stamp += 1;
+				resolve();
+			}
+			post({ type: 'next-frame' });
+			return null;
+		};
+		post({ type: 'start-frames' });
+	});
+	return {
+		mode: 'frames',
+		el,
+		grab: () => el,
+		size: () => [el.width, el.height],
+		stamp: () => state.stamp,
+		stop: () => {
+			state.on = false;
+			incoming.onFrame = null;
+			post({ type: 'stop-frames' });
+		},
+	};
+};
+
+const openCamera = async () => {
+	const hosted = inApp() || window.parent !== window;
+	if (params.get('camera') === 'frames') return openFrames();
+	try {
+		return await openVideo();
+	} catch (err) {
+		if (!hosted) throw err;
+		return openFrames();
+	}
+};
 
 // ---------- small math helpers (row major 3x3) ----------
 
@@ -712,7 +857,7 @@ const main = async () => {
 		videoTime: -1,
 		face: null,
 		segm: null,
-		stream: null,
+		source: null,
 		fast: false,
 		resid: 0,
 		residLog: [],
@@ -738,7 +883,7 @@ const main = async () => {
 		view.setGeometry(P, N);
 		view.loadAtlas(await createImageBitmap(data.atlas, { imageOrientation: 'flipY', premultiplyAlpha: 'none' }));
 		$('intro').classList.add('off');
-		$('cam').classList.add('off');
+		stopCamera();
 		$('done').hidden = true;
 		$('again').hidden = false;
 		setHint(T.saved, T.savedSub);
@@ -747,8 +892,10 @@ const main = async () => {
 	};
 
 	const stopCamera = () => {
-		if (st.stream) st.stream.getTracks().forEach(t => t.stop());
-		st.stream = null;
+		if (st.source) st.source.stop();
+		st.source = null;
+		$('cam').classList.add('off');
+		$('camFrames').classList.add('off');
 	};
 
 	const finish = async () => {
@@ -781,34 +928,40 @@ const main = async () => {
 		$('start').disabled = true;
 		$('start').textContent = T.loading;
 		try {
-			st.stream = await navigator.mediaDevices.getUserMedia({
-				audio: false,
-				video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
-			});
+			st.source = await openCamera();
 		} catch (err) {
 			$('start').disabled = false;
 			$('start').textContent = T.noCamera;
 			return;
 		}
-		const video = $('cam');
-		video.srcObject = st.stream;
-		await video.play();
-		if (!st.face) {
-			const vision = await import(`${LIB}/vision_bundle.mjs`);
-			const files = await vision.FilesetResolver.forVisionTasks(`${LIB}/wasm`);
-			const make = async (Cls, options, model) => {
-				const run = delegate => Cls.createFromOptions(files, { ...options, runningMode: 'VIDEO', baseOptions: { modelAssetPath: model, delegate } });
-				if (params.get('cpu')) return run('CPU');
-				return run('GPU').catch(() => run('CPU'));
-			};
-			st.face = await make(vision.FaceLandmarker, { numFaces: 1 }, FACE_MODEL);
-			st.segm = await make(vision.ImageSegmenter, { outputCategoryMask: true, outputConfidenceMasks: false }, SEG_MODEL);
+		try {
+			if (!st.face) {
+				const engine = await loadEngineFiles();
+				const vision = await import(URL.createObjectURL(engine.library));
+				const files = { wasmLoaderPath: URL.createObjectURL(engine.loader), wasmBinaryPath: URL.createObjectURL(engine.wasm) };
+				const make = async (Cls, options, model) => {
+					const bytes = new Uint8Array(await model.arrayBuffer());
+					const run = delegate => Cls.createFromOptions(files, { ...options, runningMode: 'VIDEO', baseOptions: { modelAssetBuffer: bytes.slice(), delegate } });
+					if (params.get('cpu')) return run('CPU');
+					return run('GPU').catch(() => run('CPU'));
+				};
+				st.face = await make(vision.FaceLandmarker, { numFaces: 1 }, engine.face);
+				st.segm = await make(vision.ImageSegmenter, { outputCategoryMask: true, outputConfidenceMasks: false }, engine.person);
+			}
+		} catch (err) {
+			console.warn('engine', err);
+			stopCamera();
+			st.face = null;
+			$('start').disabled = false;
+			$('start').textContent = T.start;
+			$('introC').textContent = `${T.noEngine} (${err && err.message ? err.message : err})`;
+			return;
 		}
 		if (!st.warp) st.warp = buildWarp(head);
 		reset();
 		st.mode = 'scan';
 		$('intro').classList.add('off');
-		video.classList.remove('off');
+		st.source.el.classList.remove('off');
 		$('done').hidden = false;
 		$('again').hidden = true;
 		$('start').disabled = false;
@@ -849,8 +1002,7 @@ const main = async () => {
 	};
 
 	const onFace = (video, lm, now) => {
-		const w = video.videoWidth;
-		const h = video.videoHeight;
+		const [w, h] = st.source.size();
 		const L = new Float32Array(468 * 3);
 		for (const i of Array(468).keys()) {
 			L[i * 3] = lm[i].x * w;
@@ -949,9 +1101,10 @@ const main = async () => {
 	};
 
 	const frame = () => {
-		const video = $('cam');
-		if (st.mode === 'scan' && video.readyState >= 2 && video.currentTime !== st.videoTime) {
-			st.videoTime = video.currentTime;
+		const stamp = st.mode === 'scan' && st.source ? st.source.stamp() : -1;
+		if (stamp >= 0 && stamp !== st.videoTime) {
+			const video = st.source.grab();
+			st.videoTime = stamp;
 			const now = performance.now();
 			const res = st.face.detectForVideo(video, now);
 			if (res.faceLandmarks && res.faceLandmarks.length > 0) onFace(video, res.faceLandmarks[0], now);

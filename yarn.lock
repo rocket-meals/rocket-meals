@@ -14202,8 +14202,11 @@ __metadata:
     "@types/node": "npm:^24.9.1"
     "@types/react": "npm:~19.3.0"
     expo: "npm:58.0.26"
+    expo-asset: "npm:~58.0.21"
     expo-build-properties: "npm:~58.0.12"
+    expo-camera: "npm:~58.0.15"
     expo-constants: "npm:~58.0.16"
+    expo-file-system: "npm:~58.0.18"
     expo-image-picker: "npm:~58.0.10"
     expo-linking: "npm:~58.0.17"
     expo-router: "npm:~58.0.32"
@@ -17795,6 +17798,23 @@ __metadata:
   languageName: node
   linkType: hard
 
+"expo-camera@npm:~58.0.15":
+  version: 58.0.15
+  resolution: "expo-camera@npm:58.0.15"
+  dependencies:
+    barcode-detector: "npm:^3.0.0"
+  peerDependencies:
+    expo: "*"
+    react: "*"
+    react-native: "*"
+    react-native-web: "*"
+  peerDependenciesMeta:
+    react-native-web:
+      optional: true
+  checksum: 10c0/75efe56cbb59980b38fb275637596a2df6b023659902308116837440b353cb95f87c6a0c54f7c78717bfc8a0ada0bae15f4d222808bdcc80b9a4f73f3b6b6893
+  languageName: node
+  linkType: hard
+
 "expo-checkbox@npm:~58.0.2":
   version: 58.0.2
   resolution: "expo-checkbox@npm:58.0.2"
@@ -17926,6 +17946,16 @@ __metadata:
     expo: "*"
     react-native: "*"
   checksum: 10c0/ecbd6fe1242fbf553eff998fe8518c0b8a4cf35d8dbb7830c69e691459daf025e116ff46035974c33c8f2e0b6b286f59b337fbc1532239fbfee6fd6aaf97c6da
+  languageName: node
+  linkType: hard
+
+"expo-file-system@npm:~58.0.18":
+  version: 58.0.18
+  resolution: "expo-file-system@npm:58.0.18"
+  peerDependencies:
+    expo: "*"
+    react-native: "*"
+  checksum: 10c0/d971b7a85f376138b374deefa43ed7700322275ee7a28ab5d2691fea166797ef22d80041cacf4b3e13855cea330e7b82e945e79df19f7f8710b398d364a0ec67
   languageName: node
   linkType: hard
 

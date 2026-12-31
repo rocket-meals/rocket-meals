@@ -76,6 +76,7 @@ module.exports = function getExpoConfig({ config }: ConfigContext): ExpoConfig {
 					microphonePermission: false,
 				},
 			],
+			['expo-camera', { cameraPermission: CAMERA_USAGE, microphonePermission: false, recordAudioAndroid: false }],
 			getExpoUpdatesPlugin(),
 			getExpoBuildPropertiesPlugin(),
 		],

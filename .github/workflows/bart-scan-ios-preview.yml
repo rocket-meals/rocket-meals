@@ -4,7 +4,7 @@ name: "🧔 Bart Scan iOS Preview"
 # as an ad-hoc iOS preview build that installs directly on the registered team
 # devices. Every build costs money, so native builds only run when the build
 # number in config.ts is new (no finished EAS build with that number yet):
-#   pull request: at most one simulator build per build number, no ad-hoc build
+#   pull request: nothing, tests run in the local web export of the app
 #   master push:  ad-hoc build for a new build number, OTA update always
 #   manual run:   ad-hoc build always
 # JavaScript only changes reach installed builds through the OTA update. Uses the same headless credential setup as the other apps: the EAS
@@ -17,14 +17,10 @@ on:
     paths:
       - "apps/bart-scan/**"
       - ".github/workflows/bart-scan-ios-preview.yml"
-  pull_request:
-    paths:
-      - "apps/bart-scan/**"
-      - ".github/workflows/bart-scan-ios-preview.yml"
   workflow_dispatch:
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -46,9 +42,7 @@ jobs:
     needs: check-repository
     timeout-minutes: 120
     # Forks have no EXPO_TOKEN and must not trigger builds on our EAS account.
-    if: >-
-      needs.check-repository.outputs.is-upstream == 'true'
-      && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    if: needs.check-repository.outputs.is-upstream == 'true'
     steps:
       - name: "🔄 Checkout Repository"
         uses: actions/checkout@v4
@@ -62,21 +56,6 @@ jobs:
         with:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
           working-directory: ./apps/bart-scan/frontend
-      - name: "🔢 Simulator build needed?"
-        id: sim
-        uses: ./.github/actions/check-build-number-online
-        with:
-          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-          working-directory: ./apps/bart-scan/frontend
-          platform: ios
-          build-profile: simulator
-      # Simulator build (no signing needed) to test the app in an Expo cloud simulator.
-      - name: "📱 Start Bart Scan iOS simulator build"
-        if: steps.sim.outputs.should-build == 'true'
-        run: eas build --platform ios --profile simulator --non-interactive --no-wait
-        working-directory: ./apps/bart-scan/frontend
-        env:
-          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
       - name: "🔢 Ad-hoc build needed?"
         id: adhoc
         if: github.event_name == 'push'
