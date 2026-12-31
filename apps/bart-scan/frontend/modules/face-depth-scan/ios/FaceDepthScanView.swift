@@ -4,6 +4,7 @@ import SceneKit
 import Metal
 import AVFoundation
 import CoreImage
+import ImageIO
 
 /// Eine Aufnahme: Tiefenpunkte und ARKit Gesichtsnetz, beides im Kopf-Koordinatensystem (Meter).
 /// Kopf-Koordinatensystem = ARFaceAnchor: Ursprung etwa Kopfmitte hinter der Nase,
@@ -66,6 +67,7 @@ class FaceDepthScanView: ExpoView, ARSessionDelegate {
   private var recLast: TimeInterval = 0
   private var recFrames: [[String: Any]] = []
   private var recData = Data()
+  private var recColor = Data()
   private var recW = 0
   private var recH = 0
   private var recPromise: Promise?
@@ -137,9 +139,10 @@ class FaceDepthScanView: ExpoView, ARSessionDelegate {
     recording = true
     recStart = 0
     recLast = 0
-    recDuration = max(2, min(60, seconds))
+    recDuration = max(2, min(90, seconds))
     recFrames = []
     recData = Data()
+    recColor = Data()
     recPromise = promise
   }
 
@@ -187,17 +190,39 @@ class FaceDepthScanView: ExpoView, ARSessionDelegate {
     if let face = frame.anchors.compactMap({ $0 as? ARFaceAnchor }).first, face.isTracked {
       entry["face_transform"] = mat(face.transform)
     }
+    // Farbbild zum Tiefenbild (gleiche Blickrichtung, gleicher Ausschnitt), für die Textur des Kopfmodells
+    if config.recColorW > 0 {
+      let img = CIImage(cvPixelBuffer: frame.capturedImage)
+      let s = CGFloat(config.recColorW) / img.extent.width
+      let scaled = img.transformed(by: CGAffineTransform(scaleX: s, y: s))
+      if let cs = CGColorSpace(name: CGColorSpace.sRGB),
+         let jpg = ciContext.jpegRepresentation(
+           of: scaled, colorSpace: cs,
+           options: [CIImageRepresentationOption(rawValue: kCGImageDestinationLossyCompressionQuality as String): config.recJpegQ]) {
+        let cs2 = Float(s)
+        entry["color_offset"] = recColor.count
+        entry["color_length"] = jpg.count
+        entry["color_width"] = Int((img.extent.width * s).rounded())
+        entry["color_height"] = Int((img.extent.height * s).rounded())
+        entry["color_fx"] = Double(K[0][0] * cs2)
+        entry["color_fy"] = Double(K[1][1] * cs2)
+        entry["color_cx"] = Double(K[2][0] * cs2)
+        entry["color_cy"] = Double(K[2][1] * cs2)
+        recColor.append(jpg)
+      }
+    }
     recFrames.append(entry)
     onStatus(["status": "recording", "elapsed": elapsed, "duration": recDuration, "frames": recFrames.count])
   }
 
   private func finishRecording() {
     recording = false
-    let frames = recFrames, data = recData, w = recW, h = recH
+    let frames = recFrames, data = recData, color = recColor, w = recW, h = recH
     let promise = recPromise
     recPromise = nil
     recFrames = []
     recData = Data()
+    recColor = Data()
     guard let p = promise else { return }
     guard !frames.isEmpty else { p.reject("E_EMPTY", "Keine Tiefenbilder aufgenommen"); return }
     work.async {
@@ -211,8 +236,16 @@ class FaceDepthScanView: ExpoView, ARSessionDelegate {
         let bin = dir.appendingPathComponent(name + ".bin")
         let packed = (try? (data as NSData).compressed(using: .zlib) as Data) ?? data
         try packed.write(to: bin)
-        let meta: [String: Any] = [
-          "format": "bart-depth-recording-v1",
+        var files = [bin.path]
+        var colorName: String? = nil
+        if !color.isEmpty {
+          let rgb = dir.appendingPathComponent(name + ".rgb.bin")
+          try color.write(to: rgb)
+          files.append(rgb.path)
+          colorName = rgb.lastPathComponent
+        }
+        var meta: [String: Any] = [
+          "format": colorName == nil ? "bart-depth-recording-v1" : "bart-depth-recording-v2",
           "created": ISO8601DateFormatter().string(from: Date()),
           "device": "iPhone TrueDepth",
           "width": w, "height": h,
@@ -221,10 +254,15 @@ class FaceDepthScanView: ExpoView, ARSessionDelegate {
           "units": "Tiefe in Millimeter pro Pixel, 0 = ungültig. Intrinsik in Pixeln dieser Auflösung. Matrizen spaltenweise, Meter, ARKit Welt.",
           "frames": frames,
         ]
+        if let cn = colorName {
+          meta["color_file"] = cn
+          meta["color_encoding"] = "jpeg aneinandergehängt, je Bild color_offset und color_length in Bytes, Intrinsik color_fx usw. in Pixeln des Farbbilds"
+        }
         let json = dir.appendingPathComponent(name + ".json")
         try JSONSerialization.data(withJSONObject: meta, options: [.prettyPrinted]).write(to: json)
+        let total = packed.count + color.count
         DispatchQueue.main.async {
-          p.resolve(["files": [json.path, bin.path], "frames": frames.count, "bytes": packed.count])
+          p.resolve(["files": [json.path] + files, "frames": frames.count, "bytes": total])
         }
       } catch {
         DispatchQueue.main.async { p.reject("E_WRITE", error.localizedDescription) }
@@ -808,6 +846,8 @@ struct ScanConfig: Sendable {
   var recMaxM: Float = 3
   var previewIntervalS: Double = 0.15 // Aktualisierung der Tiefenvorschau
   var previewStep: Int = 2
+  var recColorW: Int = 960            // Breite des Farbbilds bei der Aufnahme, 0 = ohne Farbe
+  var recJpegQ: Double = 0.85
 
   init() {}
 
@@ -829,6 +869,8 @@ struct ScanConfig: Sendable {
     recMaxM = f("recMaxM", recMaxM)
     previewIntervalS = max(0.05, dd("previewIntervalS", previewIntervalS))
     previewStep = i("previewStep", previewStep)
+    recColorW = d["recColorW"].map { max(0, Int($0)) } ?? recColorW
+    recJpegQ = max(0.3, min(1, dd("recJpegQ", recJpegQ)))
   }
 
   var dictionary: [String: Double] {
@@ -836,6 +878,7 @@ struct ScanConfig: Sendable {
      "scanMaxM": Double(scanMaxM), "voxelM": Double(voxelM), "minHits": Double(minHits),
      "minHitsCaptures": Double(minHitsCaptures), "staleS": staleS, "recIntervalS": recIntervalS,
      "recStep": Double(recStep), "recMinM": Double(recMinM), "recMaxM": Double(recMaxM),
-     "previewIntervalS": previewIntervalS, "previewStep": Double(previewStep)]
+     "previewIntervalS": previewIntervalS, "previewStep": Double(previewStep),
+     "recColorW": Double(recColorW), "recJpegQ": recJpegQ]
   }
 }
