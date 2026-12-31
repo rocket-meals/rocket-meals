@@ -2,9 +2,6 @@
   "name": "bart-scan",
   "main": "expo-router/entry",
   "version": "1.0.0",
-  "installConfig": {
-    "hoistingLimits": "workspaces"
-  },
   "scripts": {
     "start": "expo start",
     "ios": "expo run:ios",
