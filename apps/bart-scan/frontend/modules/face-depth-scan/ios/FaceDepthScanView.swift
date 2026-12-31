@@ -39,9 +39,9 @@ class FaceDepthScanView: ExpoView, ARSCNViewDelegate, ARSessionDelegate {
   private var overlayNode: SCNNode?
 
   // Filter für Punkte relativ zum Kopf (Meter)
-  private static let maxRadius: Float = 0.24
-  private static let minY: Float = -0.24
-  private static let voxel: Float = 0.0015
+  nonisolated private static let maxRadius: Float = 0.24
+  nonisolated private static let minY: Float = -0.24
+  nonisolated private static let voxel: Float = 0.0015
 
   required init(appContext: AppContext? = nil) {
     super.init(appContext: appContext)
