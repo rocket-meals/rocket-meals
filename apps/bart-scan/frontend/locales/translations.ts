@@ -1,0 +1,112 @@
+import { createTranslator, type TranslationResources } from 'repo-depkit-common';
+
+// App-specific texts of Bart Scan. Writing rule of the repo: no dashes, no semicolons.
+export const TranslationKeys = {
+	app_title: 'app_title',
+	intro: 'intro',
+	start_scan: 'start_scan',
+	no_truedepth: 'no_truedepth',
+	no_face: 'no_face',
+	gauge_turn: 'gauge_turn',
+	gauge_tilt: 'gauge_tilt',
+	distance: 'distance',
+	computing: 'computing',
+	scan_done: 'scan_done',
+	points_files: 'points_files',
+	share_files: 'share_files',
+	scan_again: 'scan_again',
+	pose_frontal: 'pose_frontal',
+	pose_side_a_small: 'pose_side_a_small',
+	pose_side_b_small: 'pose_side_b_small',
+	pose_side_a_large: 'pose_side_a_large',
+	pose_side_b_large: 'pose_side_b_large',
+	pose_chin_up: 'pose_chin_up',
+	pose_chin_up_a: 'pose_chin_up_a',
+	pose_chin_up_b: 'pose_chin_up_b',
+	only_iphone: 'only_iphone',
+	profile_saved: 'profile_saved',
+	nav_scan: 'nav_scan',
+	nav_live: 'nav_live',
+	nav_photos: 'nav_photos',
+	live_hint: 'live_hint',
+	live_no_profile: 'live_no_profile',
+	live_legend_shave: 'live_legend_shave',
+	live_legend_line: 'live_legend_line',
+	photos_intro: 'photos_intro',
+	photos_add: 'photos_add',
+	photos_reset: 'photos_reset',
+	photos_none: 'photos_none',
+	photos_no_scan: 'photos_no_scan',
+	photos_status: 'photos_status',
+	photos_analyzing: 'photos_analyzing',
+	photos_error_no_face: 'photos_error_no_face',
+	photos_error_bad_fit: 'photos_error_bad_fit',
+	photos_error_unreadable: 'photos_error_unreadable',
+	photos_error_other: 'photos_error_other',
+	photos_mirrored: 'photos_mirrored',
+	photos_points: 'photos_points',
+} as const;
+export type TranslationKeys = (typeof TranslationKeys)[keyof typeof TranslationKeys];
+
+const resources: TranslationResources = {
+	app_title: { de: 'Bart Scan · Tiefenscan', en: 'Bart Scan · Depth scan' },
+	intro: {
+		de: 'Brille absetzen, helles Licht von vorne, Kragen frei. Handy auf Armlänge halten und nur den Kopf bewegen. Den blauen Punkt jeweils ins Kästchen bringen, die Aufnahme passiert automatisch.',
+		en: 'Take off your glasses, use bright light from the front, keep your collar free. Hold the phone at arm length and only move your head. Move the blue dot into the box, the capture happens automatically.',
+	},
+	start_scan: { de: 'Scan starten', en: 'Start scan' },
+	no_truedepth: { de: 'Dieses Gerät hat keine TrueDepth Kamera.', en: 'This device has no TrueDepth camera.' },
+	no_face: { de: 'Kein Gesicht erkannt. Gesicht in die Kamera halten.', en: 'No face detected. Hold your face into the camera.' },
+	gauge_turn: { de: 'Drehung', en: 'Turn' },
+	gauge_tilt: { de: 'Neigung', en: 'Tilt' },
+	distance: { de: 'Abstand {{cm}} cm (ideal 25 bis 40)', en: 'Distance {{cm}} cm (ideal 25 to 40)' },
+	computing: { de: 'Berechne Punktwolke …', en: 'Computing point cloud …' },
+	scan_done: { de: 'Scan fertig', en: 'Scan finished' },
+	points_files: { de: '{{points}} Punkte, 3 Dateien', en: '{{points}} points, 3 files' },
+	share_files: { de: 'Dateien teilen', en: 'Share files' },
+	scan_again: { de: 'Neu scannen', en: 'Scan again' },
+	pose_frontal: { de: 'Gerade in die Kamera schauen', en: 'Look straight into the camera' },
+	pose_side_a_small: { de: 'Kopf leicht zur Seite drehen', en: 'Turn your head slightly to the side' },
+	pose_side_b_small: { de: 'Kopf leicht zur anderen Seite drehen', en: 'Turn your head slightly to the other side' },
+	pose_side_a_large: { de: 'Weiter zur Seite drehen', en: 'Turn further to the side' },
+	pose_side_b_large: { de: 'Weiter zur anderen Seite drehen', en: 'Turn further to the other side' },
+	pose_chin_up: { de: 'Kinn anheben, gerade schauen', en: 'Lift your chin, look straight' },
+	pose_chin_up_a: { de: 'Kinn oben lassen, zur Seite drehen', en: 'Keep your chin up, turn to the side' },
+	pose_chin_up_b: { de: 'Kinn oben lassen, andere Seite', en: 'Keep your chin up, other side' },
+	profile_saved: { de: 'Als Gesichtsprofil gespeichert. Jetzt unter Fotos die Bilder deines Wunschbarts hinzufügen.', en: 'Saved as face profile. Now add photos of your desired beard under Photos.' },
+	nav_scan: { de: 'Kopf Scan', en: 'Head scan' },
+	nav_live: { de: 'Bartlinie live', en: 'Beard line live' },
+	nav_photos: { de: 'Fotos', en: 'Photos' },
+	live_hint: { de: 'Gesicht in die Kamera halten. Rot heißt rasieren, gelb ist die Grenzlinie.', en: 'Hold your face into the camera. Red means shave, yellow is the border line.' },
+	live_no_profile: { de: 'Noch keine Bartlinie vorhanden. Erst einen Kopf Scan machen und dann Fotos auswerten.', en: 'No beard line yet. First do a head scan, then analyze photos.' },
+	live_legend_shave: { de: 'Rasieren', en: 'Shave' },
+	live_legend_line: { de: 'Grenzlinie', en: 'Border line' },
+	photos_intro: { de: 'Füge Fotos hinzu, auf denen dein Bart so aussieht, wie du ihn haben willst. Die Fotos werden nur auf dem Handy ausgewertet und zu deinem Gesichtsprofil addiert.', en: 'Add photos showing your beard the way you want it. The photos are only analyzed on the phone and added to your face profile.' },
+	photos_add: { de: 'Fotos hinzufügen', en: 'Add photos' },
+	photos_reset: { de: 'Bartlinie zurücksetzen', en: 'Reset beard line' },
+	photos_none: { de: 'Noch keine Fotos ausgewertet.', en: 'No photos analyzed yet.' },
+	photos_no_scan: { de: 'Zuerst einen Kopf Scan machen, damit die Fotos deinem Gesicht zugeordnet werden können.', en: 'Do a head scan first so the photos can be matched to your face.' },
+	photos_status: { de: '{{done}} von {{total}} Fotos ausgewertet', en: '{{done}} of {{total}} photos analyzed' },
+	photos_analyzing: { de: 'Werte Fotos aus …', en: 'Analyzing photos …' },
+	photos_error_no_face: { de: 'Kein Gesicht gefunden', en: 'No face found' },
+	photos_error_bad_fit: { de: 'Gesicht passt nicht gut zum Scan', en: 'Face does not match the scan well' },
+	photos_error_unreadable: { de: 'Foto konnte nicht gelesen werden', en: 'Photo could not be read' },
+	photos_error_other: { de: 'Fehler bei der Auswertung', en: 'Error during analysis' },
+	photos_mirrored: { de: 'gespiegelt', en: 'mirrored' },
+	photos_points: { de: '{{points}} Punkte bewertet', en: '{{points}} points rated' },
+	only_iphone: { de: 'Der Tiefenscan geht nur auf einem iPhone mit Face ID.', en: 'The depth scan only works on an iPhone with Face ID.' },
+};
+
+function deviceLanguage(): 'de' | 'en' {
+	try {
+		return Intl.DateTimeFormat().resolvedOptions().locale.toLowerCase().startsWith('de') ? 'de' : 'en';
+	} catch {
+		return 'en';
+	}
+}
+
+export const translate = createTranslator<TranslationKeys>({
+	resources,
+	language: deviceLanguage(),
+	fallbackLanguages: ['en', 'de'],
+});

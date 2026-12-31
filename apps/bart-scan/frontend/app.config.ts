@@ -1,0 +1,72 @@
+import type { ConfigContext, ExpoConfig } from '@expo/config';
+
+// Register ts-node so Expo can load TypeScript config helpers without a
+// precompiled JavaScript file.
+require('repo-depkit-common/appconfig/registerTsNode.js').registerTsNode();
+
+const { getBuildNumber, getVersion } = require('./config.ts');
+const {
+	EXPO_OWNER,
+	PrivacyAccessedApi,
+	getExpoBuildPropertiesPlugin,
+	getPrivacyManifests,
+} = require('repo-depkit-common/appconfig/expoAppConfig.ts');
+
+// Bart Scan: internal tool app. Scans head, chin and neck with the TrueDepth
+// (Face ID) camera for the beard stencil project. Everything stays on the
+// device, results are only shared by the user through the share sheet.
+const BART_SCAN_PRIVACY = {
+	accessedApiTypes: [
+		PrivacyAccessedApi.UserDefaults,
+		PrivacyAccessedApi.SystemBootTime,
+		PrivacyAccessedApi.DiskSpace,
+		PrivacyAccessedApi.FileTimestamp,
+	],
+};
+
+module.exports = function getExpoConfig({ config }: ConfigContext): ExpoConfig {
+	const buildNumber = getBuildNumber();
+	return {
+		...config,
+		owner: EXPO_OWNER,
+		name: 'Bart Scan',
+		slug: 'bart-scan',
+		version: getVersion(),
+		orientation: 'portrait',
+		icon: './assets/icon.png',
+		scheme: 'bart-scan',
+		userInterfaceStyle: 'dark',
+		ios: {
+			supportsTablet: false,
+			bundleIdentifier: 'de.baumgartner-software.bart-scan',
+			buildNumber: buildNumber.toString(),
+			config: {
+				usesNonExemptEncryption: false,
+			},
+			infoPlist: {
+				NSCameraUsageDescription:
+					'Die TrueDepth Kamera wird für den 3D Kopfscan genutzt. Die Bilder verlassen das Gerät nicht.',
+				UIRequiredDeviceCapabilities: ['arkit'],
+			},
+			privacyManifests: getPrivacyManifests(BART_SCAN_PRIVACY),
+		},
+		android: {
+			package: 'de.baumgartnersoftware.bartscan',
+			versionCode: buildNumber,
+		},
+		plugins: [
+			'expo-router',
+			[
+				'expo-image-picker',
+				{
+					photosPermission: 'Fotos deines Wunschbarts werden nur auf dem Gerät ausgewertet.',
+					cameraPermission: false,
+					microphonePermission: false,
+				},
+			],
+			getExpoBuildPropertiesPlugin(),
+		],
+		extra: {
+		},
+	};
+};

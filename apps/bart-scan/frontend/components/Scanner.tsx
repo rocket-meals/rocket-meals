@@ -1,0 +1,239 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import FaceDepthScanModule, {
+  FaceDepthScanView,
+  type FaceDepthScanViewRef,
+  type FinishResult,
+  type PoseEvent,
+} from '../modules/face-depth-scan';
+import { TranslationKeys, translate } from '../locales/translations';
+
+type Pose = { id: string; text: TranslationKeys; yaw: number; pitch: number };
+
+// Gleiche Posen wie auf der Web-Scan-Seite. pitch > 0 heißt Kinn hoch.
+const POSES: Pose[] = [
+  { id: 'frontal', text: TranslationKeys.pose_frontal, yaw: 0, pitch: 0 },
+  { id: 'seite_a_30', text: TranslationKeys.pose_side_a_small, yaw: 25, pitch: 0 },
+  { id: 'seite_b_30', text: TranslationKeys.pose_side_b_small, yaw: -25, pitch: 0 },
+  { id: 'seite_a_50', text: TranslationKeys.pose_side_a_large, yaw: 48, pitch: 0 },
+  { id: 'seite_b_50', text: TranslationKeys.pose_side_b_large, yaw: -48, pitch: 0 },
+  { id: 'kinn_hoch', text: TranslationKeys.pose_chin_up, yaw: 0, pitch: 22 },
+  { id: 'kinn_hoch_a', text: TranslationKeys.pose_chin_up_a, yaw: 32, pitch: 18 },
+  { id: 'kinn_hoch_b', text: TranslationKeys.pose_chin_up_b, yaw: -32, pitch: 18 },
+];
+const FRAMES_PER_POSE = 2;
+const TOL = 7;
+const HOLD_MS = 600;
+
+type Phase = 'intro' | 'scan' | 'saving' | 'done';
+
+export default function Scanner() {
+  const insets = { top: 0, bottom: useSafeAreaInsets().bottom };
+  const ref = useRef<FaceDepthScanViewRef>(null);
+  const [phase, setPhase] = useState<Phase>('intro');
+  const [pose, setPose] = useState<PoseEvent>({ tracked: false });
+  const [poseIdx, setPoseIdx] = useState(0);
+  const [shots, setShots] = useState(0);
+  const [result, setResult] = useState<FinishResult | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const holdSince = useRef(0);
+  const busy = useRef(false);
+
+  const supported = FaceDepthScanModule?.isSupported() ?? false;
+  const target = POSES[Math.min(poseIdx, POSES.length - 1)];
+
+  const okYaw = pose.tracked && Math.abs(pose.yaw - target.yaw) < TOL;
+  // Bei "Kinn hoch" zählt der Betrag, falls das Vorzeichen auf dem Gerät andersherum ist.
+  const okPitch =
+    pose.tracked &&
+    (target.pitch === 0
+      ? Math.abs(pose.pitch) < TOL
+      : Math.abs(Math.abs(pose.pitch) - target.pitch) < TOL + 6);
+  const ok = okYaw && okPitch;
+
+  const finish = useCallback(async () => {
+    setPhase('saving');
+    try {
+      const r = await ref.current!.finish();
+      setResult(r);
+      setPhase('done');
+    } catch (e) {
+      setError(String(e));
+      setPhase('done');
+    }
+  }, []);
+
+  // Automatische Aufnahme, sobald die Pose stimmt und kurz gehalten wird
+  useEffect(() => {
+    if (phase !== 'scan' || !ok || busy.current) {
+      if (!ok) holdSince.current = 0;
+      return;
+    }
+    const now = Date.now();
+    if (!holdSince.current) {
+      holdSince.current = now;
+      return;
+    }
+    if (now - holdSince.current < HOLD_MS) return;
+    busy.current = true;
+    ref.current
+      ?.capture(target.id)
+      .then(() => {
+        const n = shots + 1;
+        if (n >= FRAMES_PER_POSE) {
+          setShots(0);
+          holdSince.current = 0;
+          if (poseIdx + 1 >= POSES.length) {
+            setPoseIdx(POSES.length);
+            finish();
+          } else setPoseIdx(poseIdx + 1);
+        } else {
+          setShots(n);
+          holdSince.current = Date.now() + 250;
+        }
+      })
+      .catch(() => {
+        // Kein frisches Tiefenbild: beim nächsten Pose-Update erneut versuchen
+      })
+      .finally(() => {
+        busy.current = false;
+      });
+  }, [pose, phase, ok, target.id, shots, poseIdx, finish]);
+
+  const start = async () => {
+    setError(null);
+    setResult(null);
+    setPoseIdx(0);
+    setShots(0);
+    holdSince.current = 0;
+    await ref.current?.reset();
+    setPhase('scan');
+  };
+
+  return (
+    <View style={styles.root}>
+      <FaceDepthScanView
+        ref={ref}
+        fallbackText={translate(TranslationKeys.only_iphone)}
+        style={StyleSheet.absoluteFill}
+        onPose={(e) => setPose(e.nativeEvent)}
+        onStatus={(e) => {
+          if (e.nativeEvent.status !== 'running') {
+            setError(e.nativeEvent.message ?? e.nativeEvent.status);
+          }
+        }}
+      />
+
+      <View style={[styles.top, { paddingTop: insets.top + 8 }]}>
+        <View style={styles.steps}>
+          {POSES.map((p, i) => (
+            <View
+              key={p.id}
+              style={[styles.step, i < poseIdx && styles.stepDone, i === poseIdx && phase === 'scan' && styles.stepNow]}
+            />
+          ))}
+        </View>
+      </View>
+
+      <View style={[styles.panel, { paddingBottom: insets.bottom + 12 }]}>
+        {!supported && <Text style={styles.warn}>{translate(TranslationKeys.no_truedepth)}</Text>}
+        {error && <Text style={styles.warn}>{error}</Text>}
+
+        {phase === 'intro' && (
+          <>
+            <Text style={styles.text}>{translate(TranslationKeys.intro)}</Text>
+            <Btn label={translate(TranslationKeys.start_scan)} onPress={start} disabled={!supported} />
+          </>
+        )}
+
+        {phase === 'scan' && (
+          <>
+            <Text style={styles.instr}>
+              {pose.tracked
+                ? `${poseIdx + 1}/${POSES.length}: ${translate(target.text)}`
+                : translate(TranslationKeys.no_face)}
+            </Text>
+            <Gauge label={translate(TranslationKeys.gauge_turn)} value={pose.tracked ? -pose.yaw : 0} target={-target.yaw} range={70} ok={okYaw} />
+            <Gauge
+              label={translate(TranslationKeys.gauge_tilt)}
+              value={pose.tracked ? pose.pitch : 0}
+              target={target.pitch}
+              range={40}
+              ok={okPitch}
+            />
+            {pose.tracked && (
+              <Text style={styles.small}>
+                {translate(TranslationKeys.distance, { cm: (pose.distance * 100).toFixed(0) })}
+              </Text>
+            )}
+          </>
+        )}
+
+        {phase === 'saving' && <Text style={styles.instr}>{translate(TranslationKeys.computing)}</Text>}
+
+        {phase === 'done' && result && (
+          <>
+            <Text style={styles.instr}>{translate(TranslationKeys.scan_done)}</Text>
+            <Text style={styles.small}>{translate(TranslationKeys.points_files, { points: result.points })}</Text>
+            <Text style={styles.small}>{translate(TranslationKeys.profile_saved)}</Text>
+            <Btn label={translate(TranslationKeys.share_files)} onPress={() => ref.current?.share(result.files)} />
+            <Btn label={translate(TranslationKeys.scan_again)} onPress={start} secondary />
+          </>
+        )}
+        {phase === 'done' && !result && <Btn label={translate(TranslationKeys.scan_again)} onPress={start} />}
+      </View>
+    </View>
+  );
+}
+
+function Gauge(props: { label: string; value: number; target: number; range: number; ok: boolean }) {
+  const pos = (v: number) => `${Math.max(0, Math.min(100, 50 + (v / props.range) * 50))}%` as const;
+  return (
+    <View style={{ marginTop: 8 }}>
+      <Text style={styles.small}>{props.label}</Text>
+      <View style={styles.track}>
+        <View style={[styles.tgt, { left: pos(props.target) }, props.ok && { borderColor: OK }]} />
+        <View style={[styles.cur, { left: pos(props.value) }, props.ok && { backgroundColor: OK }]} />
+      </View>
+    </View>
+  );
+}
+
+function Btn(props: { label: string; onPress: () => void; disabled?: boolean; secondary?: boolean }) {
+  return (
+    <Pressable
+      onPress={props.onPress}
+      disabled={props.disabled}
+      style={({ pressed }) => [
+        styles.btn,
+        props.secondary && { backgroundColor: '#262d37' },
+        (pressed || props.disabled) && { opacity: 0.5 },
+      ]}
+    >
+      <Text style={styles.btnText}>{props.label}</Text>
+    </Pressable>
+  );
+}
+
+const OK = '#3ccf7a';
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: '#000' },
+  top: { position: 'absolute', left: 0, right: 0, top: 0, paddingHorizontal: 16, backgroundColor: 'rgba(0,0,0,0.45)', paddingBottom: 8 },
+  title: { color: '#e8ecf1', fontSize: 17, fontWeight: '600' },
+  steps: { flexDirection: 'row', gap: 4, marginTop: 8 },
+  step: { flex: 1, height: 6, borderRadius: 3, backgroundColor: '#2a313b' },
+  stepDone: { backgroundColor: OK },
+  stepNow: { backgroundColor: '#ffb347' },
+  panel: { position: 'absolute', left: 0, right: 0, bottom: 0, padding: 16, backgroundColor: 'rgba(14,17,22,0.88)' },
+  text: { color: '#e8ecf1', fontSize: 15, lineHeight: 21 },
+  instr: { color: '#e8ecf1', fontSize: 18, fontWeight: '600' },
+  small: { color: '#8b95a3', fontSize: 12, marginTop: 4 },
+  warn: { color: '#ff6b6b', marginBottom: 8 },
+  track: { height: 10, borderRadius: 5, backgroundColor: 'rgba(255,255,255,0.18)', marginTop: 6 },
+  tgt: { position: 'absolute', top: -3, width: 18, height: 16, marginLeft: -9, borderWidth: 2, borderColor: '#ffb347', borderRadius: 5 },
+  cur: { position: 'absolute', top: -2, width: 14, height: 14, marginLeft: -7, borderRadius: 7, backgroundColor: '#4da3ff' },
+  btn: { backgroundColor: '#4da3ff', borderRadius: 10, paddingVertical: 14, alignItems: 'center', marginTop: 10 },
+  btnText: { color: '#fff', fontWeight: '600', fontSize: 16 },
+});

@@ -1,0 +1,83 @@
+name: "🧔 Bart Scan iOS Preview"
+
+# Builds the Bart Scan app (TrueDepth head scan for the beard stencil project)
+# as an ad-hoc iOS preview build that installs directly on the registered team
+# devices. Runs on pull requests and master pushes that touch the app, and on
+# demand. Uses the same headless credential setup as the other apps: the EAS
+# project is created by eas init on the first run, the iOS credentials are
+# bootstrapped with the App Store Connect API key.
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - "apps/bart-scan/**"
+      - ".github/workflows/bart-scan-ios-preview.yml"
+  pull_request:
+    paths:
+      - "apps/bart-scan/**"
+      - ".github/workflows/bart-scan-ios-preview.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check-repository:
+    name: "🔍 Check Repository"
+    runs-on: ubuntu-latest
+    outputs:
+      is-upstream: ${{ steps.check.outputs.is-upstream }}
+    steps:
+      - name: "🔄 Checkout Repository"
+        uses: actions/checkout@v4
+      - name: "🔍 Check Repository Type"
+        id: check
+        uses: ./.github/actions/check-repository
+
+  build-ios-preview:
+    name: "🧪 Bart Scan Build iOS Preview (Ad-hoc)"
+    runs-on: ubuntu-latest
+    needs: check-repository
+    timeout-minutes: 120
+    # Forks have no EXPO_TOKEN and must not trigger builds on our EAS account.
+    if: >-
+      needs.check-repository.outputs.is-upstream == 'true'
+      && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    steps:
+      - name: "🔄 Checkout Repository"
+        uses: actions/checkout@v4
+      - name: "🧰 Setup Node.js, Yarn & Dependencies"
+        uses: ./.github/actions/setup-and-install
+        with:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EXPO_APPLE_APPSTORECONNECT_API_KEY_CONTENT: ${{ secrets.EXPO_APPLE_APPSTORECONNECT_API_KEY_CONTENT }}
+      - name: "🔧 Ensure EAS project"
+        uses: ./.github/actions/eas-init-project
+        with:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          working-directory: ./apps/bart-scan/frontend
+      - name: "🔐 Ensure Bart Scan iOS build credentials"
+        uses: ./.github/actions/eas-ios-build-credentials
+        with:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          working-directory: ./apps/bart-scan/frontend
+          build-profile: previewIos
+      - name: "🧪 Build Bart Scan iOS Preview"
+        id: build
+        uses: ./.github/actions/build-ios-preview
+        with:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          working-directory: ./apps/bart-scan/frontend
+          eas-profile: previewIos
+          refresh-ad-hoc-profile: 'true'
+          app-key: bart-scan
+          app-label: "Bart Scan"
+          update-readme: 'false'
+      - name: "🔗 Install link"
+        if: steps.build.outputs.ios-build-page-url != ''
+        env:
+          URL: ${{ steps.build.outputs.ios-build-page-url }}
+        run: |
+          echo "### Bart Scan iOS Preview: $URL" >> "$GITHUB_STEP_SUMMARY"
