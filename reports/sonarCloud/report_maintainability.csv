@@ -1,4 +1,62 @@
 Key,Message,Component,Line
+"AaLJf13NoTmZjbzPT7GN","Declare each variable on a separate line.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/BeardProfile.swift",431
+"AaLJf12XoTmZjbzPT7F1","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/bart-scan/frontend/app/live.tsx",35
+"AaLJf13FoTmZjbzPT7F2","Mark the props of the component as read-only.","rocket-meals_rocket-meals:apps/bart-scan/frontend/app/photos.tsx",106
+"AaLJf13FoTmZjbzPT7F3","Mark the props of the component as read-only.","rocket-meals_rocket-meals:apps/bart-scan/frontend/app/photos.tsx",118
+"AaLJf13NoTmZjbzPT7F4","Declare each variable on a separate line.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/BeardProfile.swift",120
+"AaLJf13NoTmZjbzPT7F5","Declare each variable on a separate line.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/BeardProfile.swift",120
+"AaLJf13NoTmZjbzPT7F6","Declare each variable on a separate line.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/BeardProfile.swift",170
+"AaLJf13NoTmZjbzPT7F7","Rename this variable to match the regular expression ^[a-z][a-zA-Z0-9]*$.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/BeardProfile.swift",181
+"AaLJf13NoTmZjbzPT7F8","Rename this variable to match the regular expression ^[a-z][a-zA-Z0-9]*$.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/BeardProfile.swift",181
+"AaLJf13NoTmZjbzPT7F9","Declare each variable on a separate line.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/BeardProfile.swift",181
+"AaLJf13NoTmZjbzPT7F-","Declare each variable on a separate line.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/BeardProfile.swift",194
+"AaLJf13NoTmZjbzPT7F_","Declare each variable on a separate line.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/BeardProfile.swift",196
+"AaLJf13NoTmZjbzPT7GA","Declare each variable on a separate line.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/BeardProfile.swift",206
+"AaLJf13NoTmZjbzPT7GB","Declare each variable on a separate line.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/BeardProfile.swift",212
+"AaLJf13NoTmZjbzPT7GC","Declare each variable on a separate line.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/BeardProfile.swift",218
+"AaLJf13NoTmZjbzPT7GD","Declare each variable on a separate line.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/BeardProfile.swift",219
+"AaLJf13NoTmZjbzPT7GE","Declare each variable on a separate line.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/BeardProfile.swift",239
+"AaLJf13NoTmZjbzPT7GF","Rename this parameter to match the regular expression ^[a-z][a-zA-Z0-9]*$.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/BeardProfile.swift",348
+"AaLJf13NoTmZjbzPT7GG","Rename this parameter to match the regular expression ^[a-z][a-zA-Z0-9]*$.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/BeardProfile.swift",348
+"AaLJf13NoTmZjbzPT7GH","Declare each variable on a separate line.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/BeardProfile.swift",354
+"AaLJf13NoTmZjbzPT7GI","Declare each variable on a separate line.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/BeardProfile.swift",356
+"AaLJf13NoTmZjbzPT7GJ","Declare each variable on a separate line.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/BeardProfile.swift",363
+"AaLJf13NoTmZjbzPT7GK","Declare each variable on a separate line.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/BeardProfile.swift",364
+"AaLJf13NoTmZjbzPT7GL","Declare each variable on a separate line.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/BeardProfile.swift",373
+"AaLJf13NoTmZjbzPT7GM","Declare each variable on a separate line.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/BeardProfile.swift",395
+"AaLJf13NoTmZjbzPT7GO","Declare each variable on a separate line.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/BeardProfile.swift",461
+"AaLJf13VoTmZjbzPT7GT","Refactor this code to not nest more than 2 closure expressions.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/FaceDepthScanView.swift",165
+"AaLJf13VoTmZjbzPT7GU","Refactor this code to not nest more than 2 closure expressions.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/FaceDepthScanView.swift",168
+"AaLJf13VoTmZjbzPT7Gh","Declare each variable on a separate line.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/FaceDepthScanView.swift",258
+"AaLJf13VoTmZjbzPT7Gi","Declare each variable on a separate line.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/FaceDepthScanView.swift",258
+"AaLJf13VoTmZjbzPT7Gj","Declare each variable on a separate line.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/FaceDepthScanView.swift",260
+"AaLJf13VoTmZjbzPT7Gk","Rename this constant ""K"" to match the regular expression ^[a-z][a-zA-Z0-9]*$.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/FaceDepthScanView.swift",261
+"AaLJf13VoTmZjbzPT7Gl","Declare each variable on a separate line.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/FaceDepthScanView.swift",262
+"AaLJf13VoTmZjbzPT7Gm","Declare each variable on a separate line.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/FaceDepthScanView.swift",262
+"AaLJf13VoTmZjbzPT7Gn","Declare each variable on a separate line.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/FaceDepthScanView.swift",262
+"AaLJf13VoTmZjbzPT7Go","Declare each variable on a separate line.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/FaceDepthScanView.swift",265
+"AaLJf13VoTmZjbzPT7Gp","Declare each variable on a separate line.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/FaceDepthScanView.swift",270
+"AaLJf13VoTmZjbzPT7Gq","Declare each variable on a separate line.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/FaceDepthScanView.swift",279
+"AaLJf13VoTmZjbzPT7Gr","Declare each variable on a separate line.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/FaceDepthScanView.swift",357
+"AaLJf13VoTmZjbzPT7Gs","Declare each variable on a separate line.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/FaceDepthScanView.swift",357
+"AaLJf13eoTmZjbzPT7Gt","Mark the props of the component as read-only.","rocket-meals_rocket-meals:apps/bart-scan/frontend/components/Scanner.tsx",191
+"AaLJf13eoTmZjbzPT7Gu","Mark the props of the component as read-only.","rocket-meals_rocket-meals:apps/bart-scan/frontend/components/Scanner.tsx",204
+"AaLJf13VoTmZjbzPT7GP","Remove the unused function parameter ""renderer"" or name it ""_"".","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/FaceDepthScanView.swift",77
+"AaLJf13VoTmZjbzPT7GQ","Remove the unused function parameter ""renderer"" or name it ""_"".","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/FaceDepthScanView.swift",94
+"AaLJf13VoTmZjbzPT7GR","Remove the unused function parameter ""session"" or name it ""_"".","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/FaceDepthScanView.swift",102
+"AaLJf13VoTmZjbzPT7GS","Remove the unused function parameter ""session"" or name it ""_"".","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/FaceDepthScanView.swift",118
+"AaLJf13VoTmZjbzPT7GV","Declare each variable on a separate line.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/FaceDepthScanView.swift",190
+"AaLJf13VoTmZjbzPT7GW","Declare each variable on a separate line.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/FaceDepthScanView.swift",192
+"AaLJf13VoTmZjbzPT7GX","Rename this constant ""K"" to match the regular expression ^[a-z][a-zA-Z0-9]*$.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/FaceDepthScanView.swift",199
+"AaLJf13VoTmZjbzPT7GY","Declare each variable on a separate line.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/FaceDepthScanView.swift",201
+"AaLJf13VoTmZjbzPT7GZ","Declare each variable on a separate line.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/FaceDepthScanView.swift",202
+"AaLJf13VoTmZjbzPT7Ga","Declare each variable on a separate line.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/FaceDepthScanView.swift",202
+"AaLJf13VoTmZjbzPT7Gb","Declare each variable on a separate line.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/FaceDepthScanView.swift",202
+"AaLJf13VoTmZjbzPT7Gc","Declare each variable on a separate line.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/FaceDepthScanView.swift",203
+"AaLJf13VoTmZjbzPT7Gd","Rename this constant ""Y"" to match the regular expression ^[a-z][a-zA-Z0-9]*$.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/FaceDepthScanView.swift",227
+"AaLJf13VoTmZjbzPT7Ge","Declare each variable on a separate line.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/FaceDepthScanView.swift",229
+"AaLJf13VoTmZjbzPT7Gf","Declare each variable on a separate line.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/FaceDepthScanView.swift",230
+"AaLJf13VoTmZjbzPT7Gg","Declare each variable on a separate line.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/FaceDepthScanView.swift",230
 "AaLH8OmfcSN3dI8fc-pV","Review this async function: it has no await expression.","rocket-meals_rocket-meals:apps/score-tracker/frontend/helpers/DriveSync.ts",35
 "AaLH8OmfcSN3dI8fc-pW","Review this async function: it has no await expression.","rocket-meals_rocket-meals:apps/score-tracker/frontend/helpers/DriveSync.ts",48
 "AaLH8OmmcSN3dI8fc-pX","`SYNC_ACTIONS` should be a `Set`, and use `SYNC_ACTIONS.has()` to check existence or non-existence.","rocket-meals_rocket-meals:apps/score-tracker/frontend/helpers/SyncMarkTracker.ts",33
