@@ -1,15 +1,15 @@
 {
   "report_version": "^0.1.103",
-  "report_timestamp": "2026-12-31T12:49:59.628Z",
+  "report_timestamp": "2026-12-31T14:43:55.895Z",
   "target_language": "typescript",
   "report_summary": {
     "additional": {
       "invertedIndexSoftwareProjectStatistics": {
         "invertedFieldToClasses": {
-          "median": 1.5,
+          "median": 1,
           "maximum": 158,
-          "average": 1.5062151735962281,
-          "amountSavedValuesForKeys": 7028,
+          "average": 1.5069637883008355,
+          "amountSavedValuesForKeys": 7033,
           "amountKeys": 31
         },
         "invertedParameterToMethods": {
@@ -20,23 +20,23 @@
           "amountKeys": 31
         },
         "invertedParameterToClasses": {
-          "median": 1,
+          "median": 1.5,
           "maximum": 158,
-          "average": 1.520882925773642,
-          "amountSavedValuesForKeys": 7028,
+          "average": 1.5216356555603634,
+          "amountSavedValuesForKeys": 7033,
           "amountKeys": 33
         }
       },
       "timer_information": {
-        "ast_generation_time_ms": 3894,
-        "detection_time_ms": 148,
+        "ast_generation_time_ms": 3846,
+        "detection_time_ms": 121,
         "machine_information": {
           "os": "Linux",
           "os_release": "7.0.0-1024-azure",
           "os_platform": "linux",
           "os_arch": "x64",
-          "os_uptime": 105.69,
-          "os_memory_free": 14192021504,
+          "os_uptime": 356.92,
+          "os_memory_free": 14165295104,
           "os_memory_total": 16759398400,
           "os_cpu_cores": 4,
           "os_cpu_model": "AMD EPYC 9V45 96-Core Processor",
@@ -44,28 +44,28 @@
         }
       }
     },
-    "amount_classes_or_interfaces_with_data_clumps": 39,
-    "amount_files_with_data_clumps": 35,
+    "amount_classes_or_interfaces_with_data_clumps": 41,
+    "amount_files_with_data_clumps": 36,
     "amount_methods_with_data_clumps": 19,
-    "fields_to_fields_data_clump": 38,
+    "fields_to_fields_data_clump": 40,
     "parameters_to_fields_data_clump": 0,
     "parameters_to_parameters_data_clump": 40,
-    "amount_data_clumps": 78
+    "amount_data_clumps": 80
   },
   "project_info": {
     "project_url": "https://github.com/rocket-meals/rocket-meals",
     "project_name": "rocket-meals",
-    "project_version": "417d04454cb4ae489db9f89280ff82ae670db7f4",
-    "project_commit_hash": "417d04454cb4ae489db9f89280ff82ae670db7f4",
+    "project_version": "f52022bd143b0fd51cd8369f92068ae66ab2b625",
+    "project_commit_hash": "f52022bd143b0fd51cd8369f92068ae66ab2b625",
     "project_tag": null,
-    "project_commit_date": "1798721287",
+    "project_commit_date": "1798728122",
     "additional": {
       "relative_path_to_source_folder_in_project": ""
     },
     "number_of_files": 962,
-    "number_of_classes_or_interfaces": 2315,
+    "number_of_classes_or_interfaces": 2316,
     "number_of_methods": 2956,
-    "number_of_data_fields": 7028,
+    "number_of_data_fields": 7033,
     "number_of_method_parameters": 3550
   },
   "detector": {
@@ -4825,6 +4825,103 @@
         "cluster_type": 2
       }
     },
+    "fields_to_fields_data_clump-apps/bart-scan/frontend/components/headStore.ts-apps/bart-scan/frontend/components/headStore.ts/interface/Recording-apps/bart-scan/frontend/modules/face-depth-scan/src/FaceDepthScan.types.ts/interface/RecordingResult-filesframesbytes": {
+      "type": "data_clump",
+      "key": "fields_to_fields_data_clump-apps/bart-scan/frontend/components/headStore.ts-apps/bart-scan/frontend/components/headStore.ts/interface/Recording-apps/bart-scan/frontend/modules/face-depth-scan/src/FaceDepthScan.types.ts/interface/RecordingResult-filesframesbytes",
+      "probability": 1,
+      "from_file_path": "apps/bart-scan/frontend/components/headStore.ts",
+      "from_class_or_interface_key": "apps/bart-scan/frontend/components/headStore.ts/interface/Recording",
+      "from_class_or_interface_name": "Recording",
+      "from_method_name": null,
+      "from_method_key": null,
+      "to_file_path": "apps/bart-scan/frontend/modules/face-depth-scan/src/FaceDepthScan.types.ts",
+      "to_class_or_interface_key": "apps/bart-scan/frontend/modules/face-depth-scan/src/FaceDepthScan.types.ts/interface/RecordingResult",
+      "to_class_or_interface_name": "RecordingResult",
+      "to_method_key": null,
+      "to_method_name": null,
+      "data_clump_type": "fields_to_fields_data_clump",
+      "data_clump_data": {
+        "apps/bart-scan/frontend/components/headStore.ts/interface/Recording/memberField/files": {
+          "key": "apps/bart-scan/frontend/components/headStore.ts/interface/Recording/memberField/files",
+          "name": "files",
+          "type": "string[]",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "apps/bart-scan/frontend/modules/face-depth-scan/src/FaceDepthScan.types.ts/interface/RecordingResult/memberField/files",
+            "name": "files",
+            "type": "string[]",
+            "modifiers": [],
+            "position": {
+              "startLine": 29,
+              "startColumn": 33,
+              "endLine": 29,
+              "endColumn": 49
+            }
+          },
+          "position": {
+            "startLine": 89,
+            "startColumn": 55,
+            "endLine": 89,
+            "endColumn": 71
+          }
+        },
+        "apps/bart-scan/frontend/components/headStore.ts/interface/Recording/memberField/frames": {
+          "key": "apps/bart-scan/frontend/components/headStore.ts/interface/Recording/memberField/frames",
+          "name": "frames",
+          "type": "number",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "apps/bart-scan/frontend/modules/face-depth-scan/src/FaceDepthScan.types.ts/interface/RecordingResult/memberField/frames",
+            "name": "frames",
+            "type": "number",
+            "modifiers": [],
+            "position": {
+              "startLine": 29,
+              "startColumn": 50,
+              "endLine": 29,
+              "endColumn": 65
+            }
+          },
+          "position": {
+            "startLine": 89,
+            "startColumn": 72,
+            "endLine": 89,
+            "endColumn": 87
+          }
+        },
+        "apps/bart-scan/frontend/components/headStore.ts/interface/Recording/memberField/bytes": {
+          "key": "apps/bart-scan/frontend/components/headStore.ts/interface/Recording/memberField/bytes",
+          "name": "bytes",
+          "type": "number",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "apps/bart-scan/frontend/modules/face-depth-scan/src/FaceDepthScan.types.ts/interface/RecordingResult/memberField/bytes",
+            "name": "bytes",
+            "type": "number",
+            "modifiers": [],
+            "position": {
+              "startLine": 29,
+              "startColumn": 66,
+              "endLine": 29,
+              "endColumn": 79
+            }
+          },
+          "position": {
+            "startLine": 89,
+            "startColumn": 88,
+            "endLine": 89,
+            "endColumn": 102
+          }
+        }
+      },
+      "data_clump_type_additional": {
+        "cluster_id": 9,
+        "cluster_type": 2
+      }
+    },
     "fields_to_fields_data_clump-apps/bart-scan/frontend/components/softRender.ts-apps/bart-scan/frontend/components/softRender.ts/interface/View3D-apps/bart-scan/frontend/components/headStore.ts/interface/PhotoPose-yawpitchrollscaledxdy": {
       "type": "data_clump",
       "key": "fields_to_fields_data_clump-apps/bart-scan/frontend/components/softRender.ts-apps/bart-scan/frontend/components/softRender.ts/interface/View3D-apps/bart-scan/frontend/components/headStore.ts/interface/PhotoPose-yawpitchrollscaledxdy",
@@ -4997,6 +5094,103 @@
         "cluster_type": 2
       }
     },
+    "fields_to_fields_data_clump-apps/bart-scan/frontend/modules/face-depth-scan/src/FaceDepthScan.types.ts-apps/bart-scan/frontend/modules/face-depth-scan/src/FaceDepthScan.types.ts/interface/RecordingResult-apps/bart-scan/frontend/components/headStore.ts/interface/Recording-filesframesbytes": {
+      "type": "data_clump",
+      "key": "fields_to_fields_data_clump-apps/bart-scan/frontend/modules/face-depth-scan/src/FaceDepthScan.types.ts-apps/bart-scan/frontend/modules/face-depth-scan/src/FaceDepthScan.types.ts/interface/RecordingResult-apps/bart-scan/frontend/components/headStore.ts/interface/Recording-filesframesbytes",
+      "probability": 1,
+      "from_file_path": "apps/bart-scan/frontend/modules/face-depth-scan/src/FaceDepthScan.types.ts",
+      "from_class_or_interface_key": "apps/bart-scan/frontend/modules/face-depth-scan/src/FaceDepthScan.types.ts/interface/RecordingResult",
+      "from_class_or_interface_name": "RecordingResult",
+      "from_method_name": null,
+      "from_method_key": null,
+      "to_file_path": "apps/bart-scan/frontend/components/headStore.ts",
+      "to_class_or_interface_key": "apps/bart-scan/frontend/components/headStore.ts/interface/Recording",
+      "to_class_or_interface_name": "Recording",
+      "to_method_key": null,
+      "to_method_name": null,
+      "data_clump_type": "fields_to_fields_data_clump",
+      "data_clump_data": {
+        "apps/bart-scan/frontend/modules/face-depth-scan/src/FaceDepthScan.types.ts/interface/RecordingResult/memberField/files": {
+          "key": "apps/bart-scan/frontend/modules/face-depth-scan/src/FaceDepthScan.types.ts/interface/RecordingResult/memberField/files",
+          "name": "files",
+          "type": "string[]",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "apps/bart-scan/frontend/components/headStore.ts/interface/Recording/memberField/files",
+            "name": "files",
+            "type": "string[]",
+            "modifiers": [],
+            "position": {
+              "startLine": 89,
+              "startColumn": 55,
+              "endLine": 89,
+              "endColumn": 71
+            }
+          },
+          "position": {
+            "startLine": 29,
+            "startColumn": 33,
+            "endLine": 29,
+            "endColumn": 49
+          }
+        },
+        "apps/bart-scan/frontend/modules/face-depth-scan/src/FaceDepthScan.types.ts/interface/RecordingResult/memberField/frames": {
+          "key": "apps/bart-scan/frontend/modules/face-depth-scan/src/FaceDepthScan.types.ts/interface/RecordingResult/memberField/frames",
+          "name": "frames",
+          "type": "number",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "apps/bart-scan/frontend/components/headStore.ts/interface/Recording/memberField/frames",
+            "name": "frames",
+            "type": "number",
+            "modifiers": [],
+            "position": {
+              "startLine": 89,
+              "startColumn": 72,
+              "endLine": 89,
+              "endColumn": 87
+            }
+          },
+          "position": {
+            "startLine": 29,
+            "startColumn": 50,
+            "endLine": 29,
+            "endColumn": 65
+          }
+        },
+        "apps/bart-scan/frontend/modules/face-depth-scan/src/FaceDepthScan.types.ts/interface/RecordingResult/memberField/bytes": {
+          "key": "apps/bart-scan/frontend/modules/face-depth-scan/src/FaceDepthScan.types.ts/interface/RecordingResult/memberField/bytes",
+          "name": "bytes",
+          "type": "number",
+          "probability": 1,
+          "modifiers": [],
+          "to_variable": {
+            "key": "apps/bart-scan/frontend/components/headStore.ts/interface/Recording/memberField/bytes",
+            "name": "bytes",
+            "type": "number",
+            "modifiers": [],
+            "position": {
+              "startLine": 89,
+              "startColumn": 88,
+              "endLine": 89,
+              "endColumn": 102
+            }
+          },
+          "position": {
+            "startLine": 29,
+            "startColumn": 66,
+            "endLine": 29,
+            "endColumn": 79
+          }
+        }
+      },
+      "data_clump_type_additional": {
+        "cluster_id": 9,
+        "cluster_type": 2
+      }
+    },
     "fields_to_fields_data_clump-apps/frontend/app/components/AppPlaybook/DayHeaderDesignsPlaybook.tsx-apps/frontend/app/components/AppPlaybook/DayHeaderDesignsPlaybook.tsx/interface/Sizes-apps/frontend/app/hooks/useDayHeaderSize.ts/interface/DayHeaderSize-fontSizeiconSizepaddingHorizontal": {
       "type": "data_clump",
       "key": "fields_to_fields_data_clump-apps/frontend/app/components/AppPlaybook/DayHeaderDesignsPlaybook.tsx-apps/frontend/app/components/AppPlaybook/DayHeaderDesignsPlaybook.tsx/interface/Sizes-apps/frontend/app/hooks/useDayHeaderSize.ts/interface/DayHeaderSize-fontSizeiconSizepaddingHorizontal",
@@ -5090,7 +5284,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 9,
+        "cluster_id": 10,
         "cluster_type": 2
       }
     },
@@ -5187,7 +5381,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 10,
+        "cluster_id": 11,
         "cluster_type": 2
       }
     },
@@ -5284,7 +5478,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 9,
+        "cluster_id": 10,
         "cluster_type": 2
       }
     },
@@ -5381,7 +5575,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 10,
+        "cluster_id": 11,
         "cluster_type": 2
       }
     },
@@ -5478,7 +5672,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 11,
+        "cluster_id": 12,
         "cluster_type": 3
       }
     },
@@ -5600,7 +5794,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 11,
+        "cluster_id": 12,
         "cluster_type": 3
       }
     },
@@ -5697,7 +5891,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 12,
+        "cluster_id": 13,
         "cluster_type": 2
       }
     },
@@ -5794,7 +5988,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 12,
+        "cluster_id": 13,
         "cluster_type": 2
       }
     },
@@ -5891,7 +6085,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 13,
+        "cluster_id": 14,
         "cluster_type": 2
       }
     },
@@ -5988,7 +6182,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 13,
+        "cluster_id": 14,
         "cluster_type": 2
       }
     },
@@ -6110,7 +6304,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 14,
+        "cluster_id": 15,
         "cluster_type": 3
       }
     },
@@ -6207,7 +6401,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 14,
+        "cluster_id": 15,
         "cluster_type": 3
       }
     },
@@ -6329,7 +6523,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 14,
+        "cluster_id": 15,
         "cluster_type": 3
       }
     },
@@ -6426,7 +6620,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 15,
+        "cluster_id": 16,
         "cluster_type": 2
       }
     },
@@ -6523,7 +6717,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 15,
+        "cluster_id": 16,
         "cluster_type": 2
       }
     },
@@ -6645,7 +6839,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 16,
+        "cluster_id": 17,
         "cluster_type": 2
       }
     },
@@ -6767,7 +6961,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 16,
+        "cluster_id": 17,
         "cluster_type": 2
       }
     },
@@ -6864,7 +7058,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 11,
+        "cluster_id": 12,
         "cluster_type": 3
       }
     },
@@ -6961,7 +7155,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 11,
+        "cluster_id": 12,
         "cluster_type": 3
       }
     },
@@ -7058,7 +7252,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 17,
+        "cluster_id": 18,
         "cluster_type": 2
       }
     },
@@ -7155,7 +7349,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 11,
+        "cluster_id": 12,
         "cluster_type": 3
       }
     },
@@ -7277,7 +7471,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 11,
+        "cluster_id": 12,
         "cluster_type": 3
       }
     },
@@ -7374,7 +7568,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 17,
+        "cluster_id": 18,
         "cluster_type": 2
       }
     },
@@ -7471,7 +7665,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 18,
+        "cluster_id": 19,
         "cluster_type": 2
       }
     },
@@ -7568,7 +7762,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 18,
+        "cluster_id": 19,
         "cluster_type": 2
       }
     },
@@ -7665,7 +7859,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 14,
+        "cluster_id": 15,
         "cluster_type": 3
       }
     },
@@ -8006,7 +8200,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 19,
+        "cluster_id": 20,
         "cluster_type": 2
       }
     },
@@ -8103,7 +8297,7 @@
         }
       },
       "data_clump_type_additional": {
-        "cluster_id": 19,
+        "cluster_id": 20,
         "cluster_type": 2
       }
     }

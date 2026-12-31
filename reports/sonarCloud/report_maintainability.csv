@@ -1,4 +1,7 @@
 Key,Message,Component,Line
+"AaLMk25rJmqW5ic_HxS7","Refactor this function to reduce its Cognitive Complexity from 16 to the 15 allowed.","rocket-meals_rocket-meals:apps/bart-scan/frontend/components/Scanner.tsx",41
+"AaLMk25rJmqW5ic_HxS8","Mark the props of the component as read-only.","rocket-meals_rocket-meals:apps/bart-scan/frontend/components/Scanner.tsx",41
+"AaLMk25rJmqW5ic_HxS9","The value assigned to ""setExpert"" is never read. Use it or remove this assignment.","rocket-meals_rocket-meals:apps/bart-scan/frontend/components/Scanner.tsx",56
 "AaLMHny5XdmPJmHe90LJ","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/bart-scan/frontend/app/head.tsx",100
 "AaLMHny5XdmPJmHe90LK","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/bart-scan/frontend/app/head.tsx",162
 "AaLMHny5XdmPJmHe90LM","Use a stable ID as key, because the index changes when the list changes.","rocket-meals_rocket-meals:apps/bart-scan/frontend/app/head.tsx",319
@@ -6,7 +9,7 @@ Key,Message,Component,Line
 "AaLMHnyBXdmPJmHe90LH","Use a stable ID as key, because the index changes when the list changes.","rocket-meals_rocket-meals:apps/bart-scan/frontend/app/live.tsx",191
 "AaLMHnzFXdmPJmHe90LV","Mark the props of the component as read-only.","rocket-meals_rocket-meals:apps/bart-scan/frontend/components/BeardHandles.tsx",27
 "AaLMHnzYXdmPJmHe90LX","Mark the props of the component as read-only.","rocket-meals_rocket-meals:apps/bart-scan/frontend/components/LookChips.tsx",15
-"AaLMHnzRXdmPJmHe90LW","Avoid nesting promises.","rocket-meals_rocket-meals:apps/bart-scan/frontend/components/Scanner.tsx",100
+"AaLMHnzRXdmPJmHe90LW","Avoid nesting promises.","rocket-meals_rocket-meals:apps/bart-scan/frontend/components/Scanner.tsx",105
 "AaLMHnzAXdmPJmHe90LO","Prefer `String#codePointAt()` over `String#charCodeAt()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/components/cloud.ts",11
 "AaLMHnzAXdmPJmHe90LP","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/bart-scan/frontend/components/cloud.ts",15
 "AaLMHnzAXdmPJmHe90LQ","Prefer `String#codePointAt()` over `String#charCodeAt()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/components/cloud.ts",19
@@ -47,21 +50,21 @@ Key,Message,Component,Line
 "AaLLqeZ8XdmPJmHe2-b1","Declare each variable on a separate line.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/FaceDepthScanView.swift",229
 "AaLLqeZ8XdmPJmHe2-b2","Declare each variable on a separate line.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/FaceDepthScanView.swift",229
 "AaLLqeZ8XdmPJmHe2-bz","Declare each variable on a separate line.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/FaceDepthScanView.swift",229
-"AaLLZShuNDyaXHmmXF_j","Mark the props of the component as read-only.","rocket-meals_rocket-meals:apps/bart-scan/frontend/components/Scanner.tsx",417
+"AaLLZShuNDyaXHmmXF_j","Mark the props of the component as read-only.","rocket-meals_rocket-meals:apps/bart-scan/frontend/components/Scanner.tsx",431
 "AaLLSg41JmqW5ic_x2oL","Declare each variable on a separate line.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/FaceDepthScanView.swift",475
 "AaLLSg41JmqW5ic_x2oM","Declare each variable on a separate line.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/FaceDepthScanView.swift",475
 "AaLLSg41JmqW5ic_x2oN","Declare each variable on a separate line.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/FaceDepthScanView.swift",813
 "AaLLSg41JmqW5ic_x2oO","Declare each variable on a separate line.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/FaceDepthScanView.swift",813
 "AaLLSg41JmqW5ic_x2oP","Declare each variable on a separate line.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/FaceDepthScanView.swift",813
-"AaLLSg4MJmqW5ic_x2oB","Mark the props of the component as read-only.","rocket-meals_rocket-meals:apps/bart-scan/frontend/components/Scanner.tsx",391
+"AaLLSg4MJmqW5ic_x2oB","Mark the props of the component as read-only.","rocket-meals_rocket-meals:apps/bart-scan/frontend/components/Scanner.tsx",405
 "AaLLSg41JmqW5ic_x2oC","Declare each variable on a separate line.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/FaceDepthScanView.swift",174
 "AaLLSg41JmqW5ic_x2oD","Declare each variable on a separate line.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/FaceDepthScanView.swift",174
 "AaLLSg41JmqW5ic_x2oE","Declare each variable on a separate line.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/FaceDepthScanView.swift",176
 "AaLLSg41JmqW5ic_x2oF","Rename this constant ""K"" to match the regular expression ^[a-z][a-zA-Z0-9]*$.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/FaceDepthScanView.swift",189
 "AaLLSg41JmqW5ic_x2oG","Declare each variable on a separate line.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/FaceDepthScanView.swift",189
 "AaLLSg41JmqW5ic_x2oH","Declare each variable on a separate line.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/FaceDepthScanView.swift",190
-"AaLLMyMk9buwqwsAhpNa","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/bart-scan/frontend/components/Scanner.tsx",243
-"AaLLMyMk9buwqwsAhpNb","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/bart-scan/frontend/components/Scanner.tsx",246
+"AaLLMyMk9buwqwsAhpNa","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/bart-scan/frontend/components/Scanner.tsx",250
+"AaLLMyMk9buwqwsAhpNb","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/bart-scan/frontend/components/Scanner.tsx",253
 "AaLLMyLz9buwqwsAhpNZ","Declare each variable on a separate line.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/FaceDepthScanView.swift",128
 "AaLLI14E0mAcU-bfPKYU","Remove the unused function parameter ""session"" or name it ""_"".","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/FaceDepthScanView.swift",516
 "AaLLI14E0mAcU-bfPKYV","Remove the unused function parameter ""session"" or name it ""_"".","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/FaceDepthScanView.swift",520
@@ -104,7 +107,7 @@ Key,Message,Component,Line
 "AaLJf13VoTmZjbzPT7Go","Declare each variable on a separate line.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/FaceDepthScanView.swift",714
 "AaLJf13VoTmZjbzPT7Gp","Declare each variable on a separate line.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/FaceDepthScanView.swift",719
 "AaLJf13VoTmZjbzPT7Gq","Declare each variable on a separate line.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/FaceDepthScanView.swift",728
-"AaLJf13eoTmZjbzPT7Gu","Mark the props of the component as read-only.","rocket-meals_rocket-meals:apps/bart-scan/frontend/components/Scanner.tsx",494
+"AaLJf13eoTmZjbzPT7Gu","Mark the props of the component as read-only.","rocket-meals_rocket-meals:apps/bart-scan/frontend/components/Scanner.tsx",508
 "AaLJf13VoTmZjbzPT7GR","Remove the unused function parameter ""session"" or name it ""_"".","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/FaceDepthScanView.swift",448
 "AaLJf13VoTmZjbzPT7GS","Remove the unused function parameter ""session"" or name it ""_"".","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/FaceDepthScanView.swift",566
 "AaLJf13VoTmZjbzPT7GV","Declare each variable on a separate line.","rocket-meals_rocket-meals:apps/bart-scan/frontend/modules/face-depth-scan/ios/FaceDepthScanView.swift",639
