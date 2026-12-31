@@ -10,6 +10,7 @@ import FaceDepthScanModule, {
   type PoseEvent,
 } from '../modules/face-depth-scan';
 import { TranslationKeys, translate } from '../locales/translations';
+import { RECORDING_SECONDS, SCAN_CONFIG } from './scanConfig';
 
 type Pose = { id: string; text: TranslationKeys; yaw: number; pitch: number };
 
@@ -29,7 +30,7 @@ const TOL = 7;
 const HOLD_MS = 600;
 
 type Phase = 'intro' | 'scan' | 'saving' | 'done' | 'record' | 'recorded';
-const REC_SECONDS = 10;
+const REC_SECONDS = RECORDING_SECONDS;
 
 export default function Scanner() {
   const insets = { top: 0, bottom: useSafeAreaInsets().bottom };
@@ -163,6 +164,7 @@ export default function Scanner() {
         ref={ref}
         depthPreview={depthPreview}
         depthRangeCm={range}
+        scanConfig={SCAN_CONFIG}
         fallbackText={translate(TranslationKeys.only_iphone)}
         style={StyleSheet.absoluteFill}
         onPose={(e) => setPose(e.nativeEvent)}

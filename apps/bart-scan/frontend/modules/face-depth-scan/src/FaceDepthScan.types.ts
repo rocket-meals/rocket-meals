@@ -45,6 +45,7 @@ export type FaceDepthScanViewProps = {
   mode?: 'scan' | 'beard';
   depthPreview?: 'small' | 'large' | 'off';
   depthRangeCm?: number[];
+  scanConfig?: Record<string, number>;
   onPose?: (event: { nativeEvent: PoseEvent }) => void;
   onStatus?: (event: { nativeEvent: StatusEvent }) => void;
   style?: StyleProp<ViewStyle>;

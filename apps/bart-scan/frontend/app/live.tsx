@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useScreenFocused } from '../components/useScreenFocused';
+import { SCAN_CONFIG } from '../components/scanConfig';
 import { FaceDepthScanView } from '../modules/face-depth-scan';
 import { TranslationKeys, translate } from '../locales/translations';
 
@@ -24,6 +25,7 @@ export default function LiveScreen() {
       {focused && (
         <FaceDepthScanView
           mode="beard"
+          scanConfig={SCAN_CONFIG}
           style={StyleSheet.absoluteFill}
           fallbackText={translate(TranslationKeys.only_iphone)}
           onStatus={onStatus}

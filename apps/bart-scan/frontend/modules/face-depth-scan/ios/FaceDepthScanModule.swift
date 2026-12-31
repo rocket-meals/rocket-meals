@@ -49,6 +49,10 @@ public class FaceDepthScanModule: Module {
         view.setDepthPreview(value ?? "small")
       }
 
+      Prop("scanConfig") { (view: FaceDepthScanView, value: [String: Double]?) in
+        view.setConfig(value ?? [:])
+      }
+
       Prop("depthRangeCm") { (view: FaceDepthScanView, value: [Double]?) in
         view.setDepthRange(value ?? [20, 80])
       }

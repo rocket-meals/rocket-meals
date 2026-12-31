@@ -9,7 +9,8 @@ export function getBuildNumber() {
 	// 5: depth preview, AR view follows the Fabric frame, diagnostics, expo-updates (OTA)
 	// 6: large depth preview toggle, depth statistics in the diagnostics line
 	// 7: raw depth recording, adjustable depth range, fixed large depth preview
-	return 7;
+	// 8: scan parameters come from JS (scanConfig prop), changeable by OTA
+	return 8;
 }
 
 export function getMajorVersion() {
