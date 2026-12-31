@@ -27,6 +27,15 @@ public class FaceDepthScanModule: Module {
       }
     }
 
+    /// Zusammengeführte Punktwolke des letzten Kopfscans (Kopfanker, Meter, mit Farbe) als Rohdaten für JS.
+    AsyncFunction("getSavedCloud") { (maxPoints: Int, promise: Promise) in
+      self.photoQueue.async {
+        let p = BeardProfile.shared
+        p.loadIfNeeded()
+        promise.resolve(FaceDepthScanView.cloudPayload(points: p.points, colors: p.colors, maxPoints: maxPoints))
+      }
+    }
+
     AsyncFunction("resetBeard") { (promise: Promise) in
       self.photoQueue.async {
         do {
@@ -69,6 +78,14 @@ public class FaceDepthScanModule: Module {
 
       AsyncFunction("setLayerColors") { (view: FaceDepthScanView, id: String, colors: [Double]) in
         view.setLayerColors(id: id, colors: colors)
+      }
+
+      AsyncFunction("captureCloud") { (view: FaceDepthScanView, options: [String: Double], promise: Promise) in
+        view.captureCloud(options: options, promise: promise)
+      }
+
+      AsyncFunction("snapshot") { (view: FaceDepthScanView, promise: Promise) in
+        view.snapshot(promise: promise)
       }
 
       AsyncFunction("getFaceMesh") { (view: FaceDepthScanView, promise: Promise) in

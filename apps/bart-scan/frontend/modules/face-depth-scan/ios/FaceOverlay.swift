@@ -65,10 +65,13 @@ final class OverlayLayer: @unchecked Sendable {
   var sizeM: Float
   var maxPx: Float
   var offsetM: Float
+  /// "points" (Vorgabe) oder "triangles": je drei Punkte bilden ein gefülltes Dreieck (für Flächen)
+  var triangles: Bool
   let node = SCNNode()
   let material: SCNMaterial
 
-  init(id: String, points: [FacePoint], colors: [SIMD4<Float>], sizeM: Float, maxPx: Float, offsetM: Float, onTop: Bool) {
+  init(id: String, points: [FacePoint], colors: [SIMD4<Float>], sizeM: Float, maxPx: Float, offsetM: Float, onTop: Bool, triangles: Bool, doubleSided: Bool) {
+    self.triangles = triangles
     self.id = id
     self.points = points
     self.colors = colors
@@ -81,8 +84,9 @@ final class OverlayLayer: @unchecked Sendable {
     m.writesToDepthBuffer = false
     m.readsFromDepthBuffer = !onTop
     m.blendMode = .alpha
+    m.isDoubleSided = doubleSided
     material = m
-    node.renderingOrder = 10
+    node.renderingOrder = triangles ? 5 : 10
   }
 }
 
@@ -100,7 +104,8 @@ final class FaceOverlayStore: @unchecked Sendable {
       made.append(OverlayLayer(
         id: (s["id"] as? String) ?? "layer\(made.count)", points: pts, colors: cols,
         sizeM: Float((s["sizeM"] as? Double) ?? 0.0015), maxPx: Float((s["maxPx"] as? Double) ?? 6),
-        offsetM: Float((s["offsetM"] as? Double) ?? 0.001), onTop: (s["onTop"] as? Bool) ?? false))
+        offsetM: Float((s["offsetM"] as? Double) ?? 0.001), onTop: (s["onTop"] as? Bool) ?? false,
+        triangles: (s["primitive"] as? String) == "triangles", doubleSided: (s["doubleSided"] as? Bool) ?? false))
     }
     lock.lock()
     let old = layers.map { $0.node }
@@ -145,10 +150,15 @@ final class FaceOverlayStore: @unchecked Sendable {
                                      componentsPerVector: 4, bytesPerComponent: MemoryLayout<Float>.size,
                                      dataOffset: 0, dataStride: MemoryLayout<SIMD4<Float>>.stride)
         let idx = (0..<Int32(pos.count)).map { $0 }
-        let el = SCNGeometryElement(indices: idx, primitiveType: .point)
-        el.pointSize = CGFloat(sizeM)
-        el.minimumPointScreenSpaceRadius = 1
-        el.maximumPointScreenSpaceRadius = CGFloat(maxPx)
+        let el: SCNGeometryElement
+        if layer.triangles {
+          el = SCNGeometryElement(indices: Array(idx.prefix(idx.count / 3 * 3)), primitiveType: .triangles)
+        } else {
+          el = SCNGeometryElement(indices: idx, primitiveType: .point)
+          el.pointSize = CGFloat(sizeM)
+          el.minimumPointScreenSpaceRadius = 1
+          el.maximumPointScreenSpaceRadius = CGFloat(maxPx)
+        }
         let geo = SCNGeometry(sources: [vSrc, cSrc], elements: [el])
         geo.materials = [layer.material]
         layer.node.geometry = geo

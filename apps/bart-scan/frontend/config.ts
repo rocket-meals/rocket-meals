@@ -12,7 +12,8 @@ export function getBuildNumber() {
 	// 8: scan parameters come from JS (scanConfig prop), changeable by OTA
 	// 9: raw recording with color JPEG per frame, full depth resolution, guided head recording
 	// 10: generic face overlay (points on the face mesh) and color probes, all logic in JavaScript
-	return 10;
+	// 11: raw data for JavaScript (point cloud with near and far, still image with projection), filled areas
+	return 11;
 }
 
 export function getMajorVersion() {
@@ -21,7 +22,7 @@ export function getMajorVersion() {
 
 export function getVersionPatch() {
 	// Never decrease the visible patch version.
-	return 1;
+	return 0;
 }
 
 export function getVersion() {

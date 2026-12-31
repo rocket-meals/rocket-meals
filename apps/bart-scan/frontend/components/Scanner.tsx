@@ -2,6 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
+
+import { saveHead } from './headStore';
 
 import FaceDepthScanModule, {
   FaceDepthScanView,
@@ -44,7 +47,9 @@ export default function Scanner() {
   const [result, setResult] = useState<FinishResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [debug, setDebug] = useState<string | null>(null);
-  const [depthPreview, setDepthPreview] = useState<'small' | 'large' | 'off'>('small');
+  const [depthPreview, setDepthPreview] = useState<'small' | 'large' | 'off'>('off');
+  // Expert tools (depth preview, near and far, raw recordings, debug line) stay out of the normal flow
+  const [expert, setExpert] = useState(false);
   const [range, setRange] = useState<[number, number]>([20, 80]);
   const [rec, setRec] = useState<{ elapsed: number; frames: number } | null>(null);
   const [recResult, setRecResult] = useState<RecordingResult | null>(null);
@@ -88,6 +93,13 @@ export default function Scanner() {
     ref.current
       ?.capture(target.id)
       .then(() => {
+        if (poseIdx === 0 && shots === 0) {
+          // The frontal face mesh becomes the virtual head for "My beard"
+          ref.current
+            ?.getFaceMesh()
+            .then(m => saveHead({ vertices: m.vertices, triangles: m.triangles }))
+            .catch(() => undefined);
+        }
         const n = shots + 1;
         if (n >= FRAMES_PER_POSE) {
           setShots(0);
@@ -225,7 +237,7 @@ export default function Scanner() {
       )}
 
       <View style={[styles.top, { paddingTop: insets.top + 8 }]}>
-        {phase !== 'intro' && (
+        {phase !== 'intro' && expert && (
           <Pressable
             style={styles.depthBtn}
             onPress={() => setDepthPreview(depthPreview === 'small' ? 'large' : depthPreview === 'large' ? 'off' : 'small')}
@@ -278,9 +290,22 @@ export default function Scanner() {
         {phase === 'intro' && (
           <>
             <Text style={styles.text}>{translate(TranslationKeys.intro)}</Text>
-            <Btn label={translate(TranslationKeys.head_start)} onPress={startHead} disabled={!supported} />
-            <Btn label={translate(TranslationKeys.start_scan)} onPress={start} disabled={!supported} secondary />
-            <Btn label={translate(TranslationKeys.rec_start)} onPress={startRecording} disabled={!supported} secondary />
+            <Btn label={translate(TranslationKeys.start_scan)} onPress={start} disabled={!supported} />
+            {expert && (
+              <>
+                <Btn label={translate(TranslationKeys.head_start)} onPress={startHead} disabled={!supported} secondary />
+                <Btn label={translate(TranslationKeys.rec_start)} onPress={startRecording} disabled={!supported} secondary />
+              </>
+            )}
+            <Pressable
+              onPress={() => {
+                setExpert(!expert);
+                setDepthPreview(expert ? 'off' : 'small');
+              }}
+              hitSlop={8}
+            >
+              <Text style={styles.link}>{translate(expert ? TranslationKeys.scan_expert_off : TranslationKeys.scan_expert_on)}</Text>
+            </Pressable>
           </>
         )}
 
@@ -320,7 +345,7 @@ export default function Scanner() {
           </>
         )}
 
-        {(phase === 'scan' || phase === 'record') && depthPreview !== 'off' && (
+        {(phase === 'scan' || phase === 'record') && expert && depthPreview !== 'off' && (
           <View style={styles.rangeRow}>
             <Stepper label={translate(TranslationKeys.range_near, { cm: range[0] })} onMinus={() => stepRange(0, -5)} onPlus={() => stepRange(0, 5)} />
             <Stepper label={translate(TranslationKeys.range_far, { cm: range[1] })} onMinus={() => stepRange(1, -5)} onPlus={() => stepRange(1, 5)} />
@@ -345,14 +370,15 @@ export default function Scanner() {
 
         {phase === 'saving' && <Text style={styles.instr}>{translate(TranslationKeys.computing)}</Text>}
 
-        {debug && phase !== 'intro' && <Text style={styles.debug}>{debug}</Text>}
+        {debug && expert && phase !== 'intro' && <Text style={styles.debug}>{debug}</Text>}
 
         {phase === 'done' && result && (
           <>
             <Text style={styles.instr}>{translate(TranslationKeys.scan_done)}</Text>
             <Text style={styles.small}>{translate(TranslationKeys.points_files, { points: result.points })}</Text>
             <Text style={styles.small}>{translate(TranslationKeys.profile_saved)}</Text>
-            <Btn label={translate(TranslationKeys.share_files)} onPress={() => ref.current?.share(result.files)} />
+            <Btn label={translate(TranslationKeys.scan_to_beard)} onPress={() => router.navigate('/head')} />
+            <Btn label={translate(TranslationKeys.share_files)} onPress={() => ref.current?.share(result.files)} secondary />
             <Btn label={translate(TranslationKeys.scan_again)} onPress={start} secondary />
           </>
         )}
@@ -494,6 +520,7 @@ const styles = StyleSheet.create({
   text: { color: '#e8ecf1', fontSize: 15, lineHeight: 21 },
   instr: { color: '#e8ecf1', fontSize: 18, fontWeight: '600' },
   small: { color: '#8b95a3', fontSize: 12, marginTop: 4 },
+  link: { color: '#8b95a3', fontSize: 13, marginTop: 14, textAlign: 'center', textDecorationLine: 'underline' },
   warn: { color: '#ff6b6b', marginBottom: 8 },
   debug: { color: '#8b95a3', fontSize: 10, marginTop: 8 },
   depthBtn: { alignSelf: 'flex-end', backgroundColor: 'rgba(77,163,255,0.9)', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6, marginBottom: 6 },

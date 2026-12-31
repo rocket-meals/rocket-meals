@@ -46,6 +46,8 @@ export type BeardGeometry = {
   neckLine: number[];
   neckZone: number[];
   skinRef: number[];
+  /** Filled area where the beard stays (triangles: every three points form one), for the look preview. */
+  beardArea: number[];
   /** Handles for editing (positions in head space, one side). */
   handles: { cheekStart: Vec3; cheekEnd: Vec3; neckChin: Vec3; neckJaw: Vec3 };
 };
@@ -255,8 +257,31 @@ export function buildBeardGeometry(m: Mesh, p: BeardParams, mirror: number[]): B
       if (hit) ref.push(...hit.pt);
     });
   });
+  // Beard area: mesh triangles below the cheek line, without the lips
+  const lineYAt = (ax: number) => {
+    if (ax >= E[0]) return E[1] + ((S[1] - E[1]) * (ax - E[0])) / Math.max(1e-6, S[0] - E[0]);
+    if (ax >= N[0]) return N[1] + ((E[1] - N[1]) * (ax - N[0])) / Math.max(1e-6, E[0] - N[0]);
+    return N[1];
+  };
+  const mouthY = vertex(m, MOUTH_CORNER_VERTEX)[1];
+  const mouthX = Math.abs(vertex(m, MOUTH_CORNER_VERTEX)[0]) + 0.003;
+  const area: number[] = [];
+  Array.from({ length: m.triangles.length / 3 }, (_, k) => k).forEach(k => {
+    const ia = m.triangles[k * 3] ?? 0;
+    const ib = m.triangles[k * 3 + 1] ?? 0;
+    const ic = m.triangles[k * 3 + 2] ?? 0;
+    const a = vertex(m, ia);
+    const b = vertex(m, ib);
+    const c = vertex(m, ic);
+    const cx = Math.abs(a[0] + b[0] + c[0]) / 3;
+    const cy = (a[1] + b[1] + c[1]) / 3;
+    if (cx > S[0] + 0.002 || cy > lineYAt(cx)) return;
+    if ((cx / mouthX) ** 2 + ((cy - mouthY) / 0.01) ** 2 < 1) return;
+    area.push(1, ia, ia, ia, 1, 0, 0, 1, ib, ib, ib, 1, 0, 0, 1, ic, ic, ic, 1, 0, 0);
+  });
   const neck = neckFromMesh(m, p);
   return {
+    beardArea: area,
     cheekLine: [...line, ...mirrorPoints(line, mirror)],
     cheekZone: [...zone, ...mirrorPoints(zone, mirror)],
     neckLine: neck.line,
@@ -396,4 +421,17 @@ export function withNeck(m: Mesh, p: BeardParams): Mesh {
     });
   });
   return { vertices: verts, triangles: tris };
+}
+
+/** Looks to try out: named parameter sets. Tune or extend with an OTA update. */
+export const BEARD_LOOKS: { id: string; params: BeardParams }[] = [
+  { id: 'classic', params: DEFAULT_BEARD_PARAMS },
+  { id: 'high', params: { ...DEFAULT_BEARD_PARAMS, cheekStartDownMM: -8, cheekEndDownMM: -7 } },
+  { id: 'low', params: { ...DEFAULT_BEARD_PARAMS, cheekStartDownMM: 14, cheekEndDownMM: 8, cheekEndOutMM: 4 } },
+  { id: 'tight_neck', params: { ...DEFAULT_BEARD_PARAMS, neckChinDownMM: 5, neckJawDownMM: 0 } },
+  { id: 'long_neck', params: { ...DEFAULT_BEARD_PARAMS, neckChinDownMM: 24, neckJawDownMM: 8 } },
+];
+
+export function sameParams(a: BeardParams, b: BeardParams): boolean {
+  return (Object.keys(a) as (keyof BeardParams)[]).every(k => a[k] === b[k]);
 }

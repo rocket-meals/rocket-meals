@@ -14,7 +14,7 @@ import { TranslationKeys, translate } from '../locales/translations';
  */
 const LATEST_URL = 'https://raw.githubusercontent.com/rocket-meals/rocket-meals/master/apps/bart-scan/latest-build.json';
 
-function installedBuild(): number | null {
+export function installedBuild(): number | null {
   const runtime = Updates.runtimeVersion ?? '';
   const parts = runtime.split('.');
   const fromRuntime = parts.length === 3 ? Number.parseInt(parts[1] ?? '', 10) : Number.NaN;

@@ -71,10 +71,16 @@ export function renderHead(
   view: View3D,
   size: number,
   layers: DotLayer[],
-  background: [number, number, number] = [18, 22, 28],
-  centerOverride?: Vec3,
+  opts: {
+    background?: [number, number, number];
+    center?: Vec3;
+    /** Colored scan points. With a cloud the mesh is only used to hide what lies behind the head. */
+    cloud?: { pos: Float32Array; col: Uint8Array } | null;
+  } = {},
 ): string {
-  const center = centerOverride ?? meshCenter(m);
+  const background = opts.background ?? [18, 22, 28];
+  const center = opts.center ?? meshCenter(m);
+  const cloud = opts.cloud ?? null;
   const project = projector(view, center, size);
   const R = rotation(view);
   const nV = m.vertices.length / 3;
@@ -129,6 +135,10 @@ export function renderHead(
           const idx = s.y * size + s.x;
           if (z > zbuf[idx]!) {
             zbuf[idx] = z;
+            if (cloud) {
+              s.x += 1;
+              continue;
+            }
             rgb[idx * 3] = col[0]!;
             rgb[idx * 3 + 1] = col[1]!;
             rgb[idx * 3 + 2] = col[2]!;
@@ -139,15 +149,43 @@ export function renderHead(
       s.y += 1;
     }
   });
+  // Depth of the face mesh alone: lines and zones belong to the mesh and are tested against it
+  const meshZ = zbuf.slice();
+  if (cloud) {
+    // Scan points as small splats. The mesh depth from above hides points on the far side of the head.
+    const n = cloud.pos.length / 3;
+    const c = { i: 0 };
+    while (c.i < n) {
+      const q = project([cloud.pos[c.i * 3]!, cloud.pos[c.i * 3 + 1]!, cloud.pos[c.i * 3 + 2]!]);
+      const x0 = Math.round(q.u), y0 = Math.round(q.v);
+      if (x0 >= 1 && y0 >= 1 && x0 < size - 1 && y0 < size - 1) {
+        const mz = meshZ[y0 * size + x0]!;
+        if (mz === -Infinity || q.z > mz - 0.03) {
+          const r = cloud.col[c.i * 3]!, g = cloud.col[c.i * 3 + 1]!, b = cloud.col[c.i * 3 + 2]!;
+          [-size - 1, -size, -size + 1, -1, 0, 1, size - 1, size, size + 1].forEach(o => {
+            const idx = y0 * size + x0 + o;
+            if (q.z >= zbuf[idx]! || zbuf[idx] === meshZ[idx]) {
+              zbuf[idx] = q.z;
+              rgb[idx * 3] = r;
+              rgb[idx * 3 + 1] = g;
+              rgb[idx * 3 + 2] = b;
+            }
+          });
+        }
+      }
+      c.i += 1;
+    }
+  }
+  const tolerance = 0.006;
   // Dots with depth test: hidden behind the face means not drawn
   layers.forEach(layer => {
     layer.pts.forEach(p => {
       const q = project(p);
       const cx = Math.round(q.u), cy = Math.round(q.v);
       if (cx < 0 || cy < 0 || cx >= size || cy >= size) return;
-      const zb = zbuf[cy * size + cx]!;
-      if (zb !== -Infinity && q.z < zb - 0.006) return;
-      const r = layer.radius;
+      const zb = meshZ[cy * size + cx]!;
+      if (zb !== -Infinity && q.z < zb - tolerance) return;
+      const r = layer.radius + (cloud ? 1 : 0);
       Array.from({ length: (2 * r + 1) ** 2 }, (_, j) => j).forEach(j => {
         const ox = (j % (2 * r + 1)) - r, oy = Math.floor(j / (2 * r + 1)) - r;
         if (ox * ox + oy * oy > r * r + 0.5) return;
