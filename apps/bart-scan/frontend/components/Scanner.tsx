@@ -15,8 +15,8 @@ import { HEAD_SECONDS, RECORDING_SECONDS, SCAN_CONFIG, headPathAt } from './scan
 
 type Pose = { id: string; text: TranslationKeys; yaw: number; pitch: number };
 
-// Gleiche Posen wie auf der Web-Scan-Seite. Am Scan vom 31.12.2026 geprüft:
-// yaw > 0 heißt Kopf nach links gedreht (aus Sicht der Person), pitch > 0 heißt Kinn hoch.
+// Gleiche Posen wie auf der Web-Scan-Seite. Auf dem Gerät geprüft (Rückmeldung vom 31.12.2026):
+// yaw > 0 heißt Kopf nach rechts gedreht (aus Sicht der Person), pitch > 0 heißt Kinn hoch.
 const POSES: Pose[] = [
   { id: 'frontal', text: TranslationKeys.pose_frontal, yaw: 0, pitch: 0 },
   { id: 'seite_a_30', text: TranslationKeys.pose_side_a_small, yaw: 25, pitch: 0 },
@@ -377,7 +377,7 @@ function Stepper(props: { label: string; onMinus: () => void; onPlus: () => void
 }
 
 // Zielscheibe für die Kopfhaltung. Die Kamera zeigt ein Spiegelbild, darum wandert der Punkt
-// beim Drehen nach links auch auf dem Bildschirm nach links und beim Kinn heben nach oben.
+// beim Drehen nach rechts auch auf dem Bildschirm nach rechts und beim Kinn heben nach oben.
 const PAD = 210;
 const YAW_RANGE = 60;
 const PITCH_RANGE = 40;
@@ -385,7 +385,7 @@ const PITCH_RANGE = 40;
 function padOffset(yaw: number, pitch: number) {
   const r = PAD / 2 - 16;
   const clamp = (v: number) => Math.max(-1, Math.min(1, v));
-  return { x: clamp(-yaw / YAW_RANGE) * r, y: clamp(-pitch / PITCH_RANGE) * r };
+  return { x: clamp(yaw / YAW_RANGE) * r, y: clamp(-pitch / PITCH_RANGE) * r };
 }
 
 function PoseTarget(props: {
@@ -405,8 +405,8 @@ function PoseTarget(props: {
   if (!props.okYaw) {
     hints.push(
       props.target.yaw > props.yaw
-        ? { icon: 'arrow-back', text: TranslationKeys.dir_turn_left }
-        : { icon: 'arrow-forward', text: TranslationKeys.dir_turn_right },
+        ? { icon: 'arrow-forward', text: TranslationKeys.dir_turn_right }
+        : { icon: 'arrow-back', text: TranslationKeys.dir_turn_left },
     );
   }
   if (!props.okPitch) {
