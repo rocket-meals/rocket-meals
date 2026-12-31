@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 
 import FaceDepthScanModule, {
   FaceDepthScanView,
@@ -14,7 +15,8 @@ import { RECORDING_SECONDS, SCAN_CONFIG } from './scanConfig';
 
 type Pose = { id: string; text: TranslationKeys; yaw: number; pitch: number };
 
-// Gleiche Posen wie auf der Web-Scan-Seite. pitch > 0 heißt Kinn hoch.
+// Gleiche Posen wie auf der Web-Scan-Seite. Am Scan vom 31.12.2026 geprüft:
+// yaw > 0 heißt Kopf nach links gedreht (aus Sicht der Person), pitch > 0 heißt Kinn hoch.
 const POSES: Pose[] = [
   { id: 'frontal', text: TranslationKeys.pose_frontal, yaw: 0, pitch: 0 },
   { id: 'seite_a_30', text: TranslationKeys.pose_side_a_small, yaw: 25, pitch: 0 },
@@ -53,12 +55,8 @@ export default function Scanner() {
   const target = POSES[Math.min(poseIdx, POSES.length - 1)];
 
   const okYaw = pose.tracked && Math.abs(pose.yaw - target.yaw) < TOL;
-  // Bei "Kinn hoch" zählt der Betrag, falls das Vorzeichen auf dem Gerät andersherum ist.
-  const okPitch =
-    pose.tracked &&
-    (target.pitch === 0
-      ? Math.abs(pose.pitch) < TOL
-      : Math.abs(Math.abs(pose.pitch) - target.pitch) < TOL + 6);
+  // Bei "Kinn hoch" ist etwas mehr Spielraum erlaubt, das Halten ist dort schwerer.
+  const okPitch = pose.tracked && Math.abs(pose.pitch - target.pitch) < (target.pitch === 0 ? TOL : TOL + 6);
   const ok = okYaw && okPitch;
 
   const finish = useCallback(async () => {
@@ -205,6 +203,19 @@ export default function Scanner() {
         </View>
       </View>
 
+      {phase === 'scan' && pose.tracked && (
+        <PoseTarget
+          yaw={pose.yaw}
+          pitch={pose.pitch}
+          distance={pose.distance}
+          target={target}
+          okYaw={okYaw}
+          okPitch={okPitch}
+          hold={holdSince.current ? Math.min(1, (Date.now() - holdSince.current) / HOLD_MS) : 0}
+          shots={shots}
+        />
+      )}
+
       <View style={[styles.panel, { paddingBottom: insets.bottom + 12 }]}>
         {!supported && <Text style={styles.warn}>{translate(TranslationKeys.no_truedepth)}</Text>}
         {error && <Text style={styles.warn}>{error}</Text>}
@@ -251,14 +262,7 @@ export default function Scanner() {
                 ? `${poseIdx + 1}/${POSES.length}: ${translate(target.text)}`
                 : translate(TranslationKeys.no_face)}
             </Text>
-            <Gauge label={translate(TranslationKeys.gauge_turn)} value={pose.tracked ? -pose.yaw : 0} target={-target.yaw} range={70} ok={okYaw} />
-            <Gauge
-              label={translate(TranslationKeys.gauge_tilt)}
-              value={pose.tracked ? pose.pitch : 0}
-              target={target.pitch}
-              range={40}
-              ok={okPitch}
-            />
+            {pose.tracked && poseIdx === 0 && <Text style={styles.small}>{translate(TranslationKeys.pose_target_hint)}</Text>}
             {pose.tracked && (
               <Text style={styles.small}>
                 {translate(TranslationKeys.distance, { cm: (pose.distance * 100).toFixed(0) })}
@@ -300,14 +304,90 @@ function Stepper(props: { label: string; onMinus: () => void; onPlus: () => void
   );
 }
 
-function Gauge(props: { label: string; value: number; target: number; range: number; ok: boolean }) {
-  const pos = (v: number) => `${Math.max(0, Math.min(100, 50 + (v / props.range) * 50))}%` as const;
+// Zielscheibe für die Kopfhaltung. Die Kamera zeigt ein Spiegelbild, darum wandert der Punkt
+// beim Drehen nach links auch auf dem Bildschirm nach links und beim Kinn heben nach oben.
+const PAD = 210;
+const YAW_RANGE = 60;
+const PITCH_RANGE = 40;
+
+function padOffset(yaw: number, pitch: number) {
+  const r = PAD / 2 - 16;
+  const clamp = (v: number) => Math.max(-1, Math.min(1, v));
+  return { x: clamp(-yaw / YAW_RANGE) * r, y: clamp(-pitch / PITCH_RANGE) * r };
+}
+
+function PoseTarget(props: {
+  yaw: number;
+  pitch: number;
+  distance: number;
+  target: Pose;
+  okYaw: boolean;
+  okPitch: boolean;
+  hold: number;
+  shots: number;
+}) {
+  const cur = padOffset(props.yaw, props.pitch);
+  const tgt = padOffset(props.target.yaw, props.target.pitch);
+  const ok = props.okYaw && props.okPitch;
+  const hints: { icon: keyof typeof Ionicons.glyphMap; text: TranslationKeys }[] = [];
+  if (!props.okYaw) {
+    hints.push(
+      props.target.yaw > props.yaw
+        ? { icon: 'arrow-back', text: TranslationKeys.dir_turn_left }
+        : { icon: 'arrow-forward', text: TranslationKeys.dir_turn_right },
+    );
+  }
+  if (!props.okPitch) {
+    hints.push(
+      props.target.pitch > props.pitch
+        ? { icon: 'arrow-up', text: TranslationKeys.dir_chin_up }
+        : { icon: 'arrow-down', text: TranslationKeys.dir_chin_down },
+    );
+  }
+  if (props.distance > 0.55) hints.push({ icon: 'phone-portrait-outline', text: TranslationKeys.dir_closer });
+  if (props.distance > 0 && props.distance < 0.2) hints.push({ icon: 'phone-portrait-outline', text: TranslationKeys.dir_farther });
+  const ringSize = 54 + props.hold * 10;
   return (
-    <View style={{ marginTop: 8 }}>
-      <Text style={styles.small}>{props.label}</Text>
-      <View style={styles.track}>
-        <View style={[styles.tgt, { left: pos(props.target) }, props.ok && { borderColor: OK }]} />
-        <View style={[styles.cur, { left: pos(props.value) }, props.ok && { backgroundColor: OK }]} />
+    <View pointerEvents="none" style={styles.targetWrap}>
+      <View style={styles.pad}>
+        <View style={styles.padCrossH} />
+        <View style={styles.padCrossV} />
+        <View
+          style={[
+            styles.ring,
+            {
+              width: ringSize,
+              height: ringSize,
+              borderRadius: ringSize / 2,
+              transform: [{ translateX: tgt.x }, { translateY: tgt.y }],
+            },
+            ok && { borderColor: OK, backgroundColor: `rgba(60,207,122,${0.15 + props.hold * 0.45})` },
+          ]}
+        />
+        <View
+          style={[
+            styles.dot,
+            { transform: [{ translateX: cur.x }, { translateY: cur.y }] },
+            ok && { backgroundColor: OK },
+          ]}
+        />
+      </View>
+      <View style={styles.hintBox}>
+        {ok ? (
+          <View style={styles.hintRow}>
+            <Ionicons name="checkmark-circle" size={30} color={OK} />
+            <Text style={styles.hintText}>
+              {translate(TranslationKeys.dir_hold)} {props.shots > 0 ? `(${props.shots + 1}/${FRAMES_PER_POSE})` : ''}
+            </Text>
+          </View>
+        ) : (
+          hints.map(h => (
+            <View key={String(h.text)} style={styles.hintRow}>
+              <Ionicons name={h.icon} size={30} color="#ffb347" />
+              <Text style={styles.hintText}>{translate(h.text)}</Text>
+            </View>
+          ))
+        )}
       </View>
     </View>
   );
@@ -350,9 +430,25 @@ const styles = StyleSheet.create({
   stepBtn: { width: 36, height: 36, borderRadius: 8, backgroundColor: '#2f3845', alignItems: 'center', justifyContent: 'center' },
   stepLabel: { color: '#e8ecf1', fontSize: 13 },
   depthBtnText: { color: '#fff', fontWeight: '600', fontSize: 13 },
-  track: { height: 10, borderRadius: 5, backgroundColor: 'rgba(255,255,255,0.18)', marginTop: 6 },
-  tgt: { position: 'absolute', top: -3, width: 18, height: 16, marginLeft: -9, borderWidth: 2, borderColor: '#ffb347', borderRadius: 5 },
-  cur: { position: 'absolute', top: -2, width: 14, height: 14, marginLeft: -7, borderRadius: 7, backgroundColor: '#4da3ff' },
+  // Links, damit die kleine Tiefenvorschau oben rechts frei bleibt
+  targetWrap: { position: 'absolute', top: 70, left: 16, alignItems: 'flex-start' },
+  pad: {
+    width: PAD,
+    height: PAD,
+    borderRadius: PAD / 2,
+    backgroundColor: 'rgba(0,0,0,0.35)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.25)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  padCrossH: { position: 'absolute', width: PAD - 20, height: 1, backgroundColor: 'rgba(255,255,255,0.18)' },
+  padCrossV: { position: 'absolute', height: PAD - 20, width: 1, backgroundColor: 'rgba(255,255,255,0.18)' },
+  ring: { position: 'absolute', borderWidth: 4, borderColor: '#ffb347' },
+  dot: { position: 'absolute', width: 26, height: 26, borderRadius: 13, backgroundColor: '#4da3ff', borderWidth: 3, borderColor: '#fff' },
+  hintBox: { marginTop: 10, backgroundColor: 'rgba(0,0,0,0.55)', borderRadius: 12, paddingHorizontal: 14, paddingVertical: 8, gap: 4 },
+  hintRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  hintText: { color: '#fff', fontSize: 20, fontWeight: '700' },
   btn: { backgroundColor: '#4da3ff', borderRadius: 10, paddingVertical: 14, alignItems: 'center', marginTop: 10 },
   btnText: { color: '#fff', fontWeight: '600', fontSize: 16 },
 });
