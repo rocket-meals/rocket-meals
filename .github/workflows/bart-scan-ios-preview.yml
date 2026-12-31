@@ -87,3 +87,12 @@ jobs:
           URL: ${{ steps.build.outputs.ios-build-page-url }}
         run: |
           echo "### Bart Scan iOS Preview: $URL" >> "$GITHUB_STEP_SUMMARY"
+      # OTA update on the preview channel. Installed builds with the same runtime
+      # version (= app version, changes with the build number) load JS changes
+      # without a new build.
+      - name: "📡 Publish Bart Scan OTA update"
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        run: eas update --channel preview --platform ios --auto --non-interactive
+        working-directory: ./apps/bart-scan/frontend
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}

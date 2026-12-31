@@ -9,12 +9,19 @@ const {
 	EXPO_OWNER,
 	PrivacyAccessedApi,
 	getExpoBuildPropertiesPlugin,
+	getExpoUpdatesPlugin,
 	getPrivacyManifests,
+	getRuntimeVersion,
+	getUpdatesConfig,
 } = require('repo-depkit-common/appconfig/expoAppConfig.ts');
 
 // Bart Scan: internal tool app. Scans head, chin and neck with the TrueDepth
 // (Face ID) camera for the beard stencil project. Everything stays on the
 // device, results are only shared by the user through the share sheet.
+// Created by the first bart-scan-ios-preview run (eas init), see
+// https://expo.dev/accounts/baumgartner-software/projects/bart-scan
+const EAS_PROJECT_ID = '4f6991f2-3d8c-4cc1-a2a9-9fa2b03fa0ce';
+
 const CAMERA_USAGE = 'Die TrueDepth Kamera wird für den 3D Kopfscan genutzt. Die Bilder verlassen das Gerät nicht.';
 
 const BART_SCAN_PRIVACY = {
@@ -38,6 +45,8 @@ module.exports = function getExpoConfig({ config }: ConfigContext): ExpoConfig {
 		icon: './assets/icon.png',
 		scheme: 'bart-scan',
 		userInterfaceStyle: 'dark',
+		updates: getUpdatesConfig(EAS_PROJECT_ID),
+		runtimeVersion: getRuntimeVersion(),
 		ios: {
 			supportsTablet: false,
 			bundleIdentifier: 'de.baumgartner-software.bart-scan',
@@ -67,9 +76,13 @@ module.exports = function getExpoConfig({ config }: ConfigContext): ExpoConfig {
 					microphonePermission: false,
 				},
 			],
+			getExpoUpdatesPlugin(),
 			getExpoBuildPropertiesPlugin(),
 		],
 		extra: {
+			eas: {
+				projectId: EAS_PROJECT_ID,
+			},
 		},
 	};
 };
