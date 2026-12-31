@@ -10,7 +10,8 @@ export function getBuildNumber() {
 	// 6: large depth preview toggle, depth statistics in the diagnostics line
 	// 7: raw depth recording, adjustable depth range, fixed large depth preview
 	// 8: scan parameters come from JS (scanConfig prop), changeable by OTA
-	return 8;
+	// 9: raw recording with color JPEG per frame, full depth resolution, guided head recording
+	return 9;
 }
 
 export function getMajorVersion() {
@@ -19,7 +20,7 @@ export function getMajorVersion() {
 
 export function getVersionPatch() {
 	// Never decrease the visible patch version.
-	return 1;
+	return 0;
 }
 
 export function getVersion() {

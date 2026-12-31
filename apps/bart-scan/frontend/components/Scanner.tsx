@@ -11,7 +11,7 @@ import FaceDepthScanModule, {
   type PoseEvent,
 } from '../modules/face-depth-scan';
 import { TranslationKeys, translate } from '../locales/translations';
-import { RECORDING_SECONDS, SCAN_CONFIG } from './scanConfig';
+import { HEAD_SECONDS, RECORDING_SECONDS, SCAN_CONFIG, headPathAt } from './scanConfig';
 
 type Pose = { id: string; text: TranslationKeys; yaw: number; pitch: number };
 
@@ -31,7 +31,7 @@ const FRAMES_PER_POSE = 2;
 const TOL = 7;
 const HOLD_MS = 600;
 
-type Phase = 'intro' | 'scan' | 'saving' | 'done' | 'record' | 'recorded';
+type Phase = 'intro' | 'scan' | 'saving' | 'done' | 'record' | 'head' | 'recorded';
 const REC_SECONDS = RECORDING_SECONDS;
 
 export default function Scanner() {
@@ -48,6 +48,7 @@ export default function Scanner() {
   const [range, setRange] = useState<[number, number]>([20, 80]);
   const [rec, setRec] = useState<{ elapsed: number; frames: number } | null>(null);
   const [recResult, setRecResult] = useState<RecordingResult | null>(null);
+  const [headT, setHeadT] = useState(-1);
   const holdSince = useRef(0);
   const busy = useRef(false);
 
@@ -128,6 +129,47 @@ export default function Scanner() {
     return () => clearTimeout(timer);
   }, [phase]);
 
+  // Geführte Kopfaufnahme: der Ring fährt den Pfad ab, die Aufnahme läuft dabei mit
+  useEffect(() => {
+    if (phase !== 'head') {
+      return;
+    }
+    const begin = { at: 0 };
+    const timer = setTimeout(() => {
+      begin.at = Date.now();
+      ref.current
+        ?.startRecording(HEAD_SECONDS)
+        .then(r => {
+          setRecResult(r);
+          setPhase('recorded');
+        })
+        .catch(e => {
+          setError(String(e));
+          setPhase('intro');
+        });
+    }, 1500);
+    const tick = setInterval(() => {
+      setHeadT(begin.at ? (Date.now() - begin.at) / 1000 : -1);
+    }, 50);
+    return () => {
+      clearTimeout(timer);
+      clearInterval(tick);
+    };
+  }, [phase]);
+
+  const startHead = () => {
+    setError(null);
+    setRec(null);
+    setRecResult(null);
+    setHeadT(-1);
+    setDepthPreview('off');
+    setPhase('head');
+  };
+
+  const headTarget: Pose = { id: 'head', text: TranslationKeys.head_follow, ...headPathAt(Math.max(0, headT)) };
+  const headOkYaw = pose.tracked && Math.abs(pose.yaw - headTarget.yaw) < 12;
+  const headOkPitch = pose.tracked && Math.abs(pose.pitch - headTarget.pitch) < 12;
+
   const startRecording = () => {
     setError(null);
     setRec(null);
@@ -203,6 +245,19 @@ export default function Scanner() {
         </View>
       </View>
 
+      {phase === 'head' && pose.tracked && (
+        <PoseTarget
+          yaw={pose.yaw}
+          pitch={pose.pitch}
+          distance={pose.distance}
+          target={headTarget}
+          okYaw={headOkYaw}
+          okPitch={headOkPitch}
+          hold={0}
+          shots={0}
+        />
+      )}
+
       {phase === 'scan' && pose.tracked && (
         <PoseTarget
           yaw={pose.yaw}
@@ -223,7 +278,8 @@ export default function Scanner() {
         {phase === 'intro' && (
           <>
             <Text style={styles.text}>{translate(TranslationKeys.intro)}</Text>
-            <Btn label={translate(TranslationKeys.start_scan)} onPress={start} disabled={!supported} />
+            <Btn label={translate(TranslationKeys.head_start)} onPress={startHead} disabled={!supported} />
+            <Btn label={translate(TranslationKeys.start_scan)} onPress={start} disabled={!supported} secondary />
             <Btn label={translate(TranslationKeys.rec_start)} onPress={startRecording} disabled={!supported} secondary />
           </>
         )}
@@ -237,12 +293,28 @@ export default function Scanner() {
           </>
         )}
 
+        {phase === 'head' && (
+          <>
+            <Text style={styles.instr}>
+              {headT < 0 ? translate(TranslationKeys.head_get_ready) : translate(TranslationKeys.head_follow)}
+            </Text>
+            {!pose.tracked && headT >= 0 && <Text style={styles.small}>{translate(TranslationKeys.head_keep_going)}</Text>}
+            <View style={styles.track}>
+              <View style={[styles.trackFill, { width: `${Math.min(100, (Math.max(0, headT) / HEAD_SECONDS) * 100)}%` }]} />
+            </View>
+            <Text style={styles.small}>
+              {translate(TranslationKeys.rec_progress, { seconds: Math.round(rec?.elapsed ?? 0), frames: rec?.frames ?? 0 })}
+            </Text>
+          </>
+        )}
+
         {phase === 'recorded' && recResult && (
           <>
             <Text style={styles.text}>
               {translate(TranslationKeys.rec_done, { frames: recResult.frames, mb: (recResult.bytes / 1e6).toFixed(1) })}
             </Text>
             <Btn label={translate(TranslationKeys.share_files)} onPress={() => ref.current?.share(recResult.files)} />
+            <Btn label={translate(TranslationKeys.head_start)} onPress={startHead} secondary />
             <Btn label={translate(TranslationKeys.rec_start)} onPress={startRecording} secondary />
             <Btn label={translate(TranslationKeys.start_scan)} onPress={start} secondary />
           </>
@@ -446,6 +518,8 @@ const styles = StyleSheet.create({
   padCrossV: { position: 'absolute', height: PAD - 20, width: 1, backgroundColor: 'rgba(255,255,255,0.18)' },
   ring: { position: 'absolute', borderWidth: 4, borderColor: '#ffb347' },
   dot: { position: 'absolute', width: 26, height: 26, borderRadius: 13, backgroundColor: '#4da3ff', borderWidth: 3, borderColor: '#fff' },
+  track: { height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.18)', marginTop: 10, overflow: 'hidden' },
+  trackFill: { height: 8, backgroundColor: '#4da3ff' },
   hintBox: { marginTop: 10, backgroundColor: 'rgba(0,0,0,0.55)', borderRadius: 12, paddingHorizontal: 14, paddingVertical: 8, gap: 4 },
   hintRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   hintText: { color: '#fff', fontSize: 20, fontWeight: '700' },
