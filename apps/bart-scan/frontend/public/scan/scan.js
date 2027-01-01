@@ -2237,7 +2237,8 @@ const main = async () => {
 
 	// The head as one GLB file: shape, texture and eyes.
 	const buildGlb = async () => {
-		view.bakeEyes(eyesFor([1, 0, 0, 0, 1, 0, 0, 0, 1], false));
+		// a file does not move, so the eyes look straight ahead
+		view.bakeEyes({ ...eyesFor([1, 0, 0, 0, 1, 0, 0, 0, 1], false), gaze: [0, 0, 1, 0, 0, 1], lids: st.eye.lids });
 		const picture = await createImageBitmap(await view.readAtlas());
 		const flat = document.createElement('canvas');
 		flat.width = ATLAS_W;
