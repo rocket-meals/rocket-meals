@@ -14,7 +14,7 @@
   #sub { font-size: 14px; color: var(--muted); margin-top: 4px; }
   #view { position: relative; flex: 1; min-height: 0; }
   #head { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
-  #cam, #camFrames { position: absolute; right: 12px; top: 4px; width: 26%; max-width: 130px; border-radius: 12px; transform: scaleX(-1); background: #000; opacity: 0.92; }
+  #cam, #camFrames { position: absolute; right: 12px; top: 4px; width: 2px; height: 2px; opacity: 0.01; pointer-events: none; }
   #cam.off, #camFrames.off { display: none; }
   #bottom { padding: 8px 16px calc(env(safe-area-inset-bottom) + 14px); }
   #bar { height: 8px; border-radius: 4px; background: var(--panel); overflow: hidden; }
@@ -44,6 +44,7 @@
     <div id="pct"></div>
     <div id="buttons">
       <button id="again" hidden></button>
+      <button id="swap" hidden></button>
       <button id="done" class="primary" hidden></button>
     </div>
   </div>
