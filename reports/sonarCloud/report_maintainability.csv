@@ -1,111 +1,121 @@
 Key,Message,Component,Line
-"AaLTEeGwVJUKqBe_dlyY","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",602
+"AaLTTfGjEqaAE9gDkbU1","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",834
+"AaLTTfGjEqaAE9gDkbU2","Prefer `.some(…)` over `.findIndex(…)`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",836
+"AaLTTfGjEqaAE9gDkbU3","Method 'drawHeadView' has too many parameters (8). Maximum allowed is 7.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1405
+"AaLTTfGjEqaAE9gDkbU4","Prefer using an optional chain expression instead, as it's more concise and easier to read.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1651
+"AaLTTfGjEqaAE9gDkbU5","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2321
+"AaLTTfGjEqaAE9gDkbU6","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2323
+"AaLTTfGjEqaAE9gDkbU7","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2331
+"AaLTTfGjEqaAE9gDkbU8","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2370
+"AaLTTfGjEqaAE9gDkbU9","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2394
+"AaLTTfGjEqaAE9gDkbU-","Refactor this code to not nest functions more than 5 levels deep.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2434
+"AaLTTfGjEqaAE9gDkbU0","`LIDS` should be a `Set`, and use `LIDS.has()` to check existence or non-existence.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",141
+"AaLTEeGwVJUKqBe_dlyY","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",610
 "AaLS5fI_d-lHVIBOYYwm","Prefer `String#codePointAt()` over `String#charCodeAt()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/components/HeadScanView/index.tsx",56
-"AaLS5fKZd-lHVIBOYYwn","`LIDS` should be a `Set`, and use `LIDS.has()` to check existence or non-existence.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",133
-"AaLS5fKZd-lHVIBOYYwx","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",743
-"AaLS5fKZd-lHVIBOYYwt","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",762
-"AaLS5fKZd-lHVIBOYYwu","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",782
-"AaLS5fKZd-lHVIBOYYw1","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1077
-"AaLS5fKZd-lHVIBOYYw4","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1207
-"AaLS5fKZd-lHVIBOYYwp","Prefer using an optional chain expression instead, as it's more concise and easier to read.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1569
-"AaLS5fKZd-lHVIBOYYwz","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1827
-"AaLS5fKZd-lHVIBOYYw2","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1843
-"AaLS5fKZd-lHVIBOYYwq","Refactor this function to reduce its Cognitive Complexity from 20 to the 15 allowed.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1940
-"AaLS5fKZd-lHVIBOYYwr","Verify that argument is of correct type: expected 'number' instead of 'number | undefined'.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1954
-"AaLS5fKZd-lHVIBOYYws","Refactor this function to reduce its Cognitive Complexity from 16 to the 15 allowed.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1984
-"AaLS5fKZd-lHVIBOYYwv","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2023
-"AaLS5fKZd-lHVIBOYYww","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2028
-"AaLS5fKZd-lHVIBOYYwy","Refactor this function to reduce its Cognitive Complexity from 21 to the 15 allowed.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2041
-"AaLS5fKZd-lHVIBOYYw0","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2059
-"AaLS5fKZd-lHVIBOYYw3","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2149
-"AaLS5fKZd-lHVIBOYYw5","Prefer `.at(…)` over `[….length - index]`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2294
-"AaLS5fKZd-lHVIBOYYw6","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2308
-"AaLS5fKZd-lHVIBOYYw7","Prefer `.at(…)` over `[….length - index]`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2309
-"AaLS5fKZd-lHVIBOYYw8","Prefer `.at(…)` over `[….length - index]`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2313
-"AaLS5fKZd-lHVIBOYYw9","Prefer `.at(…)` over `[….length - index]`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2319
-"AaLS5fKZd-lHVIBOYYw-","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2335
-"AaLS5fKZd-lHVIBOYYw_","Prefer using an optional chain expression instead, as it's more concise and easier to read.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2346
-"AaLS5fKZd-lHVIBOYYxA","Prefer using an optional chain expression instead, as it's more concise and easier to read.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2355
-"AaLS5fKZd-lHVIBOYYxB","Prefer using an optional chain expression instead, as it's more concise and easier to read.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2431
-"AaLRviPcVJUKqBe_M9uw","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",457
-"AaLRviPcVJUKqBe_M9ux","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",461
-"AaLRviPcVJUKqBe_M9uy","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",465
-"AaLRviPcVJUKqBe_M9uz","Refactor this function to reduce its Cognitive Complexity from 19 to the 15 allowed.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",484
-"AaLRviPcVJUKqBe_M9u0","Remove the declaration of the unused '_round' variable.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",494
-"AaLRviPcVJUKqBe_M9u1","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",494
-"AaLRviPcVJUKqBe_M9u2","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",498
-"AaLRviPcVJUKqBe_M9u3","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1620
-"AaLRviPcVJUKqBe_M9u4","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1862
-"AaLRviPcVJUKqBe_M9u5","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1887
-"AaLRLW4QJmqW5ic_7lc3","Method 'addPhoto' has too many parameters (8). Maximum allowed is 7.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1227
-"AaLRLW4QJmqW5ic_7lc4","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1644
-"AaLRLW4QJmqW5ic_7lc5","Remove the declaration of the unused '_round' variable.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1680
-"AaLRLW4QJmqW5ic_7lc6","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1680
-"AaLRLW4QJmqW5ic_7lc7","Refactor this function to reduce its Cognitive Complexity from 27 to the 15 allowed.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1859
-"AaLRLW4QJmqW5ic_7lc-","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1894
-"AaLRLW4QJmqW5ic_7lc_","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1921
-"AaLRLW4QJmqW5ic_7ldA","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1922
-"AaLRLW4QJmqW5ic_7ldB","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1938
-"AaLRLW4QJmqW5ic_7ldC","Refactor this function to reduce its Cognitive Complexity from 58 to the 15 allowed.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2360
-"AaLRLW4QJmqW5ic_7ldD","Prefer using an optional chain expression instead, as it's more concise and easier to read.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2530
-"AaLQ6dAyVJUKqBe_C4kb","Prefer `String#codePointAt()` over `String#charCodeAt()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",189
-"AaLQ6dAyVJUKqBe_C4kc","Unexpected iterable of non-Promise (non-""Thenable"") values passed to promise aggregator.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",236
-"AaLQ6dAyVJUKqBe_C4ko","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",664
-"AaLQ6dAyVJUKqBe_C4kd","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",668
-"AaLQ6dAyVJUKqBe_C4ke","Verify that argument is of correct type: expected 'number' instead of 'number | undefined'.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",679
-"AaLQ6dAyVJUKqBe_C4kf","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",702
-"AaLQ6dAyVJUKqBe_C4kg","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",702
-"AaLQ6dAyVJUKqBe_C4kh","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",713
-"AaLQ6dAyVJUKqBe_C4kv","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",718
-"AaLQ6dAyVJUKqBe_C4ki","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",722
-"AaLQ6dAyVJUKqBe_C4kj","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1421
-"AaLQ6dAyVJUKqBe_C4kk","Refactor this function to reduce its Cognitive Complexity from 42 to the 15 allowed.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1596
-"AaLQ6dAyVJUKqBe_C4kl","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1602
-"AaLQ6dAyVJUKqBe_C4kn","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1627
-"AaLQ6dAyVJUKqBe_C4kp","Remove the declaration of the unused '_round' variable.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1672
-"AaLQ6dAyVJUKqBe_C4kq","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1672
-"AaLQ6dAyVJUKqBe_C4kt","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1688
-"AaLQ6dAyVJUKqBe_C4ku","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1788
-"AaLQ6dAyVJUKqBe_C4kw","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1806
-"AaLQ6dAyVJUKqBe_C4kz","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1865
-"AaLQ6dAyVJUKqBe_C4kx","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1943
-"AaLQ6dAyVJUKqBe_C4ky","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2005
-"AaLQ6dAyVJUKqBe_C4km","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2031
+"AaLS5fKZd-lHVIBOYYwx","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",751
+"AaLS5fKZd-lHVIBOYYwt","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",770
+"AaLS5fKZd-lHVIBOYYwu","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",790
+"AaLS5fKZd-lHVIBOYYw1","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1159
+"AaLS5fKZd-lHVIBOYYw4","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1289
+"AaLS5fKZd-lHVIBOYYwp","Prefer using an optional chain expression instead, as it's more concise and easier to read.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1665
+"AaLS5fKZd-lHVIBOYYwz","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1922
+"AaLS5fKZd-lHVIBOYYw2","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1938
+"AaLS5fKZd-lHVIBOYYwq","Refactor this function to reduce its Cognitive Complexity from 20 to the 15 allowed.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2035
+"AaLS5fKZd-lHVIBOYYwr","Verify that argument is of correct type: expected 'number' instead of 'number | undefined'.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2049
+"AaLS5fKZd-lHVIBOYYws","Refactor this function to reduce its Cognitive Complexity from 16 to the 15 allowed.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2079
+"AaLS5fKZd-lHVIBOYYwv","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2118
+"AaLS5fKZd-lHVIBOYYww","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2123
+"AaLS5fKZd-lHVIBOYYwy","Refactor this function to reduce its Cognitive Complexity from 21 to the 15 allowed.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2136
+"AaLS5fKZd-lHVIBOYYw0","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2154
+"AaLS5fKZd-lHVIBOYYw3","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2231
+"AaLS5fKZd-lHVIBOYYw5","Prefer `.at(…)` over `[….length - index]`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2514
+"AaLS5fKZd-lHVIBOYYw6","Extract this nested ternary operation into an independent statement.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2528
+"AaLS5fKZd-lHVIBOYYw7","Prefer `.at(…)` over `[….length - index]`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2529
+"AaLS5fKZd-lHVIBOYYw8","Prefer `.at(…)` over `[….length - index]`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2533
+"AaLS5fKZd-lHVIBOYYw9","Prefer `.at(…)` over `[….length - index]`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2539
+"AaLS5fKZd-lHVIBOYYw-","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2555
+"AaLS5fKZd-lHVIBOYYw_","Prefer using an optional chain expression instead, as it's more concise and easier to read.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2566
+"AaLS5fKZd-lHVIBOYYxA","Prefer using an optional chain expression instead, as it's more concise and easier to read.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2575
+"AaLS5fKZd-lHVIBOYYxB","Prefer using an optional chain expression instead, as it's more concise and easier to read.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2650
+"AaLRviPcVJUKqBe_M9uw","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",465
+"AaLRviPcVJUKqBe_M9ux","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",469
+"AaLRviPcVJUKqBe_M9uy","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",473
+"AaLRviPcVJUKqBe_M9uz","Refactor this function to reduce its Cognitive Complexity from 19 to the 15 allowed.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",492
+"AaLRviPcVJUKqBe_M9u0","Remove the declaration of the unused '_round' variable.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",502
+"AaLRviPcVJUKqBe_M9u1","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",502
+"AaLRviPcVJUKqBe_M9u2","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",506
+"AaLRviPcVJUKqBe_M9u3","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1716
+"AaLRviPcVJUKqBe_M9u4","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1957
+"AaLRviPcVJUKqBe_M9u5","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1982
+"AaLRLW4QJmqW5ic_7lc3","Method 'addPhoto' has too many parameters (8). Maximum allowed is 7.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1309
+"AaLRLW4QJmqW5ic_7lc4","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1740
+"AaLRLW4QJmqW5ic_7lc5","Remove the declaration of the unused '_round' variable.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1776
+"AaLRLW4QJmqW5ic_7lc6","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1776
+"AaLRLW4QJmqW5ic_7lc7","Refactor this function to reduce its Cognitive Complexity from 27 to the 15 allowed.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1954
+"AaLRLW4QJmqW5ic_7lc-","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1989
+"AaLRLW4QJmqW5ic_7lc_","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2016
+"AaLRLW4QJmqW5ic_7ldA","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2017
+"AaLRLW4QJmqW5ic_7ldB","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2033
+"AaLRLW4QJmqW5ic_7ldC","Refactor this function to reduce its Cognitive Complexity from 57 to the 15 allowed.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2580
+"AaLRLW4QJmqW5ic_7ldD","Prefer using an optional chain expression instead, as it's more concise and easier to read.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2750
+"AaLQ6dAyVJUKqBe_C4kb","Prefer `String#codePointAt()` over `String#charCodeAt()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",197
+"AaLQ6dAyVJUKqBe_C4kc","Unexpected iterable of non-Promise (non-""Thenable"") values passed to promise aggregator.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",244
+"AaLQ6dAyVJUKqBe_C4ko","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",672
+"AaLQ6dAyVJUKqBe_C4kd","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",676
+"AaLQ6dAyVJUKqBe_C4ke","Verify that argument is of correct type: expected 'number' instead of 'number | undefined'.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",687
+"AaLQ6dAyVJUKqBe_C4kf","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",710
+"AaLQ6dAyVJUKqBe_C4kg","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",710
+"AaLQ6dAyVJUKqBe_C4kh","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",721
+"AaLQ6dAyVJUKqBe_C4kv","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",726
+"AaLQ6dAyVJUKqBe_C4ki","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",730
+"AaLQ6dAyVJUKqBe_C4kj","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1510
+"AaLQ6dAyVJUKqBe_C4kk","Refactor this function to reduce its Cognitive Complexity from 42 to the 15 allowed.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1692
+"AaLQ6dAyVJUKqBe_C4kl","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1698
+"AaLQ6dAyVJUKqBe_C4kn","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1723
+"AaLQ6dAyVJUKqBe_C4kp","Remove the declaration of the unused '_round' variable.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1768
+"AaLQ6dAyVJUKqBe_C4kq","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1768
+"AaLQ6dAyVJUKqBe_C4kt","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1784
+"AaLQ6dAyVJUKqBe_C4ku","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1883
+"AaLQ6dAyVJUKqBe_C4kw","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1901
+"AaLQ6dAyVJUKqBe_C4kz","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1960
+"AaLQ6dAyVJUKqBe_C4kx","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2038
+"AaLQ6dAyVJUKqBe_C4ky","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2089
+"AaLQ6dAyVJUKqBe_C4km","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2126
 "AaLNGNpJiCIiGgWl91Ao","Mark the props of the component as read-only.","rocket-meals_rocket-meals:apps/bart-scan/frontend/components/HeadScanView/index.tsx",26
 "AaLNGNpJiCIiGgWl91Ap","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/components/HeadScanView/index.tsx",43
 "AaLNGNokiCIiGgWl91Am","Mark the props of the component as read-only.","rocket-meals_rocket-meals:apps/bart-scan/frontend/components/HeadScanView/index.web.tsx",7
-"AaLNGNpqiCIiGgWl91Ar","Prefer `String#codePointAt()` over `String#charCodeAt()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",340
-"AaLNGNpqiCIiGgWl91As","Refactor this function to reduce its Cognitive Complexity from 26 to the 15 allowed.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",344
-"AaLNGNpqiCIiGgWl91At","Remove the declaration of the unused '_sweep' variable.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",346
-"AaLNGNpqiCIiGgWl91Au","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",346
-"AaLNGNpqiCIiGgWl91Av","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",384
-"AaLNGNpqiCIiGgWl91Aw","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",397
-"AaLNGNpqiCIiGgWl91Ax","Refactor this function to reduce its Cognitive Complexity from 36 to the 15 allowed.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",614
-"AaLNGNpqiCIiGgWl91Ay","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",625
-"AaLNGNpqiCIiGgWl91Az","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",626
-"AaLNGNpqiCIiGgWl91A0","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",639
-"AaLNGNpqiCIiGgWl91A1","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",641
-"AaLNGNpqiCIiGgWl91A2","Verify that argument is of correct type: expected 'number' instead of 'number | undefined'.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",642
-"AaLNGNpqiCIiGgWl91A3","Verify that argument is of correct type: expected 'number' instead of 'number | undefined'.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",642
-"AaLNGNpqiCIiGgWl91A4","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",647
-"AaLNGNpqiCIiGgWl91A5","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",648
-"AaLNGNpqiCIiGgWl91A6","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",654
-"AaLNGNpqiCIiGgWl91A8","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",690
-"AaLNGNpqiCIiGgWl91BG","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1386
-"AaLNGNpqiCIiGgWl91A7","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1631
-"AaLNGNpqiCIiGgWl91BI","Prefer using an optional chain expression instead, as it's more concise and easier to read.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1756
-"AaLNGNpqiCIiGgWl91A_","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1797
-"AaLNGNpqiCIiGgWl91BJ","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1966
-"AaLNGNpqiCIiGgWl91BC","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1994
-"AaLNGNpqiCIiGgWl91BD","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2047
-"AaLNGNpqiCIiGgWl91BB","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2068
-"AaLNGNpqiCIiGgWl91BL","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2074
-"AaLNGNpqiCIiGgWl91BV","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2105
-"AaLNGNpqiCIiGgWl91BE","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2284
-"AaLNGNpqiCIiGgWl91BO","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2363
-"AaLNGNpqiCIiGgWl91BP","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2379
-"AaLNGNpqiCIiGgWl91BT","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2402
-"AaLNGNpqiCIiGgWl91BU","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2412
+"AaLNGNpqiCIiGgWl91Ar","Prefer `String#codePointAt()` over `String#charCodeAt()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",348
+"AaLNGNpqiCIiGgWl91As","Refactor this function to reduce its Cognitive Complexity from 26 to the 15 allowed.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",352
+"AaLNGNpqiCIiGgWl91At","Remove the declaration of the unused '_sweep' variable.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",354
+"AaLNGNpqiCIiGgWl91Au","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",354
+"AaLNGNpqiCIiGgWl91Av","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",392
+"AaLNGNpqiCIiGgWl91Aw","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",405
+"AaLNGNpqiCIiGgWl91Ax","Refactor this function to reduce its Cognitive Complexity from 36 to the 15 allowed.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",622
+"AaLNGNpqiCIiGgWl91Ay","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",633
+"AaLNGNpqiCIiGgWl91Az","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",634
+"AaLNGNpqiCIiGgWl91A0","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",647
+"AaLNGNpqiCIiGgWl91A1","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",649
+"AaLNGNpqiCIiGgWl91A2","Verify that argument is of correct type: expected 'number' instead of 'number | undefined'.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",650
+"AaLNGNpqiCIiGgWl91A3","Verify that argument is of correct type: expected 'number' instead of 'number | undefined'.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",650
+"AaLNGNpqiCIiGgWl91A4","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",655
+"AaLNGNpqiCIiGgWl91A5","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",656
+"AaLNGNpqiCIiGgWl91A6","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",662
+"AaLNGNpqiCIiGgWl91A8","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",698
+"AaLNGNpqiCIiGgWl91BG","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1475
+"AaLNGNpqiCIiGgWl91A7","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1727
+"AaLNGNpqiCIiGgWl91BI","Prefer using an optional chain expression instead, as it's more concise and easier to read.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1852
+"AaLNGNpqiCIiGgWl91A_","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",1892
+"AaLNGNpqiCIiGgWl91BJ","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2061
+"AaLNGNpqiCIiGgWl91BC","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2100
+"AaLNGNpqiCIiGgWl91BD","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2142
+"AaLNGNpqiCIiGgWl91BB","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2163
+"AaLNGNpqiCIiGgWl91BL","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2169
+"AaLNGNpqiCIiGgWl91BV","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2200
+"AaLNGNpqiCIiGgWl91BE","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2504
+"AaLNGNpqiCIiGgWl91BO","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2583
+"AaLNGNpqiCIiGgWl91BP","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2599
+"AaLNGNpqiCIiGgWl91BT","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2621
+"AaLNGNpqiCIiGgWl91BU","Use `new Array()` instead of `Array()`.","rocket-meals_rocket-meals:apps/bart-scan/frontend/public/scan/scan.js",2631
 "AaLMk25rJmqW5ic_HxS7","Refactor this function to reduce its Cognitive Complexity from 16 to the 15 allowed.","rocket-meals_rocket-meals:apps/bart-scan/frontend/components/Scanner.tsx",41
 "AaLMk25rJmqW5ic_HxS8","Mark the props of the component as read-only.","rocket-meals_rocket-meals:apps/bart-scan/frontend/components/Scanner.tsx",41
 "AaLMk25rJmqW5ic_HxS9","The value assigned to ""setExpert"" is never read. Use it or remove this assignment.","rocket-meals_rocket-meals:apps/bart-scan/frontend/components/Scanner.tsx",56
