@@ -61,13 +61,15 @@ export function useFrameCamera(target: FrameCameraTarget) {
   return { camera, onMessage };
 }
 
-/** Type of a message from the scan page, or null for anything else. */
-export function parseScanMessage(raw: unknown): string | null {
+type ScanMessage = { type: string; keys?: string[] };
+
+/** A message from the scan page, or null for anything else. */
+export function parseScanMessage(raw: unknown): ScanMessage | null {
   if (typeof raw !== 'string') return null;
   try {
-    const parsed: unknown = JSON.parse(raw);
-    const type = (parsed as { type?: unknown } | null)?.type;
-    return typeof type === 'string' ? type : null;
+    const parsed = JSON.parse(raw) as Partial<ScanMessage> | null;
+    if (typeof parsed?.type !== 'string') return null;
+    return { type: parsed.type, keys: Array.isArray(parsed.keys) ? parsed.keys : undefined };
   } catch {
     return null;
   }

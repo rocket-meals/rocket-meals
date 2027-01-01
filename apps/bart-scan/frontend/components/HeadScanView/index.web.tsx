@@ -15,8 +15,8 @@ export default function HeadScanView(props: { forceFrames?: boolean }) {
   useEffect(() => {
     const listener = (event: MessageEvent) => {
       if (event.source !== frameRef.current?.contentWindow) return;
-      const type = parseScanMessage(event.data);
-      if (type) void onMessage(type);
+      const message = parseScanMessage(event.data);
+      if (message) void onMessage(message.type);
     };
     window.addEventListener('message', listener);
     return () => window.removeEventListener('message', listener);

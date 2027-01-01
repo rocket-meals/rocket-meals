@@ -7,6 +7,8 @@
 // The engine (MediaPipe) is part of the app, nothing is fetched from a third party.
 // In the browser the page loads the files from its own folder. Inside the app the
 // page has no folder, so the app hands the same files over in pieces.
+// Change it whenever one of the files changes, the app keeps a copy of them under this name.
+const ENGINE_VERSION = '1.5.0-1';
 const ENGINE_FILES = {
 	library: { name: 'vision_bundle.webviewjs', type: 'text/javascript' },
 	loader: { name: 'vision_wasm_internal.webviewjs', type: 'text/javascript' },
@@ -38,6 +40,7 @@ const TEXTS = {
 		turnSub: 'Graue Stellen fehlen noch',
 		slow: 'Etwas langsamer bewegen',
 		filled: 'gefüllt',
+		finishing: 'Kopf wird zusammengesetzt',
 		done: 'Fertig',
 		again: 'Neu scannen',
 		saved: 'Dein Kopf',
@@ -65,6 +68,7 @@ const TEXTS = {
 		turnSub: 'Grey parts are still missing',
 		slow: 'Move a little slower',
 		filled: 'filled',
+		finishing: 'Putting your head together',
 		done: 'Done',
 		again: 'Scan again',
 		saved: 'Your head',
@@ -78,8 +82,41 @@ const params = new URLSearchParams(location.search);
 const ATLAS_W = 2560;
 const ATLAS_H = 1024;
 const DEPTH = 512;
+const NEAR = 6;
+// Camera pictures kept for the texture: at most one per viewing direction (degrees per step).
+const VIEW_STEP = 10;
+const MAX_KEYFRAMES = 30;
+// Views that refine the head shape. Later ones only add texture.
+const MAX_SHAPE_VIEWS = 10;
+const MAX_MOVE = Number(params.get('move') || 0.0035);
 // Largest mean distance (head units, about metres) between fitted head and landmarks for a frame to be used.
 const MAX_FIT_ERROR = 0.006;
+
+// ---------- storage (this device only) ----------
+
+const db = () => new Promise((resolve, reject) => {
+	const req = indexedDB.open('bartscan', 1);
+	req.onupgradeneeded = () => req.result.createObjectStore('kv');
+	req.onsuccess = () => resolve(req.result);
+	req.onerror = () => reject(req.error);
+});
+const dbPut = async (key, value) => {
+	const d = await db();
+	return new Promise((resolve, reject) => {
+		const tx = d.transaction('kv', 'readwrite');
+		tx.objectStore('kv').put(value, key);
+		tx.oncomplete = resolve;
+		tx.onerror = () => reject(tx.error);
+	});
+};
+const dbGet = async key => {
+	const d = await db();
+	return new Promise((resolve, reject) => {
+		const req = d.transaction('kv').objectStore('kv').get(key);
+		req.onsuccess = () => resolve(req.result);
+		req.onerror = () => reject(req.error);
+	});
+};
 
 // ---------- app bridge ----------
 
@@ -91,7 +128,13 @@ const post = message => {
 };
 const inApp = () => Boolean(window.ReactNativeWebView);
 
-const toBytes = text => Uint8Array.from(atob(text), c => c.charCodeAt(0));
+const toBytes = text => {
+	if (Uint8Array.fromBase64) return Uint8Array.fromBase64(text);
+	const bin = atob(text);
+	const bytes = new Uint8Array(bin.length);
+	for (const i of bytes.keys()) bytes[i] = bin.charCodeAt(i);
+	return bytes;
+};
 
 const incoming = { files: {}, waiting: {}, onFrame: null };
 window.__bartScan = {
@@ -117,24 +160,42 @@ window.addEventListener('message', e => {
 	if (e.data.type === 'frames-failed') window.__bartScan.framesFailed();
 });
 
-const loadEngineFiles = async () => {
+// One promise per engine file, so the face detection can start before the larger files are there.
+// The app has to hand the files over once. After that they come from the storage of the WebView.
+const loadEngineFiles = onProgress => {
 	const keys = Object.keys(ENGINE_FILES);
-	if (inApp()) {
-		incoming.files = {};
-		const all = Promise.all(keys.map(key => new Promise((resolve, reject) => {
-			incoming.waiting[key] = { resolve, reject };
-		})));
-		post({ type: 'need-engine' });
-		const blobs = await all;
-		incoming.files = {};
-		return Object.fromEntries(keys.map((key, i) => [key, blobs[i]]));
+	const blobOf = (key, parts) => new Blob(parts, { type: ENGINE_FILES[key].type });
+	if (!inApp()) {
+		return Object.fromEntries(keys.map(key => [key, (async () => {
+			const res = await fetch(`engine/${ENGINE_FILES[key].name}`);
+			if (!res.ok) throw new Error(`${ENGINE_FILES[key].name}: ${res.status}`);
+			const buffer = await res.arrayBuffer();
+			onProgress(key);
+			return blobOf(key, [buffer]);
+		})()]));
 	}
-	const blobs = await Promise.all(keys.map(async key => {
-		const res = await fetch(`engine/${ENGINE_FILES[key].name}`);
-		if (!res.ok) throw new Error(`${ENGINE_FILES[key].name}: ${res.status}`);
-		return new Blob([await res.arrayBuffer()], { type: ENGINE_FILES[key].type });
-	}));
-	return Object.fromEntries(keys.map((key, i) => [key, blobs[i]]));
+	incoming.files = {};
+	const handedOver = Object.fromEntries(keys.map(key => [key, new Promise((resolve, reject) => {
+		incoming.waiting[key] = { resolve, reject };
+	})]));
+	const cached = Object.fromEntries(keys.map(key => [key, dbGet(`engine/${ENGINE_VERSION}/${key}`).catch(() => null)]));
+	const asked = Promise.all(keys.map(key => cached[key])).then(found => {
+		const missing = keys.filter((_, i) => !found[i]);
+		if (missing.length > 0) post({ type: 'need-engine', keys: missing });
+	});
+	return Object.fromEntries(keys.map(key => [key, (async () => {
+		const buffer = await cached[key];
+		if (buffer) {
+			onProgress(key);
+			return blobOf(key, [buffer]);
+		}
+		await asked;
+		const blob = await handedOver[key];
+		delete incoming.files[key];
+		onProgress(key);
+		blob.arrayBuffer().then(data => dbPut(`engine/${ENGINE_VERSION}/${key}`, data)).catch(() => null);
+		return blob;
+	})()]));
 };
 
 // ---------- camera ----------
@@ -419,54 +480,70 @@ const buildWarp = head => {
 	// fade: full warp near the face, nothing far away from it
 	const valid = Array.from(head.ok.keys()).filter(i => head.ok[i] > 0);
 	const fade = new Float32Array(head.nv);
-	const W = new Float32Array(head.nv * nc);
-	const row = new Float64Array(m);
+	const basis = new Float32Array(head.nv * m);
+	// the closest landmarks of every vertex, to carry small landmark corrections over to the surface
+	const nearIdx = new Uint16Array(head.nv * NEAR);
+	const nearW = new Float32Array(head.nv * NEAR);
 	for (const v of Array(head.nv).keys()) {
 		const x = head.V[v * 3];
 		const y = head.V[v * 3 + 1];
 		const z = head.V[v * 3 + 2];
-		const near = valid.reduce((best, i) => {
+		const close = Array(NEAR).fill(null).map(() => [1e9, 0]);
+		for (const i of valid) {
 			const dx = x - head.B[i * 3];
 			const dy = y - head.B[i * 3 + 1];
 			const dz = z - head.B[i * 3 + 2];
-			return Math.min(best, dx * dx + dy * dy + dz * dz);
-		}, 1e9);
-		const far = Math.max(Math.sqrt(near) - 0.02, 0) / 0.04;
+			const d2 = dx * dx + dy * dy + dz * dz;
+			if (d2 < close[NEAR - 1][0]) {
+				close[NEAR - 1] = [d2, i];
+				close.sort((a, b) => a[0] - b[0]);
+			}
+		}
+		const far = Math.max(Math.sqrt(close[0][0]) - 0.02, 0) / 0.04;
 		fade[v] = Math.exp(-far * far);
-		if (fade[v] < 0.003) continue;
+		if (fade[v] < 0.003) {
+			fade[v] = 0;
+			continue;
+		}
+		const sum = close.reduce((acc, [d2]) => acc + 1 / (d2 + 2e-5), 0);
+		close.forEach(([d2, i], k) => {
+			nearIdx[v * NEAR + k] = i;
+			nearW[v * NEAR + k] = (fade[v] / (d2 + 2e-5)) / sum;
+		});
 		for (const k of Array(nc).keys()) {
 			const dx = x * SC - C[k * 3];
 			const dy = y * SC - C[k * 3 + 1];
 			const dz = z * SC - C[k * 3 + 2];
-			row[k] = phi(dx * dx + dy * dy + dz * dz);
+			basis[v * m + k] = phi(dx * dx + dy * dy + dz * dz) * fade[v];
 		}
-		row[nc] = 1;
-		row[nc + 1] = x * SC;
-		row[nc + 2] = y * SC;
-		row[nc + 3] = z * SC;
-		for (const j of Array(nc).keys()) {
-			const sum = { v: 0 };
-			for (const k of Array(m).keys()) sum.v += row[k] * A[k][m + j];
-			W[v * nc + j] = sum.v * fade[v];
-		}
+		basis[v * m + nc] = fade[v];
+		basis[v * m + nc + 1] = x * SC * fade[v];
+		basis[v * m + nc + 2] = y * SC * fade[v];
+		basis[v * m + nc + 3] = z * SC * fade[v];
 	}
-	return { ctrl, nc, W };
+	const inverse = new Float64Array(m * nc);
+	for (const i of Array(m).keys()) for (const j of Array(nc).keys()) inverse[i * nc + j] = A[i][m + j];
+	return { ctrl, nc, m, inverse, basis, fade, nearIdx, nearW };
 };
 
 const warpHead = (head, warp, shape, out) => {
-	const { ctrl, nc, W } = warp;
-	const D = new Float32Array(nc * 3);
-	ctrl.forEach((i, k) => {
-		for (const d of [0, 1, 2]) D[k * 3 + d] = shape[i * 3 + d] - head.B[i * 3 + d];
-	});
+	const { ctrl, nc, m, inverse, basis, fade } = warp;
+	const coef = new Float64Array(m * 3);
+	for (const i of Array(m).keys()) {
+		ctrl.forEach((l, k) => {
+			for (const d of [0, 1, 2]) coef[i * 3 + d] += inverse[i * nc + k] * (shape[l * 3 + d] - head.B[l * 3 + d]);
+		});
+	}
 	for (const v of Array(head.nv).keys()) {
 		const acc = [0, 0, 0];
-		const base = v * nc;
-		for (const k of Array(nc).keys()) {
-			const w = W[base + k];
-			acc[0] += w * D[k * 3];
-			acc[1] += w * D[k * 3 + 1];
-			acc[2] += w * D[k * 3 + 2];
+		if (fade[v] > 0) {
+			const base = v * m;
+			for (const k of Array(m).keys()) {
+				const w = basis[base + k];
+				acc[0] += w * coef[k * 3];
+				acc[1] += w * coef[k * 3 + 1];
+				acc[2] += w * coef[k * 3 + 2];
+			}
 		}
 		out[v * 3] = head.V[v * 3] + acc[0];
 		out[v * 3 + 1] = head.V[v * 3 + 1] + acc[1];
@@ -539,44 +616,90 @@ void main() { vec3 p = toImage(aPos);
   gl_Position = vec4(2.0 * p.x / uImg.x - 1.0, 1.0 + 2.0 * p.y / uImg.y, clamp(-(p.z - uT.z) / (uS * 0.25), -1.0, 1.0), 1.0); }`,
 	depthF: `#version 300 es
 precision highp float; out vec4 o; void main() { o = vec4(1.0); }`,
-	accV: `#version 300 es
-in vec3 aPos; in vec3 aNrm; in vec2 aUv; out vec3 vPos; out vec3 vNrm;
-void main() { vPos = aPos; vNrm = aNrm; gl_Position = vec4(aUv * 2.0 - 1.0, 0.0, 1.0); }`,
-	accF: `#version 300 es
+	// Cuts the person out of the camera picture. Colours are multiplied with the mask, so the
+	// smaller mip levels contain skin and hair only, never the room behind.
+	cutF: `#version 300 es
 precision highp float; precision highp sampler2D;
-in vec3 vPos; in vec3 vNrm; out vec4 o; ${POSE_GLSL}
-uniform sampler2D uPrev; uniform sampler2D uVideo; uniform sampler2D uSeg; uniform sampler2D uDepth; uniform vec3 uView;
-bool person(vec2 c) { float k = texture(uSeg, c).r * 255.0; return k > 0.5 && k < 3.5; }
+uniform sampler2D uVideo; uniform sampler2D uSeg; uniform vec2 uImg; uniform vec4 uCrop; uniform vec2 uSize; out vec4 o;
+float person(vec2 c) { float k = texture(uSeg, c).r * 255.0; return k > 0.5 && k < 5.5 && abs(k - 4.0) > 0.5 ? 1.0 : 0.0; }
 void main() {
-  vec4 prev = texelFetch(uPrev, ivec2(gl_FragCoord.xy), 0);
+  vec2 c = (uCrop.xy + gl_FragCoord.xy / uSize * uCrop.zw) / uImg;
+  float m = 0.0;
+  for (int y = -2; y <= 2; y++) for (int x = -2; x <= 2; x++) m += person(c + vec2(x, y) / 300.0);
+  m = smoothstep(0.45, 0.9, m / 25.0);
+  o = vec4(texture(uVideo, c).rgb * m, m); }`,
+	texV: `#version 300 es
+in vec3 aPos; in vec3 aNrm; in vec2 aUv; in vec2 aOff; out vec3 vPos; out vec3 vNrm; out vec2 vOff;
+void main() { vPos = aPos; vNrm = aNrm; vOff = aOff; gl_Position = vec4(aUv * 2.0 - 1.0, 0.0, 1.0); }`,
+	// Pass 1 (uPass 0) finds the best view of every texel. Pass 2 collects two bands:
+	// the soft colours as an average over all views and the fine detail of the best view only.
+	texF: `#version 300 es
+precision highp float; precision highp sampler2D;
+in vec3 vPos; in vec3 vNrm; in vec2 vOff; layout(location = 0) out vec4 oLow; layout(location = 1) out vec4 oFine; ${POSE_GLSL}
+uniform sampler2D uPhoto; uniform sampler2D uDepth; uniform sampler2D uBest; uniform vec3 uView; uniform vec4 uCrop;
+uniform vec3 uGain; uniform vec3 uMid; uniform float uLod; uniform int uPass;
+void main() {
   vec3 p = toImage(vPos);
   vec2 c = vec2(p.x / uImg.x, -p.y / uImg.y);
-  float fac = dot(normalize(vNrm), uView);
-  bool ok = fac > 0.2 && c.x > 0.01 && c.x < 0.99 && c.y > 0.01 && c.y < 0.99;
   float ref = 0.5 - 0.5 * (p.z - uT.z) / (uS * 0.25);
-  ok = ok && ref < texture(uDepth, vec2(c.x, 1.0 - c.y)).r + 0.012;
-  vec2 e = 3.0 / uImg;
-  ok = ok && person(c) && person(c + vec2(e.x, 0.0)) && person(c - vec2(e.x, 0.0)) && person(c + vec2(0.0, e.y)) && person(c - vec2(0.0, e.y));
-  float w = (floor(pow(clamp(fac, 0.0, 1.0), 3.0) * 253.0) + 1.0) / 255.0;
-  o = (ok && w > prev.a + 0.02) ? vec4(texture(uVideo, c).rgb, w) : prev;
+  float seen = 0.0;
+  for (int y = 0; y < 2; y++) for (int x = 0; x < 2; x++) {
+    vec2 q = vec2(c.x, 1.0 - c.y) + (vec2(x, y) * 2.0 - 1.0) / ${DEPTH}.0;
+    seen += 1.0 - smoothstep(0.010, 0.022, ref - texture(uDepth, q).r);
+  }
+  vec2 k = (vec2(p.x, -p.y) + vOff - uCrop.xy) / uCrop.zw;
+  vec2 e = min(k, 1.0 - k);
+  float edge = smoothstep(0.0, 0.04, min(e.x, e.y));
+  vec4 full = textureLod(uPhoto, k, 0.0);
+  float fac = dot(normalize(vNrm), uView);
+  float ok = seen * 0.25 * edge * smoothstep(0.5, 1.0, full.a) * smoothstep(0.16, 0.45, fac);
+  // The choice of the best view follows the rounded head, not every fold of nose and lips.
+  // Otherwise small areas would jump between the pictures.
+  vec3 round = normalize((vPos - uMid) * vec3(1.0, 0.65, 1.0));
+  float score = ok * clamp(0.8 * max(dot(round, uView), 0.0) + 0.2 * fac, 0.02, 1.0);
+  // Eyes, nose and mouth come from the most frontal picture, in one piece.
+  float inner = (1.0 - smoothstep(0.036, 0.056, length((vPos.xy - uMid.xy) * vec2(0.72, 0.8)))) * step(uMid.z, vPos.z);
+  score *= mix(1.0, pow(max(uView.z, 0.0), 24.0), inner);
+  if (uPass == 0) { oLow = vec4(score); oFine = vec4(0.0); return; }
+  vec4 soft = textureLod(uPhoto, k, uLod);
+  if (ok < 0.004 || soft.a < 0.02) discard;
+  vec3 low = soft.rgb / soft.a;
+  float best = texelFetch(uBest, ivec2(gl_FragCoord.xy), 0).r;
+  float wl = ok * score * score * score + 1e-4;
+  float wf = ok * smoothstep(0.5, 1.0, pow(min(score / max(best, 1e-3), 1.0), 30.0)) + 1e-5;
+  oLow = vec4(low * uGain * wl, wl);
+  oFine = vec4((full.rgb / max(full.a, 0.2) - low) * uGain * wf, wf);
 }`,
 	quadV: `#version 300 es
 in vec2 aQ; void main() { gl_Position = vec4(aQ, 0.0, 1.0); }`,
-	dilF: `#version 300 es
-precision highp float; precision highp sampler2D; uniform sampler2D uAcc; out vec4 o;
-void main() { ivec2 q = ivec2(gl_FragCoord.xy); vec4 c = texelFetch(uAcc, q, 0);
-  if (c.a > 0.0) { o = vec4(c.rgb, 1.0); return; }
-  vec4 s = vec4(0.0);
-  for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec4 n = texelFetch(uAcc, q + ivec2(x, y), 0); if (n.a > 0.0) s += vec4(n.rgb, 1.0); }
-  o = s.a > 0.0 ? vec4(s.rgb / s.a, 1.0) : vec4(0.0); }`,
+	baseV: `#version 300 es
+in vec3 aNrm; in vec2 aUv; in vec3 aCol; out vec3 vCol;
+void main() { float l = 0.5 + 0.5 * dot(normalize(aNrm), normalize(vec3(0.15, 0.5, 0.85)));
+  vCol = aCol * (0.72 + 0.28 * l) ; gl_Position = vec4(aUv * 2.0 - 1.0, 0.0, 1.0); }`,
+	baseF: `#version 300 es
+precision highp float; in vec3 vCol; out vec4 o; void main() { o = vec4(vCol, 1.0); }`,
+	// Puts both bands together and grows the borders of the texture patches a little.
+	mixF: `#version 300 es
+precision highp float; precision highp sampler2D; uniform sampler2D uLow; uniform sampler2D uFine; uniform sampler2D uBase; uniform bool uFill; out vec4 o;
+vec4 at(ivec2 q) { vec4 l = texelFetch(uLow, q, 0); if (l.a < 1e-4) return vec4(0.0);
+  vec4 f = texelFetch(uFine, q, 0); float a = smoothstep(0.0, 0.03, l.a);
+  return vec4(clamp(l.rgb / l.a + (f.a > 1e-6 ? f.rgb / f.a : vec3(0.0)), 0.0, 1.0) * a, a); }
+vec4 base(ivec2 q) { for (int r = 0; r <= 3; r++) for (int y = -r; y <= r; y++) for (int x = -r; x <= r; x++) { vec4 b = texelFetch(uBase, q + ivec2(x, y), 0); if (b.a > 0.0) return b; } return vec4(0.0); }
+void main() { ivec2 q = ivec2(gl_FragCoord.xy); vec4 c = at(q);
+  if (uFill) { float w = texelFetch(uLow, q, 0).a; float k = smoothstep(0.01, 0.12, w);
+    vec3 f = c.a > 0.0 ? c.rgb / c.a : vec3(0.0); vec4 b = base(q); o = b.a > 0.0 ? vec4(mix(b.rgb, f, k), 1.0) : c; return; }
+  if (c.a > 0.0) { o = c; return; }
+  vec4 s = vec4(0.0); float n = 0.0;
+  for (int y = -2; y <= 2; y++) for (int x = -2; x <= 2; x++) { vec4 t = at(q + ivec2(x, y)); if (t.a > 0.0) { s += t; n += 1.0; } }
+  o = n > 0.0 ? s / n : vec4(0.0); }`,
 	viewV: `#version 300 es
 in vec3 aPos; in vec3 aNrm; in vec2 aUv; uniform mat3 uRot; uniform vec3 uCenter; uniform float uScale; uniform float uAspect; uniform float uMirror;
-out vec3 vN; out vec2 vUv;
-void main() { vec3 p = ((aPos - uCenter) * uRot) * uScale; vec3 n = aNrm * uRot; p.x *= uMirror; n.x *= uMirror;
+out vec3 vN; out vec2 vUv; out float vY;
+void main() { vY = aPos.y; vec3 p = ((aPos - uCenter) * uRot) * uScale; vec3 n = aNrm * uRot; p.x *= uMirror; n.x *= uMirror;
   vN = n; vUv = aUv; gl_Position = vec4(p.x / uAspect, p.y, -p.z * 0.5, 1.0); }`,
 	viewF: `#version 300 es
-precision highp float; in vec3 vN; in vec2 vUv; uniform sampler2D uTex; out vec4 o;
-void main() { vec3 n = normalize(vN); float l = 0.35 + 0.65 * max(dot(n, normalize(vec3(0.25, 0.35, 1.0))), 0.0);
+precision highp float; in vec3 vN; in vec2 vUv; in float vY; uniform sampler2D uTex; uniform float uCut; out vec4 o;
+void main() { if (vY < uCut) discard; vec3 n = normalize(vN); float l = 0.35 + 0.65 * max(dot(n, normalize(vec3(0.25, 0.35, 1.0))), 0.0);
   vec3 clay = vec3(0.43, 0.47, 0.54) * l + 0.10 * pow(max(n.z, 0.0), 12.0);
   vec4 t = texture(uTex, vUv); vec3 col = t.a > 0.01 ? t.rgb / t.a : clay;
   o = vec4(mix(clay, col * (0.93 + 0.07 * l), smoothstep(0.25, 0.75, t.a)), 1.0); }`,
@@ -595,14 +718,18 @@ const makeGl = (canvas, head) => {
 		});
 		['aPos', 'aNrm', 'aUv'].forEach((name, i) => gl.bindAttribLocation(prog, i, name));
 		gl.bindAttribLocation(prog, 3, 'aQ');
+		gl.bindAttribLocation(prog, 4, 'aOff');
+		gl.bindAttribLocation(prog, 5, 'aCol');
 		gl.linkProgram(prog);
 		if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
 		return prog;
 	};
 	const prog = {
 		depth: compile(SHADERS.depthV, SHADERS.depthF),
-		acc: compile(SHADERS.accV, SHADERS.accF),
-		dil: compile(SHADERS.quadV, SHADERS.dilF),
+		cut: compile(SHADERS.quadV, SHADERS.cutF),
+		tex: compile(SHADERS.texV, SHADERS.texF),
+		mix: compile(SHADERS.quadV, SHADERS.mixF),
+		base: compile(SHADERS.baseV, SHADERS.baseF),
 		view: compile(SHADERS.viewV, SHADERS.viewF),
 	};
 	const tex = (w, h, internal, format, type, filter) => {
@@ -622,8 +749,19 @@ const makeGl = (canvas, head) => {
 		if (depth) gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, depth, 0);
 		return f;
 	};
-	const acc = [0, 1].map(() => tex(ATLAS_W, ATLAS_H, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.NEAREST));
-	const accFbo = acc.map(t => fbo(t));
+	// Half float targets, needed to add up weighted colours.
+	gl.getExtension('EXT_color_buffer_float');
+	gl.getExtension('EXT_color_buffer_half_float');
+	const best = tex(ATLAS_W, ATLAS_H, gl.RGB10_A2, gl.RGBA, gl.UNSIGNED_INT_2_10_10_10_REV, gl.NEAREST);
+	const bestFbo = fbo(best);
+	const low = tex(ATLAS_W, ATLAS_H, gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT, gl.NEAREST);
+	const fine = tex(ATLAS_W, ATLAS_H, gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT, gl.NEAREST);
+	const bandFbo = fbo(low);
+	gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, fine, 0);
+	gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
+	if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('no half float textures');
+	const cutFbo = gl.createFramebuffer();
+	const colBuf = gl.createBuffer();
 	const shown = tex(ATLAS_W, ATLAS_H, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.LINEAR);
 	const shownFbo = fbo(shown);
 	const depthColor = tex(DEPTH, DEPTH, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.NEAREST);
@@ -654,7 +792,6 @@ const makeGl = (canvas, head) => {
 	gl.bindVertexArray(quadVao);
 	buffer(3, 2, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
 
-	const state = { cur: 0 };
 	const U = (p, name) => gl.getUniformLocation(p, name);
 	const setPose = (p, pose, w, h) => {
 		gl.uniform1f(U(p, 'uS'), pose.s);
@@ -671,15 +808,18 @@ const makeGl = (canvas, head) => {
 		gl.bindVertexArray(vao);
 		gl.drawElements(gl.TRIANGLES, head.nt * 3, gl.UNSIGNED_SHORT, 0);
 	};
-	const dilate = () => {
-		gl.bindFramebuffer(gl.FRAMEBUFFER, shownFbo);
-		gl.viewport(0, 0, ATLAS_W, ATLAS_H);
-		gl.disable(gl.DEPTH_TEST);
-		gl.useProgram(prog.dil);
-		bind(0, acc[state.cur], prog.dil, 'uAcc');
+	const quad = () => {
 		gl.bindVertexArray(quadVao);
 		gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 	};
+	const readTexture = () => {
+		const px = new Uint8Array(ATLAS_W * ATLAS_H * 4);
+		gl.bindFramebuffer(gl.FRAMEBUFFER, shownFbo);
+		gl.readPixels(0, 0, ATLAS_W, ATLAS_H, gl.RGBA, gl.UNSIGNED_BYTE, px);
+		return px;
+	};
+	const cutY = head.B[152 * 3 + 1] - 0.064;
+	const mid = [0, head.B[1 * 3 + 1], Math.min(head.B[234 * 3 + 2], head.B[454 * 3 + 2]) + 0.01];
 
 	return {
 		gl,
@@ -697,14 +837,12 @@ const makeGl = (canvas, head) => {
 			gl.bufferSubData(gl.ARRAY_BUFFER, 0, nrmData);
 		},
 		clear: () => {
-			[...accFbo, shownFbo].forEach(f => {
-				gl.bindFramebuffer(gl.FRAMEBUFFER, f);
-				gl.clearColor(0, 0, 0, 0);
-				gl.clear(gl.COLOR_BUFFER_BIT);
-			});
+			gl.bindFramebuffer(gl.FRAMEBUFFER, shownFbo);
+			gl.clearColor(0, 0, 0, 0);
+			gl.clear(gl.COLOR_BUFFER_BIT);
 		},
-		// Paints every texel that this camera picture sees better than all pictures before.
-		paint: (source, w, h, mask, mw, mh, pose, viewDir) => {
+		// Keeps the part of a camera picture with the head as a texture, without the background.
+		addPhoto: (source, w, h, mask, mw, mh, crop) => {
 			gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
 			gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
 			gl.activeTexture(gl.TEXTURE0);
@@ -712,31 +850,103 @@ const makeGl = (canvas, head) => {
 			gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
 			gl.bindTexture(gl.TEXTURE_2D, seg);
 			gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, mw, mh, 0, gl.RED, gl.UNSIGNED_BYTE, mask);
-
-			gl.bindFramebuffer(gl.FRAMEBUFFER, depthFbo);
-			gl.viewport(0, 0, DEPTH, DEPTH);
-			gl.enable(gl.DEPTH_TEST);
-			gl.depthFunc(gl.LESS);
-			gl.clearDepth(1);
-			gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-			gl.useProgram(prog.depth);
-			setPose(prog.depth, pose, w, h);
-			drawHead();
-
-			const next = 1 - state.cur;
-			gl.bindFramebuffer(gl.FRAMEBUFFER, accFbo[next]);
-			gl.viewport(0, 0, ATLAS_W, ATLAS_H);
+			const scale = Math.min(1, 1024 / Math.max(crop[2], crop[3]));
+			const tw = Math.max(8, Math.round(crop[2] * scale));
+			const th = Math.max(8, Math.round(crop[3] * scale));
+			const photo = tex(tw, th, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.LINEAR);
+			gl.bindFramebuffer(gl.FRAMEBUFFER, cutFbo);
+			gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, photo, 0);
+			gl.viewport(0, 0, tw, th);
 			gl.disable(gl.DEPTH_TEST);
-			gl.useProgram(prog.acc);
-			setPose(prog.acc, pose, w, h);
-			gl.uniform3fv(U(prog.acc, 'uView'), viewDir);
-			bind(0, acc[state.cur], prog.acc, 'uPrev');
-			bind(1, video, prog.acc, 'uVideo');
-			bind(2, seg, prog.acc, 'uSeg');
-			bind(3, depthTex, prog.acc, 'uDepth');
-			drawHead();
-			state.cur = next;
-			dilate();
+			gl.useProgram(prog.cut);
+			gl.uniform2f(U(prog.cut, 'uImg'), w, h);
+			gl.uniform2f(U(prog.cut, 'uSize'), tw, th);
+			gl.uniform4fv(U(prog.cut, 'uCrop'), crop);
+			bind(0, video, prog.cut, 'uVideo');
+			bind(1, seg, prog.cut, 'uSeg');
+			quad();
+			gl.activeTexture(gl.TEXTURE0);
+			gl.bindTexture(gl.TEXTURE_2D, photo);
+			gl.generateMipmap(gl.TEXTURE_2D);
+			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+			return { photo, offsets: gl.createBuffer(), lod: Math.max(1, Math.log2(tw / 20)) };
+		},
+		dropPhoto: kf => {
+			gl.deleteTexture(kf.photo);
+			gl.deleteBuffer(kf.offsets);
+		},
+		setOffsets: (kf, data) => {
+			gl.bindBuffer(gl.ARRAY_BUFFER, kf.offsets);
+			gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+		},
+		// Builds the whole texture from all kept pictures. With `fill` the parts no picture shows get
+		// that soft colour, without it they stay empty.
+		compose: (keyframes, fill) => {
+			const pass = (kf, number) => {
+				gl.bindFramebuffer(gl.FRAMEBUFFER, depthFbo);
+				gl.viewport(0, 0, DEPTH, DEPTH);
+				gl.disable(gl.BLEND);
+				gl.enable(gl.DEPTH_TEST);
+				gl.depthFunc(gl.LESS);
+				gl.clearDepth(1);
+				gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+				gl.useProgram(prog.depth);
+				setPose(prog.depth, kf.pose, kf.w, kf.h);
+				drawHead();
+
+				gl.bindFramebuffer(gl.FRAMEBUFFER, number === 0 ? bestFbo : bandFbo);
+				gl.viewport(0, 0, ATLAS_W, ATLAS_H);
+				gl.disable(gl.DEPTH_TEST);
+				gl.enable(gl.BLEND);
+				gl.blendEquation(number === 0 ? gl.MAX : gl.FUNC_ADD);
+				gl.blendFunc(gl.ONE, gl.ONE);
+				gl.useProgram(prog.tex);
+				setPose(prog.tex, kf.pose, kf.w, kf.h);
+				gl.uniform3fv(U(prog.tex, 'uView'), kf.viewDir);
+				gl.uniform4fv(U(prog.tex, 'uCrop'), kf.crop);
+				gl.uniform3fv(U(prog.tex, 'uGain'), kf.gain);
+				gl.uniform3fv(U(prog.tex, 'uMid'), mid);
+				gl.uniform1f(U(prog.tex, 'uLod'), kf.lod);
+				gl.uniform1i(U(prog.tex, 'uPass'), number);
+				bind(0, kf.photo, prog.tex, 'uPhoto');
+				bind(1, depthTex, prog.tex, 'uDepth');
+				bind(2, number === 0 ? null : best, prog.tex, 'uBest');
+				gl.bindVertexArray(vao);
+				gl.bindBuffer(gl.ARRAY_BUFFER, kf.offsets);
+				gl.enableVertexAttribArray(4);
+				gl.vertexAttribPointer(4, 2, gl.FLOAT, false, 0, 0);
+				drawHead();
+				gl.disableVertexAttribArray(4);
+			};
+			[bestFbo, bandFbo].forEach((target, number) => {
+				gl.bindFramebuffer(gl.FRAMEBUFFER, target);
+				gl.clearColor(0, 0, 0, 0);
+				gl.clear(gl.COLOR_BUFFER_BIT);
+				keyframes.forEach(kf => pass(kf, number));
+			});
+			gl.disable(gl.BLEND);
+			gl.blendEquation(gl.FUNC_ADD);
+			if (fill) {
+				gl.bindFramebuffer(gl.FRAMEBUFFER, bestFbo);
+				gl.viewport(0, 0, ATLAS_W, ATLAS_H);
+				gl.clear(gl.COLOR_BUFFER_BIT);
+				gl.useProgram(prog.base);
+				gl.bindVertexArray(vao);
+				gl.bindBuffer(gl.ARRAY_BUFFER, colBuf);
+				gl.bufferData(gl.ARRAY_BUFFER, fill, gl.STATIC_DRAW);
+				gl.enableVertexAttribArray(5);
+				gl.vertexAttribPointer(5, 3, gl.FLOAT, false, 0, 0);
+				drawHead();
+				gl.disableVertexAttribArray(5);
+			}
+			gl.bindFramebuffer(gl.FRAMEBUFFER, shownFbo);
+			gl.viewport(0, 0, ATLAS_W, ATLAS_H);
+			gl.useProgram(prog.mix);
+			gl.uniform1i(U(prog.mix, 'uFill'), fill ? 1 : 0);
+			bind(2, best, prog.mix, 'uBase');
+			bind(0, low, prog.mix, 'uLow');
+			bind(1, fine, prog.mix, 'uFine');
+			quad();
 		},
 		draw: (rot, center, mirror) => {
 			const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -760,14 +970,14 @@ const makeGl = (canvas, head) => {
 			gl.uniform1f(U(prog.view, 'uScale'), Math.min(1, aspect) / 0.165);
 			gl.uniform1f(U(prog.view, 'uAspect'), aspect);
 			gl.uniform1f(U(prog.view, 'uMirror'), mirror ? -1 : 1);
+			gl.uniform1f(U(prog.view, 'uCut'), cutY);
 			bind(0, shown, prog.view, 'uTex');
 			drawHead();
 		},
+		readTexture,
 		// Upright picture of the texture for saving.
 		readAtlas: async () => {
-			const px = new Uint8Array(ATLAS_W * ATLAS_H * 4);
-			gl.bindFramebuffer(gl.FRAMEBUFFER, shownFbo);
-			gl.readPixels(0, 0, ATLAS_W, ATLAS_H, gl.RGBA, gl.UNSIGNED_BYTE, px);
+			const px = readTexture();
 			const img = new ImageData(ATLAS_W, ATLAS_H);
 			for (const y of Array(ATLAS_H).keys()) {
 				img.data.set(px.subarray((ATLAS_H - 1 - y) * ATLAS_W * 4, (ATLAS_H - y) * ATLAS_W * 4), y * ATLAS_W * 4);
@@ -789,33 +999,9 @@ const makeGl = (canvas, head) => {
 	};
 };
 
-// ---------- storage (this device only) ----------
-
-const db = () => new Promise((resolve, reject) => {
-	const req = indexedDB.open('bartscan', 1);
-	req.onupgradeneeded = () => req.result.createObjectStore('kv');
-	req.onsuccess = () => resolve(req.result);
-	req.onerror = () => reject(req.error);
-});
-const dbPut = async (key, value) => {
-	const d = await db();
-	return new Promise((resolve, reject) => {
-		const tx = d.transaction('kv', 'readwrite');
-		tx.objectStore('kv').put(value, key);
-		tx.oncomplete = resolve;
-		tx.onerror = () => reject(tx.error);
-	});
-};
-const dbGet = async key => {
-	const d = await db();
-	return new Promise((resolve, reject) => {
-		const req = d.transaction('kv').objectStore('kv').get(key);
-		req.onsuccess = () => resolve(req.result);
-		req.onerror = () => reject(req.error);
-	});
-};
-
 // ---------- app ----------
+
+const NEAR_STEPS = Array.from(Array(NEAR).keys());
 
 const main = async () => {
 	$('introTitle').textContent = T.title;
@@ -844,7 +1030,11 @@ const main = async () => {
 		shape: null,
 		shapeAcc: null,
 		shapeW: null,
-		buckets: new Set(),
+		keyframes: new Map(),
+		shapeViews: 0,
+		engine: null,
+		loaded: 0,
+		timing: {},
 		pose: null,
 		lastL: null,
 		lastPaint: 0,
@@ -899,19 +1089,31 @@ const main = async () => {
 	};
 
 	const finish = async () => {
+		if (st.mode !== 'scan' || st.keyframes.size === 0) return;
+		st.mode = 'finish';
+		$('done').hidden = true;
+		setHint(T.finishing, '');
+		// Once more with the final head shape for every picture.
+		for (const kf of st.keyframes.values()) fitKeyframe(kf);
+		view.compose([...st.keyframes.values()]);
+		view.compose([...st.keyframes.values()], fillColours());
 		const atlas = await view.readAtlas();
 		const data = { P: P.buffer.slice(0), atlas, date: Date.now() };
 		await dbPut('head', data).catch(() => null);
 		stopCamera();
 		st.drag = { yaw: 0, pitch: 0 };
 		await showSaved(data);
+		for (const kf of st.keyframes.values()) view.dropPhoto(kf);
+		st.keyframes = new Map();
 	};
 
 	const reset = () => {
 		st.shape = null;
 		st.shapeAcc = null;
 		st.shapeW = null;
-		st.buckets = new Set();
+		for (const kf of st.keyframes.values()) view.dropPhoto(kf);
+		st.keyframes = new Map();
+		st.shapeViews = 0;
 		st.pose = null;
 		st.lastL = null;
 		st.seen.fill(0);
@@ -924,50 +1126,232 @@ const main = async () => {
 		view.clear();
 	};
 
+	// A soft colour for every point of the head. Points no picture shows take it from their neighbours,
+	// so ears, top and back of the head get the colour of the skin and hair next to them.
+	const fillColours = () => {
+		// Small areas of the finished texture around every point. Areas that touch a border are left
+		// out, there the picture can contain a bit of the room.
+		const px = view.readTexture();
+		const acc = new Float32Array(head.nv * 4);
+		const steps = [-8, -4, 0, 4, 8];
+		for (const r of Array(head.nr).keys()) {
+			const v = head.rv[r];
+			const x = Math.round(head.uv[r * 2] * ATLAS_W);
+			const y = Math.round(head.uv[r * 2 + 1] * ATLAS_H);
+			const sum = [0, 0, 0, 0];
+			for (const dy of steps) {
+				for (const dx of steps) {
+					const q = (Math.min(ATLAS_H - 1, Math.max(0, y + dy)) * ATLAS_W + Math.min(ATLAS_W - 1, Math.max(0, x + dx))) * 4;
+					if (px[q + 3] < 254) continue;
+					for (const d of [0, 1, 2]) sum[d] += px[q + d] / 255;
+					sum[3] += 1;
+				}
+			}
+			if (sum[3] < 25) continue;
+			for (const d of [0, 1, 2]) acc[v * 4 + d] += sum[d] / sum[3];
+			acc[v * 4 + 3] += 1;
+		}
+		const near = Array.from({ length: head.nv }, () => new Set());
+		for (const t of Array(head.nt).keys()) {
+			const abc = [0, 1, 2].map(k => head.rv[head.F[t * 3 + k]]);
+			abc.forEach(a => abc.forEach(b => a !== b && near[a].add(b)));
+		}
+		const around = near.map(set => Uint16Array.from(set));
+		// one more step away from the border
+		const inside = acc.slice();
+		for (const v of Array(head.nv).keys()) if (around[v].some(o => acc[o * 4 + 3] === 0)) inside[v * 4 + 3] = 0;
+		const col = new Float32Array(head.nv * 3);
+		const known = new Uint8Array(head.nv);
+		const free = [];
+		for (const v of Array(head.nv).keys()) {
+			if (inside[v * 4 + 3] > 0) {
+				known[v] = 1;
+				for (const d of [0, 1, 2]) col[v * 3 + d] = inside[v * 4 + d] / inside[v * 4 + 3];
+			} else free.push(v);
+		}
+		const mean = (v, usable) => {
+			const sum = [0, 0, 0, 0];
+			for (const o of around[v]) {
+				if (!usable[o]) continue;
+				for (const d of [0, 1, 2]) sum[d] += col[o * 3 + d];
+				sum[3] += 1;
+			}
+			if (sum[3] > 0) for (const d of [0, 1, 2]) col[v * 3 + d] = sum[d] / sum[3];
+			return sum[3] > 0;
+		};
+		// from the known border outwards, then smooth
+		const open = { list: free };
+		for (const _round of Array(200).keys()) {
+			const filled = open.list.filter(v => mean(v, known));
+			if (filled.length === 0) break;
+			filled.forEach(v => {
+				known[v] = 1;
+			});
+			open.list = open.list.filter(v => !known[v]);
+		}
+		for (const _round of Array(250).keys()) free.forEach(v => mean(v, known));
+		open.list.forEach(v => col.set([0.6, 0.48, 0.42], v * 3));
+		const data = new Float32Array(head.nr * 3);
+		for (const r of Array(head.nr).keys()) for (const d of [0, 1, 2]) data[r * 3 + d] = col[head.rv[r] * 3 + d];
+		return data;
+	};
+
+	// Starts as soon as the page is open, not only after the tap on the button.
+	const loadEngine = () => {
+		const t0 = performance.now();
+		const mark = name => {
+			st.timing[name] = Math.round(performance.now() - t0);
+		};
+		const files = loadEngineFiles(key => {
+			st.loaded += 1;
+			mark(key);
+		});
+		Object.values(files).forEach(f => f.catch(() => null));
+		const run = async () => {
+			const [library, loader, wasm] = await Promise.all([files.library, files.loader, files.wasm]);
+			const vision = await import(URL.createObjectURL(library));
+			const paths = { wasmLoaderPath: URL.createObjectURL(loader), wasmBinaryPath: URL.createObjectURL(wasm) };
+			const make = async (Cls, options, model) => {
+				const bytes = new Uint8Array(await model.arrayBuffer());
+				const create = delegate => Cls.createFromOptions(paths, { ...options, runningMode: 'VIDEO', baseOptions: { modelAssetBuffer: bytes.slice(), delegate } });
+				if (params.get('cpu')) return create('CPU');
+				return create('GPU').catch(() => create('CPU'));
+			};
+			// The first run of a model is slow, so it happens here on an empty picture.
+			const blank = document.createElement('canvas');
+			blank.width = 256;
+			blank.height = 256;
+			blank.getContext('2d').fillRect(0, 0, 256, 256);
+			const face = await make(vision.FaceLandmarker, { numFaces: 1 }, await files.face);
+			face.detectForVideo(blank, performance.now());
+			st.face = face;
+			mark('faceReady');
+			st.warp = buildWarp(head);
+			mark('warpReady');
+			const segm = await make(vision.ImageSegmenter, { outputCategoryMask: true, outputConfidenceMasks: false }, await files.person);
+			segm.segmentForVideo(blank, performance.now()).categoryMask.close();
+			st.segm = segm;
+			mark('personReady');
+		};
+		return run();
+	};
+	const ensureEngine = () => {
+		if (!st.engine) {
+			st.loaded = 0;
+			st.engine = loadEngine();
+			st.engine.catch(() => {
+				st.engine = null;
+				st.face = null;
+				st.segm = null;
+			});
+		}
+		return st.engine;
+	};
+
 	const start = async () => {
 		$('start').disabled = true;
-		$('start').textContent = T.loading;
+		const engine = ensureEngine();
+		const failed = { error: null };
+		engine.catch(err => {
+			failed.error = err;
+			console.warn('engine', err);
+			stopCamera();
+			st.mode = 'intro';
+			$('intro').classList.remove('off');
+			$('introC').textContent = `${T.noEngine} (${err && err.message ? err.message : err})`;
+		});
 		try {
 			st.source = await openCamera();
 		} catch (err) {
-			$('start').disabled = false;
 			$('start').textContent = T.noCamera;
 			return;
-		}
-		try {
-			if (!st.face) {
-				const engine = await loadEngineFiles();
-				const vision = await import(URL.createObjectURL(engine.library));
-				const files = { wasmLoaderPath: URL.createObjectURL(engine.loader), wasmBinaryPath: URL.createObjectURL(engine.wasm) };
-				const make = async (Cls, options, model) => {
-					const bytes = new Uint8Array(await model.arrayBuffer());
-					const run = delegate => Cls.createFromOptions(files, { ...options, runningMode: 'VIDEO', baseOptions: { modelAssetBuffer: bytes.slice(), delegate } });
-					if (params.get('cpu')) return run('CPU');
-					return run('GPU').catch(() => run('CPU'));
-				};
-				st.face = await make(vision.FaceLandmarker, { numFaces: 1 }, engine.face);
-				st.segm = await make(vision.ImageSegmenter, { outputCategoryMask: true, outputConfidenceMasks: false }, engine.person);
-			}
-		} catch (err) {
-			console.warn('engine', err);
-			stopCamera();
-			st.face = null;
+		} finally {
 			$('start').disabled = false;
-			$('start').textContent = T.start;
-			$('introC').textContent = `${T.noEngine} (${err && err.message ? err.message : err})`;
-			return;
 		}
-		if (!st.warp) st.warp = buildWarp(head);
+		if (failed.error) return stopCamera();
+		// The camera and the empty head show up at once, the detection joins when it is ready.
+		$('start').textContent = T.start;
 		reset();
 		st.mode = 'scan';
 		$('intro').classList.add('off');
 		st.source.el.classList.remove('off');
-		$('done').hidden = false;
+		$('done').hidden = true;
 		$('again').hidden = true;
-		$('start').disabled = false;
-		$('start').textContent = T.start;
-		setHint(T.front, T.frontSub);
+		setHint(st.segm ? T.front : T.loading, T.frontSub);
 		setProgress();
+	};
+
+	// Pose and fine alignment of a kept picture for the current head shape.
+	const fitKeyframe = kf => {
+		kf.pose = procrustes(st.shape, kf.L, kf.wv, 468);
+		const { R } = kf.pose;
+		kf.viewDir = [R[6], R[7], R[8]];
+		const res = new Float32Array(468 * 2);
+		const tmp = new Float32Array(3);
+		for (const i of Array(468).keys()) {
+			apply(kf.pose, st.shape, i, tmp, 0);
+			res[i * 2] = kf.L[i * 3] - tmp[0];
+			res[i * 2 + 1] = tmp[1] - kf.L[i * 3 + 1];
+		}
+		// What is left between the fitted head and the landmarks moves the picture on the surface,
+		// so eyes, mouth and jaw end up at the same place in every picture.
+		const { nearIdx, nearW } = st.warp;
+		const off = new Float32Array(head.nv * 2);
+		for (const v of Array(head.nv).keys()) {
+			for (const k of NEAR_STEPS) {
+				const w = nearW[v * NEAR + k];
+				const i = nearIdx[v * NEAR + k];
+				off[v * 2] += w * res[i * 2];
+				off[v * 2 + 1] += w * res[i * 2 + 1];
+			}
+		}
+		const data = new Float32Array(head.nr * 2);
+		for (const r of Array(head.nr).keys()) {
+			data[r * 2] = off[head.rv[r] * 2];
+			data[r * 2 + 1] = off[head.rv[r] * 2 + 1];
+		}
+		view.setOffsets(kf, data);
+	};
+
+	// Brightness and colour of a new picture compared with the pictures before, measured on the
+	// parts of the head that both of them see.
+	const small = document.createElement('canvas');
+	const smallPen = small.getContext('2d', { willReadFrequently: true });
+	const matchColours = (kf, still, mask, mw, mh) => {
+		const SW = 96;
+		small.width = SW;
+		small.height = Math.max(8, Math.round((SW * kf.h) / kf.w));
+		smallPen.drawImage(still, 0, 0, small.width, small.height);
+		const px = smallPen.getImageData(0, 0, small.width, small.height).data;
+		const logs = new Float32Array(head.nv * 3).fill(Number.NaN);
+		const tmp = new Float32Array(3);
+		for (const i of Array(head.nv).keys()) {
+			const f = N[i * 3] * kf.viewDir[0] + N[i * 3 + 1] * kf.viewDir[1] + N[i * 3 + 2] * kf.viewDir[2];
+			if (!target[i] || f < 0.5) continue;
+			apply(kf.pose, P, i, tmp, 0);
+			const x = tmp[0] / kf.w;
+			const y = -tmp[1] / kf.h;
+			if (x < 0.01 || x > 0.99 || y < 0.01 || y > 0.99) continue;
+			const k = mask[Math.floor(y * mh) * mw + Math.floor(x * mw)];
+			if (k !== 2 && k !== 3) continue;
+			const q = (Math.floor(y * small.height) * small.width + Math.floor(x * small.width)) * 4;
+			for (const d of [0, 1, 2]) logs[i * 3 + d] = Math.log(Math.max(px[q + d], 6));
+		}
+		kf.logs = logs;
+		const others = [...st.keyframes.values()].filter(o => o !== kf);
+		kf.gain = [0, 1, 2].map(d => {
+			const diffs = [];
+			for (const i of Array(head.nv).keys()) {
+				const own = logs[i * 3 + d];
+				if (Number.isNaN(own)) continue;
+				const ref = others.reduce((acc, o) => (Number.isNaN(o.logs[i * 3 + d]) ? acc : [acc[0] + o.logs[i * 3 + d] + Math.log(o.gain[d]), acc[1] + 1]), [0, 0]);
+				if (ref[1] > 0) diffs.push(ref[0] / ref[1] - own);
+			}
+			if (diffs.length < 60) return 1;
+			diffs.sort((a, b) => a - b);
+			// Only a part of the difference is the exposure of the camera, the rest is real light and shadow.
+			return Math.exp(Math.max(-0.22, Math.min(0.22, diffs[Math.floor(diffs.length / 2)] * 0.6)));
+		});
 	};
 
 	const updateShape = (L, wv) => {
@@ -1026,11 +1410,13 @@ const main = async () => {
 			move.v = sum.d / 468 / pose.s;
 		}
 		st.lastL = L;
-		st.stable = move.v < 0.0022 ? st.stable + 1 : 0;
-		st.fast = move.v > 0.006;
+		st.stable = move.v < MAX_MOVE ? st.stable + 1 : 0;
+		st.fast = move.v > MAX_MOVE * 2.5;
 
 		const yaw = (Math.atan2(R[2], R[8]) * 180) / Math.PI;
 		const pitch = (Math.atan2(R[5], R[8]) * 180) / Math.PI;
+
+		if (!st.warp || !st.segm) return setHint(T.loading, T.frontSub);
 
 		if (!st.shape) {
 			if (Math.abs(yaw) > 9 || Math.abs(pitch) > 12 || st.stable < 3) return setHint(T.front, T.frontSub);
@@ -1044,7 +1430,7 @@ const main = async () => {
 			warpHead(head, st.warp, st.shape, P);
 			vertexNormals(head, P, N);
 			view.setGeometry(P, N);
-			st.buckets.add('0,0');
+			st.shapeViews = 1;
 			return null;
 		}
 
@@ -1070,29 +1456,52 @@ const main = async () => {
 		if (st.residLog.length > 200) st.residLog.shift();
 		if (st.resid > MAX_FIT_ERROR) st.stable = 0;
 
-		if (st.stable < 3 || now - st.lastPaint < 110) {
+		const key = `${Math.round(yaw / VIEW_STEP)},${Math.round(pitch / VIEW_STEP)}`;
+		const old = st.keyframes.get(key);
+		const quality = st.resid + move.v;
+		const wanted = old ? quality < old.quality * 0.6 : st.keyframes.size < MAX_KEYFRAMES;
+		if (!wanted || st.stable < 2 || now - st.lastPaint < 80) {
 			if (st.fast) setHint(T.slow, '');
+			else hintFromMissing();
 			return null;
 		}
 		st.lastPaint = now;
-		const bucket = `${Math.round(yaw / 12)},${Math.round(pitch / 12)}`;
-		if (!st.buckets.has(bucket)) {
-			// A new direction first improves the head shape. The next frame is fitted to it and painted.
-			st.buckets.add(bucket);
-			updateShape(L, wv);
-			return null;
-		}
 		const result = st.segm.segmentForVideo(video, now);
 		const mask = result.categoryMask;
-		view.paint(video, w, h, mask.getAsUint8Array(), mask.width, mask.height, pose, viewDir);
+		const { width: mw, height: mh } = mask;
+		const cls = mask.getAsUint8Array().slice();
 		mask.close();
+
+		// the head with hair and neck
+		const box = { x0: 1e9, x1: -1e9, y0: 1e9, y1: -1e9 };
+		for (const i of Array(468).keys()) {
+			box.x0 = Math.min(box.x0, L[i * 3]);
+			box.x1 = Math.max(box.x1, L[i * 3]);
+			box.y0 = Math.min(box.y0, -L[i * 3 + 1]);
+			box.y1 = Math.max(box.y1, -L[i * 3 + 1]);
+		}
+		const size = Math.max(box.x1 - box.x0, box.y1 - box.y0);
+		const cx0 = Math.max(0, box.x0 - size * 0.55);
+		const cy0 = Math.max(0, box.y0 - size * 0.45);
+		const crop = [cx0, cy0, Math.min(w, box.x1 + size * 0.55) - cx0, Math.min(h, box.y1 + size * 0.6) - cy0];
+		const kf = { ...view.addPhoto(video, w, h, cls, mw, mh, crop), L, wv, w, h, crop, quality, gain: [1, 1, 1], yaw, pitch };
+		if (old) view.dropPhoto(old);
+		st.keyframes.set(key, kf);
+		if (!old && st.shapeViews < MAX_SHAPE_VIEWS) {
+			st.shapeViews += 1;
+			updateShape(L, wv);
+			for (const other of st.keyframes.values()) fitKeyframe(other);
+		} else fitKeyframe(kf);
+		matchColours(kf, video, cls, mw, mh);
+		view.compose([...st.keyframes.values()]);
+		$('done').hidden = false;
 		st.paints += 1;
 		const tmp = new Float32Array(3);
 		for (const i of Array(head.nv).keys()) {
 			if (st.seen[i]) continue;
 			const f = N[i * 3] * viewDir[0] + N[i * 3 + 1] * viewDir[1] + N[i * 3 + 2] * viewDir[2];
 			if (f < 0.42) continue;
-			apply(pose, P, i, tmp, 0);
+			apply(kf.pose, P, i, tmp, 0);
 			if (tmp[0] > 0.02 * w && tmp[0] < 0.98 * w && -tmp[1] > 0.02 * h && -tmp[1] < 0.98 * h) st.seen[i] = 1;
 		}
 		hintFromMissing();
@@ -1102,7 +1511,8 @@ const main = async () => {
 
 	const frame = () => {
 		const stamp = st.mode === 'scan' && st.source ? st.source.stamp() : -1;
-		if (stamp >= 0 && stamp !== st.videoTime) {
+		if (st.mode === 'scan' && !st.face) setHint(`${T.loading} ${Math.round((st.loaded / Object.keys(ENGINE_FILES).length) * 100)} %`, T.frontSub);
+		if (stamp >= 0 && stamp !== st.videoTime && st.face) {
 			const video = st.source.grab();
 			st.videoTime = stamp;
 			const now = performance.now();
@@ -1147,6 +1557,7 @@ const main = async () => {
 		$('show').hidden = true;
 	});
 	requestAnimationFrame(frame);
+	setTimeout(() => ensureEngine().catch(() => null), 50);
 };
 
 main();

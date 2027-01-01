@@ -1,3 +1,4 @@
+import { Platform, Settings } from 'react-native';
 import { createTranslator, type TranslationResources } from 'repo-depkit-common';
 
 // App-specific texts of Bart Scan. Writing rule of the repo: no dashes, no semicolons.
@@ -259,7 +260,11 @@ const resources: TranslationResources = {
 
 function deviceLanguage(): 'de' | 'en' {
 	try {
-		return Intl.DateTimeFormat().resolvedOptions().locale.toLowerCase().startsWith('de') ? 'de' : 'en';
+		// iOS reports English through Intl because the app itself has no German resources,
+		// the list of the user's languages is right.
+		const preferred: unknown = Platform.OS === 'ios' ? Settings.get('AppleLanguages')?.[0] : null;
+		const locale = typeof preferred === 'string' ? preferred : Intl.DateTimeFormat().resolvedOptions().locale;
+		return locale.toLowerCase().startsWith('de') ? 'de' : 'en';
 	} catch {
 		return 'en';
 	}
