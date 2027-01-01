@@ -30,12 +30,17 @@ together again after every new picture, so a later change of the head shape can 
   open eyes, a look into the camera, a relaxed mouth and no reflections. A better one later replaces it
 - the eyes are drawn (`EYE_GLSL`), a picture of an eye always shows one fixed look. Colour, position of the lids and
   brightness come from the scan. The light on each eye is taken from the skin
-  around it, a shining eye in the shadow looks uncanny. They follow the user while scanning, later they look ahead with
-  small movements. They do not blink, on purpose
+  around it, a shining eye in the shadow looks uncanny. They look straight ahead
+  and never move or blink, on purpose
 
 There are two ways to scan. "Best pictures" works as described above. "Face by face" (`useFaces`) keeps no pictures:
 every camera picture is rated for every point of the grid, and the faces it shows better than all pictures before
 are taken over at once. The grid shows the state, orange is missing and green is captured well.
+
+The beard line (`LOOKS`, `BEARD_GLSL`) lives on the generic head, so a look sits at the same place on every face. A
+point is given by two angles as seen from the middle of the mouth, three for the cheek and three for the neck, both
+sides are the same. The points can be dragged on the finished head, the line is stored with the head and kept for the
+next scan.
 
 Sharing builds a GLB file of the head (`buildGlb`). In the app it goes to the share menu of the phone
 - at the end, parts that no picture shows get the colour of their neighbours

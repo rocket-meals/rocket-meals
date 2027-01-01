@@ -60,7 +60,10 @@ const TEXTS = {
 		done: 'Fertig',
 		again: 'Neu scannen',
 		saved: 'Dein Kopf',
-		savedSub: 'Zum Drehen ziehen. Gespeichert nur auf diesem Gerät.',
+		savedSub: 'Zum Drehen ziehen, mit zwei Fingern größer. Gespeichert nur auf diesem Gerät.',
+		beardSub: 'Rot wird rasiert. Punkte ziehen, um die Linie zu ändern.',
+		beardPoint: 'Punkt der Bartlinie',
+		looks: { off: 'Ohne Linie', classic: 'Klassisch', high: 'Hohe Wange', low: 'Tiefe Wange', tight: 'Knapp am Kinn', long: 'Tiefer Hals', custom: 'Eigene Linie' },
 	},
 	en: {
 		title: 'Scan your head',
@@ -104,7 +107,10 @@ const TEXTS = {
 		done: 'Done',
 		again: 'Scan again',
 		saved: 'Your head',
-		savedSub: 'Drag to rotate. Stored on this device only.',
+		savedSub: 'Drag to rotate, two fingers to zoom. Stored on this device only.',
+		beardSub: 'Red gets shaved. Drag the points to change the line.',
+		beardPoint: 'Point of the beard line',
+		looks: { off: 'No line', classic: 'Classic', high: 'High cheek', low: 'Low cheek', tight: 'Tight at the chin', long: 'Low neck', custom: 'Custom' },
 	},
 };
 const T = TEXTS[(navigator.language || 'de').startsWith('de') ? 'de' : 'en'];
@@ -113,6 +119,8 @@ const params = new URLSearchParams(location.search);
 
 const ATLAS_W = 2560;
 const ATLAS_H = 1024;
+// Half the height of the view in head units (about metres).
+const VIEW_SIZE = 0.165;
 const DEPTH = 512;
 const NEAR = 6;
 // Camera pictures kept for the texture: at most one per viewing direction (degrees per step).
@@ -788,6 +796,57 @@ const buildTarget = (head, N) => {
 	return target;
 };
 
+// ---------- beard line ----------
+
+// The lines live on the generic head, so they sit at the same place on every face. A point is given by two
+// angles as seen from the middle of the mouth: around the head (0 front, 90 side) and up or down.
+const BEARD_MIDDLE = [0, -0.045, 0.015];
+const DEG = 180 / Math.PI;
+const beardAngles = p => {
+	const [x, y, z] = [p[0], p[1] - BEARD_MIDDLE[1], p[2] - BEARD_MIDDLE[2]];
+	return [Math.atan2(Math.abs(x), z) * DEG, Math.atan2(y, Math.hypot(x, z)) * DEG];
+};
+// Upper edge of the moustache, follows the nose and is not for dragging.
+const MOUSTACHE = [[0, 17], [11, 18]];
+// cheek: near the mouth, middle, ear. neck: throat, side, below the ear.
+const CLASSIC = { cheek: [[24, 13], [50, 19], [80, 33]], neck: [[0, -47], [48, -35], [86, -10]] };
+const shifted = (cheek, neck) => ({
+	cheek: CLASSIC.cheek.map(([a, b], i) => [a, b + cheek[i]]),
+	neck: CLASSIC.neck.map(([a, b], i) => [a, b + neck[i]]),
+});
+const LOOKS = {
+	classic: CLASSIC,
+	high: shifted([4, 6, 4], [0, 0, 0]),
+	low: shifted([-4, -9, -9], [0, 0, 0]),
+	tight: shifted([0, 0, 0], [15, 10, 5]),
+	long: shifted([0, 0, 0], [-12, -11, -8]),
+};
+const CURVE_STEP = 2;
+const CURVE_POINTS = 50;
+// Smooth curve through the points that never swings past them, sampled every 2 degrees.
+const sampleCurve = points => {
+	const d = points.slice(1).map((q, i) => (q[1] - points[i][1]) / (q[0] - points[i][0]));
+	const slope = points.map((_, i) => {
+		if (i === 0) return points[0][0] === 0 ? 0 : d[0];
+		if (i === points.length - 1) return d[i - 1];
+		return d[i - 1] * d[i] <= 0 ? 0 : (2 * d[i - 1] * d[i]) / (d[i - 1] + d[i]);
+	});
+	return Float32Array.from(Array(CURVE_POINTS).keys(), k => {
+		const x = k * CURVE_STEP;
+		const i = Math.max(0, Math.min(points.length - 2, points.findIndex(q => q[0] > x) === -1 ? points.length - 2 : points.findIndex(q => q[0] > x) - 1));
+		const [x0, y0] = points[i];
+		const [x1, y1] = points[i + 1];
+		const h = x1 - x0;
+		const t = Math.max(0, Math.min(1, (x - x0) / h));
+		return y0 * (2 * t ** 3 - 3 * t ** 2 + 1) + h * slope[i] * (t ** 3 - 2 * t ** 2 + t) + y1 * (3 * t ** 2 - 2 * t ** 3) + h * slope[i + 1] * (t ** 3 - t ** 2);
+	});
+};
+const beardCurves = beard => ({
+	cheek: sampleCurve([...MOUSTACHE, ...beard.cheek]),
+	neck: sampleCurve(beard.neck),
+	ends: [beard.cheek[0][0], beard.cheek[2][0], beard.neck[2][0]],
+});
+
 // ---------- WebGL ----------
 
 const POSE_GLSL = `
@@ -829,6 +888,27 @@ vec3 drawEye(vec3 pos) {
   vec3 h = normalize(uEyeCam + normalize(uEyeCam + vec3(-0.20, 0.17, 0.0)));
   float s = dot(normalize(d + g * 0.3 * (1.0 - smoothstep(0.6, 1.15, r))), h);
   return c + uTint[k] * (0.5 * smoothstep(0.9974, 0.9989, s) + 0.035 * smoothstep(0.95, 1.0, s));
+}
+`;
+
+// Line and shaving zones on the head. Both zones fade out away from the line, hair only grows near it.
+const BEARD_GLSL = `
+uniform float uCheek[${CURVE_POINTS}]; uniform float uNeck[${CURVE_POINTS}]; uniform vec3 uEnds; uniform float uBeard; uniform float uPixel;
+float onCurve(float c[${CURVE_POINTS}], float a) { float x = clamp(a / ${CURVE_STEP}.0, 0.0, ${CURVE_POINTS - 2}.99); int i = int(x); return mix(c[i], c[i + 1], x - float(i)); }
+vec3 drawBeard(vec3 rgb, vec3 p) {
+  vec3 q = p - vec3(${BEARD_MIDDLE.map(v => v.toFixed(4)).join(', ')});
+  float a = degrees(atan(abs(q.x), q.z)); float b = degrees(atan(q.y, length(q.xz)));
+  float mm = length(q) * 17.45;
+  float cheek = (b - onCurve(uCheek, a)) * mm; float neck = (onCurve(uNeck, a) - b) * mm;
+  float wc = max(fwidth(cheek), 1e-4); float wn = max(fwidth(neck), 1e-4);
+  if (uBeard < 0.5) return rgb;
+  float inC = smoothstep(uEnds.x - 2.0, uEnds.x + 3.0, a) * (1.0 - smoothstep(uEnds.y - 1.0, uEnds.y + 0.5, a));
+  float inN = 1.0 - smoothstep(uEnds.z - 2.0, uEnds.z + 1.0, a);
+  float zone = max(smoothstep(0.0, 0.5, cheek) * (1.0 - smoothstep(12.0, 26.0, cheek)) * inC, smoothstep(0.0, 0.5, neck) * (1.0 - smoothstep(22.0, 42.0, neck)) * inN);
+  rgb = mix(rgb, vec3(0.93, 0.22, 0.18), 0.42 * zone);
+  float top = (1.0 - smoothstep(uPixel - 0.8, uPixel + 0.8, abs(cheek) / wc)) * (1.0 - smoothstep(uEnds.y - 0.5, uEnds.y + 0.5, a)) * mix(0.35, 1.0, inC);
+  float low = (1.0 - smoothstep(uPixel - 0.8, uPixel + 0.8, abs(neck) / wn)) * (1.0 - smoothstep(uEnds.z - 0.5, uEnds.z + 0.5, a));
+  return mix(rgb, vec3(0.24, 0.86, 0.59), max(top, low));
 }
 `;
 
@@ -942,15 +1022,15 @@ precision highp float; in float vFace; in float vGood; uniform vec4 uCol; unifor
 void main() { vec3 c = uFaces ? mix(mix(vec3(1.0, 0.45, 0.2), vec3(1.0, 0.85, 0.3), smoothstep(0.1, 0.36, vGood)), vec3(0.24, 0.95, 0.55), smoothstep(0.36, 0.62, vGood)) : uCol.rgb; o = vec4(c, uCol.a * smoothstep(0.05, 0.5, vFace)); }`,
 	viewV: `#version 300 es
 in vec3 aPos; in vec3 aNrm; in vec2 aUv; uniform mat3 uRot; uniform vec3 uCenter; uniform float uScale; uniform float uAspect; uniform float uMirror;
-in float aLash; out float vLash; out vec3 vN; out vec2 vUv; out float vY; out vec3 vPos;
-void main() { vLash = aLash; vY = aPos.y; vPos = aPos; vec3 p = ((aPos - uCenter) * uRot) * uScale; vec3 n = aNrm * uRot; p.x *= uMirror; n.x *= uMirror;
+in float aLash; in vec3 aRef; out vec3 vRef; out float vLash; out vec3 vN; out vec2 vUv; out float vY; out vec3 vPos;
+void main() { vRef = aRef; vLash = aLash; vY = aPos.y; vPos = aPos; vec3 p = ((aPos - uCenter) * uRot) * uScale; vec3 n = aNrm * uRot; p.x *= uMirror; n.x *= uMirror;
   vN = n; vUv = aUv; gl_Position = vec4(p.x / uAspect, p.y, -p.z * 0.5, 1.0); }`,
 	viewF: `#version 300 es
-precision highp float; in vec3 vN; in vec2 vUv; in float vY; in vec3 vPos; in float vLash; uniform sampler2D uTex; uniform float uCut; out vec4 o; ${EYE_GLSL}
+precision highp float; in vec3 vN; in vec2 vUv; in float vY; in vec3 vPos; in float vLash; in vec3 vRef; uniform sampler2D uTex; uniform float uCut; out vec4 o; ${EYE_GLSL} ${BEARD_GLSL}
 void main() { if (vY < uCut) discard; if (vUv.x > 0.8) { o = vec4(drawEye(vPos), 1.0); return; } vec3 n = normalize(vN); float l = 0.35 + 0.65 * max(dot(n, normalize(vec3(0.25, 0.35, 1.0))), 0.0);
   vec3 clay = vec3(0.43, 0.47, 0.54) * l + 0.10 * pow(max(n.z, 0.0), 12.0);
   vec4 t = texture(uTex, vUv); vec3 col = t.a > 0.01 ? t.rgb / t.a : clay;
-  o = vec4(mix(clay, col * (0.93 + 0.07 * l), smoothstep(0.25, 0.75, t.a)), 1.0); o.rgb *= mix(vec3(1.0), vec3(0.30, 0.25, 0.23), clamp(vLash, 0.0, 1.0) * step(0.5, t.a)); }`,
+  o = vec4(mix(clay, col * (0.93 + 0.07 * l), smoothstep(0.25, 0.75, t.a)), 1.0); o.rgb *= mix(vec3(1.0), vec3(0.30, 0.25, 0.23), clamp(vLash, 0.0, 1.0) * step(0.5, t.a)); o.rgb = drawBeard(o.rgb, vRef); }`,
 };
 
 const makeGl = (canvas, head) => {
@@ -971,6 +1051,7 @@ const makeGl = (canvas, head) => {
 		gl.bindAttribLocation(prog, 7, 'aTake');
 		gl.bindAttribLocation(prog, 8, 'aGood');
 		gl.bindAttribLocation(prog, 9, 'aLash');
+		gl.bindAttribLocation(prog, 10, 'aRef');
 		gl.linkProgram(prog);
 		if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
 		return prog;
@@ -1045,6 +1126,7 @@ const makeGl = (canvas, head) => {
 	const posBuf = buffer(0, 3, posData, gl.DYNAMIC_DRAW);
 	const nrmBuf = buffer(1, 3, nrmData, gl.DYNAMIC_DRAW);
 	buffer(2, 2, head.uv, gl.STATIC_DRAW);
+	buffer(10, 3, Float32Array.from({ length: head.nr * 3 }, (_, i) => head.V[head.rv[Math.floor(i / 3)] * 3 + (i % 3)]), gl.STATIC_DRAW);
 	buffer(9, 1, Float32Array.from(head.rv, v => head.lash[v]), gl.STATIC_DRAW);
 	const goodBuf = buffer(8, 1, new Float32Array(head.nr), gl.DYNAMIC_DRAW);
 	const idx = gl.createBuffer();
@@ -1320,7 +1402,7 @@ const makeGl = (canvas, head) => {
 			return { cw, ch, dpr };
 		},
 		// The 3D head inside a rectangle [x, y, width, height] of the canvas, y upwards.
-		drawHeadView: (rect, rot, center, mirror, eyes) => {
+		drawHeadView: (rect, rot, center, mirror, eyes, zoom = 1, beard = null, dpr = 1) => {
 			gl.viewport(...rect);
 			gl.enable(gl.SCISSOR_TEST);
 			gl.scissor(...rect);
@@ -1332,11 +1414,18 @@ const makeGl = (canvas, head) => {
 			gl.uniformMatrix3fv(U(prog.view, 'uRot'), false, rot);
 			gl.uniform3fv(U(prog.view, 'uCenter'), center);
 			const aspect = rect[2] / rect[3];
-			gl.uniform1f(U(prog.view, 'uScale'), Math.min(1, aspect) / 0.165);
+			gl.uniform1f(U(prog.view, 'uScale'), (Math.min(1, aspect) / VIEW_SIZE) * zoom);
 			gl.uniform1f(U(prog.view, 'uAspect'), aspect);
 			gl.uniform1f(U(prog.view, 'uMirror'), mirror ? -1 : 1);
 			gl.uniform1f(U(prog.view, 'uCut'), cutY);
 			setEyes(prog.view, eyes);
+			gl.uniform1f(U(prog.view, 'uBeard'), beard ? 1 : 0);
+			if (beard) {
+				gl.uniform1fv(U(prog.view, 'uCheek'), beard.cheek);
+				gl.uniform1fv(U(prog.view, 'uNeck'), beard.neck);
+				gl.uniform3fv(U(prog.view, 'uEnds'), beard.ends);
+				gl.uniform1f(U(prog.view, 'uPixel'), 1.6 * dpr);
+			}
 			bind(0, shown, prog.view, 'uTex');
 			drawHead();
 			gl.disable(gl.SCISSOR_TEST);
@@ -1437,7 +1526,8 @@ const main = async () => {
 	const target = buildTarget(head, N);
 	const targetCount = target.reduce((a, b) => a + b, 0);
 	const center = [0, head.B[1 * 3 + 1] - 0.012, head.B[1 * 3 + 2] - 0.08];
-	const view = makeGl($('head'), head);
+	const canvas = $('head');
+	const view = makeGl(canvas, head);
 	view.setGeometry(P, N);
 	view.clear();
 
@@ -1458,9 +1548,11 @@ const main = async () => {
 		good: new Float32Array(head.nv),
 		iris: [],
 		eye: { ...DEFAULT_EYE },
-		look: [[0, 0], [0, 0]],
 		tint: [0.85, 0.82, 0.8, 0.85, 0.82, 0.8],
 		data: null,
+		zoom: 1,
+		beard: null, // { look, custom }
+		curves: null,
 		engine: null,
 		loaded: 0,
 		timing: {},
@@ -1512,9 +1604,13 @@ const main = async () => {
 		stopCamera();
 		$('done').hidden = true;
 		$('again').hidden = false;
-		setHint(T.saved, T.savedSub);
 		st.progress = 1;
 		setProgress();
+		$('bar').hidden = true;
+		st.zoom = 1.35;
+		st.beard = { look: 'classic', custom: null, ...data.beard };
+		updateBeard();
+		showLooks();
 	};
 
 	const stopCamera = () => {
@@ -1552,7 +1648,7 @@ const main = async () => {
 		}
 		measureEyes();
 		const atlas = await view.readAtlas();
-		const data = { P: P.buffer.slice(0), atlas, date: Date.now(), eye: st.eye };
+		const data = { P: P.buffer.slice(0), atlas, date: Date.now(), eye: st.eye, beard: st.beard || (saved && saved.beard) || null };
 		await dbPut('head', data).catch(() => null);
 		stopCamera();
 		st.drag = { yaw: 0, pitch: 0 };
@@ -1774,8 +1870,7 @@ const main = async () => {
 		$('swap').hidden = false;
 		$('done').hidden = true;
 		$('again').hidden = true;
-		$('share').hidden = true;
-		$('eyes').hidden = true;
+		hideResult();
 		setHint(st.segm ? T.front : T.loading, T.frontSub);
 		setProgress();
 	};
@@ -2119,19 +2214,6 @@ const main = async () => {
 		setProgress();
 	};
 
-	// The eyes of the 3D head do what the eyes of the user do.
-	const followEyes = expression => {
-		const e = Object.fromEntries(expression.categories.map(c => [c.categoryName, c.score]));
-		const v = name => e[name] || 0;
-		const ease = (a, b) => a + (b - a) * 0.5;
-		const upDown = (side) => (v(`eyeLookUp${side}`) - v(`eyeLookDown${side}`)) * 0.25;
-		const want = [
-			[(v('eyeLookOutLeft') - v('eyeLookInLeft')) * 0.35, upDown('Left')],
-			[(v('eyeLookInRight') - v('eyeLookOutRight')) * 0.35, upDown('Right')],
-		];
-		st.look = st.look.map((g, i) => [ease(g[0], want[i][0]), ease(g[1], want[i][1])]);
-	};
-
 	// Colour of the iris: a ring around the pupil without lids and reflections, compared with the white of
 	// the eye, because warm light makes every iris look brown.
 	const irisPad = document.createElement('canvas');
@@ -2209,42 +2291,181 @@ const main = async () => {
 	}));
 	const direction = ([x, y]) => [Math.sin(x) * Math.cos(y), Math.sin(y), Math.cos(x) * Math.cos(y)];
 
-	// State of the eyes for one frame. While scanning they follow the user. Afterwards they look at the
-	// viewer and wander a little. They never blink.
-	const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-	const idle = { nextLook: 0, look: [0, 0], want: [0, 0] };
-	const eyesFor = (rot, living) => {
+	// The eyes look straight ahead and never move.
+	const eyesFor = rot => {
 		const cam = [rot[6], rot[7], rot[8]];
 		const { eye } = st;
 		const iris = EYE_COLOURS[eye.choice] || calmIris(eye.iris);
 		return {
 			balls: ballMiddles(),
-			gaze: (living ? st.look : idleLook(cam)).flatMap(direction),
+			gaze: [0, 1].flatMap(() => direction([0, restPitch()])),
 			lids: eye.lids,
 			iris,
 			tint: st.tint,
 			cam,
 		};
 	};
-	const idleLook = cam => {
-		const t = performance.now();
-		const limit = (x, m) => Math.max(-m, Math.min(m, x));
-		// The eyes look where the face looks. Only a hint of a turn towards the viewer, eyes that follow
-		// out of the corner are uncanny.
-		const rest = [limit(cam[0] * 0.12, 0.08), limit(cam[1] * 0.1, 0.05) + restPitch()];
-		if (calm) return [rest, rest];
-		if (t > idle.nextLook) {
-			idle.want = [(Math.random() - 0.5) * 0.09, (Math.random() - 0.5) * 0.045];
-			idle.nextLook = t + 1400 + Math.random() * 2800;
-		}
-		idle.look = idle.look.map((x, i) => x + (idle.want[i] - x) * 0.25);
-		const gaze = [rest[0] + idle.look[0], rest[1] + idle.look[1]];
-		return [gaze, gaze];
-	};
 	// Middle of the opening between the lids, so the upper lid covers a part of the iris as in real life.
 	const restPitch = () => {
 		const [a, b, c, d] = st.eye.lids;
 		return Math.max(-0.16, Math.min(0.1, (a + b + c + d) / 4 + 0.045));
+	};
+
+	// ---------- beard line on the finished head
+
+	// Zooming in moves the view from the whole head to the beard.
+	const beardCenter = [0, -0.045, center[2]];
+	const viewCenter = () => center.map((c, d) => c + (beardCenter[d] - c) * Math.min(1, (st.zoom - 1) / 0.8));
+	const beardLines = () => {
+		const { look, custom } = st.beard;
+		return look === 'off' ? null : look === 'custom' ? custom : LOOKS[look];
+	};
+	const refAngles = Array.from(Array(head.nv).keys(), v => beardAngles([head.V[v * 3], head.V[v * 3 + 1], head.V[v * 3 + 2]]));
+	const isBall = new Uint8Array(head.nv);
+	head.balls.forEach(ball => ball.forEach(v => {
+		isBall[v] = 1;
+	}));
+	const closest = (list, n) => list.sort((a, b) => a[1] - b[1]).slice(0, n);
+	// Where a point of the line lies on this head: mean of the closest points of the surface.
+	const onHead = ([a, b], side) => {
+		const near = closest(Array.from(Array(head.nv).keys()).filter(v => {
+			if (isBall[v] || head.V[v * 3] * side < -0.0015) return false;
+			const [va, vb] = refAngles[v];
+			if (Math.abs(va - a) > 7 || Math.abs(vb - b) > 7) return false;
+			return head.V[v * 3] * N[v * 3] + (head.V[v * 3 + 1] - BEARD_MIDDLE[1]) * N[v * 3 + 1] + (head.V[v * 3 + 2] - BEARD_MIDDLE[2]) * N[v * 3 + 2] > 0;
+		}).map(v => [v, (refAngles[v][0] - a) ** 2 + (refAngles[v][1] - b) ** 2]), 4);
+		const sum = [0, 0, 0, 0, 0, 0, 0];
+		for (const [v, d2] of near) {
+			const w = 1 / (d2 + 0.05);
+			for (const d of [0, 1, 2]) {
+				sum[d] += w * P[v * 3 + d];
+				sum[3 + d] += w * N[v * 3 + d];
+			}
+			sum[6] += w;
+		}
+		return sum[6] > 0 ? { p: sum.slice(0, 3).map(x => x / sum[6]), n: sum.slice(3, 6).map(x => x / sum[6]) } : null;
+	};
+
+	const handles = [];
+	const toScreen = (rot, p) => {
+		const c = viewCenter();
+		const [x, y, z] = p.map((v, d) => v - c[d]);
+		const [cw, ch] = [canvas.clientWidth, canvas.clientHeight];
+		const scale = ((Math.min(1, cw / ch) / VIEW_SIZE) * st.zoom * ch) / 2;
+		return [cw / 2 + (rot[0] * x + rot[1] * y + rot[2] * z) * scale, ch / 2 - (rot[3] * x + rot[4] * y + rot[5] * z) * scale];
+	};
+	const placeHandles = rot => {
+		for (const h of handles) {
+			const towards = h.at ? rot[6] * h.at.n[0] + rot[7] * h.at.n[1] + rot[8] * h.at.n[2] : -1;
+			const shown = h.active || towards > 0.12;
+			h.el.style.visibility = shown ? 'visible' : 'hidden';
+			if (!shown || !h.at) continue;
+			const [x, y] = toScreen(rot, h.at.p);
+			h.el.style.transform = `translate(${x - 22}px, ${y - 22}px)`;
+		}
+	};
+	// The angles under the finger: the visible surface points closest to it.
+	const pick = (x, y, side) => {
+		const rot = rotYX(st.drag.yaw, st.drag.pitch);
+		const near = Array.from(Array(head.nv).keys()).flatMap(v => {
+			if (isBall[v] || head.V[v * 3] * side < -0.0015) return [];
+			if (rot[6] * N[v * 3] + rot[7] * N[v * 3 + 1] + rot[8] * N[v * 3 + 2] < 0.05) return [];
+			const p = [P[v * 3], P[v * 3 + 1], P[v * 3 + 2]];
+			const [sx, sy] = toScreen(rot, p);
+			const d2 = (sx - x) ** 2 + (sy - y) ** 2;
+			return d2 < 900 ? [[v, d2, rot[6] * p[0] + rot[7] * p[1] + rot[8] * p[2]]] : [];
+		});
+		const front = near.reduce((m, q) => Math.max(m, q[2]), -1);
+		const best = closest(near.filter(q => q[2] > front - 0.03), 5);
+		const sum = best.reduce((acc, [v, d2]) => {
+			const w = 1 / (d2 + 2);
+			return [acc[0] + w * refAngles[v][0], acc[1] + w * refAngles[v][1], acc[2] + w];
+		}, [0, 0, 0]);
+		return sum[2] > 0 ? [sum[0] / sum[2], sum[1] / sum[2]] : null;
+	};
+	const clamp = (x, low, high) => Math.max(low, Math.min(high, x));
+	const moveHandle = (h, x, y) => {
+		const hit = pick(x, y, h.side);
+		if (!hit) return;
+		const now = beardLines();
+		const next = { cheek: now.cheek.map(q => [...q]), neck: now.neck.map(q => [...q]) };
+		const line = next[h.line];
+		// points keep their order, and the neck line stays below the cheek line
+		const low = h.index === 0 ? (h.line === 'cheek' ? 18 : 0) : line[h.index - 1][0] + 8;
+		const high = h.index === 2 ? 88 : line[h.index + 1][0] - 8;
+		const a = h.line === 'neck' && h.index === 0 ? 0 : clamp(hit[0], low, high);
+		const other = sampleCurve(h.line === 'cheek' ? next.neck : [...MOUSTACHE, ...next.cheek])[Math.round(a / CURVE_STEP)];
+		const b = h.line === 'cheek' ? clamp(hit[1], Math.max(-10, other + 10), 52) : clamp(hit[1], -72, Math.min(0, other - 10));
+		line[h.index] = [a, b];
+		st.beard = { look: 'custom', custom: next };
+		updateBeard();
+	};
+	const updateBeard = () => {
+		const lines = beardLines();
+		st.curves = lines ? beardCurves(lines) : null;
+		for (const h of handles) {
+			h.el.hidden = !lines;
+			if (lines) h.at = onHead(lines[h.line][h.index], h.side);
+		}
+		if (st.mode === 'done') setHint(T.saved, lines ? T.beardSub : T.savedSub);
+	};
+	const saveBeard = () => {
+		if (!st.data) return;
+		st.data.beard = st.beard;
+		dbPut('head', st.data).catch(() => null);
+	};
+	['cheek', 'neck'].forEach(line => [0, 1, 2].forEach(index => (line === 'neck' && index === 0 ? [1] : [1, -1]).forEach(side => {
+		const el = document.createElement('div');
+		el.className = 'handle';
+		el.hidden = true;
+		el.setAttribute('role', 'img');
+		el.setAttribute('aria-label', T.beardPoint);
+		const h = { el, line, index, side, at: null, active: false };
+		el.addEventListener('pointerdown', e => {
+			h.active = true;
+			el.setPointerCapture(e.pointerId);
+			e.preventDefault();
+		});
+		el.addEventListener('pointermove', e => {
+			if (!h.active) return;
+			const box = canvas.getBoundingClientRect();
+			moveHandle(h, e.clientX - box.left, e.clientY - box.top);
+		});
+		['pointerup', 'pointercancel'].forEach(name => el.addEventListener(name, () => {
+			if (!h.active) return;
+			h.active = false;
+			showLooks();
+			saveBeard();
+		}));
+		$('view').append(el);
+		handles.push(h);
+	})));
+	const showLooks = () => {
+		const box = $('looks');
+		box.hidden = false;
+		const names = ['off', ...Object.keys(LOOKS), ...(st.beard.custom ? ['custom'] : [])];
+		box.replaceChildren(...names.map(name => {
+			const chip = Object.assign(document.createElement('button'), { textContent: T.looks[name] });
+			chip.setAttribute('aria-pressed', String(st.beard.look === name));
+			chip.addEventListener('click', () => {
+				st.beard = { ...st.beard, look: name };
+				updateBeard();
+				showLooks();
+				saveBeard();
+			});
+			return chip;
+		}));
+		const on = box.querySelector('[aria-pressed="true"]');
+		if (on) box.scrollLeft = on.offsetLeft - box.clientWidth / 2 + on.offsetWidth / 2;
+	};
+	const hideResult = () => {
+		['share', 'eyes', 'looks'].forEach(id => {
+			$(id).hidden = true;
+		});
+		$('bar').hidden = false;
+		handles.forEach(h => {
+			h.el.hidden = true;
+		});
 	};
 
 	const showEyeChoice = () => {
@@ -2270,8 +2491,7 @@ const main = async () => {
 
 	// The head as one GLB file: shape, texture and eyes.
 	const buildGlb = async () => {
-		// a file does not move, so the eyes look straight ahead
-		view.bakeEyes({ ...eyesFor([1, 0, 0, 0, 1, 0, 0, 0, 1], false), gaze: [direction([0, restPitch()]), direction([0, restPitch()])].flat(), lids: st.eye.lids });
+		view.bakeEyes(eyesFor([1, 0, 0, 0, 1, 0, 0, 0, 1]));
 		const picture = await createImageBitmap(await view.readAtlas());
 		const flat = document.createElement('canvas');
 		flat.width = ATLAS_W;
@@ -2380,7 +2600,6 @@ const main = async () => {
 			move.v = sum.d / 468 / pose.s;
 		}
 		st.lastL = L;
-		if (expression) followEyes(expression);
 		st.stable = move.v < MAX_MOVE ? st.stable + 1 : 0;
 		st.fast = move.v > MAX_MOVE * 2.5;
 
@@ -2493,19 +2712,20 @@ const main = async () => {
 		const all = [0, 0, cw, ch];
 		if (st.mode === 'done') {
 			const rot = rotYX(st.drag.yaw, st.drag.pitch);
-			return view.drawHeadView(all, rot, center, false, eyesFor(rot, false));
+			placeHandles(rot);
+			return view.drawHeadView(all, rot, viewCenter(), false, eyesFor(rot), st.zoom, st.curves, dpr);
 		}
-		if (st.mode !== 'scan' || !st.hasLive || !st.source) return view.drawHeadView(all, st.rot, center, true, eyesFor(st.rot, st.mode === 'scan'));
+		if (st.mode !== 'scan' || !st.hasLive || !st.source) return view.drawHeadView(all, st.rot, center, true, eyesFor(st.rot));
 		const [w, h] = st.source.size();
 		const aspect = w / h;
 		if (!st.cameraBig) {
-			view.drawHeadView(all, st.rot, center, true, eyesFor(st.rot, st.mode === 'scan'));
+			view.drawHeadView(all, st.rot, center, true, eyesFor(st.rot));
 			return view.drawCamera(smallRect(cw, ch, dpr, aspect), st.pose, w, h, false, facesMode());
 		}
 		const bw = Math.round(Math.min(cw, ch * aspect));
 		const bh = Math.round(bw / aspect);
 		view.drawCamera([Math.round((cw - bw) / 2), Math.round((ch - bh) / 2), bw, bh], st.pose, w, h, true, facesMode());
-		return view.drawHeadView(smallRect(cw, ch, dpr, 0.8), st.rot, center, true, eyesFor(st.rot, true));
+		return view.drawHeadView(smallRect(cw, ch, dpr, 0.8), st.rot, center, true, eyesFor(st.rot));
 	};
 	const swapViews = () => {
 		st.cameraBig = !st.cameraBig;
@@ -2539,24 +2759,35 @@ const main = async () => {
 		requestAnimationFrame(frame);
 	};
 
-	const canvas = $('head');
-	const ptr = { on: false, x: 0, y: 0 };
+	const fingers = new Map();
+	const pinch = { distance: 0, zoom: 1 };
+	const spread = () => {
+		const [a, b] = [...fingers.values()];
+		return Math.hypot(a[0] - b[0], a[1] - b[1]);
+	};
 	canvas.addEventListener('pointerdown', e => {
-		ptr.on = true;
-		ptr.x = e.clientX;
-		ptr.y = e.clientY;
+		fingers.set(e.pointerId, [e.clientX, e.clientY]);
 		canvas.setPointerCapture(e.pointerId);
+		if (fingers.size === 2) Object.assign(pinch, { distance: spread(), zoom: st.zoom });
 	});
 	canvas.addEventListener('pointermove', e => {
-		if (!ptr.on || st.mode !== 'done') return;
-		st.drag.yaw += (e.clientX - ptr.x) * 0.008;
-		st.drag.pitch = Math.max(-1.2, Math.min(1.2, st.drag.pitch + (e.clientY - ptr.y) * 0.008));
-		ptr.x = e.clientX;
-		ptr.y = e.clientY;
+		const last = fingers.get(e.pointerId);
+		if (!last) return;
+		fingers.set(e.pointerId, [e.clientX, e.clientY]);
+		if (st.mode !== 'done') return;
+		if (fingers.size >= 2) {
+			st.zoom = clamp((pinch.zoom * spread()) / Math.max(1, pinch.distance), 1, 3.5);
+			return;
+		}
+		st.drag.yaw += ((e.clientX - last[0]) * 0.008) / st.zoom;
+		st.drag.pitch = clamp(st.drag.pitch + ((e.clientY - last[1]) * 0.008) / st.zoom, -1.2, 1.2);
 	});
-	['pointerup', 'pointercancel'].forEach(name => canvas.addEventListener(name, () => {
-		ptr.on = false;
-	}));
+	['pointerup', 'pointercancel'].forEach(name => canvas.addEventListener(name, e => fingers.delete(e.pointerId)));
+	canvas.addEventListener('wheel', e => {
+		if (st.mode !== 'done') return;
+		e.preventDefault();
+		st.zoom = clamp(st.zoom * Math.exp(-e.deltaY * 0.002), 1, 3.5);
+	}, { passive: false });
 
 	$('swap').textContent = st.cameraBig ? T.headBig : T.cameraBig;
 	$('swap').addEventListener('click', swapViews);
@@ -2571,8 +2802,7 @@ const main = async () => {
 	$('again').addEventListener('click', () => {
 		st.mode = 'intro';
 		$('intro').classList.remove('off');
-		$('share').hidden = true;
-		$('eyes').hidden = true;
+		hideResult();
 		$('show').hidden = true;
 	});
 	requestAnimationFrame(frame);
