@@ -130,13 +130,18 @@ const PORTRAIT_GOOD = 0.72;
 // Landmarks around both eyes, for sharpness and reflections.
 const EYES = [[33, 133, 159, 145], [263, 362, 386, 374]];
 // All landmarks on the edges of the lids, the opening of the model has to fit them exactly.
-const LIDS = [7, 163, 144, 145, 153, 154, 155, 157, 158, 159, 160, 161, 246, 249, 390, 373, 374, 380, 381, 382, 384, 385, 386, 387, 388, 466, 33, 133, 263, 362];
+const LIDS = [7, 163, 144, 145, 153, 154, 155, 157, 158, 159, 160, 161, 246, 249, 390, 373, 374, 380, 381, 382, 384, 385, 386, 387, 388, 398, 466, 173, 33, 133, 263, 362];
+// Edges of the upper and of the lower lids, both eyes.
+const LASH_LINES = [
+	[[33, 246, 161, 160, 159, 158, 157, 173, 133], [263, 466, 388, 387, 386, 385, 384, 398, 362]],
+	[[33, 7, 163, 144, 145, 153, 154, 155, 133], [263, 249, 390, 373, 374, 380, 381, 382, 362]],
+];
 // Upper and lower edge of the left and the right eye.
 const LID_EDGES = [[386, 374], [159, 145]];
 // Eyeballs of the generic head: middle of the left one and radius.
 const BALL = [0.0309, 0.0361, 0.0784];
 const BALL_RADIUS = 0.015;
-const EYE_COLOURS = { eyeScan: null, eyeBlue: [0.33, 0.47, 0.6], eyeGreen: [0.36, 0.45, 0.3], eyeGrey: [0.45, 0.48, 0.5], eyeBrown: [0.36, 0.22, 0.12] };
+const EYE_COLOURS = { eyeScan: null, eyeBlue: [0.27, 0.36, 0.45], eyeGreen: [0.31, 0.35, 0.24], eyeGrey: [0.35, 0.37, 0.38], eyeBrown: [0.27, 0.17, 0.10] };
 const MAX_MOVE = Number(params.get('move') || 0.0035);
 // Largest mean distance (head units, about metres) between fitted head and landmarks for a frame to be used.
 const MAX_FIT_ERROR = 0.006;
@@ -591,7 +596,23 @@ const loadHead = async () => {
 	// Points of the left (x > 0) and the right eyeball.
 	const eyeVertices = [...new Set(Array.from(rv.keys()).filter(r => uv[r * 2] > 0.8).map(r => rv[r]))];
 	const balls = [1, -1].map(side => eyeVertices.filter(v => Math.sign(V[v * 3]) === side));
-	return { nv: raw.nv, nr: raw.nr, nt: raw.nt, V, rv, uv, F, B, BN, ok, blink, balls };
+	// Dark line of the lashes: strong along the upper lids, light along the lower ones.
+	const lineDistance = (v, line) => line.slice(1).reduce((best, l, i) => {
+		const a = line[i] * 3;
+		const b = l * 3;
+		const e = [0, 1, 2].map(d => B[b + d] - B[a + d]);
+		const w = [0, 1, 2].map(d => V[v * 3 + d] - B[a + d]);
+		const t = Math.max(0, Math.min(1, (e[0] * w[0] + e[1] * w[1] + e[2] * w[2]) / (e[0] ** 2 + e[1] ** 2 + e[2] ** 2)));
+		return Math.min(best, Math.hypot(...[0, 1, 2].map(d => w[d] - t * e[d])));
+	}, 1);
+	const lash = Float32Array.from(Array(raw.nv).keys(), v => {
+		if (V[v * 3 + 2] < 0.06 || Math.abs(V[v * 3 + 1] - B[33 * 3 + 1]) > 0.03) return 0;
+		const [upper, lower] = LASH_LINES.map(pair => Math.min(...pair.map(line => lineDistance(v, line))));
+		// fades out towards the nose, there are no lashes
+		const taper = Math.max(0, Math.min(1, (Math.abs(V[v * 3]) - 0.0195) / 0.006));
+		return taper * Math.max(0.85 * Math.exp(-((upper / 0.0017) ** 2)), 0.4 * Math.exp(-((lower / 0.0013) ** 2)));
+	});
+	return { nv: raw.nv, nr: raw.nr, nt: raw.nt, V, rv, uv, F, B, BN, ok, blink, balls, lash };
 };
 
 // Thin plate spline warp of the generic head towards the personal landmarks.
@@ -783,33 +804,37 @@ vec3 toImage(vec3 p) { vec3 q = p * uR + uT; return vec3(uF.yz + uF.x * q.xy / -
 
 // Drawn eyes. A camera picture of an eye always shows one fixed look and the reflections of the phone.
 const EYE_GLSL = `
-uniform vec3 uBall[2]; uniform vec3 uGaze[2]; uniform vec2 uLid[2]; uniform vec3 uIris; uniform float uLight; uniform vec3 uEyeCam;
+uniform vec3 uBall[2]; uniform vec3 uGaze[2]; uniform vec2 uLid[2]; uniform vec3 uIris; uniform vec3 uTint[2]; uniform vec3 uEyeCam;
 float hash(float n) { return fract(sin(n * 127.1) * 43758.5453); }
-float noise(float x) { float i = floor(x); float f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(hash(i), hash(i + 1.0), f); }
+float ring(float a, float n, float seed) { float x = a * n; float i = floor(x); float f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(hash(mod(i, n) + seed), hash(mod(i + 1.0, n) + seed), f); }
 vec3 drawEye(vec3 pos) {
-  int k = pos.x > 0.0 ? 0 : 1;
+  int k = pos.x > 0.0 ? 0 : 1; float nose = pos.x > 0.0 ? -1.0 : 1.0;
   vec3 d = normalize(pos - uBall[k]); vec3 g = uGaze[k];
   vec3 up = normalize(vec3(0.0, 1.0, 0.0) - g * g.y); vec3 side = cross(up, g);
-  float r = acos(clamp(dot(d, g), -1.0, 1.0)) / 0.395;
+  float r = acos(clamp(dot(d, g), -1.0, 1.0)) / 0.335;
   float a = atan(dot(d, up), dot(d, side)) / 6.28318 + 0.5;
-  // threads of the iris, seamless because both ends are mixed
-  float n1 = mix(noise(a * 90.0), noise((a - 1.0) * 90.0 + 300.0), smoothstep(0.9, 1.0, a));
-  float n2 = mix(noise(a * 37.0 + 50.0 + r * 1.5), noise((a - 1.0) * 37.0 + 90.0 + r * 1.5), smoothstep(0.9, 1.0, a));
-  vec3 iris = uIris * (0.62 + 0.5 * n1 + 0.35 * n2);
-  iris = mix(iris, uIris * vec3(1.25, 1.05, 0.8) + 0.05, (1.0 - smoothstep(0.42, 0.66, r)) * 0.45);
-  iris *= 1.0 - 0.72 * smoothstep(0.76, 1.0, r);
-  iris *= 1.0 + 0.35 * clamp(-dot(d - g, up) * 3.0, -0.5, 1.0);
-  iris = mix(vec3(0.015), iris, smoothstep(0.34, 0.41, r));
-  float corner = smoothstep(1.3, 2.5, r);
-  vec3 white = mix(vec3(0.83, 0.81, 0.79), vec3(0.72, 0.52, 0.48), corner * 0.7);
-  vec3 c = mix(iris, white, smoothstep(0.93, 1.06, r));
-  // shadow of the lids
-  float top = smoothstep(uLid[k].x - 0.34, uLid[k].x + 0.02, d.y); float low = smoothstep(uLid[k].y + 0.12, uLid[k].y - 0.02, d.y);
-  c *= (1.0 - 0.55 * top) * (1.0 - 0.25 * low) * (0.72 + 0.28 * max(dot(d, uEyeCam), 0.0)) * uLight;
-  vec3 h = normalize(uEyeCam + normalize(uEyeCam + vec3(-0.35, 0.55, 0.0)));
-  vec3 wet = normalize(d + g * 0.35 * (1.0 - smoothstep(0.6, 1.15, r)));
-  float s = dot(wet, h);
-  return c + 0.8 * smoothstep(0.9962, 0.9982, s) + 0.06 * smoothstep(0.93, 1.0, s);
+  // quiet structure, strong rays look artificial
+  float n = ring(a, 61.0, 3.0) * 0.5 + ring(a, 23.0, 40.0) * 0.3 + ring(a, 127.0, 90.0) * 0.2;
+  vec3 iris = uIris * (0.80 + 0.34 * n);
+  iris = mix(iris, uIris * vec3(1.06, 0.98, 0.84), (1.0 - smoothstep(0.45, 0.75, r)) * 0.5);
+  iris *= 1.0 - 0.6 * smoothstep(0.66, 1.02, r);
+  iris = mix(vec3(0.03, 0.028, 0.03), iris, smoothstep(0.34, 0.47, r));
+  // the white of an eye is a dull, warm grey and gets darker and redder towards the corners
+  float corner = smoothstep(1.1, 2.4, r);
+  vec3 white = mix(vec3(0.70, 0.665, 0.635), vec3(0.52, 0.40, 0.37), corner);
+  white = mix(white, vec3(0.62, 0.36, 0.33), smoothstep(0.60, 0.82, d.x * nose) * 0.8);
+  vec3 c = mix(iris, white, smoothstep(0.88, 1.12, r));
+  // lashes and lids keep the light away, most of all at the top
+  float open = max(uLid[k].x - uLid[k].y, 0.05);
+  float top = (uLid[k].x - d.y) / open; float low = (d.y - uLid[k].y) / open;
+  float bend = pow(abs(d.x) / 0.85, 2.0) * 0.35;
+  c *= mix(0.16, 1.0, smoothstep(-0.02, 0.42, top - bend)) * mix(0.55, 1.0, smoothstep(-0.05, 0.22, low - bend));
+  c *= 0.62 + 0.38 * max(dot(d, uEyeCam), 0.0);
+  c *= uTint[k];
+  vec3 h = normalize(uEyeCam + normalize(uEyeCam + vec3(-0.20, 0.17, 0.0)));
+  float s = dot(normalize(d + g * 0.3 * (1.0 - smoothstep(0.6, 1.15, r))), h);
+  return c + uTint[k] * (0.5 * smoothstep(0.9974, 0.9989, s) + 0.035 * smoothstep(0.95, 1.0, s));
 }
 `;
 
@@ -923,15 +948,15 @@ precision highp float; in float vFace; in float vGood; uniform vec4 uCol; unifor
 void main() { vec3 c = uFaces ? mix(mix(vec3(1.0, 0.45, 0.2), vec3(1.0, 0.85, 0.3), smoothstep(0.1, 0.36, vGood)), vec3(0.24, 0.95, 0.55), smoothstep(0.36, 0.62, vGood)) : uCol.rgb; o = vec4(c, uCol.a * smoothstep(0.05, 0.5, vFace)); }`,
 	viewV: `#version 300 es
 in vec3 aPos; in vec3 aNrm; in vec2 aUv; uniform mat3 uRot; uniform vec3 uCenter; uniform float uScale; uniform float uAspect; uniform float uMirror;
-in vec3 aBlink; uniform vec2 uBlink; out vec3 vN; out vec2 vUv; out float vY; out vec3 vPos;
-void main() { vY = aPos.y; vPos = aPos; vec3 moved = aPos + aBlink * (aPos.x > 0.0 ? uBlink.x : uBlink.y); vec3 p = ((moved - uCenter) * uRot) * uScale; vec3 n = aNrm * uRot; p.x *= uMirror; n.x *= uMirror;
+in vec3 aBlink; in float aLash; uniform vec2 uBlink; out float vLash; out vec3 vN; out vec2 vUv; out float vY; out vec3 vPos;
+void main() { vLash = aLash; vY = aPos.y; vPos = aPos; vec3 moved = aPos + aBlink * (aPos.x > 0.0 ? uBlink.x : uBlink.y); vec3 p = ((moved - uCenter) * uRot) * uScale; vec3 n = aNrm * uRot; p.x *= uMirror; n.x *= uMirror;
   vN = n; vUv = aUv; gl_Position = vec4(p.x / uAspect, p.y, -p.z * 0.5, 1.0); }`,
 	viewF: `#version 300 es
-precision highp float; in vec3 vN; in vec2 vUv; in float vY; in vec3 vPos; uniform sampler2D uTex; uniform float uCut; out vec4 o; ${EYE_GLSL}
+precision highp float; in vec3 vN; in vec2 vUv; in float vY; in vec3 vPos; in float vLash; uniform sampler2D uTex; uniform float uCut; out vec4 o; ${EYE_GLSL}
 void main() { if (vY < uCut) discard; if (vUv.x > 0.8) { o = vec4(drawEye(vPos), 1.0); return; } vec3 n = normalize(vN); float l = 0.35 + 0.65 * max(dot(n, normalize(vec3(0.25, 0.35, 1.0))), 0.0);
   vec3 clay = vec3(0.43, 0.47, 0.54) * l + 0.10 * pow(max(n.z, 0.0), 12.0);
   vec4 t = texture(uTex, vUv); vec3 col = t.a > 0.01 ? t.rgb / t.a : clay;
-  o = vec4(mix(clay, col * (0.93 + 0.07 * l), smoothstep(0.25, 0.75, t.a)), 1.0); }`,
+  o = vec4(mix(clay, col * (0.93 + 0.07 * l), smoothstep(0.25, 0.75, t.a)), 1.0); o.rgb *= mix(vec3(1.0), vec3(0.30, 0.25, 0.23), clamp(vLash, 0.0, 1.0) * step(0.5, t.a)); }`,
 };
 
 const makeGl = (canvas, head) => {
@@ -952,6 +977,7 @@ const makeGl = (canvas, head) => {
 		gl.bindAttribLocation(prog, 6, 'aBlink');
 		gl.bindAttribLocation(prog, 7, 'aTake');
 		gl.bindAttribLocation(prog, 8, 'aGood');
+		gl.bindAttribLocation(prog, 9, 'aLash');
 		gl.linkProgram(prog);
 		if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
 		return prog;
@@ -1029,6 +1055,7 @@ const makeGl = (canvas, head) => {
 	const blinkData = new Float32Array(head.nr * 3);
 	for (const r of Array(head.nr).keys()) for (const d of [0, 1, 2]) blinkData[r * 3 + d] = head.blink[head.rv[r] * 3 + d];
 	buffer(6, 3, blinkData, gl.STATIC_DRAW);
+	buffer(9, 1, Float32Array.from(head.rv, v => head.lash[v]), gl.STATIC_DRAW);
 	const goodBuf = buffer(8, 1, new Float32Array(head.nr), gl.DYNAMIC_DRAW);
 	const idx = gl.createBuffer();
 	gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idx);
@@ -1083,7 +1110,7 @@ const makeGl = (canvas, head) => {
 		gl.uniform3fv(U(p, 'uGaze'), eyes.gaze);
 		gl.uniform2fv(U(p, 'uLid'), eyes.lids);
 		gl.uniform3fv(U(p, 'uIris'), eyes.iris);
-		gl.uniform1f(U(p, 'uLight'), eyes.light);
+		gl.uniform3fv(U(p, 'uTint'), eyes.tint);
 		gl.uniform3fv(U(p, 'uEyeCam'), eyes.cam);
 	};
 	const quad = () => {
@@ -1398,7 +1425,9 @@ const readCameraBig = () => {
 		return true;
 	}
 };
-const DEFAULT_EYE = { iris: [0.42, 0.47, 0.5], choice: 'eyeScan', lids: [0.36, -0.3, 0.36, -0.3], close: [1, 1], light: 0.95 };
+const DEFAULT_EYE = { iris: [0.42, 0.47, 0.5], choice: 'eyeScan', lids: [0.36, -0.3, 0.36, -0.3], close: [1, 1] };
+// skin around the left and the right eye
+const EYE_SKIN = [[348, 347, 346, 340, 449, 450], [119, 118, 117, 111, 229, 230]];
 const AROUND = [[0, 0], [3, 0], [-3, 0], [0, 3], [0, -3], [2, 2], [-2, 2], [2, -2], [-2, -2]];
 const NEAR_STEPS = Array.from(Array(NEAR).keys());
 
@@ -1441,6 +1470,7 @@ const main = async () => {
 		iris: [],
 		eye: { ...DEFAULT_EYE },
 		look: { gaze: [[0, 0], [0, 0]], blink: [0, 0] },
+		tint: [0.85, 0.82, 0.8, 0.85, 0.82, 0.8],
 		data: null,
 		engine: null,
 		loaded: 0,
@@ -1488,6 +1518,7 @@ const main = async () => {
 		vertexNormals(head, P, N);
 		view.setGeometry(P, N);
 		view.loadAtlas(await createImageBitmap(data.atlas, { imageOrientation: 'flipY', premultiplyAlpha: 'none' }));
+		st.tint = measureLight(view.readTexture());
 		$('intro').classList.add('off');
 		stopCamera();
 		$('done').hidden = true;
@@ -1630,7 +1661,6 @@ const main = async () => {
 			for (const d of [0, 1, 2]) skin[d] += col[o * 3 + d];
 			skin[3] += 1;
 		}
-		if (skin[3] > 0) st.skinLight = (skin[0] * 0.3 + skin[1] * 0.59 + skin[2] * 0.11) / skin[3];
 		const jaw = head.B[152 * 3 + 1];
 		const towardsSkin = v => {
 			const z = (head.V[v * 3 + 2] - head.B[1 * 3 + 2] + 0.034) / 0.05;
@@ -2105,10 +2135,10 @@ const main = async () => {
 		const e = Object.fromEntries(expression.categories.map(c => [c.categoryName, c.score]));
 		const v = name => e[name] || 0;
 		const ease = (a, b) => a + (b - a) * 0.5;
-		const upDown = (side) => (v(`eyeLookUp${side}`) - v(`eyeLookDown${side}`)) * 0.5;
+		const upDown = (side) => (v(`eyeLookUp${side}`) - v(`eyeLookDown${side}`)) * 0.25;
 		const want = [
-			[(v('eyeLookOutLeft') - v('eyeLookInLeft')) * 0.6, upDown('Left')],
-			[(v('eyeLookInRight') - v('eyeLookOutRight')) * 0.6, upDown('Right')],
+			[(v('eyeLookOutLeft') - v('eyeLookInLeft')) * 0.35, upDown('Left')],
+			[(v('eyeLookInRight') - v('eyeLookOutRight')) * 0.35, upDown('Right')],
 		];
 		const shut = x => Math.max(0, Math.min(1, (x - 0.35) / 0.35));
 		st.look = {
@@ -2151,7 +2181,7 @@ const main = async () => {
 		const middle = ballMiddles();
 		const lids = LID_EDGES.flatMap((edge, k) => edge.map(l => (st.shape[l * 3 + 1] - middle[k * 3 + 1]) / BALL_RADIUS));
 		const close = LID_EDGES.map(edge => Math.max(0.6, Math.min(1.5, gap(st.shape, edge) / gap(head.B, edge))));
-		const eye = { ...DEFAULT_EYE, lids, close, light: Math.max(0.6, Math.min(1, 0.42 + 0.72 * (st.skinLight || 0.65))) };
+		const eye = { ...DEFAULT_EYE, lids, close, };
 		if (st.iris.length >= 4) {
 			const c = [0, 1, 2].map(d => median(st.iris.map(s => s[d])));
 			// Pictures of an iris are dull, so bring out the colour. An iris without any colour is in truth
@@ -2166,6 +2196,29 @@ const main = async () => {
 			});
 		}
 		st.eye = eye;
+	};
+	// The light on each eye: the colour of the skin around it compared with skin in plain light. An eye in
+	// the shadow must not shine.
+	const measureLight = px => EYE_SKIN.flatMap(points => {
+		const sum = [0, 0, 0, 0];
+		for (const l of points) {
+			const best = Array.from(head.rv.keys()).reduce((b, r) => {
+				if (head.uv[r * 2] > 0.8) return b;
+				const v = head.rv[r] * 3;
+				const d = Math.hypot(head.V[v] - head.B[l * 3], head.V[v + 1] - head.B[l * 3 + 1], head.V[v + 2] - head.B[l * 3 + 2]);
+				return d < b[1] ? [r, d] : b;
+			}, [0, 1])[0];
+			const q = (Math.round(head.uv[best * 2 + 1] * (ATLAS_H - 1)) * ATLAS_W + Math.round(head.uv[best * 2] * (ATLAS_W - 1))) * 4;
+			for (const d of [0, 1, 2]) sum[d] += px[q + d] / 255;
+			sum[3] += 1;
+		}
+		return [0.78, 0.61, 0.54].map((plain, d) => Math.max(0.35, Math.min(1.1, sum[d] / sum[3] / plain)));
+	});
+	// Saturated, bright irises look like glass marbles.
+	const calmIris = c => {
+		const grey = (c[0] + c[1] + c[2]) / 3;
+		const level = Math.min(0.37, grey * 0.82) / grey;
+		return c.map(v => (grey + (v - grey) * 0.8) * level);
 	};
 	const ballMiddles = () => head.balls.flatMap((ball, k) => [0, 1, 2].map(d => {
 		const base = d === 0 && k === 1 ? -BALL[0] : BALL[d];
@@ -2182,7 +2235,7 @@ const main = async () => {
 		const { eye } = st;
 		const state = living ? st.look : idleLook(cam);
 		const blink = state.blink;
-		const iris = EYE_COLOURS[eye.choice] || eye.iris;
+		const iris = EYE_COLOURS[eye.choice] || calmIris(eye.iris);
 		return {
 			balls: ballMiddles(),
 			gaze: state.gaze.flatMap(direction),
@@ -2190,28 +2243,36 @@ const main = async () => {
 			lids: [0, 1].flatMap(k => [eye.lids[k * 2] + (eye.lids[k * 2 + 1] - eye.lids[k * 2]) * blink[k], eye.lids[k * 2 + 1]]),
 			blink: blink.map((b, k) => b * eye.close[k]),
 			iris,
-			light: eye.light,
+			tint: st.tint,
 			cam,
 		};
 	};
 	const idleLook = cam => {
 		const t = performance.now();
 		const limit = (x, m) => Math.max(-m, Math.min(m, x));
-		const viewer = [limit(Math.atan2(cam[0], Math.max(0.2, cam[2])), 0.5), limit(Math.asin(limit(cam[1], 1)), 0.3)];
-		if (calm) return { gaze: [viewer, viewer], blink: [0, 0] };
+		// The eyes look where the face looks. Only a hint of a turn towards the viewer, eyes that follow
+		// out of the corner are uncanny.
+		const rest = [limit(cam[0] * 0.12, 0.08), limit(cam[1] * 0.1, 0.05) + restPitch()];
+		// ?blink=0.5 holds the lids for tests
+		const held = Number(params.get('blink') || 0);
+		if (calm) return { gaze: [rest, [rest[0], rest[1]]], blink: [held, held] };
 		if (t > idle.nextLook) {
-			const away = Math.random() < 0.3;
-			idle.want = [(Math.random() - 0.5) * (away ? 0.5 : 0.08), (Math.random() - 0.5) * (away ? 0.2 : 0.05)];
-			idle.nextLook = t + 700 + Math.random() * 2200;
-			if (away && Math.random() < 0.4) idle.blinkAt = t;
+			idle.want = [(Math.random() - 0.5) * 0.09, (Math.random() - 0.5) * 0.045];
+			idle.nextLook = t + 1400 + Math.random() * 2800;
 		}
-		if (t > idle.blinkAt + 260) idle.blinkAt = t + 1800 + Math.random() * 3500;
-		// eyes jump quickly to a new target
-		idle.look = idle.look.map((x, i) => x + (idle.want[i] - x) * 0.35);
-		const gaze = [viewer[0] + idle.look[0], viewer[1] + idle.look[1]];
-		const phase = (t - idle.blinkAt) / 260;
-		const shut = phase > 0 && phase < 1 ? Math.sin(Math.PI * phase ** 0.7) : 0;
-		return { gaze: [gaze, gaze], blink: [shut, shut] };
+		if (t > idle.blinkAt + 320) idle.blinkAt = t + 2600 + Math.random() * 3800;
+		idle.look = idle.look.map((x, i) => x + (idle.want[i] - x) * 0.25);
+		const gaze = [rest[0] + idle.look[0], rest[1] + idle.look[1]];
+		// closing is quick, opening takes longer
+		const phase = (t - idle.blinkAt) / 320;
+		const shut = phase <= 0 || phase >= 1 ? 0 : phase < 0.3 ? Math.sin((phase / 0.3) * (Math.PI / 2)) : 0.5 + 0.5 * Math.cos(((phase - 0.3) / 0.7) * Math.PI);
+		// the eyes sink a little when they close
+		return { gaze: [[gaze[0], gaze[1] - shut * 0.12], [gaze[0], gaze[1] - shut * 0.12]], blink: [shut, shut] };
+	};
+	// Middle of the opening between the lids, so the upper lid covers a part of the iris as in real life.
+	const restPitch = () => {
+		const [a, b, c, d] = st.eye.lids;
+		return Math.max(-0.16, Math.min(0.1, (a + b + c + d) / 4 + 0.045));
 	};
 
 	const showEyeChoice = () => {
@@ -2238,7 +2299,7 @@ const main = async () => {
 	// The head as one GLB file: shape, texture and eyes.
 	const buildGlb = async () => {
 		// a file does not move, so the eyes look straight ahead
-		view.bakeEyes({ ...eyesFor([1, 0, 0, 0, 1, 0, 0, 0, 1], false), gaze: [0, 0, 1, 0, 0, 1], lids: st.eye.lids });
+		view.bakeEyes({ ...eyesFor([1, 0, 0, 0, 1, 0, 0, 0, 1], false), gaze: [direction([0, restPitch()]), direction([0, restPitch()])].flat(), lids: st.eye.lids });
 		const picture = await createImageBitmap(await view.readAtlas());
 		const flat = document.createElement('canvas');
 		flat.width = ATLAS_W;

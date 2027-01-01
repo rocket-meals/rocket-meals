@@ -29,7 +29,9 @@ together again after every new picture, so a later change of the head shape can 
 - eyes, nose and mouth come from the portrait: the first step takes many frontal pictures and keeps the one with
   open eyes, a look into the camera, a relaxed mouth and no reflections. A better one later replaces it
 - the eyes are drawn (`EYE_GLSL`), a picture of an eye always shows one fixed look. Colour, position of the lids and
-  brightness come from the scan. They follow the user while scanning, later they look around and blink. The blink
+  brightness come from the scan. The light on each eye is taken from the skin
+  around it, a shining eye in the shadow looks uncanny. They follow the user while scanning, later they look ahead with
+  small movements and blink. The blink
   shapes (`blinkV`, `blinkD` in `head.json`) come from ICT-FaceKit
 
 There are two ways to scan. "Best pictures" works as described above. "Face by face" (`useFaces`) keeps no pictures:
