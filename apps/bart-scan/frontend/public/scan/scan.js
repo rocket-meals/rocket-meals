@@ -23,7 +23,18 @@ const TEXTS = {
 		introA: 'Du siehst gleich einen leeren 3D Kopf. Dreh deinen Kopf langsam, dann füllt er sich live mit deinem Bild.',
 		introB: 'Bitte Brille absetzen und für gleichmäßiges Licht sorgen.',
 		introC: 'Alles läuft auf diesem Gerät. Die Bilder werden nirgendwohin geschickt.',
-		start: 'Kamera starten',
+		start: 'Scan mit besten Bildern',
+		startFaces: 'Scan Fläche für Fläche',
+		facesSub: 'Orange fehlt noch, Grün ist gut erfasst',
+		share: 'Teilen',
+		sharing: 'Wird vorbereitet',
+		shareFailed: 'Teilen hat nicht geklappt',
+		eyeColour: 'Augenfarbe',
+		eyeScan: 'aus dem Scan',
+		eyeBlue: 'blau',
+		eyeGreen: 'grün',
+		eyeGrey: 'grau',
+		eyeBrown: 'braun',
 		show: 'Letzten Scan ansehen',
 		loading: 'Erkennung wird geladen',
 		noCamera: 'Kamera nicht verfügbar',
@@ -56,7 +67,18 @@ const TEXTS = {
 		introA: 'You will see an empty 3D head. Turn your head slowly and it fills live with your picture.',
 		introB: 'Please take off your glasses and use even light.',
 		introC: 'Everything runs on this device. The pictures are not sent anywhere.',
-		start: 'Start camera',
+		start: 'Scan with the best pictures',
+		startFaces: 'Scan face by face of the grid',
+		facesSub: 'Orange is missing, green is captured well',
+		share: 'Share',
+		sharing: 'Preparing',
+		shareFailed: 'Sharing did not work',
+		eyeColour: 'Eye colour',
+		eyeScan: 'from the scan',
+		eyeBlue: 'blue',
+		eyeGreen: 'green',
+		eyeGrey: 'grey',
+		eyeBrown: 'brown',
 		show: 'Show last scan',
 		loading: 'Loading detection',
 		noCamera: 'Camera not available',
@@ -107,6 +129,14 @@ const PORTRAIT_MAX_MS = 7000;
 const PORTRAIT_GOOD = 0.72;
 // Landmarks around both eyes, for sharpness and reflections.
 const EYES = [[33, 133, 159, 145], [263, 362, 386, 374]];
+// All landmarks on the edges of the lids, the opening of the model has to fit them exactly.
+const LIDS = [7, 163, 144, 145, 153, 154, 155, 157, 158, 159, 160, 161, 246, 249, 390, 373, 374, 380, 381, 382, 384, 385, 386, 387, 388, 466, 33, 133, 263, 362];
+// Upper and lower edge of the left and the right eye.
+const LID_EDGES = [[386, 374], [159, 145]];
+// Eyeballs of the generic head: middle of the left one and radius.
+const BALL = [0.0309, 0.0361, 0.0784];
+const BALL_RADIUS = 0.015;
+const EYE_COLOURS = { eyeScan: null, eyeBlue: [0.33, 0.47, 0.6], eyeGreen: [0.36, 0.45, 0.3], eyeGrey: [0.45, 0.48, 0.5], eyeBrown: [0.36, 0.22, 0.12] };
 const MAX_MOVE = Number(params.get('move') || 0.0035);
 // Largest mean distance (head units, about metres) between fitted head and landmarks for a frame to be used.
 const MAX_FIT_ERROR = 0.006;
@@ -552,14 +582,23 @@ const loadHead = async () => {
 	const B = b64(raw.B, Float32Array);
 	const BN = b64(raw.BN, Float32Array);
 	const ok = Float64Array.from(raw.ok);
-	return { nv: raw.nv, nr: raw.nr, nt: raw.nt, V, rv, uv, F, B, BN, ok };
+	// How every point moves when the eyes close.
+	const blink = new Float32Array(raw.nv * 3);
+	const blinkD = b64(raw.blinkD, Int16Array);
+	b64(raw.blinkV, Uint16Array).forEach((v, i) => {
+		for (const d of [0, 1, 2]) blink[v * 3 + d] = blinkD[i * 3 + d] * 1e-5;
+	});
+	// Points of the left (x > 0) and the right eyeball.
+	const eyeVertices = [...new Set(Array.from(rv.keys()).filter(r => uv[r * 2] > 0.8).map(r => rv[r]))];
+	const balls = [1, -1].map(side => eyeVertices.filter(v => Math.sign(V[v * 3]) === side));
+	return { nv: raw.nv, nr: raw.nr, nt: raw.nt, V, rv, uv, F, B, BN, ok, blink, balls };
 };
 
 // Thin plate spline warp of the generic head towards the personal landmarks.
 // The control points never change, so everything expensive is done once.
 const buildWarp = head => {
 	const SC = 10;
-	const ctrl = Array.from(head.ok.keys()).filter(i => head.ok[i] > 0).filter((_, k) => k % 3 === 0);
+	const ctrl = Array.from(head.ok.keys()).filter(i => head.ok[i] > 0).filter((i, k) => k % 3 === 0 || LIDS.includes(i));
 	const nc = ctrl.length;
 	const m = nc + 4;
 	const C = new Float64Array(nc * 3);
@@ -646,10 +685,9 @@ const buildWarp = head => {
 	}
 	const inverse = new Float64Array(m * nc);
 	for (const i of Array(m).keys()) for (const j of Array(nc).keys()) inverse[i * nc + j] = A[i][m + j];
-	const eyeVertices = [...new Set(Array.from(head.rv.keys()).filter(r => head.uv[r * 2] > 0.8).map(r => head.rv[r]))];
-	const eyeballs = EYES.map(lids => {
-		const side = Math.sign(head.B[lids[0] * 3]);
-		return { lids: [...lids, ...(side < 0 ? [158, 160, 144, 153] : [385, 387, 373, 380])], ball: eyeVertices.filter(v => Math.sign(head.V[v * 3]) === side) };
+	const eyeballs = [1, -1].map((side, k) => {
+		const lids = EYES.find(l => Math.sign(head.B[l[0] * 3]) === side);
+		return { lids: [...lids, ...(side < 0 ? [158, 160, 144, 153] : [385, 387, 373, 380])], ball: head.balls[k] };
 	});
 	return { ctrl, nc, m, inverse, basis, fade, nearIdx, nearW, eyeballs };
 };
@@ -743,6 +781,38 @@ uniform mat3 uR; uniform vec3 uT; uniform vec3 uF; uniform vec2 uImg;
 vec3 toImage(vec3 p) { vec3 q = p * uR + uT; return vec3(uF.yz + uF.x * q.xy / -q.z, q.z - uT.z); }
 `;
 
+// Drawn eyes. A camera picture of an eye always shows one fixed look and the reflections of the phone.
+const EYE_GLSL = `
+uniform vec3 uBall[2]; uniform vec3 uGaze[2]; uniform vec2 uLid[2]; uniform vec3 uIris; uniform float uLight; uniform vec3 uEyeCam;
+float hash(float n) { return fract(sin(n * 127.1) * 43758.5453); }
+float noise(float x) { float i = floor(x); float f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(hash(i), hash(i + 1.0), f); }
+vec3 drawEye(vec3 pos) {
+  int k = pos.x > 0.0 ? 0 : 1;
+  vec3 d = normalize(pos - uBall[k]); vec3 g = uGaze[k];
+  vec3 up = normalize(vec3(0.0, 1.0, 0.0) - g * g.y); vec3 side = cross(up, g);
+  float r = acos(clamp(dot(d, g), -1.0, 1.0)) / 0.395;
+  float a = atan(dot(d, up), dot(d, side)) / 6.28318 + 0.5;
+  // threads of the iris, seamless because both ends are mixed
+  float n1 = mix(noise(a * 90.0), noise((a - 1.0) * 90.0 + 300.0), smoothstep(0.9, 1.0, a));
+  float n2 = mix(noise(a * 37.0 + 50.0 + r * 1.5), noise((a - 1.0) * 37.0 + 90.0 + r * 1.5), smoothstep(0.9, 1.0, a));
+  vec3 iris = uIris * (0.62 + 0.5 * n1 + 0.35 * n2);
+  iris = mix(iris, uIris * vec3(1.25, 1.05, 0.8) + 0.05, (1.0 - smoothstep(0.42, 0.66, r)) * 0.45);
+  iris *= 1.0 - 0.72 * smoothstep(0.76, 1.0, r);
+  iris *= 1.0 + 0.35 * clamp(-dot(d - g, up) * 3.0, -0.5, 1.0);
+  iris = mix(vec3(0.015), iris, smoothstep(0.34, 0.41, r));
+  float corner = smoothstep(1.3, 2.5, r);
+  vec3 white = mix(vec3(0.83, 0.81, 0.79), vec3(0.72, 0.52, 0.48), corner * 0.7);
+  vec3 c = mix(iris, white, smoothstep(0.93, 1.06, r));
+  // shadow of the lids
+  float top = smoothstep(uLid[k].x - 0.34, uLid[k].x + 0.02, d.y); float low = smoothstep(uLid[k].y + 0.12, uLid[k].y - 0.02, d.y);
+  c *= (1.0 - 0.55 * top) * (1.0 - 0.25 * low) * (0.72 + 0.28 * max(dot(d, uEyeCam), 0.0)) * uLight;
+  vec3 h = normalize(uEyeCam + normalize(uEyeCam + vec3(-0.35, 0.55, 0.0)));
+  vec3 wet = normalize(d + g * 0.35 * (1.0 - smoothstep(0.6, 1.15, r)));
+  float s = dot(wet, h);
+  return c + 0.8 * smoothstep(0.9962, 0.9982, s) + 0.06 * smoothstep(0.93, 1.0, s);
+}
+`;
+
 const SHADERS = {
 	depthV: `#version 300 es
 in vec3 aPos; ${POSE_GLSL}
@@ -763,13 +833,13 @@ void main() {
   m = smoothstep(0.45, 0.9, m / 25.0);
   o = vec4(texture(uVideo, c).rgb * m, m); }`,
 	texV: `#version 300 es
-in vec3 aPos; in vec3 aNrm; in vec2 aUv; in vec2 aOff; out vec3 vPos; out vec3 vNrm; out vec2 vOff;
-void main() { vPos = aPos; vNrm = aNrm; vOff = aOff; gl_Position = vec4(aUv * 2.0 - 1.0, 0.0, 1.0); }`,
+in vec3 aPos; in vec3 aNrm; in vec2 aUv; in vec2 aOff; in float aTake; out vec3 vPos; out vec3 vNrm; out vec2 vOff; out float vTake;
+void main() { vTake = aTake; vPos = aPos; vNrm = aNrm; vOff = aOff; gl_Position = vec4(aUv * 2.0 - 1.0, 0.0, 1.0); }`,
 	// Pass 1 (uPass 0) finds the best view of every texel. Pass 2 collects two bands:
 	// the soft colours as an average over all views and the fine detail of the best view only.
 	texF: `#version 300 es
 precision highp float; precision highp sampler2D;
-in vec3 vPos; in vec3 vNrm; in vec2 vOff; layout(location = 0) out vec4 oLow; layout(location = 1) out vec4 oFine; ${POSE_GLSL}
+in vec3 vPos; in vec3 vNrm; in vec2 vOff; in float vTake; layout(location = 0) out vec4 oLow; layout(location = 1) out vec4 oFine; ${POSE_GLSL}
 uniform sampler2D uPhoto; uniform sampler2D uDepth; uniform sampler2D uBest; uniform vec3 uCam; uniform vec4 uCrop;
 uniform float uPortrait; uniform vec3 uGain; uniform vec3 uMid; uniform float uLod; uniform int uPass;
 void main() {
@@ -804,6 +874,9 @@ void main() {
   vec4 soft = textureLod(uPhoto, k, uLod);
   if (ok < 0.004 || soft.a < 0.02) discard;
   vec3 low = soft.rgb / soft.a;
+  // Scan face by face: the soft colours follow slowly, the detail is taken over for the chosen faces only.
+  if (uPass == 2) { oLow = vec4(low * uGain, clamp(tone * tone * 0.5, 0.0, 0.5)); oFine = vec4(0.0); return; }
+  if (uPass == 3) { oLow = vec4((full.rgb / max(full.a, 0.2) - low) * uGain, smoothstep(0.0, 1.0, vTake) * smoothstep(0.3, 0.9, ok)); oFine = vec4(0.0); return; }
   float best = texelFetch(uBest, ivec2(gl_FragCoord.xy), 0).r;
   float wl = ok * tone * tone * tone + 1e-4;
   float wf = ok * smoothstep(0.5, 1.0, pow(min(score / max(best, 1e-3), 1.0), 30.0)) + 1e-5;
@@ -813,49 +886,52 @@ void main() {
 	quadV: `#version 300 es
 in vec2 aQ; void main() { gl_Position = vec4(aQ, 0.0, 1.0); }`,
 	baseV: `#version 300 es
-in vec3 aNrm; in vec2 aUv; in vec3 aCol; out vec3 vCol;
+in vec3 aNrm; in vec2 aUv; in vec3 aCol; in float aGood; out vec3 vCol; out float vGood;
 void main() { float l = 0.5 + 0.5 * dot(normalize(aNrm), normalize(vec3(0.15, 0.5, 0.85)));
-  vCol = aCol * (0.72 + 0.28 * l) ; gl_Position = vec4(aUv * 2.0 - 1.0, 0.0, 1.0); }`,
+  vGood = aGood; vCol = aCol * (0.72 + 0.28 * l) ; gl_Position = vec4(aUv * 2.0 - 1.0, 0.0, 1.0); }`,
 	baseF: `#version 300 es
-precision highp float; in vec3 vCol; out vec4 o; void main() { o = vec4(vCol, 1.0); }`,
+precision highp float; in vec3 vCol; in float vGood; out vec4 o; void main() { o = vec4(vCol, 0.5 + 0.5 * clamp(vGood, 0.0, 1.0)); }`,
+	eyeF: `#version 300 es
+precision highp float; in vec3 vPos; in vec3 vNrm; in vec2 vOff; in float vTake; out vec4 o; ${EYE_GLSL}
+void main() { o = vec4(drawEye(vPos), 1.0); }`,
 	// Puts both bands together and grows the borders of the texture patches a little.
 	mixF: `#version 300 es
-precision highp float; precision highp sampler2D; uniform sampler2D uLow; uniform sampler2D uFine; uniform sampler2D uBase; uniform sampler2D uBest; uniform bool uFill; out vec4 o;
+precision highp float; precision highp sampler2D; uniform sampler2D uLow; uniform sampler2D uFine; uniform sampler2D uBase; uniform sampler2D uBest; uniform bool uFill; uniform bool uFaces; out vec4 o;
 vec4 at(ivec2 q) { vec4 l = texelFetch(uLow, q, 0); if (l.a < 1e-4) return vec4(0.0);
-  vec4 f = texelFetch(uFine, q, 0); float a = smoothstep(0.0, 0.03, l.a);
+  vec4 f = texelFetch(uFine, q, 0); float a = uFaces ? smoothstep(0.05, 0.6, f.a) : smoothstep(0.0, 0.03, l.a);
+  if (a <= 0.0) return vec4(0.0);
   return vec4(clamp(l.rgb / l.a + (f.a > 1e-6 ? f.rgb / f.a : vec3(0.0)), 0.0, 1.0) * a, a); }
 vec4 base(ivec2 q) { for (int r = 0; r <= 3; r++) for (int y = -r; y <= r; y++) for (int x = -r; x <= r; x++) { vec4 b = texelFetch(uBase, q + ivec2(x, y), 0); if (b.a > 0.0) return b; } return vec4(0.0); }
 void main() { ivec2 q = ivec2(gl_FragCoord.xy); vec4 c = at(q);
-  if (uFill) { float k = smoothstep(0.2, 0.48, texelFetch(uBest, q, 0).g);
-    vec3 f = c.a > 0.0 ? c.rgb / c.a : vec3(0.0); vec4 b = base(q); o = b.a > 0.0 ? vec4(mix(b.rgb, f, k), 1.0) : c; return; }
-  if (c.a > 0.0) { o = c; return; }
-  vec4 s = vec4(0.0); float n = 0.0;
-  for (int y = -2; y <= 2; y++) for (int x = -2; x <= 2; x++) { vec4 t = at(q + ivec2(x, y)); if (t.a > 0.0) { s += t; n += 1.0; } }
-  o = n > 0.0 ? s / n : vec4(0.0); }`,
+  if (c.a <= 0.0) { vec4 s = vec4(0.0); float n = 0.0;
+    for (int y = -2; y <= 2; y++) for (int x = -2; x <= 2; x++) { vec4 t = at(q + ivec2(x, y)); if (t.a > 0.0) { s += t; n += 1.0; } }
+    c = n > 0.0 ? s / n : vec4(0.0); }
+  if (uFill) { vec4 b = base(q);
+    float k = uFaces ? smoothstep(0.0, 1.0, b.a * 2.0 - 1.0) * smoothstep(0.0, 0.5, c.a) : smoothstep(0.2, 0.48, texelFetch(uBest, q, 0).g);
+    vec3 f = c.a > 0.0 ? c.rgb / c.a : vec3(0.0); o = b.a > 0.0 ? vec4(mix(b.rgb, f, k), 1.0) : c; return; }
+  o = c; }`,
 	camF: `#version 300 es
 precision highp float; uniform sampler2D uVideo; uniform vec4 uRect; out vec4 o;
 void main() { vec2 c = (gl_FragCoord.xy - uRect.xy) / uRect.zw; o = vec4(texture(uVideo, vec2(1.0 - c.x, 1.0 - c.y)).rgb, 1.0); }`,
 	// The head exactly where the scan believes it is in the camera picture, mirrored like the picture.
 	netV: `#version 300 es
-in vec3 aPos; in vec3 aNrm; out float vFace; ${POSE_GLSL} uniform vec3 uCam; uniform float uPush; uniform float uCut;
-void main() { vec3 p = toImage(aPos); vFace = dot(aNrm, normalize(uCam - aPos));
+in vec3 aPos; in vec3 aNrm; in float aGood; out float vFace; out float vGood; ${POSE_GLSL} uniform vec3 uCam; uniform float uPush; uniform float uCut;
+void main() { vGood = aGood; vec3 p = toImage(aPos); vFace = dot(aNrm, normalize(uCam - aPos));
   gl_Position = vec4(1.0 - 2.0 * p.x / uImg.x, 1.0 + 2.0 * p.y / uImg.y, clamp(-p.z / 0.25 - uPush, -1.0, 1.0), aPos.y < uCut ? -1.0 : 1.0); }`,
 	netF: `#version 300 es
-precision highp float; in float vFace; uniform vec4 uCol; out vec4 o;
-void main() { o = vec4(uCol.rgb, uCol.a * smoothstep(0.05, 0.5, vFace)); }`,
+precision highp float; in float vFace; in float vGood; uniform vec4 uCol; uniform bool uFaces; out vec4 o;
+void main() { vec3 c = uFaces ? mix(mix(vec3(1.0, 0.45, 0.2), vec3(1.0, 0.85, 0.3), smoothstep(0.1, 0.36, vGood)), vec3(0.24, 0.95, 0.55), smoothstep(0.36, 0.62, vGood)) : uCol.rgb; o = vec4(c, uCol.a * smoothstep(0.05, 0.5, vFace)); }`,
 	viewV: `#version 300 es
 in vec3 aPos; in vec3 aNrm; in vec2 aUv; uniform mat3 uRot; uniform vec3 uCenter; uniform float uScale; uniform float uAspect; uniform float uMirror;
-out vec3 vN; out vec2 vUv; out float vY;
-void main() { vY = aPos.y; vec3 p = ((aPos - uCenter) * uRot) * uScale; vec3 n = aNrm * uRot; p.x *= uMirror; n.x *= uMirror;
+in vec3 aBlink; uniform vec2 uBlink; out vec3 vN; out vec2 vUv; out float vY; out vec3 vPos;
+void main() { vY = aPos.y; vPos = aPos; vec3 moved = aPos + aBlink * (aPos.x > 0.0 ? uBlink.x : uBlink.y); vec3 p = ((moved - uCenter) * uRot) * uScale; vec3 n = aNrm * uRot; p.x *= uMirror; n.x *= uMirror;
   vN = n; vUv = aUv; gl_Position = vec4(p.x / uAspect, p.y, -p.z * 0.5, 1.0); }`,
 	viewF: `#version 300 es
-precision highp float; in vec3 vN; in vec2 vUv; in float vY; uniform sampler2D uTex; uniform float uCut; out vec4 o;
-void main() { if (vY < uCut) discard; vec3 n = normalize(vN); float l = 0.35 + 0.65 * max(dot(n, normalize(vec3(0.25, 0.35, 1.0))), 0.0);
+precision highp float; in vec3 vN; in vec2 vUv; in float vY; in vec3 vPos; uniform sampler2D uTex; uniform float uCut; out vec4 o; ${EYE_GLSL}
+void main() { if (vY < uCut) discard; if (vUv.x > 0.8) { o = vec4(drawEye(vPos), 1.0); return; } vec3 n = normalize(vN); float l = 0.35 + 0.65 * max(dot(n, normalize(vec3(0.25, 0.35, 1.0))), 0.0);
   vec3 clay = vec3(0.43, 0.47, 0.54) * l + 0.10 * pow(max(n.z, 0.0), 12.0);
   vec4 t = texture(uTex, vUv); vec3 col = t.a > 0.01 ? t.rgb / t.a : clay;
-  o = vec4(mix(clay, col * (0.93 + 0.07 * l), smoothstep(0.25, 0.75, t.a)), 1.0);
-  if (vUv.x > 0.8 && t.a > 0.5) { vec3 h = normalize(vec3(-0.22, 0.42, 1.0)); float g = max(dot(n, h), 0.0);
-    o.rgb = clamp((o.rgb - 0.34) * 1.45 + 0.33, 0.02, 1.0) + 0.45 * smoothstep(0.994, 0.998, g); } }`,
+  o = vec4(mix(clay, col * (0.93 + 0.07 * l), smoothstep(0.25, 0.75, t.a)), 1.0); }`,
 };
 
 const makeGl = (canvas, head) => {
@@ -873,6 +949,9 @@ const makeGl = (canvas, head) => {
 		gl.bindAttribLocation(prog, 3, 'aQ');
 		gl.bindAttribLocation(prog, 4, 'aOff');
 		gl.bindAttribLocation(prog, 5, 'aCol');
+		gl.bindAttribLocation(prog, 6, 'aBlink');
+		gl.bindAttribLocation(prog, 7, 'aTake');
+		gl.bindAttribLocation(prog, 8, 'aGood');
 		gl.linkProgram(prog);
 		if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
 		return prog;
@@ -886,6 +965,7 @@ const makeGl = (canvas, head) => {
 		view: compile(SHADERS.viewV, SHADERS.viewF),
 		cam: compile(SHADERS.quadV, SHADERS.camF),
 		net: compile(SHADERS.netV, SHADERS.netF),
+		eye: compile(SHADERS.texV, SHADERS.eyeF),
 	};
 	const tex = (w, h, internal, format, type, filter) => {
 		const t = gl.createTexture();
@@ -916,7 +996,11 @@ const makeGl = (canvas, head) => {
 	gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
 	if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error('no half float textures');
 	const cutFbo = gl.createFramebuffer();
+	const lowFbo = fbo(low);
+	const fineFbo = fbo(fine);
 	const colBuf = gl.createBuffer();
+	const takeBuf = gl.createBuffer();
+	const takeIdx = gl.createBuffer();
 	const netIdx = gl.createBuffer();
 	const live = tex(0, 0, 0, 0, 0, gl.LINEAR);
 	const shown = tex(ATLAS_W, ATLAS_H, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.LINEAR);
@@ -942,6 +1026,10 @@ const makeGl = (canvas, head) => {
 	const posBuf = buffer(0, 3, posData, gl.DYNAMIC_DRAW);
 	const nrmBuf = buffer(1, 3, nrmData, gl.DYNAMIC_DRAW);
 	buffer(2, 2, head.uv, gl.STATIC_DRAW);
+	const blinkData = new Float32Array(head.nr * 3);
+	for (const r of Array(head.nr).keys()) for (const d of [0, 1, 2]) blinkData[r * 3 + d] = head.blink[head.rv[r] * 3 + d];
+	buffer(6, 3, blinkData, gl.STATIC_DRAW);
+	const goodBuf = buffer(8, 1, new Float32Array(head.nr), gl.DYNAMIC_DRAW);
 	const idx = gl.createBuffer();
 	gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idx);
 	gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, head.F, gl.STATIC_DRAW);
@@ -990,6 +1078,14 @@ const makeGl = (canvas, head) => {
 		gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, Uint16Array.from(list), gl.STATIC_DRAW);
 		return list.length;
 	})();
+	const setEyes = (p, eyes) => {
+		gl.uniform3fv(U(p, 'uBall'), eyes.balls);
+		gl.uniform3fv(U(p, 'uGaze'), eyes.gaze);
+		gl.uniform2fv(U(p, 'uLid'), eyes.lids);
+		gl.uniform3fv(U(p, 'uIris'), eyes.iris);
+		gl.uniform1f(U(p, 'uLight'), eyes.light);
+		gl.uniform3fv(U(p, 'uEyeCam'), eyes.cam);
+	};
 	const quad = () => {
 		gl.bindVertexArray(quadVao);
 		gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -1002,6 +1098,91 @@ const makeGl = (canvas, head) => {
 	};
 	const cutY = head.B[152 * 3 + 1] - 0.064;
 	const mid = [0, head.B[1 * 3 + 1], Math.min(head.B[234 * 3 + 2], head.B[454 * 3 + 2]) + 0.025];
+
+	// Draws one picture onto the texture. Pass 0 and 1 belong to compose, 2 and 3 to takeFaces.
+	const paintPicture = (kf, number, target, take) => {
+		gl.bindFramebuffer(gl.FRAMEBUFFER, depthFbo);
+		gl.viewport(0, 0, DEPTH, DEPTH);
+		gl.disable(gl.BLEND);
+		gl.enable(gl.DEPTH_TEST);
+		gl.depthFunc(gl.LESS);
+		gl.clearDepth(1);
+		gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+		gl.useProgram(prog.depth);
+		setPose(prog.depth, kf.pose, kf.w, kf.h);
+		drawHead();
+
+		gl.bindFramebuffer(gl.FRAMEBUFFER, target);
+		gl.viewport(0, 0, ATLAS_W, ATLAS_H);
+		gl.disable(gl.DEPTH_TEST);
+		gl.enable(gl.BLEND);
+		gl.blendEquation(number === 0 ? gl.MAX : gl.FUNC_ADD);
+		if (number < 2) gl.blendFunc(gl.ONE, gl.ONE);
+		else gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+		gl.useProgram(prog.tex);
+		setPose(prog.tex, kf.pose, kf.w, kf.h);
+		gl.uniform3fv(U(prog.tex, 'uCam'), kf.pose.cam);
+		gl.uniform4fv(U(prog.tex, 'uCrop'), kf.crop);
+		gl.uniform3fv(U(prog.tex, 'uGain'), kf.gain);
+		gl.uniform3fv(U(prog.tex, 'uMid'), mid);
+		gl.uniform1f(U(prog.tex, 'uLod'), kf.lod);
+		gl.uniform1f(U(prog.tex, 'uPortrait'), kf.portrait ? 1 : 0);
+		gl.uniform1i(U(prog.tex, 'uPass'), number);
+		bind(0, kf.photo, prog.tex, 'uPhoto');
+		bind(1, depthTex, prog.tex, 'uDepth');
+		bind(2, number === 1 ? best : null, prog.tex, 'uBest');
+		gl.bindVertexArray(vao);
+		gl.bindBuffer(gl.ARRAY_BUFFER, kf.offsets);
+		gl.enableVertexAttribArray(4);
+		gl.vertexAttribPointer(4, 2, gl.FLOAT, false, 0, 0);
+		if (take) {
+			gl.bindBuffer(gl.ARRAY_BUFFER, takeBuf);
+			gl.bufferData(gl.ARRAY_BUFFER, take.amount, gl.DYNAMIC_DRAW);
+			gl.enableVertexAttribArray(7);
+			gl.vertexAttribPointer(7, 1, gl.FLOAT, false, 0, 0);
+			gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, takeIdx);
+			gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, take.faces, gl.DYNAMIC_DRAW);
+			gl.drawElements(gl.TRIANGLES, take.faces.length, gl.UNSIGNED_SHORT, 0);
+			gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idx);
+			gl.disableVertexAttribArray(7);
+		} else drawHead();
+		gl.disableVertexAttribArray(4);
+		gl.disable(gl.BLEND);
+		gl.blendEquation(gl.FUNC_ADD);
+	};
+	// Puts the bands together into the texture that is shown.
+	const mixBands = (fill, faces) => {
+		const base = fill ? tex(ATLAS_W, ATLAS_H, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.NEAREST) : null;
+		const baseFbo = fill ? fbo(base) : null;
+		if (fill) {
+			gl.bindFramebuffer(gl.FRAMEBUFFER, baseFbo);
+			gl.viewport(0, 0, ATLAS_W, ATLAS_H);
+			gl.clearColor(0, 0, 0, 0);
+			gl.clear(gl.COLOR_BUFFER_BIT);
+			gl.useProgram(prog.base);
+			gl.bindVertexArray(vao);
+			gl.bindBuffer(gl.ARRAY_BUFFER, colBuf);
+			gl.bufferData(gl.ARRAY_BUFFER, fill, gl.STATIC_DRAW);
+			gl.enableVertexAttribArray(5);
+			gl.vertexAttribPointer(5, 3, gl.FLOAT, false, 0, 0);
+			drawHead();
+			gl.disableVertexAttribArray(5);
+		}
+		gl.bindFramebuffer(gl.FRAMEBUFFER, shownFbo);
+		gl.viewport(0, 0, ATLAS_W, ATLAS_H);
+		gl.useProgram(prog.mix);
+		gl.uniform1i(U(prog.mix, 'uFill'), fill ? 1 : 0);
+		gl.uniform1i(U(prog.mix, 'uFaces'), faces ? 1 : 0);
+		bind(2, base, prog.mix, 'uBase');
+		bind(3, best, prog.mix, 'uBest');
+		bind(0, low, prog.mix, 'uLow');
+		bind(1, fine, prog.mix, 'uFine');
+		quad();
+		if (fill) {
+			gl.deleteFramebuffer(baseFbo);
+			gl.deleteTexture(base);
+		}
+	};
 
 	return {
 		gl,
@@ -1019,9 +1200,11 @@ const makeGl = (canvas, head) => {
 			gl.bufferSubData(gl.ARRAY_BUFFER, 0, nrmData);
 		},
 		clear: () => {
-			gl.bindFramebuffer(gl.FRAMEBUFFER, shownFbo);
-			gl.clearColor(0, 0, 0, 0);
-			gl.clear(gl.COLOR_BUFFER_BIT);
+			[shownFbo, lowFbo, fineFbo].forEach(target => {
+				gl.bindFramebuffer(gl.FRAMEBUFFER, target);
+				gl.clearColor(0, 0, 0, 0);
+				gl.clear(gl.COLOR_BUFFER_BIT);
+			});
 		},
 		// Keeps the part of a camera picture with the head as a texture, without the background.
 		addPhoto: (source, w, h, mask, mw, mh, crop, limit) => {
@@ -1064,79 +1247,37 @@ const makeGl = (canvas, head) => {
 		// Builds the whole texture from all kept pictures. With `fill` the parts no picture shows get
 		// that soft colour, without it they stay empty.
 		compose: (keyframes, fill) => {
-			const pass = (kf, number) => {
-				gl.bindFramebuffer(gl.FRAMEBUFFER, depthFbo);
-				gl.viewport(0, 0, DEPTH, DEPTH);
-				gl.disable(gl.BLEND);
-				gl.enable(gl.DEPTH_TEST);
-				gl.depthFunc(gl.LESS);
-				gl.clearDepth(1);
-				gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-				gl.useProgram(prog.depth);
-				setPose(prog.depth, kf.pose, kf.w, kf.h);
-				drawHead();
-
-				gl.bindFramebuffer(gl.FRAMEBUFFER, number === 0 ? bestFbo : bandFbo);
-				gl.viewport(0, 0, ATLAS_W, ATLAS_H);
-				gl.disable(gl.DEPTH_TEST);
-				gl.enable(gl.BLEND);
-				gl.blendEquation(number === 0 ? gl.MAX : gl.FUNC_ADD);
-				gl.blendFunc(gl.ONE, gl.ONE);
-				gl.useProgram(prog.tex);
-				setPose(prog.tex, kf.pose, kf.w, kf.h);
-				gl.uniform3fv(U(prog.tex, 'uCam'), kf.pose.cam);
-				gl.uniform4fv(U(prog.tex, 'uCrop'), kf.crop);
-				gl.uniform3fv(U(prog.tex, 'uGain'), kf.gain);
-				gl.uniform3fv(U(prog.tex, 'uMid'), mid);
-				gl.uniform1f(U(prog.tex, 'uLod'), kf.lod);
-				gl.uniform1f(U(prog.tex, 'uPortrait'), kf.portrait ? 1 : 0);
-				gl.uniform1i(U(prog.tex, 'uPass'), number);
-				bind(0, kf.photo, prog.tex, 'uPhoto');
-				bind(1, depthTex, prog.tex, 'uDepth');
-				bind(2, number === 0 ? null : best, prog.tex, 'uBest');
-				gl.bindVertexArray(vao);
-				gl.bindBuffer(gl.ARRAY_BUFFER, kf.offsets);
-				gl.enableVertexAttribArray(4);
-				gl.vertexAttribPointer(4, 2, gl.FLOAT, false, 0, 0);
-				drawHead();
-				gl.disableVertexAttribArray(4);
-			};
 			[bestFbo, bandFbo].forEach((target, number) => {
 				gl.bindFramebuffer(gl.FRAMEBUFFER, target);
 				gl.clearColor(0, 0, 0, 0);
 				gl.clear(gl.COLOR_BUFFER_BIT);
-				keyframes.forEach(kf => pass(kf, number));
+				keyframes.forEach(kf => paintPicture(kf, number, target));
 			});
-			gl.disable(gl.BLEND);
-			gl.blendEquation(gl.FUNC_ADD);
-			const base = fill ? tex(ATLAS_W, ATLAS_H, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.NEAREST) : null;
-			const baseFbo = fill ? fbo(base) : null;
-			if (fill) {
-				gl.bindFramebuffer(gl.FRAMEBUFFER, baseFbo);
-				gl.viewport(0, 0, ATLAS_W, ATLAS_H);
-				gl.clear(gl.COLOR_BUFFER_BIT);
-				gl.useProgram(prog.base);
-				gl.bindVertexArray(vao);
-				gl.bindBuffer(gl.ARRAY_BUFFER, colBuf);
-				gl.bufferData(gl.ARRAY_BUFFER, fill, gl.STATIC_DRAW);
-				gl.enableVertexAttribArray(5);
-				gl.vertexAttribPointer(5, 3, gl.FLOAT, false, 0, 0);
-				drawHead();
-				gl.disableVertexAttribArray(5);
-			}
+			mixBands(fill, false);
+		},
+		// Scan face by face: takes over only the given faces from this picture.
+		takeFaces: (kf, take) => {
+			paintPicture(kf, 2, lowFbo);
+			paintPicture(kf, 3, fineFbo, take);
+			mixBands(null, true);
+		},
+		mixFaces: fill => mixBands(fill, true),
+		setGood: data => {
+			gl.bindBuffer(gl.ARRAY_BUFFER, goodBuf);
+			gl.bufferSubData(gl.ARRAY_BUFFER, 0, data);
+		},
+		// Draws the eyes into the texture, for a 3D file that other programs can show.
+		bakeEyes: eyes => {
 			gl.bindFramebuffer(gl.FRAMEBUFFER, shownFbo);
 			gl.viewport(0, 0, ATLAS_W, ATLAS_H);
-			gl.useProgram(prog.mix);
-			gl.uniform1i(U(prog.mix, 'uFill'), fill ? 1 : 0);
-			bind(2, base, prog.mix, 'uBase');
-			bind(3, best, prog.mix, 'uBest');
-			bind(0, low, prog.mix, 'uLow');
-			bind(1, fine, prog.mix, 'uFine');
-			quad();
-			if (fill) {
-				gl.deleteFramebuffer(baseFbo);
-				gl.deleteTexture(base);
-			}
+			gl.disable(gl.DEPTH_TEST);
+			gl.disable(gl.BLEND);
+			gl.enable(gl.SCISSOR_TEST);
+			gl.scissor(Math.round(ATLAS_W * 0.8), 0, Math.round(ATLAS_W * 0.2), ATLAS_H);
+			gl.useProgram(prog.eye);
+			setEyes(prog.eye, eyes);
+			drawHead();
+			gl.disable(gl.SCISSOR_TEST);
 		},
 		// The camera picture that belongs to the current position of the head.
 		setLive: source => {
@@ -1162,7 +1303,7 @@ const makeGl = (canvas, head) => {
 			return { cw, ch, dpr };
 		},
 		// The 3D head inside a rectangle [x, y, width, height] of the canvas, y upwards.
-		drawHeadView: (rect, rot, center, mirror) => {
+		drawHeadView: (rect, rot, center, mirror, eyes) => {
 			gl.viewport(...rect);
 			gl.enable(gl.SCISSOR_TEST);
 			gl.scissor(...rect);
@@ -1178,12 +1319,14 @@ const makeGl = (canvas, head) => {
 			gl.uniform1f(U(prog.view, 'uAspect'), aspect);
 			gl.uniform1f(U(prog.view, 'uMirror'), mirror ? -1 : 1);
 			gl.uniform1f(U(prog.view, 'uCut'), cutY);
+			gl.uniform2fv(U(prog.view, 'uBlink'), eyes.blink);
+			setEyes(prog.view, eyes);
 			bind(0, shown, prog.view, 'uTex');
 			drawHead();
 			gl.disable(gl.SCISSOR_TEST);
 		},
 		// The camera picture with the grid of the head on top.
-		drawCamera: (rect, pose, w, h, strong) => {
+		drawCamera: (rect, pose, w, h, strong, faces) => {
 			gl.viewport(...rect);
 			gl.enable(gl.SCISSOR_TEST);
 			gl.scissor(...rect);
@@ -1198,6 +1341,7 @@ const makeGl = (canvas, head) => {
 				setPose(prog.net, pose, w, h);
 				gl.uniform3fv(U(prog.net, 'uCam'), pose.cam);
 				gl.uniform1f(U(prog.net, 'uCut'), cutY + 0.036);
+				gl.uniform1i(U(prog.net, 'uFaces'), faces ? 1 : 0);
 				gl.uniform4f(U(prog.net, 'uCol'), 0.45, 1, 0.78, strong ? 0.6 : 0.3);
 				// first only the depth, so lines on the far side stay hidden
 				gl.enable(gl.DEPTH_TEST);
@@ -1254,6 +1398,8 @@ const readCameraBig = () => {
 		return true;
 	}
 };
+const DEFAULT_EYE = { iris: [0.42, 0.47, 0.5], choice: 'eyeScan', lids: [0.36, -0.3, 0.36, -0.3], close: [1, 1], light: 0.95 };
+const AROUND = [[0, 0], [3, 0], [-3, 0], [0, 3], [0, -3], [2, 2], [-2, 2], [2, -2], [-2, -2]];
 const NEAR_STEPS = Array.from(Array(NEAR).keys());
 
 const main = async () => {
@@ -1287,6 +1433,15 @@ const main = async () => {
 		portraitStart: 0,
 		portraitLog: [],
 		shapeViews: 0,
+		method: 'pictures', // pictures: a few kept pictures, faces: every face of the grid on its own
+		views: new Map(),
+		refs: [],
+		refViews: new Set(),
+		good: new Float32Array(head.nv),
+		iris: [],
+		eye: { ...DEFAULT_EYE },
+		look: { gaze: [[0, 0], [0, 0]], blink: [0, 0] },
+		data: null,
 		engine: null,
 		loaded: 0,
 		timing: {},
@@ -1325,6 +1480,10 @@ const main = async () => {
 
 	const showSaved = async data => {
 		st.mode = 'done';
+		st.data = data;
+		st.eye = { ...DEFAULT_EYE, ...data.eye };
+		showEyeChoice();
+		$('share').hidden = false;
 		P.set(new Float32Array(data.P));
 		vertexNormals(head, P, N);
 		view.setGeometry(P, N);
@@ -1346,6 +1505,9 @@ const main = async () => {
 		$('swap').hidden = true;
 	};
 
+	const facesMode = () => st.method === 'faces';
+	// Pictures the head shape is measured from. Face by face only their landmarks are kept.
+	const shapePictures = () => (facesMode() ? [...(st.portrait ? [st.portrait] : []), ...st.views.values()] : allPictures());
 	const allPictures = () => [...(st.portrait ? [st.portrait] : []), ...st.keyframes.values()];
 
 	const finish = async () => {
@@ -1354,17 +1516,28 @@ const main = async () => {
 		$('done').hidden = true;
 		setHint(T.finishing, '');
 		// Once more with the final head shape for every picture.
-		updateShape();
-		allPictures().forEach(fitKeyframe);
-		view.compose(allPictures());
-		view.compose(allPictures(), fillColours());
+		if (facesMode()) {
+			const fill = fillColours();
+			// how safely a point is captured, falling softly to zero at the border of the captured area
+			const sure = Float32Array.from(st.good, g => (g > 0.24 ? 1 : 0));
+			const soft = [0, 1, 2, 3, 4, 5, 6].reduce(now => now.map((x, i) => Math.min(x, neighbours[i].reduce((sum, o) => sum + now[o], x) / (neighbours[i].length + 1))), sure);
+			view.setGood(Float32Array.from(head.rv, v => Math.max(0, (soft[v] - 0.35) / 0.65)));
+			view.mixFaces(fill);
+		}
+		else {
+			updateShape();
+			allPictures().forEach(fitKeyframe);
+			view.compose(allPictures());
+			view.compose(allPictures(), fillColours());
+		}
+		measureEyes();
 		const atlas = await view.readAtlas();
-		const data = { P: P.buffer.slice(0), atlas, date: Date.now() };
+		const data = { P: P.buffer.slice(0), atlas, date: Date.now(), eye: st.eye };
 		await dbPut('head', data).catch(() => null);
 		stopCamera();
 		st.drag = { yaw: 0, pitch: 0 };
 		await showSaved(data);
-		allPictures().forEach(view.dropPhoto);
+		allPictures().filter(kf => kf.photo).forEach(view.dropPhoto);
 		st.keyframes = new Map();
 		st.portrait = null;
 	};
@@ -1373,11 +1546,18 @@ const main = async () => {
 		st.shape = null;
 		for (const kf of st.keyframes.values()) view.dropPhoto(kf);
 		st.keyframes = new Map();
-		if (st.portrait) view.dropPhoto(st.portrait);
+		if (st.portrait && st.portrait.photo) view.dropPhoto(st.portrait);
 		st.portrait = null;
 		st.portraitCount = 0;
 		st.portraitStart = 0;
 		st.shapeViews = 0;
+		st.views = new Map();
+		st.refs = [];
+		st.refViews = new Set();
+		st.good.fill(0);
+		st.iris = [];
+		st.eye = { ...DEFAULT_EYE };
+		view.setGood(new Float32Array(head.nr));
 		st.pose = null;
 		st.hasLive = false;
 		st.lastL = null;
@@ -1429,7 +1609,7 @@ const main = async () => {
 		const known = new Uint8Array(head.nv);
 		const free = [];
 		for (const v of Array(head.nv).keys()) {
-			if (inside[v * 4 + 3] > 0) {
+			if (inside[v * 4 + 3] > 0 && (!facesMode() || st.good[v] > 0.3)) {
 				known[v] = 1;
 				for (const d of [0, 1, 2]) col[v * 3 + d] = inside[v * 4 + d] / inside[v * 4 + 3];
 			} else free.push(v);
@@ -1450,6 +1630,7 @@ const main = async () => {
 			for (const d of [0, 1, 2]) skin[d] += col[o * 3 + d];
 			skin[3] += 1;
 		}
+		if (skin[3] > 0) st.skinLight = (skin[0] * 0.3 + skin[1] * 0.59 + skin[2] * 0.11) / skin[3];
 		const jaw = head.B[152 * 3 + 1];
 		const towardsSkin = v => {
 			const z = (head.V[v * 3 + 2] - head.B[1 * 3 + 2] + 0.034) / 0.05;
@@ -1541,8 +1722,10 @@ const main = async () => {
 		return st.engine;
 	};
 
-	const start = async () => {
+	const start = async method => {
+		st.method = method;
 		$('start').disabled = true;
+		$('startFaces').disabled = true;
 		const engine = ensureEngine();
 		const failed = { error: null };
 		engine.catch(err => {
@@ -1560,6 +1743,7 @@ const main = async () => {
 			return;
 		} finally {
 			$('start').disabled = false;
+			$('startFaces').disabled = false;
 		}
 		if (failed.error) return stopCamera();
 		// The camera and the empty head show up at once, the detection joins when it is ready.
@@ -1571,6 +1755,8 @@ const main = async () => {
 		$('swap').hidden = false;
 		$('done').hidden = true;
 		$('again').hidden = true;
+		$('share').hidden = true;
+		$('eyes').hidden = true;
 		setHint(st.segm ? T.front : T.loading, T.frontSub);
 		setProgress();
 	};
@@ -1632,7 +1818,7 @@ const main = async () => {
 			for (const d of [0, 1, 2]) logs[i * 3 + d] = Math.log(Math.max(px[q + d], 6));
 		}
 		kf.logs = logs;
-		const others = allPictures().filter(o => o !== kf && o.logs);
+		const others = facesMode() ? st.refs : allPictures().filter(o => o !== kf && o.logs);
 		kf.gain = [0, 1, 2].map(d => {
 			const diffs = [];
 			for (const i of Array(head.nv).keys()) {
@@ -1652,7 +1838,7 @@ const main = async () => {
 	// pictures meet. The generic head holds it lightly in place. Around eyes, nose and mouth the
 	// portrait counts most, so the open eyes of the model fit the open eyes of the picture.
 	const updateShape = () => {
-		const used = allPictures().slice(0, MAX_SHAPE_VIEWS + 1);
+		const used = shapePictures().slice(0, MAX_SHAPE_VIEWS + 1);
 		for (const kf of used) kf.pose = findPose(st.shape, kf.L, kf.wv, kf.w, kf.h, kf.pose);
 		for (const round of Array(SHAPE_ROUNDS).keys()) {
 			const X = st.shape;
@@ -1745,10 +1931,10 @@ const main = async () => {
 		if (count.n < targetCount * 0.03 && count.neck < neckCount * 0.3) return setHint(T.complete, '');
 		const len = Math.hypot(...m) || 1;
 		if (count.neck > neckCount * 0.3 && st.progress > 0.6) return setHint(T.up, T.neckSub);
-		if (st.progress > 0.9) return setHint(T.almost, '');
-		if (m[1] / len < -0.5 && Math.abs(m[0]) / len < 0.6) return setHint(T.up, T.turnSub);
+		if (st.progress > 0.9) return setHint(T.almost, facesMode() ? T.facesSub : '');
+		if (m[1] / len < -0.5 && Math.abs(m[0]) / len < 0.6) return setHint(T.up, facesMode() ? T.facesSub : T.turnSub);
 		// Missing parts on the person's left side face +x. To show them the head turns right.
-		return setHint(m[0] > 0 ? T.right : T.left, T.turnSub);
+		return setHint(m[0] > 0 ? T.right : T.left, facesMode() ? T.facesSub : T.turnSub);
 	};
 
 	const takePicture = (video, L, wv, w, h, now, limit) => {
@@ -1772,8 +1958,122 @@ const main = async () => {
 		return { ...view.addPhoto(video, w, h, cls, mw, mh, crop, limit), L, wv, w, h, crop, gain: [1, 1, 1], cls, mw, mh };
 	};
 
+	// How well this picture shows every point of the head, 0 to about 1. Without the mask of the person.
+	const midPoint = [0, head.B[1 * 3 + 1], head.B[234 * 3 + 2] + 0.025];
+	const GRID = 72;
+	const gridDepth = new Float32Array(GRID * GRID);
+	const rateFaces = (pose, w, h, portrait, sharp) => {
+		const q = new Float32Array(head.nv);
+		const at = new Int32Array(head.nv).fill(-1);
+		const depth = new Float32Array(head.nv);
+		const tmp = new Float32Array(3);
+		gridDepth.fill(-1e9);
+		// the head covers about 0.3 m, every cell of the grid keeps its nearest point
+		const cell = (0.3 * pose.s) / GRID;
+		const cx = pose.cx + (pose.f * pose.T[0]) / -pose.T[2];
+		const cy = pose.cy + (pose.f * pose.T[1]) / -pose.T[2];
+		for (const i of Array(head.nv).keys()) {
+			project(pose, P, i, tmp);
+			const gx = Math.floor((tmp[0] - cx) / cell + GRID / 2);
+			const gy = Math.floor((tmp[1] - cy) / cell + GRID / 2);
+			if (gx < 0 || gy < 0 || gx >= GRID || gy >= GRID) continue;
+			if (tmp[0] < 0.02 * w || tmp[0] > 0.98 * w || -tmp[1] < 0.02 * h || -tmp[1] > 0.98 * h) continue;
+			at[i] = gy * GRID + gx;
+			depth[i] = tmp[2];
+			if (tmp[2] > gridDepth[at[i]]) gridDepth[at[i]] = tmp[2];
+		}
+		const front = Math.max(0, pose.dir[2]) ** 6;
+		for (const i of Array(head.nv).keys()) {
+			if (at[i] < 0 || depth[i] < gridDepth[at[i]] - 0.014) continue;
+			const f = facing(pose.cam, P, N, i);
+			if (f < 0.16) continue;
+			const rx = P[i * 3] - midPoint[0];
+			const ry = (P[i * 3 + 1] - midPoint[1]) * 0.65;
+			const rz = P[i * 3 + 2] - midPoint[2];
+			const x = pose.cam[0] - P[i * 3];
+			const y = pose.cam[1] - P[i * 3 + 1];
+			const z = pose.cam[2] - P[i * 3 + 2];
+			const round = Math.max(0, (rx * x + ry * y + rz * z) / (Math.hypot(rx, ry, rz) * Math.hypot(x, y, z)));
+			const inner = innerV[i] * (portrait ? 0 : 1);
+			// the neck lies below the rounded head, there only its own direction counts
+			const own = neckV[i] > 0 ? 0.15 + 0.7 * neckV[i] : 0.15;
+			q[i] = ((1 - own) * round + own * f) * Math.min(1, (f - 0.1) / 0.3) * sharp * (1 - inner * (0.45 - 0.15 * front));
+		}
+		return q;
+	};
+	const innerV = Float32Array.from(Array(head.nv).keys(), i => {
+		if (head.V[i * 3 + 2] < midPoint[2]) return 0;
+		const r = Math.hypot((head.V[i * 3] - midPoint[0]) * 0.72, (head.V[i * 3 + 1] - midPoint[1]) * 0.8);
+		return Math.max(0, Math.min(1, (0.056 - r) / 0.012));
+	});
+	const neckV = Float32Array.from(Array(head.nv).keys(), i => Math.max(0, Math.min(1, (head.B[152 * 3 + 1] + 0.01 - head.V[i * 3 + 1]) / 0.02)));
+	const neighbours = (() => {
+		const near = Array.from({ length: head.nv }, () => new Set());
+		for (const t of Array(head.nt).keys()) {
+			const abc = [0, 1, 2].map(k => head.rv[head.F[t * 3 + k]]);
+			abc.forEach(a => abc.forEach(b => a !== b && near[a].add(b)));
+		}
+		return near.map(set => Uint16Array.from(set));
+	})();
+	const better = (q, i) => q[i] > 0.2 && q[i] > st.good[i] * 1.12 + 0.03;
+
+	// Scan face by face: looks at every face of the grid and keeps those this picture shows better
+	// than all pictures before. The picture itself is thrown away afterwards.
+	const useFaces = (kf, shapes) => {
+		if (shapes) updateShape();
+		fitKeyframe(kf);
+		matchColours(kf);
+		const q = rateFaces(kf.pose, kf.w, kf.h, kf.portrait, kf.sharp || 1);
+		const tmp = new Float32Array(3);
+		for (const i of Array(head.nv).keys()) {
+			if (q[i] === 0) continue;
+			project(kf.pose, P, i, tmp);
+			// a few steps away from clothes and room, the mask is coarse
+			const mx = Math.floor((tmp[0] / kf.w) * kf.mw);
+			const my = Math.floor((-tmp[1] / kf.h) * kf.mh);
+			const clean = AROUND.every(([dx, dy]) => {
+				const k = kf.cls[Math.max(0, Math.min(kf.mh - 1, my + dy)) * kf.mw + Math.max(0, Math.min(kf.mw - 1, mx + dx))];
+				return k !== 0 && k !== 4;
+			});
+			if (!clean) q[i] = 0;
+		}
+		const wish = Uint8Array.from(Array(head.nv).keys(), i => (better(q, i) || (kf.portrait && innerV[i] > 0 && q[i] > 0.2) ? 1 : 0));
+		// single faces in the middle of others would only add seams
+		const chosen = [0, 1, 2, 3].reduce(now => Uint8Array.from(now, (own, i) => {
+			if (q[i] === 0) return 0;
+			const near = neighbours[i];
+			const votes = near.reduce((sum, o) => sum + now[o], 0) * 2;
+			return votes > near.length || (own && votes === near.length) ? 1 : 0;
+		}), wish);
+		const faces = [];
+		for (const t of Array(head.nt).keys()) {
+			const r = [0, 1, 2].map(k => head.F[t * 3 + k]);
+			if (r.some(x => chosen[head.rv[x]])) faces.push(...r);
+		}
+		const amount = Float32Array.from(head.rv, v => chosen[v]);
+		if (faces.length > 0) view.takeFaces(kf, { faces: Uint16Array.from(faces), amount });
+		for (const i of Array(head.nv).keys()) {
+			if (chosen[i]) st.good[i] = Math.max(q[i], kf.portrait && innerV[i] > 0 ? 0 : st.good[i]);
+			st.seen[i] = st.good[i] > 0.36 ? 1 : 0;
+		}
+		view.setGood(Float32Array.from(head.rv, v => st.good[v]));
+		const key = viewKey(kf.pose);
+		if (!st.refViews.has(key) && st.refs.length < 16) {
+			st.refViews.add(key);
+			st.refs.push({ logs: kf.logs, gain: kf.gain });
+		}
+		view.dropPhoto(kf);
+		kf.photo = null;
+		kf.cls = null;
+		st.paints += 1;
+		hintFromMissing();
+		setProgress();
+	};
+	const viewKey = ({ R }) => `${Math.round((Math.atan2(R[2], R[8]) * 180) / Math.PI / VIEW_STEP)},${Math.round((Math.atan2(R[5], R[8]) * 180) / Math.PI / VIEW_STEP)}`;
+
 	// Fits a new picture, matches its colours and builds the texture again.
 	const usePicture = (kf, shapes) => {
+		if (facesMode()) return useFaces(kf, shapes);
 		if (shapes) {
 			updateShape();
 			allPictures().forEach(fitKeyframe);
@@ -1800,6 +2100,229 @@ const main = async () => {
 		setProgress();
 	};
 
+	// The eyes of the 3D head do what the eyes of the user do.
+	const followEyes = expression => {
+		const e = Object.fromEntries(expression.categories.map(c => [c.categoryName, c.score]));
+		const v = name => e[name] || 0;
+		const ease = (a, b) => a + (b - a) * 0.5;
+		const upDown = (side) => (v(`eyeLookUp${side}`) - v(`eyeLookDown${side}`)) * 0.5;
+		const want = [
+			[(v('eyeLookOutLeft') - v('eyeLookInLeft')) * 0.6, upDown('Left')],
+			[(v('eyeLookInRight') - v('eyeLookOutRight')) * 0.6, upDown('Right')],
+		];
+		const shut = x => Math.max(0, Math.min(1, (x - 0.35) / 0.35));
+		st.look = {
+			gaze: st.look.gaze.map((g, i) => [ease(g[0], want[i][0]), ease(g[1], want[i][1])]),
+			blink: [shut(v('eyeBlinkLeft')), shut(v('eyeBlinkRight'))],
+		};
+	};
+
+	// Colour of the iris: a ring around the pupil without lids and reflections, compared with the white of
+	// the eye, because warm light makes every iris look brown.
+	const irisPad = document.createElement('canvas');
+	irisPad.width = 64;
+	irisPad.height = 32;
+	const irisPen = irisPad.getContext('2d', { willReadFrequently: true });
+	const median = list => [...list].sort((a, b) => a - b)[Math.floor(list.length / 2)];
+	const sampleIris = (video, lm, w, h) => {
+		for (const first of [468, 473]) {
+			const c = lm[first];
+			const r = [1, 2, 3, 4].reduce((sum, k) => sum + Math.hypot((lm[first + k].x - c.x) * w, (lm[first + k].y - c.y) * h), 0) / 4;
+			if (r < 4) continue;
+			irisPen.drawImage(video, c.x * w - 2 * r, c.y * h - r, 4 * r, 2 * r, 0, 0, 64, 32);
+			const px = irisPen.getImageData(0, 0, 64, 32).data;
+			const spot = (low, high, height) => Array.from(Array(2048).keys()).filter(i => {
+				const x = ((i % 64) - 31.5) / 16;
+				const y = (Math.floor(i / 64) - 15.5) / 16;
+				const d = Math.hypot(x, y);
+				return d > low && d < high && Math.abs(y) < height;
+			}).map(i => [px[i * 4], px[i * 4 + 1], px[i * 4 + 2]]).sort((a, b) => a[1] - b[1]);
+			const ring = spot(0.42, 0.8, 0.42);
+			const white = spot(1.12, 1.75, 0.22);
+			if (ring.length < 60 || white.length < 20) continue;
+			const dark = ring.slice(Math.floor(ring.length * 0.15), Math.floor(ring.length * 0.6));
+			const bright = white.slice(Math.floor(white.length * 0.6), Math.floor(white.length * 0.9));
+			st.iris.push([0, 1, 2].map(d => (median(dark.map(c3 => c3[d])) / Math.max(40, median(bright.map(c3 => c3[d])))) * 0.85));
+		}
+	};
+	// Everything the drawn eyes need from the scan.
+	const measureEyes = () => {
+		const gap = (X, [a, b]) => X[a * 3 + 1] - X[b * 3 + 1];
+		const middle = ballMiddles();
+		const lids = LID_EDGES.flatMap((edge, k) => edge.map(l => (st.shape[l * 3 + 1] - middle[k * 3 + 1]) / BALL_RADIUS));
+		const close = LID_EDGES.map(edge => Math.max(0.6, Math.min(1.5, gap(st.shape, edge) / gap(head.B, edge))));
+		const eye = { ...DEFAULT_EYE, lids, close, light: Math.max(0.6, Math.min(1, 0.42 + 0.72 * (st.skinLight || 0.65))) };
+		if (st.iris.length >= 4) {
+			const c = [0, 1, 2].map(d => median(st.iris.map(s => s[d])));
+			// Pictures of an iris are dull, so bring out the colour. An iris without any colour is in truth
+			// a blue grey one.
+			const grey = (c[0] + c[1] + c[2]) / 3;
+			const colour = (Math.max(...c) - Math.min(...c)) / grey;
+			const plain = Math.max(0, Math.min(1, (0.3 - colour) / 0.15));
+			const level = Math.max(0.32, Math.min(0.46, grey));
+			eye.iris = c.map((v, d) => {
+				const own = ((grey + (v - grey) * 1.6) / grey) * level;
+				return Math.max(0.03, Math.min(0.85, own + ([0.39, 0.46, 0.51][d] - own) * plain));
+			});
+		}
+		st.eye = eye;
+	};
+	const ballMiddles = () => head.balls.flatMap((ball, k) => [0, 1, 2].map(d => {
+		const base = d === 0 && k === 1 ? -BALL[0] : BALL[d];
+		return base + ball.reduce((sum, v) => sum + P[v * 3 + d] - head.V[v * 3 + d], 0) / ball.length;
+	}));
+	const direction = ([x, y]) => [Math.sin(x) * Math.cos(y), Math.sin(y), Math.cos(x) * Math.cos(y)];
+
+	// State of the eyes for one frame. While scanning they follow the user. Afterwards they look at the
+	// viewer, wander a little and blink now and then.
+	const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	const idle = { nextLook: 0, look: [0, 0], want: [0, 0], blinkAt: 1500, now: [0, 0] };
+	const eyesFor = (rot, living) => {
+		const cam = [rot[6], rot[7], rot[8]];
+		const { eye } = st;
+		const state = living ? st.look : idleLook(cam);
+		const blink = state.blink;
+		const iris = EYE_COLOURS[eye.choice] || eye.iris;
+		return {
+			balls: ballMiddles(),
+			gaze: state.gaze.flatMap(direction),
+			// the shadow of the upper lid comes down with it
+			lids: [0, 1].flatMap(k => [eye.lids[k * 2] + (eye.lids[k * 2 + 1] - eye.lids[k * 2]) * blink[k], eye.lids[k * 2 + 1]]),
+			blink: blink.map((b, k) => b * eye.close[k]),
+			iris,
+			light: eye.light,
+			cam,
+		};
+	};
+	const idleLook = cam => {
+		const t = performance.now();
+		const limit = (x, m) => Math.max(-m, Math.min(m, x));
+		const viewer = [limit(Math.atan2(cam[0], Math.max(0.2, cam[2])), 0.5), limit(Math.asin(limit(cam[1], 1)), 0.3)];
+		if (calm) return { gaze: [viewer, viewer], blink: [0, 0] };
+		if (t > idle.nextLook) {
+			const away = Math.random() < 0.3;
+			idle.want = [(Math.random() - 0.5) * (away ? 0.5 : 0.08), (Math.random() - 0.5) * (away ? 0.2 : 0.05)];
+			idle.nextLook = t + 700 + Math.random() * 2200;
+			if (away && Math.random() < 0.4) idle.blinkAt = t;
+		}
+		if (t > idle.blinkAt + 260) idle.blinkAt = t + 1800 + Math.random() * 3500;
+		// eyes jump quickly to a new target
+		idle.look = idle.look.map((x, i) => x + (idle.want[i] - x) * 0.35);
+		const gaze = [viewer[0] + idle.look[0], viewer[1] + idle.look[1]];
+		const phase = (t - idle.blinkAt) / 260;
+		const shut = phase > 0 && phase < 1 ? Math.sin(Math.PI * phase ** 0.7) : 0;
+		return { gaze: [gaze, gaze], blink: [shut, shut] };
+	};
+
+	const showEyeChoice = () => {
+		const box = $('eyes');
+		box.hidden = false;
+		box.replaceChildren(Object.assign(document.createElement('span'), { textContent: T.eyeColour }), ...Object.entries(EYE_COLOURS).map(([name, colour]) => {
+			const dot = document.createElement('button');
+			const c = (colour || st.eye.iris).map(v => Math.round(Math.min(1, v * 1.3) * 255));
+			dot.style.background = `rgb(${c.join(',')})`;
+			dot.setAttribute('aria-label', T[name]);
+			dot.setAttribute('aria-pressed', String(st.eye.choice === name));
+			dot.addEventListener('click', () => {
+				st.eye.choice = name;
+				if (st.data) {
+					st.data.eye = st.eye;
+					dbPut('head', st.data).catch(() => null);
+				}
+				showEyeChoice();
+			});
+			return dot;
+		}));
+	};
+
+	// The head as one GLB file: shape, texture and eyes.
+	const buildGlb = async () => {
+		view.bakeEyes(eyesFor([1, 0, 0, 0, 1, 0, 0, 0, 1], false));
+		const picture = await createImageBitmap(await view.readAtlas());
+		const flat = document.createElement('canvas');
+		flat.width = ATLAS_W;
+		flat.height = ATLAS_H;
+		flat.getContext('2d').drawImage(picture, 0, 0);
+		const jpeg = new Uint8Array(await (await new Promise(resolve => flat.toBlob(resolve, 'image/jpeg', 0.92))).arrayBuffer());
+		const pos = new Float32Array(head.nr * 3);
+		const nrm = new Float32Array(head.nr * 3);
+		const uv = new Float32Array(head.nr * 2);
+		for (const r of Array(head.nr).keys()) {
+			for (const d of [0, 1, 2]) {
+				pos[r * 3 + d] = P[head.rv[r] * 3 + d];
+				nrm[r * 3 + d] = N[head.rv[r] * 3 + d];
+			}
+			uv[r * 2] = head.uv[r * 2];
+			uv[r * 2 + 1] = 1 - head.uv[r * 2 + 1];
+		}
+		const range = (fn, start) => [0, 1, 2].map(d => pos.reduce((m, x, i) => (i % 3 === d ? fn(m, x) : m), start));
+		const parts = [pos, nrm, uv, head.F, jpeg].map(a => new Uint8Array(a.buffer, a.byteOffset, a.byteLength));
+		const offsets = parts.reduce((list, part) => [...list, list[list.length - 1] + Math.ceil(part.length / 4) * 4], [0]);
+		const json = {
+			asset: { version: '2.0', generator: 'Bart Scan', copyright: 'Head model: ICT-FaceKit, USC Institute for Creative Technologies, MIT License' },
+			scene: 0, scenes: [{ nodes: [0] }], nodes: [{ mesh: 0, name: 'head' }],
+			meshes: [{ primitives: [{ attributes: { POSITION: 0, NORMAL: 1, TEXCOORD_0: 2 }, indices: 3, material: 0 }] }],
+			materials: [{ pbrMetallicRoughness: { baseColorTexture: { index: 0 }, metallicFactor: 0, roughnessFactor: 0.75 }, doubleSided: true }],
+			textures: [{ source: 0, sampler: 0 }], samplers: [{ magFilter: 9729, minFilter: 9987, wrapS: 33071, wrapT: 33071 }],
+			images: [{ bufferView: 4, mimeType: 'image/jpeg' }],
+			accessors: [
+				{ bufferView: 0, componentType: 5126, count: head.nr, type: 'VEC3', min: range(Math.min, 1e9), max: range(Math.max, -1e9) },
+				{ bufferView: 1, componentType: 5126, count: head.nr, type: 'VEC3' },
+				{ bufferView: 2, componentType: 5126, count: head.nr, type: 'VEC2' },
+				{ bufferView: 3, componentType: 5123, count: head.F.length, type: 'SCALAR' },
+			],
+			bufferViews: parts.map((part, i) => ({ buffer: 0, byteOffset: offsets[i], byteLength: part.length, ...(i < 3 ? { target: 34962 } : i === 3 ? { target: 34963 } : {}) })),
+			buffers: [{ byteLength: offsets[offsets.length - 1] }],
+		};
+		const text = new TextEncoder().encode(JSON.stringify(json));
+		const textLength = Math.ceil(text.length / 4) * 4;
+		const total = 12 + 8 + textLength + 8 + offsets[offsets.length - 1];
+		const out = new Uint8Array(total);
+		const head32 = new DataView(out.buffer);
+		[0x46546c67, 2, total, textLength, 0x4e4f534a].forEach((x, i) => head32.setUint32(i * 4, x, true));
+		out.fill(32, 20, 20 + textLength);
+		out.set(text, 20);
+		head32.setUint32(20 + textLength, offsets[offsets.length - 1], true);
+		head32.setUint32(24 + textLength, 0x004e4942, true);
+		parts.forEach((part, i) => out.set(part, 28 + textLength + offsets[i]));
+		return out;
+	};
+
+	// In the app the file goes to the share menu of the phone, in the browser it is shared or saved.
+	const shareHead = async () => {
+		$('share').disabled = true;
+		$('share').textContent = T.sharing;
+		try {
+			const bytes = await buildGlb();
+			const name = `kopf-${new Date(st.data.date).toISOString().slice(0, 10)}.glb`;
+			if (inApp()) {
+				const SIZE = 768 * 1024;
+				const total = Math.ceil(bytes.length / SIZE);
+				for (const index of Array(total).keys()) {
+					const part = bytes.subarray(index * SIZE, (index + 1) * SIZE);
+					const data = await new Promise(resolve => {
+						const reader = new FileReader();
+						reader.onload = () => resolve(reader.result.split(',')[1]);
+						reader.readAsDataURL(new Blob([part]));
+					});
+					post({ type: 'share', name, index, total, data });
+				}
+			} else {
+				const file = new File([bytes], name, { type: 'model/gltf-binary' });
+				if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file] });
+				else {
+					const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(file), download: name });
+					link.click();
+				}
+			}
+			$('share').textContent = T.share;
+		} catch (err) {
+			// closing the share menu is not an error
+			$('share').textContent = err && err.name === 'AbortError' ? T.share : T.shareFailed;
+		}
+		$('share').disabled = false;
+	};
+
 	const onFace = (video, lm, now, expression) => {
 		const [w, h] = st.source.size();
 		const L = new Float32Array(468 * 3);
@@ -1823,6 +2346,7 @@ const main = async () => {
 			move.v = sum.d / 468 / pose.s;
 		}
 		st.lastL = L;
+		if (expression) followEyes(expression);
 		st.stable = move.v < MAX_MOVE ? st.stable + 1 : 0;
 		st.fast = move.v > MAX_MOVE * 2.5;
 
@@ -1866,10 +2390,11 @@ const main = async () => {
 		if (Math.abs(yaw) < 9 && Math.abs(pitch) < 13 && st.stable >= 1) {
 			const { score, parts } = ratePortrait(video, L, expression, move.v, yaw, pitch);
 			st.portraitCount += 1;
+			if (score > 0.4 && lm.length > 477) sampleIris(video, lm, w, h);
 			st.portraitLog.push([+score.toFixed(2), ...Object.values(parts).map(x => +x.toFixed(2))]);
 			if (!st.portrait || score > st.portrait.score + (first ? 0.02 : 0.06)) {
 				const kf = { ...takePicture(video, L, wv, w, h, now, 1280), portrait: true, score, pose, number: st.videoTime };
-				if (st.portrait) view.dropPhoto(st.portrait);
+				if (st.portrait && st.portrait.photo) view.dropPhoto(st.portrait);
 				st.portrait = kf;
 				if (first) kf.gain = [1, 1, 1];
 				usePicture(kf, true);
@@ -1885,6 +2410,23 @@ const main = async () => {
 			}
 			st.portraitStart = 0;
 			$('done').hidden = false;
+		}
+
+		if (facesMode()) {
+			const sharp = Math.max(0.4, 1 - (move.v / MAX_MOVE) * 0.25 - (st.resid / MAX_FIT_ERROR) * 0.2);
+			const ready = st.stable >= 1 && now - st.lastPaint > 110;
+			const q = ready ? rateFaces(pose, w, h, false, sharp) : null;
+			const gain = q ? q.reduce((sum, _, i) => sum + (better(q, i) ? 1 : 0), 0) : 0;
+			if (gain < 60) {
+				if (st.fast) setHint(T.slow, T.facesSub);
+				else hintFromMissing();
+				return null;
+			}
+			st.lastPaint = now;
+			const shapes = !st.views.has(viewKey(pose)) && st.views.size < MAX_SHAPE_VIEWS;
+			if (shapes) st.views.set(viewKey(pose), { L, wv, w, h, pose });
+			usePicture({ ...takePicture(video, L, wv, w, h, now, 1024), pose, sharp }, shapes);
+			return null;
 		}
 
 		const key = `${Math.round(yaw / VIEW_STEP)},${Math.round(pitch / VIEW_STEP)}`;
@@ -1915,18 +2457,21 @@ const main = async () => {
 	const drawStage = () => {
 		const { cw, ch, dpr } = view.begin();
 		const all = [0, 0, cw, ch];
-		if (st.mode === 'done') return view.drawHeadView(all, rotYX(st.drag.yaw, st.drag.pitch), center, false);
-		if (st.mode !== 'scan' || !st.hasLive || !st.source) return view.drawHeadView(all, st.rot, center, true);
+		if (st.mode === 'done') {
+			const rot = rotYX(st.drag.yaw, st.drag.pitch);
+			return view.drawHeadView(all, rot, center, false, eyesFor(rot, false));
+		}
+		if (st.mode !== 'scan' || !st.hasLive || !st.source) return view.drawHeadView(all, st.rot, center, true, eyesFor(st.rot, st.mode === 'scan'));
 		const [w, h] = st.source.size();
 		const aspect = w / h;
 		if (!st.cameraBig) {
-			view.drawHeadView(all, st.rot, center, true);
-			return view.drawCamera(smallRect(cw, ch, dpr, aspect), st.pose, w, h, false);
+			view.drawHeadView(all, st.rot, center, true, eyesFor(st.rot, st.mode === 'scan'));
+			return view.drawCamera(smallRect(cw, ch, dpr, aspect), st.pose, w, h, false, facesMode());
 		}
 		const bw = Math.round(Math.min(cw, ch * aspect));
 		const bh = Math.round(bw / aspect);
-		view.drawCamera([Math.round((cw - bw) / 2), Math.round((ch - bh) / 2), bw, bh], st.pose, w, h, true);
-		return view.drawHeadView(smallRect(cw, ch, dpr, 0.8), st.rot, center, true);
+		view.drawCamera([Math.round((cw - bw) / 2), Math.round((ch - bh) / 2), bw, bh], st.pose, w, h, true, facesMode());
+		return view.drawHeadView(smallRect(cw, ch, dpr, 0.8), st.rot, center, true, eyesFor(st.rot, true));
 	};
 	const swapViews = () => {
 		st.cameraBig = !st.cameraBig;
@@ -1982,12 +2527,18 @@ const main = async () => {
 	$('swap').textContent = st.cameraBig ? T.headBig : T.cameraBig;
 	$('swap').addEventListener('click', swapViews);
 	canvas.addEventListener('click', () => st.mode === 'scan' && swapViews());
-	$('start').addEventListener('click', start);
+	$('start').addEventListener('click', () => start('pictures'));
+	$('startFaces').textContent = T.startFaces;
+	$('startFaces').addEventListener('click', () => start('faces'));
+	$('share').textContent = T.share;
+	$('share').addEventListener('click', shareHead);
 	$('show').addEventListener('click', () => showSaved(saved));
 	$('done').addEventListener('click', finish);
 	$('again').addEventListener('click', () => {
 		st.mode = 'intro';
 		$('intro').classList.remove('off');
+		$('share').hidden = true;
+		$('eyes').hidden = true;
 		$('show').hidden = true;
 	});
 	requestAnimationFrame(frame);

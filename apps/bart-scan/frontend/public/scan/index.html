@@ -23,7 +23,11 @@
   #buttons { display: flex; gap: 10px; }
   button { flex: 1; min-height: 48px; border: 0; border-radius: 12px; font-size: 16px; font-weight: 600; color: var(--text); background: var(--panel); }
   button.primary { background: var(--accent); color: #06281a; }
-  button[hidden] { display: none; }
+  button[hidden], #eyes[hidden] { display: none; }
+  #eyes { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; font-size: 14px; color: var(--muted); }
+  #eyes span { flex: 1; }
+  #eyes button { flex: none; width: 36px; height: 36px; min-height: 0; border-radius: 50%; border: 3px solid var(--panel); }
+  #eyes button[aria-pressed="true"] { border-color: var(--accent); }
   #intro { position: fixed; inset: 0; background: var(--bg); display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 28px; z-index: 5; }
   #intro h1 { font-size: 26px; margin: 0; }
   #intro p { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.45; }
@@ -42,8 +46,10 @@
   <div id="bottom">
     <div id="bar"><div id="fill"></div></div>
     <div id="pct"></div>
+    <div id="eyes" hidden></div>
     <div id="buttons">
       <button id="again" hidden></button>
+      <button id="share" class="primary" hidden></button>
       <button id="swap" hidden></button>
       <button id="done" class="primary" hidden></button>
     </div>
@@ -55,6 +61,7 @@
   <p id="introB"></p>
   <p id="introC"></p>
   <button id="start" class="primary"></button>
+  <button id="startFaces" class="primary"></button>
   <button id="show" hidden></button>
 </div>
 <script type="module" src="scan.js"></script>

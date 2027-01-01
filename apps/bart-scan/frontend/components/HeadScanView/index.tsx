@@ -1,11 +1,11 @@
 import { Asset } from 'expo-asset';
-import { File } from 'expo-file-system';
+import { File, Paths } from 'expo-file-system';
 import { useCallback, useRef } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Share, StyleSheet, View } from 'react-native';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 
 import { SCAN_PAGE_HTML } from '../scanPageHtml';
-import { parseScanMessage, useFrameCamera } from './useFrameCamera';
+import { parseScanMessage, useFrameCamera, type SharePiece } from './useFrameCamera';
 
 /** Length of one base64 piece. A multiple of 4, so every piece can be decoded on its own. */
 const PIECE_LENGTH = 1024 * 1024;
@@ -49,9 +49,30 @@ export default function HeadScanView(props: { forceFrames?: boolean }) {
     }
   }, [call]);
 
+  // The page sends a file in pieces. Every piece is a whole number of bytes, so each one is decoded alone.
+  const sharePieces = useRef<Uint8Array[]>([]);
+  const receiveShare = async (piece: SharePiece) => {
+    if (piece.index === 0) sharePieces.current = [];
+    sharePieces.current.push(Uint8Array.from(atob(piece.data), c => c.charCodeAt(0)));
+    if (piece.index < piece.total - 1) return;
+    const parts = sharePieces.current;
+    sharePieces.current = [];
+    const bytes = new Uint8Array(parts.reduce((sum, p) => sum + p.length, 0));
+    parts.reduce((offset, p) => {
+      bytes.set(p, offset);
+      return offset + p.length;
+    }, 0);
+    const file = new File(Paths.cache, piece.name);
+    if (file.exists) file.delete();
+    file.create();
+    file.write(bytes);
+    await Share.share({ url: file.uri });
+  };
+
   const onMessage = (event: WebViewMessageEvent) => {
     const message = parseScanMessage(event.nativeEvent.data);
     if (message?.type === 'need-engine') void sendEngine(message.keys ?? null);
+    else if (message?.type === 'share' && message.share) void receiveShare(message.share).catch(() => undefined);
     else if (message) void frames.onMessage(message.type);
   };
 

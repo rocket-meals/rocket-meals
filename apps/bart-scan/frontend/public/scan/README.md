@@ -28,7 +28,15 @@ together again after every new picture, so a later change of the head shape can 
 - soft colours are averaged over all pictures, fine detail comes from the best picture only
 - eyes, nose and mouth come from the portrait: the first step takes many frontal pictures and keeps the one with
   open eyes, a look into the camera, a relaxed mouth and no reflections. A better one later replaces it
-- the eyeballs get a small highlight and more contrast, a photo alone looks dull there
+- the eyes are drawn (`EYE_GLSL`), a picture of an eye always shows one fixed look. Colour, position of the lids and
+  brightness come from the scan. They follow the user while scanning, later they look around and blink. The blink
+  shapes (`blinkV`, `blinkD` in `head.json`) come from ICT-FaceKit
+
+There are two ways to scan. "Best pictures" works as described above. "Face by face" (`useFaces`) keeps no pictures:
+every camera picture is rated for every point of the grid, and the faces it shows better than all pictures before
+are taken over at once. The grid shows the state, orange is missing and green is captured well.
+
+Sharing builds a GLB file of the head (`buildGlb`). In the app it goes to the share menu of the phone
 - at the end, parts that no picture shows get the colour of their neighbours
 
 The engine starts loading when the screen opens. In the app the files are handed over once and then kept in

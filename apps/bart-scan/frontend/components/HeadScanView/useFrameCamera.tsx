@@ -61,15 +61,19 @@ export function useFrameCamera(target: FrameCameraTarget) {
   return { camera, onMessage };
 }
 
-type ScanMessage = { type: string; keys?: string[] };
+/** One piece of a file the user wants to share, base64. */
+export type SharePiece = { name: string; index: number; total: number; data: string };
+type ScanMessage = { type: string; keys?: string[]; share?: SharePiece };
 
 /** A message from the scan page, or null for anything else. */
 export function parseScanMessage(raw: unknown): ScanMessage | null {
   if (typeof raw !== 'string') return null;
   try {
-    const parsed = JSON.parse(raw) as Partial<ScanMessage> | null;
+    const parsed = JSON.parse(raw) as (Partial<ScanMessage> & Partial<SharePiece>) | null;
     if (typeof parsed?.type !== 'string') return null;
-    return { type: parsed.type, keys: Array.isArray(parsed.keys) ? parsed.keys : undefined };
+    const { name, index, total, data } = parsed;
+    const isPiece = typeof name === 'string' && typeof index === 'number' && typeof total === 'number' && typeof data === 'string';
+    return { type: parsed.type, keys: Array.isArray(parsed.keys) ? parsed.keys : undefined, share: isPiece ? { name, index, total, data } : undefined };
   } catch {
     return null;
   }
