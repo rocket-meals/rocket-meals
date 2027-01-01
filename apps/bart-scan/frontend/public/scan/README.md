@@ -11,8 +11,19 @@ Static web page, no build step. `index.html` and `scan.js` are the whole app.
 - The camera picture and the scan result never leave the device. The result is stored in IndexedDB.
 
 How it works: the landmarks of every camera frame give the pose of the head. The first frontal frame also gives
-the personal face shape, the generic head is warped to it with a thin plate spline. Every stable frame then
-paints the texels of the head that it sees better (more frontal) than all frames before.
+the personal face shape, the generic head is warped to it with a thin plate spline.
+
+The texture is built from a few kept pictures, at most one per 10 degrees of viewing direction. They are put
+together again after every new picture, so a later change of the head shape can not shift older ones:
+
+- every picture is aligned to the landmarks of the head, not only by its pose
+- exposure differences are measured on the overlap and partly removed
+- soft colours are averaged over all pictures, fine detail comes from the best picture only
+- eyes, nose and mouth come from the most frontal picture
+- at the end, parts that no picture shows get the colour of their neighbours
+
+The engine starts loading when the screen opens. In the app the files are handed over once and then kept in
+IndexedDB (`ENGINE_VERSION` in `scan.js`, change it when a file changes).
 
 ## One engine, every platform
 

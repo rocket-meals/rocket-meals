@@ -30,9 +30,11 @@ export default function HeadScanView(props: { forceFrames?: boolean }) {
   }, []);
   const frames = useFrameCamera({ sendFrame: picture => call('frame', picture), sendFailed: () => call('framesFailed') });
 
-  const sendEngine = useCallback(async () => {
+  const sendEngine = useCallback(async (wanted: string[] | null) => {
     try {
       for (const [key, module] of Object.entries(loadEngineModules())) {
+        // The page keeps the files after the first time and asks only for what is missing
+        if (wanted && !wanted.includes(key)) continue;
         const asset = Asset.fromModule(module);
         await asset.downloadAsync();
         if (!asset.localUri) throw new Error(`${asset.name} is missing`);
@@ -48,9 +50,9 @@ export default function HeadScanView(props: { forceFrames?: boolean }) {
   }, [call]);
 
   const onMessage = (event: WebViewMessageEvent) => {
-    const type = parseScanMessage(event.nativeEvent.data);
-    if (type === 'need-engine') void sendEngine();
-    else if (type) void frames.onMessage(type);
+    const message = parseScanMessage(event.nativeEvent.data);
+    if (message?.type === 'need-engine') void sendEngine(message.keys ?? null);
+    else if (message) void frames.onMessage(message.type);
   };
 
   return (
