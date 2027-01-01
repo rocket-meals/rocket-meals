@@ -32,9 +32,12 @@ const TEXTS = {
 		noFaceSub: 'Halte das Handy auf Armlänge vor dein Gesicht',
 		front: 'Schau gerade in die Kamera',
 		frontSub: 'Kurz still halten',
+		portrait: 'Schau oben in die Kamera und lächle leicht',
+		portraitSub: 'Augen offen halten, es entstehen mehrere Bilder',
 		right: 'Kopf langsam nach rechts drehen',
 		left: 'Kopf langsam nach links drehen',
 		up: 'Kinn anheben',
+		neckSub: 'Der Hals fehlt noch',
 		almost: 'Fast fertig, noch die grauen Stellen zeigen',
 		complete: 'Alles erfasst',
 		turnSub: 'Graue Stellen fehlen noch',
@@ -60,9 +63,12 @@ const TEXTS = {
 		noFaceSub: 'Hold the phone at arm length in front of your face',
 		front: 'Look straight into the camera',
 		frontSub: 'Hold still for a moment',
+		portrait: 'Look into the camera at the top and smile a little',
+		portraitSub: 'Keep your eyes open, several pictures are taken',
 		right: 'Slowly turn your head to the right',
 		left: 'Slowly turn your head to the left',
 		up: 'Lift your chin',
+		neckSub: 'The neck is still missing',
 		almost: 'Almost done, show the grey parts',
 		complete: 'Everything captured',
 		turnSub: 'Grey parts are still missing',
@@ -88,6 +94,12 @@ const VIEW_STEP = 10;
 const MAX_KEYFRAMES = 30;
 // Views that refine the head shape. Later ones only add texture.
 const MAX_SHAPE_VIEWS = 10;
+// The first step takes many frontal pictures and keeps the one with the best eyes and mouth.
+const PORTRAIT_PICTURES = 24;
+const PORTRAIT_MAX_MS = 7000;
+const PORTRAIT_GOOD = 0.72;
+// Landmarks around both eyes, for sharpness and reflections.
+const EYES = [[33, 133, 159, 145], [263, 362, 386, 374]];
 const MAX_MOVE = Number(params.get('move') || 0.0035);
 // Largest mean distance (head units, about metres) between fitted head and landmarks for a frame to be used.
 const MAX_FIT_ERROR = 0.006;
@@ -637,7 +649,7 @@ void main() { vPos = aPos; vNrm = aNrm; vOff = aOff; gl_Position = vec4(aUv * 2.
 precision highp float; precision highp sampler2D;
 in vec3 vPos; in vec3 vNrm; in vec2 vOff; layout(location = 0) out vec4 oLow; layout(location = 1) out vec4 oFine; ${POSE_GLSL}
 uniform sampler2D uPhoto; uniform sampler2D uDepth; uniform sampler2D uBest; uniform vec3 uView; uniform vec4 uCrop;
-uniform vec3 uGain; uniform vec3 uMid; uniform float uLod; uniform int uPass;
+uniform float uPortrait; uniform vec3 uGain; uniform vec3 uMid; uniform float uLod; uniform int uPass;
 void main() {
   vec3 p = toImage(vPos);
   vec2 c = vec2(p.x / uImg.x, -p.y / uImg.y);
@@ -656,11 +668,12 @@ void main() {
   // The choice of the best view follows the rounded head, not every fold of nose and lips.
   // Otherwise small areas would jump between the pictures.
   vec3 round = normalize((vPos - uMid) * vec3(1.0, 0.65, 1.0));
-  float score = ok * clamp(0.8 * max(dot(round, uView), 0.0) + 0.2 * fac, 0.02, 1.0);
-  // Eyes, nose and mouth come from the most frontal picture, in one piece.
+  float raw = ok * clamp(0.8 * max(dot(round, uView), 0.0) + 0.2 * fac, 0.02, 1.0);
+  float score = raw;
+  // Eyes, nose and mouth come from the portrait, in one piece. Other views only fill what it does not show.
   float inner = (1.0 - smoothstep(0.036, 0.056, length((vPos.xy - uMid.xy) * vec2(0.72, 0.8)))) * step(uMid.z, vPos.z);
-  score *= mix(1.0, pow(max(uView.z, 0.0), 24.0), inner);
-  if (uPass == 0) { oLow = vec4(score); oFine = vec4(0.0); return; }
+  score *= mix(1.0, uPortrait > 0.5 ? 1.0 : 0.25 * pow(max(uView.z, 0.0), 12.0), inner);
+  if (uPass == 0) { oLow = vec4(score, raw, 0.0, 0.0); oFine = vec4(0.0); return; }
   vec4 soft = textureLod(uPhoto, k, uLod);
   if (ok < 0.004 || soft.a < 0.02) discard;
   vec3 low = soft.rgb / soft.a;
@@ -680,13 +693,13 @@ void main() { float l = 0.5 + 0.5 * dot(normalize(aNrm), normalize(vec3(0.15, 0.
 precision highp float; in vec3 vCol; out vec4 o; void main() { o = vec4(vCol, 1.0); }`,
 	// Puts both bands together and grows the borders of the texture patches a little.
 	mixF: `#version 300 es
-precision highp float; precision highp sampler2D; uniform sampler2D uLow; uniform sampler2D uFine; uniform sampler2D uBase; uniform bool uFill; out vec4 o;
+precision highp float; precision highp sampler2D; uniform sampler2D uLow; uniform sampler2D uFine; uniform sampler2D uBase; uniform sampler2D uBest; uniform bool uFill; out vec4 o;
 vec4 at(ivec2 q) { vec4 l = texelFetch(uLow, q, 0); if (l.a < 1e-4) return vec4(0.0);
   vec4 f = texelFetch(uFine, q, 0); float a = smoothstep(0.0, 0.03, l.a);
   return vec4(clamp(l.rgb / l.a + (f.a > 1e-6 ? f.rgb / f.a : vec3(0.0)), 0.0, 1.0) * a, a); }
 vec4 base(ivec2 q) { for (int r = 0; r <= 3; r++) for (int y = -r; y <= r; y++) for (int x = -r; x <= r; x++) { vec4 b = texelFetch(uBase, q + ivec2(x, y), 0); if (b.a > 0.0) return b; } return vec4(0.0); }
 void main() { ivec2 q = ivec2(gl_FragCoord.xy); vec4 c = at(q);
-  if (uFill) { float w = texelFetch(uLow, q, 0).a; float k = smoothstep(0.01, 0.12, w);
+  if (uFill) { float k = smoothstep(0.2, 0.48, texelFetch(uBest, q, 0).g);
     vec3 f = c.a > 0.0 ? c.rgb / c.a : vec3(0.0); vec4 b = base(q); o = b.a > 0.0 ? vec4(mix(b.rgb, f, k), 1.0) : c; return; }
   if (c.a > 0.0) { o = c; return; }
   vec4 s = vec4(0.0); float n = 0.0;
@@ -702,7 +715,9 @@ precision highp float; in vec3 vN; in vec2 vUv; in float vY; uniform sampler2D u
 void main() { if (vY < uCut) discard; vec3 n = normalize(vN); float l = 0.35 + 0.65 * max(dot(n, normalize(vec3(0.25, 0.35, 1.0))), 0.0);
   vec3 clay = vec3(0.43, 0.47, 0.54) * l + 0.10 * pow(max(n.z, 0.0), 12.0);
   vec4 t = texture(uTex, vUv); vec3 col = t.a > 0.01 ? t.rgb / t.a : clay;
-  o = vec4(mix(clay, col * (0.93 + 0.07 * l), smoothstep(0.25, 0.75, t.a)), 1.0); }`,
+  o = vec4(mix(clay, col * (0.93 + 0.07 * l), smoothstep(0.25, 0.75, t.a)), 1.0);
+  if (vUv.x > 0.8 && t.a > 0.5) { vec3 h = normalize(vec3(-0.22, 0.42, 1.0)); float g = max(dot(n, h), 0.0);
+    o.rgb = clamp((o.rgb - 0.34) * 1.45 + 0.33, 0.02, 1.0) + 0.6 * smoothstep(0.9935, 0.9975, g); } }`,
 };
 
 const makeGl = (canvas, head) => {
@@ -842,7 +857,7 @@ const makeGl = (canvas, head) => {
 			gl.clear(gl.COLOR_BUFFER_BIT);
 		},
 		// Keeps the part of a camera picture with the head as a texture, without the background.
-		addPhoto: (source, w, h, mask, mw, mh, crop) => {
+		addPhoto: (source, w, h, mask, mw, mh, crop, limit) => {
 			gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
 			gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
 			gl.activeTexture(gl.TEXTURE0);
@@ -850,7 +865,7 @@ const makeGl = (canvas, head) => {
 			gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
 			gl.bindTexture(gl.TEXTURE_2D, seg);
 			gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, mw, mh, 0, gl.RED, gl.UNSIGNED_BYTE, mask);
-			const scale = Math.min(1, 1024 / Math.max(crop[2], crop[3]));
+			const scale = Math.min(1, limit / Math.max(crop[2], crop[3]));
 			const tw = Math.max(8, Math.round(crop[2] * scale));
 			const th = Math.max(8, Math.round(crop[3] * scale));
 			const photo = tex(tw, th, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.LINEAR);
@@ -907,6 +922,7 @@ const makeGl = (canvas, head) => {
 				gl.uniform3fv(U(prog.tex, 'uGain'), kf.gain);
 				gl.uniform3fv(U(prog.tex, 'uMid'), mid);
 				gl.uniform1f(U(prog.tex, 'uLod'), kf.lod);
+				gl.uniform1f(U(prog.tex, 'uPortrait'), kf.portrait ? 1 : 0);
 				gl.uniform1i(U(prog.tex, 'uPass'), number);
 				bind(0, kf.photo, prog.tex, 'uPhoto');
 				bind(1, depthTex, prog.tex, 'uDepth');
@@ -926,8 +942,10 @@ const makeGl = (canvas, head) => {
 			});
 			gl.disable(gl.BLEND);
 			gl.blendEquation(gl.FUNC_ADD);
+			const base = fill ? tex(ATLAS_W, ATLAS_H, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.NEAREST) : null;
+			const baseFbo = fill ? fbo(base) : null;
 			if (fill) {
-				gl.bindFramebuffer(gl.FRAMEBUFFER, bestFbo);
+				gl.bindFramebuffer(gl.FRAMEBUFFER, baseFbo);
 				gl.viewport(0, 0, ATLAS_W, ATLAS_H);
 				gl.clear(gl.COLOR_BUFFER_BIT);
 				gl.useProgram(prog.base);
@@ -943,10 +961,15 @@ const makeGl = (canvas, head) => {
 			gl.viewport(0, 0, ATLAS_W, ATLAS_H);
 			gl.useProgram(prog.mix);
 			gl.uniform1i(U(prog.mix, 'uFill'), fill ? 1 : 0);
-			bind(2, best, prog.mix, 'uBase');
+			bind(2, base, prog.mix, 'uBase');
+			bind(3, best, prog.mix, 'uBest');
 			bind(0, low, prog.mix, 'uLow');
 			bind(1, fine, prog.mix, 'uFine');
 			quad();
+			if (fill) {
+				gl.deleteFramebuffer(baseFbo);
+				gl.deleteTexture(base);
+			}
 		},
 		draw: (rot, center, mirror) => {
 			const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -1001,6 +1024,8 @@ const makeGl = (canvas, head) => {
 
 // ---------- app ----------
 
+// the forehead, free of beard
+const SKIN_POINTS = [10, 67, 297, 151, 109, 338];
 const NEAR_STEPS = Array.from(Array(NEAR).keys());
 
 const main = async () => {
@@ -1028,9 +1053,11 @@ const main = async () => {
 		mode: 'intro', // intro, scan, done
 		warp: null,
 		shape: null,
-		shapeAcc: null,
-		shapeW: null,
 		keyframes: new Map(),
+		portrait: null,
+		portraitCount: 0,
+		portraitStart: 0,
+		portraitLog: [],
 		shapeViews: 0,
 		engine: null,
 		loaded: 0,
@@ -1088,31 +1115,37 @@ const main = async () => {
 		$('camFrames').classList.add('off');
 	};
 
+	const allPictures = () => [...(st.portrait ? [st.portrait] : []), ...st.keyframes.values()];
+
 	const finish = async () => {
-		if (st.mode !== 'scan' || st.keyframes.size === 0) return;
+		if (st.mode !== 'scan' || allPictures().length === 0) return;
 		st.mode = 'finish';
 		$('done').hidden = true;
 		setHint(T.finishing, '');
 		// Once more with the final head shape for every picture.
-		for (const kf of st.keyframes.values()) fitKeyframe(kf);
-		view.compose([...st.keyframes.values()]);
-		view.compose([...st.keyframes.values()], fillColours());
+		updateShape();
+		allPictures().forEach(fitKeyframe);
+		view.compose(allPictures());
+		view.compose(allPictures(), fillColours());
 		const atlas = await view.readAtlas();
 		const data = { P: P.buffer.slice(0), atlas, date: Date.now() };
 		await dbPut('head', data).catch(() => null);
 		stopCamera();
 		st.drag = { yaw: 0, pitch: 0 };
 		await showSaved(data);
-		for (const kf of st.keyframes.values()) view.dropPhoto(kf);
+		allPictures().forEach(view.dropPhoto);
 		st.keyframes = new Map();
+		st.portrait = null;
 	};
 
 	const reset = () => {
 		st.shape = null;
-		st.shapeAcc = null;
-		st.shapeW = null;
 		for (const kf of st.keyframes.values()) view.dropPhoto(kf);
 		st.keyframes = new Map();
+		if (st.portrait) view.dropPhoto(st.portrait);
+		st.portrait = null;
+		st.portraitCount = 0;
+		st.portraitStart = 0;
 		st.shapeViews = 0;
 		st.pose = null;
 		st.lastL = null;
@@ -1169,6 +1202,29 @@ const main = async () => {
 				for (const d of [0, 1, 2]) col[v * 3 + d] = inside[v * 4 + d] / inside[v * 4 + 3];
 			} else free.push(v);
 		}
+		// Under the beard the neck would take over the dark colour of the beard. There the skin of
+		// the forehead is mixed in, more with every centimetre below the jaw. A neck that was scanned
+		// has its own colour, so then it is not needed.
+		const scannedNeck = isNeck.reduce((acc, n, v) => acc + (n && known[v] ? 1 : 0), 0) / neckCount;
+		const strength = Math.max(0, 1 - scannedNeck * 2.5);
+		const skin = [0, 0, 0, 0];
+		for (const l of SKIN_POINTS) {
+			const o = [...Array(head.nv).keys()].reduce((b, v) => {
+				if (!known[v]) return b;
+				const d = Math.hypot(P[v * 3] - st.shape[l * 3], P[v * 3 + 1] - st.shape[l * 3 + 1], P[v * 3 + 2] - st.shape[l * 3 + 2]);
+				return d < b[1] ? [v, d] : b;
+			}, [-1, 0.015])[0];
+			if (o < 0) continue;
+			for (const d of [0, 1, 2]) skin[d] += col[o * 3 + d];
+			skin[3] += 1;
+		}
+		const jaw = head.B[152 * 3 + 1];
+		const towardsSkin = v => {
+			const z = (head.V[v * 3 + 2] - head.B[234 * 3 + 2]) / 0.05;
+			const t = Math.max(0, Math.min(1, (jaw + 0.012 + Math.max(-1, Math.min(0.2, -z)) * 0.03 - head.V[v * 3 + 1]) / 0.02));
+			if (t === 0 || strength === 0 || skin[3] === 0) return;
+			for (const d of [0, 1, 2]) col[v * 3 + d] += (skin[d] / skin[3] * 0.86 - col[v * 3 + d]) * t * strength * 0.5;
+		};
 		const mean = (v, usable) => {
 			const sum = [0, 0, 0, 0];
 			for (const o of around[v]) {
@@ -1189,7 +1245,12 @@ const main = async () => {
 			});
 			open.list = open.list.filter(v => !known[v]);
 		}
-		for (const _round of Array(250).keys()) free.forEach(v => mean(v, known));
+		for (const _round of Array(250).keys()) {
+			free.forEach(v => {
+				mean(v, known);
+				towardsSkin(v);
+			});
+		}
 		open.list.forEach(v => col.set([0.6, 0.48, 0.42], v * 3));
 		const data = new Float32Array(head.nr * 3);
 		for (const r of Array(head.nr).keys()) for (const d of [0, 1, 2]) data[r * 3 + d] = col[head.rv[r] * 3 + d];
@@ -1222,7 +1283,7 @@ const main = async () => {
 			blank.width = 256;
 			blank.height = 256;
 			blank.getContext('2d').fillRect(0, 0, 256, 256);
-			const face = await make(vision.FaceLandmarker, { numFaces: 1 }, await files.face);
+			const face = await make(vision.FaceLandmarker, { numFaces: 1, outputFaceBlendshapes: true }, await files.face);
 			face.detectForVideo(blank, performance.now());
 			st.face = face;
 			mark('faceReady');
@@ -1317,11 +1378,13 @@ const main = async () => {
 	// parts of the head that both of them see.
 	const small = document.createElement('canvas');
 	const smallPen = small.getContext('2d', { willReadFrequently: true });
-	const matchColours = (kf, still, mask, mw, mh) => {
-		const SW = 96;
-		small.width = SW;
-		small.height = Math.max(8, Math.round((SW * kf.h) / kf.w));
+	const smallPicture = (still, w, h) => {
+		small.width = 96;
+		small.height = Math.max(8, Math.round((96 * h) / w));
 		smallPen.drawImage(still, 0, 0, small.width, small.height);
+	};
+	const matchColours = kf => {
+		const { cls: mask, mw, mh } = kf;
 		const px = smallPen.getImageData(0, 0, small.width, small.height).data;
 		const logs = new Float32Array(head.nv * 3).fill(Number.NaN);
 		const tmp = new Float32Array(3);
@@ -1338,7 +1401,7 @@ const main = async () => {
 			for (const d of [0, 1, 2]) logs[i * 3 + d] = Math.log(Math.max(px[q + d], 6));
 		}
 		kf.logs = logs;
-		const others = [...st.keyframes.values()].filter(o => o !== kf);
+		const others = allPictures().filter(o => o !== kf && o.logs);
 		kf.gain = [0, 1, 2].map(d => {
 			const diffs = [];
 			for (const i of Array(head.nv).keys()) {
@@ -1354,38 +1417,144 @@ const main = async () => {
 		});
 	};
 
-	const updateShape = (L, wv) => {
-		const inv = procrustes(L, st.shape, wv, 468);
+	// The head shape as an average over the kept pictures. Around eyes, nose and mouth the portrait
+	// counts most, so the open eyes of the model fit the open eyes of the picture.
+	const updateShape = () => {
+		const used = allPictures().slice(0, MAX_SHAPE_VIEWS + 1);
 		const tmp = new Float32Array(3);
-		for (const i of Array(468).keys()) {
-			apply(inv, L, i, tmp, 0);
-			for (const d of [0, 1, 2]) st.shapeAcc[i * 3 + d] += wv[i] * tmp[d];
-			st.shapeW[i] += wv[i];
+		for (const _round of [0, 1]) {
+			const sum = new Float64Array(468 * 3);
+			const ws = new Float64Array(468);
+			for (const kf of used) {
+				const inv = procrustes(kf.L, st.shape, kf.wv, 468);
+				for (const i of Array(468).keys()) {
+					const w = kf.wv[i] * (kf.portrait ? 1 + 8 * innerW[i] : 1);
+					apply(inv, kf.L, i, tmp, 0);
+					for (const d of [0, 1, 2]) sum[i * 3 + d] += w * tmp[d];
+					ws[i] += w;
+				}
+			}
+			for (const i of Array(468).keys()) for (const d of [0, 1, 2]) st.shape[i * 3 + d] = sum[i * 3 + d] / ws[i];
 		}
-		for (const i of Array(468).keys()) for (const d of [0, 1, 2]) st.shape[i * 3 + d] = st.shapeAcc[i * 3 + d] / st.shapeW[i];
 		warpHead(head, st.warp, st.shape, P);
 		vertexNormals(head, P, N);
 		view.setGeometry(P, N);
 	};
+	const innerW = Float64Array.from(Array(468).keys(), i => {
+		const r = Math.hypot((head.B[i * 3] - head.B[3]) * 0.72, (head.B[i * 3 + 1] - head.B[4]) * 0.8);
+		return Math.max(0, Math.min(1, (0.056 - r) / 0.02));
+	});
 
+	// 0 to 1: open eyes, look into the camera, relaxed mouth, sharp and without reflections.
+	const eyePad = document.createElement('canvas');
+	eyePad.width = 64;
+	eyePad.height = 32;
+	const eyePen = eyePad.getContext('2d', { willReadFrequently: true });
+	const ratePortrait = (video, L, expression, move, yaw, pitch) => {
+		const e = Object.fromEntries((expression ? expression.categories : []).map(c => [c.categoryName, c.score]));
+		const v = name => e[name] || 0;
+		const both = name => (v(`${name}Left`) + v(`${name}Right`)) / 2;
+		const closed = Math.max(v('eyeBlinkLeft'), v('eyeBlinkRight'));
+		const gaze = Math.max(both('eyeLookDown'), both('eyeLookUp')) + Math.abs(v('eyeLookInLeft') - v('eyeLookOutLeft') - v('eyeLookInRight') + v('eyeLookOutRight')) / 2;
+		const side = (Math.abs(v('eyeLookInLeft') - v('eyeLookOutLeft')) + Math.abs(v('eyeLookInRight') - v('eyeLookOutRight'))) / 2;
+		const mouth = v('jawOpen') + both('mouthFrown') + v('mouthPucker') * 0.5 + both('browDown') * 0.5;
+		const smile = Math.min(both('mouthSmile'), 0.4);
+		const looks = EYES.map(([a, b, top, bottom]) => {
+			const cx = (L[a * 3] + L[b * 3]) / 2;
+			const cy = -(L[top * 3 + 1] + L[bottom * 3 + 1]) / 2;
+			const ew = Math.abs(L[a * 3] - L[b * 3]) * 1.5;
+			eyePen.drawImage(video, cx - ew / 2, cy - ew / 4, ew, ew / 2, 0, 0, 64, 32);
+			const px = eyePen.getImageData(0, 0, 64, 32).data;
+			const grey = i => px[i * 4] * 0.3 + px[i * 4 + 1] * 0.59 + px[i * 4 + 2] * 0.11;
+			const sum = { edge: 0, glare: 0 };
+			for (const y of Array(30).keys()) {
+				for (const x of Array(62).keys()) {
+					const i = (y + 1) * 64 + x + 1;
+					sum.edge += Math.abs(4 * grey(i) - grey(i - 1) - grey(i + 1) - grey(i - 64) - grey(i + 64));
+					sum.glare += grey(i) > 225 ? 1 : 0;
+				}
+			}
+			return { sharp: sum.edge / 1860, glare: sum.glare / 1860 };
+		});
+		const sharp = Math.min(...looks.map(l => l.sharp));
+		const glare = Math.max(...looks.map(l => l.glare));
+		const parts = { closed, gaze: gaze + side, mouth, smile, sharp, glare };
+		const score = 1 - 0.9 * closed - 0.45 * (gaze + side) - 0.35 * mouth + 0.3 * smile - 1.5 * Math.min(glare, 0.2)
+			+ 0.02 * Math.min(sharp, 12) - 0.12 - move * 12 - (Math.abs(yaw) + Math.abs(pitch)) * 0.006;
+		return { score, parts };
+	};
+
+	const isNeck = Uint8Array.from(Array(head.nv).keys(), i => (target[i] && head.V[i * 3 + 1] < head.B[152 * 3 + 1] - 0.004 ? 1 : 0));
+	const neckCount = isNeck.reduce((a, b) => a + b, 0);
 	const hintFromMissing = () => {
 		const m = [0, 0, 0];
-		const count = { n: 0 };
+		const count = { n: 0, neck: 0 };
 		for (const i of Array(head.nv).keys()) {
 			if (!target[i] || st.seen[i]) continue;
 			count.n += 1;
+			if (isNeck[i]) count.neck += 1;
 			for (const d of [0, 1, 2]) m[d] += N[i * 3 + d];
 		}
 		st.progress = 1 - count.n / targetCount;
-		if (count.n < targetCount * 0.03) return setHint(T.complete, '');
+		if (count.n < targetCount * 0.03 && count.neck < neckCount * 0.3) return setHint(T.complete, '');
 		const len = Math.hypot(...m) || 1;
+		if (count.neck > neckCount * 0.3 && st.progress > 0.6) return setHint(T.up, T.neckSub);
 		if (st.progress > 0.9) return setHint(T.almost, '');
 		if (m[1] / len < -0.5 && Math.abs(m[0]) / len < 0.6) return setHint(T.up, T.turnSub);
 		// Missing parts on the person's left side face +x. To show them the head turns right.
 		return setHint(m[0] > 0 ? T.right : T.left, T.turnSub);
 	};
 
-	const onFace = (video, lm, now) => {
+	const takePicture = (video, L, wv, w, h, now, limit) => {
+		const mask = st.segm.segmentForVideo(video, now).categoryMask;
+		const { width: mw, height: mh } = mask;
+		const cls = mask.getAsUint8Array().slice();
+		mask.close();
+		// the head with hair and neck
+		const box = { x0: 1e9, x1: -1e9, y0: 1e9, y1: -1e9 };
+		for (const i of Array(468).keys()) {
+			box.x0 = Math.min(box.x0, L[i * 3]);
+			box.x1 = Math.max(box.x1, L[i * 3]);
+			box.y0 = Math.min(box.y0, -L[i * 3 + 1]);
+			box.y1 = Math.max(box.y1, -L[i * 3 + 1]);
+		}
+		const size = Math.max(box.x1 - box.x0, box.y1 - box.y0);
+		const cx0 = Math.max(0, box.x0 - size * 0.55);
+		const cy0 = Math.max(0, box.y0 - size * 0.45);
+		const crop = [cx0, cy0, Math.min(w, box.x1 + size * 0.55) - cx0, Math.min(h, box.y1 + size * 0.6) - cy0];
+		smallPicture(video, w, h);
+		return { ...view.addPhoto(video, w, h, cls, mw, mh, crop, limit), L, wv, w, h, crop, gain: [1, 1, 1], cls, mw, mh };
+	};
+
+	// Fits a new picture, matches its colours and builds the texture again.
+	const usePicture = (kf, shapes) => {
+		if (shapes) {
+			updateShape();
+			allPictures().forEach(fitKeyframe);
+		} else fitKeyframe(kf);
+		matchColours(kf);
+		view.compose(allPictures());
+		st.paints += 1;
+		const { w, h } = kf;
+		const tmp = new Float32Array(3);
+		for (const i of Array(head.nv).keys()) {
+			if (st.seen[i]) continue;
+			const f = N[i * 3] * kf.viewDir[0] + N[i * 3 + 1] * kf.viewDir[1] + N[i * 3 + 2] * kf.viewDir[2];
+			if (f < 0.42) continue;
+			apply(kf.pose, P, i, tmp, 0);
+			const x = tmp[0] / w;
+			const y = -tmp[1] / h;
+			if (x < 0.02 || x > 0.98 || y < 0.02 || y > 0.98) continue;
+			// only where the picture really shows skin or hair, a collar does not count
+			const k = kf.cls[Math.floor(y * kf.mh) * kf.mw + Math.floor(x * kf.mw)];
+			if (k > 0 && k !== 4) st.seen[i] = 1;
+		}
+		kf.cls = null;
+		hintFromMissing();
+		setProgress();
+	};
+
+	const onFace = (video, lm, now, expression) => {
 		const [w, h] = st.source.size();
 		const L = new Float32Array(468 * 3);
 		for (const i of Array(468).keys()) {
@@ -1422,15 +1591,12 @@ const main = async () => {
 			if (Math.abs(yaw) > 9 || Math.abs(pitch) > 12 || st.stable < 3) return setHint(T.front, T.frontSub);
 			const inv = procrustes(L, head.B, head.ok, 468);
 			st.shape = new Float32Array(468 * 3);
-			st.shapeAcc = new Float32Array(468 * 3);
-			st.shapeW = new Float32Array(468).fill(1);
 			for (const i of Array(468).keys()) apply(inv, L, i, st.shape, i);
-			st.shapeAcc.set(st.shape);
 			st.fitW = new Float64Array(468).fill(1);
 			warpHead(head, st.warp, st.shape, P);
 			vertexNormals(head, P, N);
 			view.setGeometry(P, N);
-			st.shapeViews = 1;
+			st.portraitStart = now;
 			return null;
 		}
 
@@ -1456,6 +1622,32 @@ const main = async () => {
 		if (st.residLog.length > 200) st.residLog.shift();
 		if (st.resid > MAX_FIT_ERROR) st.stable = 0;
 
+		// Step 1, and later again for every frontal look: is this the best portrait so far?
+		const first = st.portraitStart > 0;
+		if (Math.abs(yaw) < 9 && Math.abs(pitch) < 13 && st.stable >= 1) {
+			const { score, parts } = ratePortrait(video, L, expression, move.v, yaw, pitch);
+			st.portraitCount += 1;
+			st.portraitLog.push([+score.toFixed(2), ...Object.values(parts).map(x => +x.toFixed(2))]);
+			if (!st.portrait || score > st.portrait.score + (first ? 0.02 : 0.06)) {
+				const kf = { ...takePicture(video, L, wv, w, h, now, 1280), portrait: true, score, pose, viewDir, number: st.videoTime };
+				if (st.portrait) view.dropPhoto(st.portrait);
+				st.portrait = kf;
+				if (first) kf.gain = [1, 1, 1];
+				usePicture(kf, true);
+				return null;
+			}
+		}
+		if (first) {
+			const waited = now - st.portraitStart;
+			const done = st.portrait && ((st.portraitCount >= PORTRAIT_PICTURES && st.portrait.score > PORTRAIT_GOOD) || waited > PORTRAIT_MAX_MS);
+			if (!done) {
+				$('pct').textContent = `${Math.min(99, Math.round(Math.max(Math.min(st.portraitCount / PORTRAIT_PICTURES, 0.9), waited / PORTRAIT_MAX_MS) * 100))} %`;
+				return setHint(T.portrait, T.portraitSub);
+			}
+			st.portraitStart = 0;
+			$('done').hidden = false;
+		}
+
 		const key = `${Math.round(yaw / VIEW_STEP)},${Math.round(pitch / VIEW_STEP)}`;
 		const old = st.keyframes.get(key);
 		const quality = st.resid + move.v;
@@ -1466,46 +1658,12 @@ const main = async () => {
 			return null;
 		}
 		st.lastPaint = now;
-		const result = st.segm.segmentForVideo(video, now);
-		const mask = result.categoryMask;
-		const { width: mw, height: mh } = mask;
-		const cls = mask.getAsUint8Array().slice();
-		mask.close();
-
-		// the head with hair and neck
-		const box = { x0: 1e9, x1: -1e9, y0: 1e9, y1: -1e9 };
-		for (const i of Array(468).keys()) {
-			box.x0 = Math.min(box.x0, L[i * 3]);
-			box.x1 = Math.max(box.x1, L[i * 3]);
-			box.y0 = Math.min(box.y0, -L[i * 3 + 1]);
-			box.y1 = Math.max(box.y1, -L[i * 3 + 1]);
-		}
-		const size = Math.max(box.x1 - box.x0, box.y1 - box.y0);
-		const cx0 = Math.max(0, box.x0 - size * 0.55);
-		const cy0 = Math.max(0, box.y0 - size * 0.45);
-		const crop = [cx0, cy0, Math.min(w, box.x1 + size * 0.55) - cx0, Math.min(h, box.y1 + size * 0.6) - cy0];
-		const kf = { ...view.addPhoto(video, w, h, cls, mw, mh, crop), L, wv, w, h, crop, quality, gain: [1, 1, 1], yaw, pitch };
+		const kf = { ...takePicture(video, L, wv, w, h, now, 768), quality, yaw, pitch };
 		if (old) view.dropPhoto(old);
 		st.keyframes.set(key, kf);
-		if (!old && st.shapeViews < MAX_SHAPE_VIEWS) {
-			st.shapeViews += 1;
-			updateShape(L, wv);
-			for (const other of st.keyframes.values()) fitKeyframe(other);
-		} else fitKeyframe(kf);
-		matchColours(kf, video, cls, mw, mh);
-		view.compose([...st.keyframes.values()]);
-		$('done').hidden = false;
-		st.paints += 1;
-		const tmp = new Float32Array(3);
-		for (const i of Array(head.nv).keys()) {
-			if (st.seen[i]) continue;
-			const f = N[i * 3] * viewDir[0] + N[i * 3 + 1] * viewDir[1] + N[i * 3 + 2] * viewDir[2];
-			if (f < 0.42) continue;
-			apply(kf.pose, P, i, tmp, 0);
-			if (tmp[0] > 0.02 * w && tmp[0] < 0.98 * w && -tmp[1] > 0.02 * h && -tmp[1] < 0.98 * h) st.seen[i] = 1;
-		}
-		hintFromMissing();
-		setProgress();
+		const shapes = !old && st.shapeViews < MAX_SHAPE_VIEWS;
+		if (shapes) st.shapeViews += 1;
+		usePicture(kf, shapes);
 		return null;
 	};
 
@@ -1517,7 +1675,7 @@ const main = async () => {
 			st.videoTime = stamp;
 			const now = performance.now();
 			const res = st.face.detectForVideo(video, now);
-			if (res.faceLandmarks && res.faceLandmarks.length > 0) onFace(video, res.faceLandmarks[0], now);
+			if (res.faceLandmarks && res.faceLandmarks.length > 0) onFace(video, res.faceLandmarks[0], now, res.faceBlendshapes && res.faceBlendshapes[0]);
 			else {
 				st.lastL = null;
 				st.stable = 0;

@@ -19,7 +19,9 @@ together again after every new picture, so a later change of the head shape can 
 - every picture is aligned to the landmarks of the head, not only by its pose
 - exposure differences are measured on the overlap and partly removed
 - soft colours are averaged over all pictures, fine detail comes from the best picture only
-- eyes, nose and mouth come from the most frontal picture
+- eyes, nose and mouth come from the portrait: the first step takes many frontal pictures and keeps the one with
+  open eyes, a look into the camera, a relaxed mouth and no reflections. A better one later replaces it
+- the eyeballs get a small highlight and more contrast, a photo alone looks dull there
 - at the end, parts that no picture shows get the colour of their neighbours
 
 The engine starts loading when the screen opens. In the app the files are handed over once and then kept in
