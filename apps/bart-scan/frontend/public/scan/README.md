@@ -13,6 +13,13 @@ Static web page, no build step. `index.html` and `scan.js` are the whole app.
 How it works: the landmarks of every camera frame give the pose of the head. The first frontal frame also gives
 the personal face shape, the generic head is warped to it with a thin plate spline.
 
+The camera model has perspective, because at arm length ears and jaw look clearly smaller than the nose. The head
+shape comes from several views at once: every landmark goes where the lines of sight meet. The landmark positions
+on the generic head (`B` in `head.json`) were found in 55 rendered views of it, a frontal view alone puts the
+points next to the ears onto the cheeks.
+
+The live view draws the grid of the fitted head over the camera picture, so a bad fit is visible at once.
+
 The texture is built from a few kept pictures, at most one per 10 degrees of viewing direction. They are put
 together again after every new picture, so a later change of the head shape can not shift older ones:
 
