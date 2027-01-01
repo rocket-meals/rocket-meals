@@ -31,8 +31,7 @@ together again after every new picture, so a later change of the head shape can 
 - the eyes are drawn (`EYE_GLSL`), a picture of an eye always shows one fixed look. Colour, position of the lids and
   brightness come from the scan. The light on each eye is taken from the skin
   around it, a shining eye in the shadow looks uncanny. They follow the user while scanning, later they look ahead with
-  small movements and blink. The blink
-  shapes (`blinkV`, `blinkD` in `head.json`) come from ICT-FaceKit
+  small movements. They do not blink, on purpose
 
 There are two ways to scan. "Best pictures" works as described above. "Face by face" (`useFaces`) keeps no pictures:
 every camera picture is rated for every point of the grid, and the faces it shows better than all pictures before
